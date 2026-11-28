@@ -36,6 +36,10 @@
   --launch-motion: running;
 }
 
+.button::after {
+  --entry-inner-rim-color: var(--launch-secondary);
+}
+
 @media (max-width: 359px) {
   .frame .button {
     padding-inline: 13px;
