@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { api, ApiError, jsonBody } from "@/lib/server/api";
 import { mutateStateWithUndo } from "@/lib/server/store";
-import { intakeSchema } from "@/lib/server/validation";
+import { dayKey } from "@/lib/domain";
+import { createIntakeSchema } from "@/lib/server/validation";
 
 export const runtime = "nodejs";
 
@@ -9,7 +10,9 @@ export function POST(request: Request) {
   return api(
     request,
     async () => {
-      const input = intakeSchema.parse(await jsonBody(request));
+      const { reminderDay, ...input } = createIntakeSchema.parse(
+        await jsonBody(request),
+      );
       const id = randomUUID();
       const createdAt = new Date().toISOString();
       return mutateStateWithUndo({ kind: "intake", id }, (state) => {
@@ -18,6 +21,20 @@ export function POST(request: Request) {
         );
         if (!medication)
           throw new ApiError(400, "Choose a medication in your rotation.");
+        if (
+          reminderDay &&
+          (dayKey(input.takenAt, state.settings.timezone) !== reminderDay ||
+            state.intakes.some(
+              (entry) =>
+                entry.medicationId === medication.id &&
+                dayKey(entry.takenAt, state.settings.timezone) === reminderDay,
+            ))
+        ) {
+          throw new ApiError(
+            409,
+            "The daily log has changed. Reopen it to review this reminder.",
+          );
+        }
         if (state.intakes.length >= 200_000)
           throw new ApiError(
             400,

@@ -100,6 +100,7 @@ type MedicationDraft = {
   categories: MedicationCategory[];
   strength: string;
   defaultQuantity: string;
+  reminderTime?: string;
   form: Medication["form"];
   color: Medication["color"];
   icon: string;
@@ -116,6 +117,7 @@ function medicationDefaults(medication?: Medication): MedicationDraft {
     categories: getMedicationCategories(medication),
     strength: medication ? String(medication.strengthMg) : "",
     defaultQuantity: String(medication?.defaultQuantity ?? 1),
+    reminderTime: medication?.reminderTime ?? "",
     form: medication?.form ?? "tablet",
     color: medication?.color ?? "rose",
     icon: medication?.icon ?? "pill",
@@ -142,6 +144,10 @@ function isMedicationDraft(value: unknown): value is MedicationDraft {
     draft.strength.length <= 256 &&
     typeof draft.defaultQuantity === "string" &&
     draft.defaultQuantity.length <= 256 &&
+    (draft.reminderTime === undefined ||
+      draft.reminderTime === "" ||
+      (typeof draft.reminderTime === "string" &&
+        /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(draft.reminderTime))) &&
     forms.some((item) => item.value === draft.form) &&
     MEDICATION_COLORS.some((item) => item.value === draft.color) &&
     typeof draft.icon === "string" &&
@@ -219,6 +225,7 @@ export function MedicationForm({
     categories,
     strength,
     defaultQuantity,
+    reminderTime = medication?.reminderTime ?? "",
     form,
     color,
     icon,
@@ -330,6 +337,9 @@ export function MedicationForm({
           isOpioid,
           strengthMg,
           defaultQuantity: quantity,
+          ...(reminderTime || medication?.reminderTime
+            ? { reminderTime: reminderTime || null }
+            : {}),
           form,
           color,
           icon,
@@ -372,6 +382,9 @@ export function MedicationForm({
             { label: "Medication", value: name.trim() },
             { label: "Strength", value: `${formatDose(strengthMg)} mg` },
             { label: "Default Amount", value: formatDose(quantity) },
+            ...(reminderTime
+              ? [{ label: "Reminder after", value: reminderTime }]
+              : []),
             {
               label: "Active Ingredient",
               value: activeIngredient.trim() || "Not recorded",
@@ -553,6 +566,44 @@ export function MedicationForm({
               Per {type.unit}, as packaged.
             </p>
           </div>
+        </div>
+
+        <div className="min-w-0 space-y-2">
+          <Label htmlFor={`${id}-reminder`}>
+            Intake reminder{" "}
+            <span className="font-normal text-muted-foreground">
+              · optional
+            </span>
+          </Label>
+          <div className="flex items-center gap-2">
+            <Input
+              id={`${id}-reminder`}
+              name="reminderTime"
+              type="time"
+              value={reminderTime}
+              aria-describedby={`${id}-reminder-help`}
+              onChange={(event) => setField("reminderTime", event.target.value)}
+              className={inputClass}
+            />
+            {reminderTime && (
+              <button
+                type="button"
+                aria-label="Clear intake reminder"
+                className="rounded-lg px-2 py-2 text-xs font-semibold text-muted-foreground underline underline-offset-2"
+                onClick={() => setField("reminderTime", "")}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <p
+            id={`${id}-reminder-help`}
+            className="text-xs leading-relaxed text-muted-foreground"
+          >
+            After this time, Today shows a reminder if you haven’t logged this
+            medication. Your tracking day runs from 06:00 to 06:00 in{" "}
+            {data?.settings.timezone ?? "Europe/Vienna"}.
+          </p>
         </div>
 
         <MedicationAppearanceFields

@@ -28,6 +28,10 @@ const medication = z.object({
   activeIngredient: text.optional(),
   strengthMg: positive,
   defaultQuantity: positive,
+  reminderTime: z
+    .string()
+    .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+    .nullish(),
   form: z.enum(MEDICATION_TYPE_VALUES),
   color: z.string().refine((value) => colors.has(value)),
   icon: z.string().refine(isMedicationIcon).optional(),

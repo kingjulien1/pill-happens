@@ -46,6 +46,8 @@ import { ResponsiveModal } from "@/components/responsive-modal";
 import { PageEmptyState } from "@/components/page-heading";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { GoalDashboard } from "./goal-dashboard";
+import { IntakeReminders } from "./intake-reminders";
+import { reminderDraftKey } from "@/lib/intake-reminders";
 import { DayGoals } from "./goal-progress";
 import {
   countOpioidPills,
@@ -494,6 +496,7 @@ function CheckInTimeline({
       >
         <IntakeTimeline data={data} day={day} onLog={onLog} />
       </section>
+      {current && <IntakeReminders data={data} day={day} now={now} />}
       {eveningCard}
       <DayTimeMarker
         key="day-end-marker"
@@ -508,12 +511,14 @@ function CheckInTimeline({
 
 function LogIntakeDialog({
   day,
+  reminderId,
   historical = false,
   open,
   onClose,
 }: {
   day: string;
   historical?: boolean;
+  reminderId?: string;
   open: boolean;
   onClose: () => void;
 }) {
@@ -523,7 +528,11 @@ function LogIntakeDialog({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      scrollKey={`intake:new:${historical ? day : "today"}`}
+      scrollKey={
+        reminderId
+          ? reminderDraftKey(reminderId, day)
+          : `intake:new:${historical ? day : "today"}`
+      }
       title={<span className="block truncate pe-2">Jot That Dose</span>}
       headerVariant="intake"
       showFooterNavigation={false}
@@ -549,7 +558,9 @@ function LogIntakeDialog({
     >
       {open && (
         <IntakeForm
-          initialDay={historical ? day : undefined}
+          key={reminderId ? reminderDraftKey(reminderId, day) : "ordinary"}
+          reminder={reminderId ? { medicationId: reminderId, day } : undefined}
+          initialDay={historical && !reminderId ? day : undefined}
           onSaved={onClose}
         />
       )}
@@ -589,7 +600,8 @@ export function TodayPage() {
       />
       <LogIntakeDialog
         open={open}
-        day={today}
+        reminderId={open ? dialog.id : undefined}
+        day={open && dialog.id && dialog.day ? dialog.day : today}
         onClose={() => {
           if (dialog?.kind === "intake-new") closeDialog(dialog);
         }}
@@ -1470,6 +1482,7 @@ export function DayPage({ day }: { day: string }) {
       <LogIntakeDialog
         open={open}
         day={day}
+        reminderId={open ? dialog.id : undefined}
         historical
         onClose={() => {
           if (open) closeDialog(dialog ?? undefined);

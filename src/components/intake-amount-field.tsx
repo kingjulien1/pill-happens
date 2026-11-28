@@ -158,7 +158,10 @@ export function IntakeAmountField({
             aria-valuemin={
               originalQuantityPreserved && parsed === 0
                 ? 0
-                : MIN_EDITABLE_INTAKE_QUANTITY
+                : Math.min(
+                    parsed || MIN_EDITABLE_INTAKE_QUANTITY,
+                    MIN_EDITABLE_INTAKE_QUANTITY,
+                  )
             }
             aria-valuemax={MAX_INTAKE_QUANTITY}
             aria-valuenow={parsed ?? undefined}

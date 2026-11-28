@@ -31,6 +31,9 @@ export const positiveAmount = z
   .finite()
   .positive("Enter an amount greater than zero.")
   .max(100_000, "This amount is too large.");
+const journalClock = z
+  .string()
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Enter a valid 24-hour time (HH:mm).");
 const medicationFieldsSchema = z.object({
   name: z
     .string()
@@ -57,6 +60,7 @@ const medicationFieldsSchema = z.object({
     .transform(normalizeMedicationCategories)
     .optional(),
   strengthMg: positiveAmount,
+  reminderTime: journalClock.nullable().optional(),
   defaultQuantity: positiveAmount
     .min(0.000001, "Use an intake amount of at least 0.000001.")
     .max(10_000, "This quantity is too large.")
@@ -105,6 +109,10 @@ const calendarDate = z
   .string()
   .refine(isValidDayKey, "Choose a valid calendar date.");
 
+export const createIntakeSchema = intakeSchema.extend({
+  reminderDay: calendarDate.optional(),
+});
+
 const morningRating = z
   .number()
   .finite()
@@ -121,10 +129,7 @@ const morningMinutes = z
   .max(1_440)
   .nullable()
   .default(null);
-const checkInClock = z
-  .string()
-  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Enter a valid 24-hour time (HH:mm).");
-const morningClock = checkInClock.nullable().default(null);
+const morningClock = journalClock.nullable().default(null);
 const nightSoundFields = {
   snoringMinutes: z.number().int().min(0).max(1440).optional(),
   coughingRate: z.number().finite().nonnegative().optional(),
@@ -214,7 +219,7 @@ export const dailyCheckInSchema = z
     // Evening no longer edits sleep: omission must retain the saved duration.
     sleepHours: z.number().finite().min(0).max(24).nullable().optional(),
     morningSleep: morningSleepSchema.nullable().optional(),
-    bedtime: checkInClock.nullable().optional(),
+    bedtime: journalClock.nullable().optional(),
     helped: z
       .string()
       .trim()

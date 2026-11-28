@@ -21,6 +21,8 @@ export type Medication = {
   strengthMg: number;
   /** Prefills new intakes; older medications use one unit. */
   defaultQuantity?: number;
+  /** Optional reminder cutoff in the journal timezone, using a 24-hour clock. */
+  reminderTime?: string | null;
   form: MedicationType;
   color: MedicationColor;
   /** Missing on older records; the interface renders the default pill icon. */

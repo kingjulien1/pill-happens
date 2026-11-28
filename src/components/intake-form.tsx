@@ -36,6 +36,7 @@ import { priorMedicationIntake } from "@/lib/intake-context";
 import { IntakeQuantityShortcuts } from "./intake-quantity-shortcuts";
 import { IntakeAmountField } from "@/components/intake-amount-field";
 import { IntakeTimingSection } from "@/components/intake-date-time-fields";
+import { reminderDraftKey } from "@/lib/intake-reminders";
 import { useIntakeTiming } from "@/components/use-intake-timing";
 import { MedicationActionButton } from "@/components/medication-action-button";
 import { toast } from "@/components/ui/journal-toast";
@@ -91,12 +92,14 @@ import styles from "./intake-form.module.css";
 export function IntakeForm({
   intake,
   initialDay,
+  reminder,
   onSaved,
   onDelete,
   deletionSnapshot,
 }: {
   intake?: Intake;
   initialDay?: string;
+  reminder?: { medicationId: string; day: string };
   onSaved: () => void;
   onDelete?: IntakeDeletionActions;
   deletionSnapshot?: AppData;
@@ -119,13 +122,21 @@ export function IntakeForm({
     derived?.medicationUsage,
   );
   const timezone = data!.settings.timezone;
+  const reminderMedication = reminder
+    ? medications.find((m) => m.id === reminder.medicationId)
+    : undefined;
   const draft = usePersistentDraft(
-    intake ? `intake:edit:${intake.id}` : `intake:new:${initialDay ?? "today"}`,
+    intake
+      ? `intake:edit:${intake.id}`
+      : reminder
+        ? reminderDraftKey(reminder.medicationId, reminder.day)
+        : `intake:new:${initialDay ?? "today"}`,
     () =>
       newIntakeFormDraft({
         intake,
         initialDay,
         medications,
+        reminderMedication,
         intakes: data!.intakes,
         timezone,
       }),
@@ -135,11 +146,16 @@ export function IntakeForm({
     draft: draft.value,
     hasDraft: draft.hasDraft,
     editing: Boolean(intake),
+    startWithLiveClock: !!reminder && !draft.value.reminderUsesTimeLock,
     initialDay,
     timezone,
     now: now ?? new Date(),
     savedTimestamp: intake?.takenAt,
   });
+  function enableSharedTimeLock() {
+    if (reminder && !draft.value.reminderUsesTimeLock)
+      draft.setValue((current) => ({ ...current, reminderUsesTimeLock: true }));
+  }
   const [timingResetting, setTimingResetting] = useState(false);
   const draftFeedback = {
     ...draft,
@@ -200,6 +216,7 @@ export function IntakeForm({
         intake,
         initialDay,
         medications,
+        reminderMedication,
         intakes: data!.intakes,
         timezone,
       }),
@@ -232,13 +249,17 @@ export function IntakeForm({
     (quantity === String(intake.quantity) ||
       parseIntakeQuantity(quantity) === intake.quantity),
   );
+  const exactReminderAmount =
+    reminderMedication?.id === medicationId &&
+    quantity === String(reminderMedication.defaultQuantity ?? 1);
   const normalizedQuantity = normalizeIntakeQuantityForEditor(quantity);
-  const editorQuantity =
-    normalizedQuantity ??
-    (unchangedOriginalQuantity &&
-    intake!.quantity < MIN_EDITABLE_INTAKE_QUANTITY
-      ? "0"
-      : "");
+  const editorQuantity = exactReminderAmount
+    ? quantity
+    : (normalizedQuantity ??
+      (unchangedOriginalQuantity &&
+      intake!.quantity < MIN_EDITABLE_INTAKE_QUANTITY
+        ? "0"
+        : ""));
   const visibleQuantity = parseIntakeQuantity(editorQuantity);
   const originalQuantityPreserved =
     unchangedOriginalQuantity &&
@@ -251,6 +272,7 @@ export function IntakeForm({
     effectiveQuantity !== null &&
     effectiveQuantity > 0 &&
     (originalQuantityPreserved ||
+      exactReminderAmount ||
       effectiveQuantity >= MIN_EDITABLE_INTAKE_QUANTITY) &&
     effectiveQuantity <= MAX_INTAKE_QUANTITY;
   const rawDose = validQuantity ? strength * effectiveQuantity! : null;
@@ -472,6 +494,13 @@ export function IntakeForm({
           quantity: amount,
           route,
           takenAt: timestamp,
+          ...(reminder?.medicationId === medicationId
+            ? {
+                reminderDay: timing.pinned
+                  ? dayKey(timestamp, timezone)
+                  : reminder.day,
+              }
+            : {}),
           // Legacy notes remain intact when editing an existing record.
           ...(intake ? { note: intake.note } : {}),
         },
@@ -757,8 +786,14 @@ export function IntakeForm({
             />
           }
           value={takenAt}
-          onChange={timing.pin}
-          onFix={timing.fixTime}
+          onChange={(value) => {
+            enableSharedTimeLock();
+            timing.pin(value);
+          }}
+          onFix={() => {
+            enableSharedTimeLock();
+            timing.fixTime();
+          }}
           onReset={timing.reset}
           pinned={timing.pinned}
           onEditingChange={timing.editingChanged}

@@ -1,0 +1,117 @@
+.list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.reminder:global(.intake-log-card) {
+  opacity: 0.38;
+  border: 2px dashed
+    color-mix(in srgb, var(--entry-color) 36%, var(--foreground));
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--entry-color) 19%, transparent);
+}
+.reminder:global(.intake-log-card)::before {
+  content: none;
+}
+.clock,
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.clock {
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.clock svg,
+.action > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.clock svg {
+  color: var(--color-amber-300);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clock svg {
+    animation: tick 5.8s ease-in-out infinite;
+    transform-origin: 50% 60%;
+  }
+  .reminder:focus-visible .action > svg,
+  .reminder:hover .action > svg {
+    transform: translateX(2px);
+  }
+  .action > svg {
+    transition: transform 0.22s ease-out;
+  }
+}
+@keyframes tick {
+  0%,
+  67%,
+  88%,
+  100% {
+    transform: rotate(0);
+  }
+  73% {
+    transform: rotate(-12deg);
+  }
+  78% {
+    transform: rotate(9deg);
+  }
+  83% {
+    transform: rotate(-4deg);
+  }
+}
+.reminder :global(.intake-card-content) {
+  align-items: center;
+  gap: 10px;
+}
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 5px 8px;
+  color: var(--card-foreground);
+}
+.copy strong {
+  font-size: 15px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clock {
+  justify-self: end;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--entry-color) 15%, transparent);
+}
+.status {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.action {
+  justify-self: end;
+  gap: 3px;
+  font-size: 12px;
+}
+.action b {
+  font-size: 14px;
+}
+.resume {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 4px 0 0 auto;
+  padding: 5px 4px;
+  font-size: 11px;
+  color: var(--foreground);
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}

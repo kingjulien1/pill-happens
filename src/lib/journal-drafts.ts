@@ -157,6 +157,9 @@ export function safeDraftKey(key: unknown): key is string {
     ].includes(key)
   )
     return true;
+  const reminder = /^intake:reminder:(\d{4}-\d{2}-\d{2}):(.+)$/.exec(key);
+  if (reminder)
+    return isValidDayKey(reminder[1]) && idPattern.test(reminder[2]);
   const edit = /^(?:(?:med|intake):edit|goal:checkpoint):(.+)$/.exec(key)?.[1];
   if (edit) return idPattern.test(edit);
   const day =
@@ -245,6 +248,7 @@ export function safeRememberedDialog(
   switch (item.kind) {
     case "intake-new":
       if (!daily || (path !== "/" && day !== path.slice(9))) return null;
+      if (id && day) return { kind: item.kind, id, day };
       return day ? { kind: item.kind, day } : { kind: item.kind };
     case "intake-edit":
       return daily && id ? { kind: item.kind, id } : null;

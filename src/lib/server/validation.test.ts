@@ -601,3 +601,34 @@ test("timezone validation rejects values that cannot group persisted timestamps"
     false,
   );
 });
+
+test("medication reminder cutoffs can be set, changed, cleared or omitted by older clients", () => {
+  const medication = {
+    name: "Sample",
+    strengthMg: 5,
+    form: "tablet",
+    color: "blue",
+  };
+  for (const reminderTime of ["00:00", "05:59", "23:59", null]) {
+    assert.equal(
+      medicationSchema.parse({ ...medication, reminderTime }).reminderTime,
+      reminderTime,
+    );
+    assert.deepEqual(medicationPatchSchema.parse({ reminderTime }), {
+      reminderTime,
+    });
+  }
+  assert.equal(
+    Object.hasOwn(
+      medicationPatchSchema.parse({ archived: true }),
+      "reminderTime",
+    ),
+    false,
+  );
+  for (const invalid of ["", "6:00", "24:00", "08:60", "15:00:00"]) {
+    assert.equal(
+      medicationPatchSchema.safeParse({ reminderTime: invalid }).success,
+      false,
+    );
+  }
+});

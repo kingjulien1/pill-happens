@@ -13,6 +13,8 @@ export type IntakeFormDraft = {
   quantity: string;
   /** Empty for fresh drafts; missing legacy edit values retain the saved route. */
   route?: IntakeRoute;
+  /** Manual timing from this reminder opts back into the shared Time Lock. */
+  reminderUsesTimeLock?: boolean;
   initialTimestamp: string;
   takenAt: string;
   timezone: string;
@@ -21,17 +23,19 @@ export type IntakeFormDraft = {
 export function newIntakeFormDraft({
   intake,
   initialDay,
+  reminderMedication,
   timezone,
   now = new Date(),
 }: {
   intake?: Intake;
   initialDay?: string;
+  reminderMedication?: Medication;
   medications: readonly Medication[];
   intakes?: readonly Intake[];
   timezone: string;
   now?: Date;
 }): IntakeFormDraft {
-  const medicationId = intake?.medicationId ?? "";
+  const medicationId = intake?.medicationId ?? reminderMedication?.id ?? "";
   const initialTimestamp =
     intake?.takenAt ??
     (initialDay && initialDay !== dayKey(now, timezone)
@@ -39,7 +43,11 @@ export function newIntakeFormDraft({
       : now.toISOString());
   return {
     medicationId,
-    quantity: intake ? String(intake.quantity) : "",
+    quantity: intake
+      ? String(intake.quantity)
+      : reminderMedication
+        ? String(reminderMedication.defaultQuantity ?? 1)
+        : "",
     route: intake ? (intake.route ?? "unspecified") : undefined,
     initialTimestamp,
     takenAt: toLocalInput(initialTimestamp, timezone),
@@ -55,6 +63,8 @@ export function isIntakeFormDraft(value: unknown): value is IntakeFormDraft {
     item.medicationId.length > 150 ||
     typeof item.quantity !== "string" ||
     item.quantity.length > 256 ||
+    (item.reminderUsesTimeLock !== undefined &&
+      typeof item.reminderUsesTimeLock !== "boolean") ||
     (item.route !== undefined && !isIntakeRoute(item.route)) ||
     typeof item.initialTimestamp !== "string" ||
     item.initialTimestamp.length > 40 ||

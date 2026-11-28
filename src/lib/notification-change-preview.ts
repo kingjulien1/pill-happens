@@ -13,6 +13,7 @@ export type NotificationMedicationSnapshot = {
   activeIngredient?: string;
   strengthMg: number;
   defaultQuantity: number;
+  reminderTime?: string | null;
   form: MedicationType;
   color: Medication["color"];
   icon?: string;
@@ -112,6 +113,10 @@ export function notificationChangeSummary(
     changed(a.name !== b.name, "name");
     changed(a.activeIngredient !== b.activeIngredient, "active substance");
     changed(a.strengthMg !== b.strengthMg, "strength");
+    changed(
+      (a.reminderTime ?? null) !== (b.reminderTime ?? null),
+      "intake reminder",
+    );
     changed(a.defaultQuantity !== b.defaultQuantity, "default quantity");
     changed(a.form !== b.form, "medication type");
     changed(
@@ -175,6 +180,9 @@ export function medicationNotificationSnapshot(
     activeIngredient: medication.activeIngredient,
     strengthMg: medication.strengthMg,
     defaultQuantity: medication.defaultQuantity ?? 1,
+    ...(medication.reminderTime
+      ? { reminderTime: medication.reminderTime }
+      : {}),
     form: medication.form,
     color: medication.color,
     icon: medication.icon,

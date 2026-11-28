@@ -22,6 +22,7 @@ export function useIntakeTiming({
   timezone,
   now,
   savedTimestamp,
+  startWithLiveClock = false,
 }: {
   draft: IntakeFormDraft;
   hasDraft: boolean;
@@ -30,20 +31,30 @@ export function useIntakeTiming({
   timezone: string;
   now: Date;
   savedTimestamp?: string;
+  startWithLiveClock?: boolean;
 }) {
   const shared = usePersistentDraft<IntakeTimingPreference>(
     INTAKE_TIMING_KEY,
     () => ({ mode: "automatic" }),
     isIntakeTimingPreference,
   );
-  const [resetAt, setResetAt] = useState<Date | null>(null);
+  const [resetAt, setResetAt] = useState<Date | null>(() =>
+    startWithLiveClock ? new Date() : null,
+  );
   const [restoredPin, setRestoredPin] = useState(
     () => shared.restored && shared.value.mode === "pinned",
   );
   const [editingAt, setEditingAt] = useState<Date | null>(null);
   const migration =
-    !shared.hasDraft && hasDraft && hasEditedIntakeTiming(draft);
-  const preference = migration ? pinnedIntakeTiming(draft) : shared.value;
+    !startWithLiveClock &&
+    !shared.hasDraft &&
+    hasDraft &&
+    hasEditedIntakeTiming(draft);
+  const preference: IntakeTimingPreference = startWithLiveClock
+    ? { mode: "automatic" }
+    : migration
+      ? pinnedIntakeTiming(draft)
+      : shared.value;
   const setSharedTiming = shared.setValue;
   useEffect(() => {
     if (migration) setSharedTiming(pinnedIntakeTiming(draft));
@@ -96,7 +107,7 @@ export function useIntakeTiming({
     },
     reset: (target: "clock" | "form" = "clock") => {
       // Keep an automatic marker so old per-entry timing cannot resurrect a pin.
-      shared.setValue({ mode: "automatic" });
+      if (!startWithLiveClock) shared.setValue({ mode: "automatic" });
       setRestoredPin(false);
       setResetAt(target === "clock" ? new Date() : null);
       setEditingAt(null);

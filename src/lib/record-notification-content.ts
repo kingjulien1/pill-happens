@@ -65,6 +65,7 @@ export function recordNoticeChanges(
       y = b.medication;
     add("Name", x.name, y.name);
     add("Strength", dose(x.strengthMg), dose(y.strengthMg));
+    add("Intake reminder", x.reminderTime ?? "Off", y.reminderTime ?? "Off");
     if (x.defaultQuantity !== y.defaultQuantity) {
       const amount = (medication: typeof x) => {
         const type = getMedicationType(medication.form);
