@@ -3,7 +3,7 @@
   margin-block: 8px;
   border: 1px solid #c9a9e342;
   border-radius: 14px;
-  background: #281e37ed;
+  background: var(--color-mauve-950);
   color: #f5eaff;
 }
 .digest:not([open]) {
@@ -42,7 +42,7 @@
   border: 2px solid transparent;
   border-radius: 20px;
   background:
-    linear-gradient(155deg, #30253f, #251c32 72%) padding-box,
+    linear-gradient(var(--color-mauve-950) 0 0) padding-box,
     linear-gradient(
         132deg,
         #9bdfff,
@@ -87,6 +87,7 @@
 }
 
 .recap {
+  --section-content-bg: var(--color-mauve-950);
   --panel: #251f34;
   --paper: #f9f3ff;
   --secondary: #d6c9e6;
@@ -411,15 +412,12 @@
   gap: 4px 12px;
   border-top: 1px solid var(--rule);
   padding: 7px 3px 0;
-  color: var(--muted-foreground);
+  color: #dfd1ed;
   font-size: 11px;
 }
 .footer:only-child {
   border-top: 0;
   padding-block-start: 0;
-}
-.digest .footer {
-  color: #dfd1ed;
 }
 .footer p {
   flex: 1 1 145px;
