@@ -39,10 +39,39 @@
   color: #dfd1ed;
 }
 .digest[open] {
-  border-color: #a5b4fc7a;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(155deg, #30253f, #251c32 72%) padding-box,
+    linear-gradient(
+        132deg,
+        #9bdfff,
+        #8594d8 18%,
+        #7168a6 48%,
+        #c098ce 79%,
+        #edb7d0
+      )
+      border-box;
+  box-shadow:
+    inset 0 0 0 1px #d6cbff29,
+    0 3px 12px #21132d3d;
 }
 .digest[open] > summary {
-  border-bottom: 1px solid #b1a0f12e;
+  position: relative;
+  padding: 14px clamp(12px, 3.5vw, 20px);
+}
+.digest[open] > summary::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #97cfff8c 10%,
+    #ac91d47d 74%,
+    transparent
+  );
 }
 .digest[open] > summary svg {
   color: #bae6fd;
@@ -63,21 +92,37 @@
   --secondary: #d6c9e6;
   --rule: #bcaadc42;
   display: grid;
-  gap: 12px;
-  padding: 10px;
+  gap: 18px;
+  padding: 16px clamp(10px, 3.2vw, 17px);
   text-align: start;
 }
 .panel {
   --signal: #a5dbff;
+  --panel-inset: clamp(9px, 2.7vw, 15px);
   --foreground: var(--paper);
   --canvas-foreground: var(--paper);
   --muted-foreground: var(--secondary);
   --surface-reading: var(--panel);
   min-width: 0;
   container-type: inline-size;
-  border: 1px solid var(--rule);
+  border: 1.5px solid transparent;
   border-radius: 16px;
-  background: linear-gradient(135deg, #818cf815, transparent 48%), var(--panel);
+  background:
+    linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--signal) 7%, var(--panel)),
+        var(--panel) 54%
+      )
+      padding-box,
+    linear-gradient(
+        130deg,
+        var(--signal),
+        color-mix(in srgb, #959ad2 38%, var(--panel)) 29%,
+        color-mix(in srgb, #ba92c8 34%, var(--panel)) 72%,
+        color-mix(in srgb, var(--signal) 70%, var(--panel))
+      )
+      border-box;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 9%, transparent);
   color: var(--paper);
 }
 .panel[data-status="above"] {
@@ -101,8 +146,8 @@
   align-items: center;
 }
 .identity {
-  gap: 7px;
-  padding: 9px 12px;
+  gap: 9px;
+  padding: 13px calc(var(--panel-inset) + 2px);
 }
 .identity .medIcon {
   width: 28px;
@@ -138,9 +183,10 @@
 }
 
 .balance {
-  margin-inline: 5px;
-  padding: 12px 14px 9px;
-  border-radius: 11px;
+  margin-inline: var(--panel-inset);
+  padding: 16px clamp(12px, 3.5vw, 18px) 13px;
+  border: 1px solid color-mix(in srgb, var(--goal-face) 65%, #7a6595);
+  border-radius: 12px;
   color: #211935;
   background:
     radial-gradient(
@@ -158,10 +204,12 @@
       color-mix(in srgb, var(--goal-face) 44%, #f1f5ff),
       color-mix(in srgb, var(--goal-face) 43%, #d5eaff)
     );
-  box-shadow: inset 0 1px #ffffffa6;
+  box-shadow:
+    inset 0 1px #ffffffb8,
+    0 1px 3px #18102026;
 }
 .panel:has(.balance:last-child) .balance {
-  margin-bottom: 5px;
+  margin-bottom: var(--panel-inset);
 }
 .figures {
   display: grid;
@@ -212,7 +260,7 @@
 .track {
   position: relative;
   height: 5px;
-  margin: 11px 2px 5px;
+  margin: 14px 2px 8px;
   border-radius: 99px;
   background: #40335326;
 }
@@ -249,12 +297,12 @@
   font-weight: 750;
 }
 .ledger {
-  padding: 10px 10px 4px;
+  padding: 16px var(--panel-inset) 9px;
 }
 .ledgerHead {
   justify-content: space-between;
   gap: 6px;
-  margin: 0 2px 8px;
+  margin: 0 3px 12px;
 }
 .ledgerHead h5 {
   margin: 0;
@@ -281,7 +329,7 @@
 }
 .entries {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -291,7 +339,7 @@
 }
 .entries :global(.intake-card-content) {
   align-items: center;
-  padding: 8px 10px;
+  padding: 10px 12px;
   column-gap: 8px;
 }
 .entries :global(.intake-card-focus) {
@@ -306,7 +354,7 @@
 .entryFoot {
   justify-content: space-between;
   gap: 6px;
-  padding-inline: 5px;
+  padding: 4px 5px 0;
 }
 .entryFoot span,
 .entryFoot a {
@@ -334,10 +382,10 @@
 }
 .earlier {
   width: 100%;
-  min-height: 34px;
+  min-height: 38px;
   justify-content: center;
   gap: 6px;
-  margin-bottom: 3px;
+  margin-top: 5px;
   border-top: 1px solid var(--rule);
   color: var(--secondary);
   font-size: 11px;
@@ -361,8 +409,14 @@
   align-items: center;
   justify-content: flex-end;
   gap: 4px 12px;
+  border-top: 1px solid var(--rule);
+  padding: 7px 3px 0;
   color: var(--muted-foreground);
   font-size: 11px;
+}
+.footer:only-child {
+  border-top: 0;
+  padding-block-start: 0;
 }
 .digest .footer {
   color: #dfd1ed;

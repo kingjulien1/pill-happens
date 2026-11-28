@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useMemo, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   ArrowUpRight,
   ChartNoAxesCombined,
@@ -254,6 +261,24 @@ export function DayGoals({
 }) {
   const rows = useMemo(() => goalDayReadings(data, day), [data, day]);
   const [open, setOpen] = useState(false);
+  const disclosure = useRef<HTMLDetailsElement>(null);
+
+  // Measure after the intake cards mount and the dock's expanded clearance applies.
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => {
+      const page = document.scrollingElement;
+      if (!disclosure.current?.open || !page) return;
+      window.scrollTo({
+        top: page.scrollHeight,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+
   if (evening)
     return (
       <CheckInSection
@@ -285,6 +310,7 @@ export function DayGoals({
     .join(" · ");
   return (
     <details
+      ref={disclosure}
       className={styles.digest}
       data-day-goals
       onToggle={(e) => setOpen(e.currentTarget.open)}
