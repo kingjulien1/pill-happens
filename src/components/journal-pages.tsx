@@ -48,7 +48,8 @@ import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { GoalDashboard } from "./goal-dashboard";
 import { IntakeReminders } from "./intake-reminders";
 import { reminderDraftKey } from "@/lib/intake-reminders";
-import { DayGoals } from "./goal-progress";
+import { DayGoals } from "./day-goals";
+import { intakeLaunchFace } from "@/lib/today-control-paint";
 import {
   countOpioidPills,
   countPills,
@@ -576,9 +577,6 @@ export function TodayPage() {
   const today = dayKey(now, data.settings.timezone);
   const todayEntries = dayIntakes(data, today);
   const pillCounts = countPills(todayEntries, data.medications);
-  const ritalin =
-    data.medications.find((med) => /^ritalin$/i.test(med.name.trim())) ??
-    data.medications.find((med) => /^ritalin\b/i.test(med.name.trim()));
   const openLog = () => openDialog({ kind: "intake-new" });
   return (
     <div className="flex flex-1 flex-col" data-today-layout>
@@ -593,7 +591,7 @@ export function TodayPage() {
       />
       <IntakeAction
         onClick={openLog}
-        ritalinColor={ritalin?.color}
+        face={intakeLaunchFace(data.medications)}
         pillCounts={pillCounts}
         opioidCount={countOpioidPills(todayEntries, data.medications)}
         stimulantCount={countStimulantPills(todayEntries, data.medications)}

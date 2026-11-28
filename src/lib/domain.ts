@@ -221,6 +221,13 @@ export function doseMg(
   return cleanDecimal(intake.strengthMg * intake.quantity);
 }
 
+export function addIntakeDose(
+  totalMg: number,
+  intake: Pick<Intake, "strengthMg" | "quantity">,
+) {
+  return cleanDecimal(totalMg + doseMg(intake));
+}
+
 /** Medication totals remain separate; there is no dose equivalence conversion. */
 export function totalsForDay(data: AppData, key: string): DailyTotal[] {
   const index = dayIntakeIndex(data);
@@ -235,7 +242,7 @@ export function totalsForDay(data: AppData, key: string): DailyTotal[] {
       totalMg: 0,
       count: 0,
     };
-    current.totalMg = cleanDecimal(current.totalMg + doseMg(intake));
+    current.totalMg = addIntakeDose(current.totalMg, intake);
     current.count += 1;
     totals.set(intake.medicationId, current);
   }

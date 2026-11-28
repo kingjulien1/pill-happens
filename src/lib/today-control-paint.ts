@@ -1,4 +1,19 @@
 import type { CSSProperties } from "react";
+import type { Medication } from "./domain";
+import { mixAppColors } from "./app-theme";
+import { getMedicationColor } from "./medication-appearance";
+
+/** The Log Intake face follows the journal's chosen Ritalin pigment over white. */
+export function intakeLaunchFace(medications: readonly Medication[]) {
+  const ritalin =
+    medications.find((med) => /^ritalin$/i.test(med.name.trim())) ??
+    medications.find((med) => /^ritalin\b/i.test(med.name.trim()));
+  return mixAppColors(
+    getMedicationColor(ritalin?.color ?? "tw-zinc-300").hex,
+    "#ffffff",
+    0.67,
+  );
+}
 
 /** One material family: a prominent satin face and quieter glass tools. */
 const tones = {

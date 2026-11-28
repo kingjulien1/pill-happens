@@ -1,4 +1,6 @@
 import {
+  addIntakeDose,
+  dayIntakes,
   compareGoalsNewestFirst,
   formatDay,
   goalForDay,
@@ -7,6 +9,7 @@ import {
   totalsForDay,
   type AppData,
   type Goal,
+  type Intake,
 } from "./domain";
 
 export type GoalStatus = "within" | "at" | "above" | "unlogged";
@@ -41,16 +44,45 @@ export function goalDayReadings(data: AppData, day: string) {
       const goal = goalForDay(data, id, day);
       if (!goal) return [];
       const total = totals.get(id);
+      const medication = meds.get(id);
       return [
         {
           goal,
-          name: meds.get(id)?.name ?? total?.medicationName ?? "Medication",
+          medication,
+          name: medication?.name ?? total?.medicationName ?? "Medication",
           totalMg: total?.totalMg ?? null,
           status: goalStatus(total?.totalMg ?? null, goal.dailyLimitMg),
         },
       ];
     })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => {
+      if ((a.totalMg === null) !== (b.totalMg === null))
+        return a.totalMg === null ? 1 : -1;
+      return a.name.localeCompare(b.name);
+    });
+}
+
+export type GoalIntake = { entry: Intake; runningMg: number };
+
+/** Add doses in the order they were taken, then return the newest first for review. */
+export function goalIntakesByMedication(data: AppData, day: string) {
+  const byMedication = new Map<string, GoalIntake[]>();
+  const entries = dayIntakes(data, day).sort(
+    (a, b) => Date.parse(a.takenAt) - Date.parse(b.takenAt),
+  );
+  for (const entry of entries) {
+    let logs = byMedication.get(entry.medicationId);
+    if (!logs) {
+      logs = [];
+      byMedication.set(entry.medicationId, logs);
+    }
+    logs.push({
+      entry,
+      runningMg: addIntakeDose(logs.at(-1)?.runningMg ?? 0, entry),
+    });
+  }
+  for (const logs of byMedication.values()) logs.reverse();
+  return byMedication;
 }
 
 export type GoalChartDay = {

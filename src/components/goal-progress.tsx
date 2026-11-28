@@ -3,20 +3,11 @@ import {
   ArrowUpRight,
   Check,
   CircleDashed,
-  ChevronDown,
   Equal,
   FlagTriangleRight,
-  Orbit,
-  Sprout,
 } from "lucide-react";
-import { formatDose, type AppData } from "@/lib/domain";
-import {
-  goalDayReadings,
-  goalLabels,
-  goalStatus,
-  type GoalStatus,
-} from "@/lib/goal-progress";
-import { CheckInSection } from "./check-in-section";
+import { formatDose } from "@/lib/domain";
+import { goalLabels, goalStatus, type GoalStatus } from "@/lib/goal-progress";
 import styles from "./goal-progress.module.css";
 
 const signs = {
@@ -84,82 +75,5 @@ export function GoalReading({
         <i style={{ width: fill + "%" }} />
       </div>
     </div>
-  );
-}
-
-export function DayGoals({
-  data,
-  day,
-  evening = false,
-}: {
-  data: AppData;
-  day: string;
-  evening?: boolean;
-}) {
-  const rows = goalDayReadings(data, day);
-  if (!rows.length && !evening) return null;
-  const within = rows.filter(
-    (row) => row.status === "within" || row.status === "at",
-  ).length;
-  const above = rows.filter((row) => row.status === "above").length;
-  const unlogged = rows.length - within - above;
-  const counts = [
-    within && within + " within goal",
-    above && above + " above",
-    unlogged && unlogged + " unlogged",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  const content = (
-    <div className={styles.list}>
-      {rows.map(({ goal, name, totalMg }) => (
-        <GoalReading
-          key={goal.id}
-          name={name}
-          totalMg={totalMg}
-          limitMg={goal.dailyLimitMg}
-          href={`/goals?medication=${encodeURIComponent(goal.medicationId)}&day=${day}`}
-        />
-      ))}
-      <div className={styles.foot}>
-        <span>
-          {!rows.length
-            ? "No medication goals were in effect on this day."
-            : above
-              ? "One day is one point in a longer story."
-              : "Based on the intakes you’ve recorded."}
-        </span>
-        <Link href="/goals">
-          View goals <ArrowUpRight size={13} />
-        </Link>
-      </div>
-    </div>
-  );
-  if (evening)
-    return (
-      <CheckInSection
-        headingId="evening-goal-check-in"
-        caption={
-          <>
-            <Sprout />
-            Your Goal Check-In
-          </>
-        }
-        context="Day in review"
-        description="Here’s where each medication landed against the goal you set for this day."
-      >
-        {content}
-      </CheckInSection>
-    );
-  return (
-    <details className={styles.digest} data-day-goals>
-      <summary>
-        <Orbit aria-hidden="true" />
-        <strong>Goal check-in</strong>
-        <span>{counts}</span>
-        <ChevronDown aria-hidden="true" />
-      </summary>
-      {content}
-    </details>
   );
 }

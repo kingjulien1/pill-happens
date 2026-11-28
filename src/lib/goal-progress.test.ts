@@ -4,6 +4,7 @@ import { emptyData, type Goal, type Intake } from "./domain";
 import {
   goalDayReadings,
   goalHistory,
+  goalIntakesByMedication,
   goalStatus,
   goalWindow,
   goalWindowStats,
@@ -95,6 +96,43 @@ test("recaps and charts use the same tracking day, separate medications and appl
     recorded: 4,
     averageMg: 4.5,
   });
+});
+
+test("running totals use recorded doses in time-taken order across the tracking night", () => {
+  const first = {
+    ...intake("2026-11-03T07:00:00Z", 0.1),
+    createdAt: "2026-11-04T12:00:00Z",
+  };
+  const second = { ...intake("2026-11-03T14:00:00Z", 0.4), quantity: 0.5 };
+  const overnight = intake("2026-11-04T04:59:00Z", 1);
+  const nextDay = intake("2026-11-04T05:00:00Z", 10);
+  const other = intake("2026-11-03T08:00:00Z", 6, "b");
+  const data = {
+    ...emptyData(),
+    goals: [
+      goal("unused", "2026-11-01", 0, null, "0"),
+      goal("daily", "2026-11-01", 1),
+    ],
+    intakes: [second, nextDay, other, first, overnight],
+  };
+  const logs = goalIntakesByMedication(data, "2026-11-03");
+  assert.deepEqual(logs.get("a"), [
+    { entry: overnight, runningMg: 1.3 },
+    { entry: second, runningMg: 0.3 },
+    { entry: first, runningMg: 0.1 },
+  ]);
+  assert.deepEqual(logs.get("b"), [{ entry: other, runningMg: 6 }]);
+  assert.deepEqual(
+    goalDayReadings(data, "2026-11-03").map((row) => [
+      row.goal.id,
+      row.totalMg,
+    ]),
+    [
+      ["daily", logs.get("a")?.[0].runningMg],
+      ["unused", null],
+    ],
+  );
+  assert.equal(goalIntakesByMedication(data, "2026-11-02").size, 0);
 });
 
 test("a zero goal, an empty day, and a recorded zero remain distinguishable", () => {

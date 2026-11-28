@@ -46,7 +46,7 @@ import { ArrowUpRight, LibraryBig } from "lucide-react";
 import { rememberJournalDestination } from "@/components/journal-drafts";
 import { CheckInSection } from "./check-in-section";
 import { DailyMoodIndicators } from "./daily-mood-icon";
-import { DayGoals } from "./goal-progress";
+import { DayGoals } from "./day-goals";
 import { EveningDayRatings } from "@/components/evening-day-ratings";
 import { SmallReminders } from "@/components/small-reminders";
 import {

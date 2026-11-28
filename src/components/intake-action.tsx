@@ -7,7 +7,7 @@ import {
 
 import { useCallback, useRef } from "react";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
-import type { MedicationColor } from "@/lib/medication-appearance";
+import type { AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "@/lib/pill-counts";
 import { formatDose } from "@/lib/domain";
 import { IntakeLaunchButton } from "@/components/intake-launch-button";
@@ -180,13 +180,13 @@ function CountSeparator() {
 
 export function IntakeAction({
   onClick,
-  ritalinColor,
+  face,
   pillCounts,
   opioidCount,
   stimulantCount,
 }: {
   onClick: () => void;
-  ritalinColor?: MedicationColor;
+  face: AppThemeHex;
   pillCounts: PillCounts;
   opioidCount: number;
   stimulantCount: number;
@@ -244,7 +244,7 @@ export function IntakeAction({
         className="intake-action-entry-button"
         data-intake-entry-part="button"
       >
-        <IntakeLaunchButton onClick={onClick} ritalinColor={ritalinColor} />
+        <IntakeLaunchButton onClick={onClick} face={face} />
       </div>
       <p
         className="intake-action-note"

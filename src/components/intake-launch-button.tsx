@@ -5,11 +5,7 @@ import { ArrowRight, HeartPulse } from "lucide-react";
 import { IntakeLogSymbol } from "@/components/intake-log-symbol";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
-import {
-  getMedicationColor,
-  type MedicationColor,
-} from "@/lib/medication-appearance";
-import { colorContrast, mixAppColors } from "@/lib/app-theme";
+import { colorContrast, type AppThemeHex } from "@/lib/app-theme";
 import { cn } from "@/lib/utils";
 import frameStyles from "./card-frame.module.css";
 import controlStyles from "./today-controls.module.css";
@@ -18,15 +14,13 @@ import styles from "./intake-launch-button.module.css";
 
 export function IntakeLaunchButton({
   onClick,
-  ritalinColor,
+  face,
 }: {
   onClick: () => void;
-  ritalinColor?: MedicationColor;
+  face: AppThemeHex;
 }) {
   const ref = useVisibleMotion<HTMLDivElement>(true);
   const id = useId();
-  const rim = getMedicationColor(ritalinColor ?? "tw-zinc-300").hex;
-  const face = mixAppColors(rim, "#ffffff", 0.67);
   return (
     <div className={styles.frame} ref={ref}>
       <CheckInCardBorder palette="sky-indigo" />

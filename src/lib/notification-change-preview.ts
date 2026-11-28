@@ -196,7 +196,7 @@ export function intakeNotificationSnapshot(
   intake: Intake,
   medication: Medication | undefined,
   timeZone: string,
-): NotificationPreviewRecord {
+): Extract<NotificationPreviewRecord, { kind: "intake" }> {
   return {
     kind: "intake",
     name: intake.medicationName,
