@@ -47,6 +47,7 @@ import { rememberJournalDestination } from "@/components/journal-drafts";
 import { CheckInSection } from "./check-in-section";
 import { DailyMoodIndicators } from "./daily-mood-icon";
 import { DayGoals } from "./day-goals";
+import { CompactDayGoals } from "./goal-progress";
 import { EveningDayRatings } from "@/components/evening-day-ratings";
 import { SmallReminders } from "@/components/small-reminders";
 import {
@@ -722,12 +723,22 @@ function CheckInForm({
       </CheckInSection>
 
       {morning ? (
-        <MorningSleepFields
-          id={`${id}-morning`}
-          value={morningSleep}
-          onChange={(value) => setField("morningSleep", value)}
-          disabled={locked}
-        />
+        <>
+          <MorningSleepFields
+            id={`${id}-morning`}
+            value={morningSleep}
+            onChange={(value) => setField("morningSleep", value)}
+            disabled={locked}
+          />
+          {data && (
+            <CompactDayGoals
+              data={data}
+              day={day}
+              title="Goals for this tracking day"
+              linked={false}
+            />
+          )}
+        </>
       ) : (
         <div className={styles.eveningFields} data-evening-check-in-fields>
           <CheckInSection

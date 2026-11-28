@@ -79,6 +79,30 @@
   font-weight: 650;
 }
 
+.goalIndicator {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid #a5b4fc73;
+  border-radius: 6px;
+  background: #29243c;
+  color: var(--color-sky-200, #b8e6fe);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.goalIndicator svg {
+  width: 12px;
+  height: 12px;
+  color: var(--color-fuchsia-200, #f6cfff);
+}
+.goalIndicator[data-above] {
+  color: var(--color-pink-200, #fccee8);
+}
+
 .recordSeparator {
   opacity: 0.5;
 }

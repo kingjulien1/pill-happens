@@ -57,6 +57,7 @@ import {
   countStimulantPills,
 } from "@/lib/pill-counts";
 import { MedicationLibraryCard } from "@/components/medication-library-card";
+import { CompactDayGoals } from "./goal-progress";
 import { MedicationActionButton } from "@/components/medication-action-button";
 import { MedicationDialogActions } from "@/components/medication-dialog-actions";
 import {
@@ -610,7 +611,7 @@ export function TodayPage() {
 }
 
 export function MedicationsPage() {
-  const { data, derived, mutate, busy, notificationScope } = useJournal();
+  const { data, derived, mutate, busy, notificationScope, now } = useJournal();
   const search = useSearchParams();
   const [rotationFilter, setRotationFilter] = useState<RotationFilter>(null);
   const medicationReferences = search.getAll("medication");
@@ -821,6 +822,13 @@ export function MedicationsPage() {
         intakes={data.intakes}
         dialogOpen={open}
       />
+      {!hasReference && now && (
+        <CompactDayGoals
+          data={data}
+          day={dayKey(now, data.settings.timezone)}
+          title="Today's library goals"
+        />
+      )}
       {hasReference ? (
         <section
           className={mentionStyles.filter}

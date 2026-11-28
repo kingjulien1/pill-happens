@@ -1,19 +1,21 @@
 .reading {
   min-width: 0;
-  --goal-tone: #bbf7df;
+  --goal-tone: var(--color-sky-200, #b8e6fe);
   padding: 11px 13px;
   border: 1px solid #baa7d736;
   border-radius: 14px;
-  background: linear-gradient(110deg, #35253f, #261d32);
+  background: linear-gradient(115deg, #2d2c4a, #251e32);
   color: #f7efff;
   text-align: start;
 }
-:is(.reading, .badge)[data-status="within"],
+:is(.reading, .badge)[data-status="within"] {
+  --goal-tone: var(--color-sky-200, #b8e6fe);
+}
 :is(.reading, .badge)[data-status="at"] {
-  --goal-tone: #a9ecd6;
+  --goal-tone: var(--color-fuchsia-200, #f6cfff);
 }
 :is(.reading, .badge)[data-status="above"] {
-  --goal-tone: #ffd19b;
+  --goal-tone: var(--color-pink-300, #fda5d5);
 }
 :is(.reading, .badge)[data-status="unlogged"] {
   --goal-tone: #d4c6e3;
@@ -54,7 +56,7 @@
 .figures {
   flex-wrap: wrap;
   margin-top: 6px;
-  color: #d3c5dd;
+  color: #e5cbdf;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -85,4 +87,128 @@
   display: inline;
   margin-inline-start: 3px;
   vertical-align: middle;
+}
+
+.name > svg {
+  width: 13px;
+  height: 13px;
+  margin: 0 5px 2px 0;
+  color: var(--color-indigo-200, #c6d2ff);
+}
+.name .classLabel {
+  display: inline-block;
+  margin-inline-start: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-pink-200, #fccee8);
+}
+.compact {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 0 clamp(10px, 3vw, 15px);
+  background:
+    linear-gradient(
+        112deg,
+        color-mix(in srgb, var(--goal-face) 13%, #1c1c34),
+        #231d31 70%
+      )
+      padding-box,
+    linear-gradient(
+        105deg,
+        var(--color-sky-300, #74d4ff),
+        var(--color-indigo-400, #7c86ff) 37%,
+        var(--color-purple-200, #e9d4ff) 44%,
+        var(--color-fuchsia-400, #ed6aff) 83%,
+        var(--color-pink-300, #fda5d5)
+      )
+      border-box;
+  color: #faf6ff;
+  text-align: start;
+}
+.header,
+.more summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+:global([data-medications-page]) > .compact {
+  margin-block: 12px 18px;
+}
+.header {
+  padding-block: 9px;
+  color: var(--color-fuchsia-200, #f6cfff);
+}
+.header svg,
+.more summary svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.header h3 {
+  margin: 0;
+  color: #faf6ff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.header > span {
+  margin-inline-start: auto;
+  color: var(--color-pink-200, #fccee8);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.compact .reading {
+  position: relative;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid #c7d2fe35;
+  border-radius: 0;
+  background: transparent;
+}
+.compact .figures {
+  margin-top: 2px;
+  gap: 2px 8px;
+}
+.compact .track {
+  height: 2px;
+  margin-top: 5px;
+}
+.compact .track i {
+  background: linear-gradient(90deg, #818cf8, var(--goal-tone));
+}
+.more summary {
+  width: fit-content;
+  min-height: 32px;
+  color: var(--color-pink-200, #fccee8);
+  cursor: pointer;
+  list-style: none;
+  font-size: 11px;
+  font-weight: 600;
+}
+.more {
+  border-top: 1px solid #c7d2fe35;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary svg {
+  width: 12px;
+  height: 12px;
+}
+.openText,
+.more[open] .closedText {
+  display: none;
+}
+.more[open] .openText {
+  display: inline;
+}
+.more[open] summary svg {
+  transform: rotate(180deg);
+}
+.compact :is(a, summary):focus-visible {
+  outline: 2px solid var(--color-sky-200, #b8e6fe);
+  outline-offset: 2px;
+  border-radius: 3px;
 }

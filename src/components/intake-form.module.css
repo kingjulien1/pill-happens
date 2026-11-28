@@ -207,7 +207,7 @@
   margin: 0 auto;
   text-wrap: balance;
 }
-.preview [data-goal-reading] + .previewSummary {
+.preview [data-compact-goals] + .previewSummary {
   margin-top: -12px;
 }
 .preview .previewSummaryHeading {

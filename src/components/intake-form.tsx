@@ -22,9 +22,8 @@ import { IntakePrimaryButton } from "@/components/intake-primary-button";
 import { IntakeMedicationSelect } from "@/components/intake-medication-select";
 import { MedicationPreview } from "./notification-change-preview";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
-import { goalLimit, goalUnit } from "@/lib/goal-target";
 import { projectedGoalReadings } from "@/lib/goal-progress";
-import { GoalReading } from "./goal-progress";
+import { CompactGoalReadings } from "./goal-progress";
 import { FinalLookHeading } from "./final-look-heading";
 import {
   IntakePreviewChangeRow,
@@ -868,16 +867,14 @@ export function IntakeForm({
                 motion={false}
                 color={getMedicationColor(medication?.color ?? "tw-mauve-400")}
               />
-              {previewGoals.map(({ goal, key, name, amount }) => (
-                <GoalReading
-                  key={key}
-                  name={name + " · daily goal"}
-                  total={amount}
-                  limit={goalLimit(goal)}
-                  unit={goalUnit(goal)}
+              {data && (
+                <CompactGoalReadings
+                  title="Goals after this save"
+                  readings={previewGoals}
+                  medications={data.medications}
                   projected
                 />
-              ))}
+              )}
               {belongsTo && (medication || fallbackIntake) && (
                 <IntakePreviewSummary
                   newIntake={

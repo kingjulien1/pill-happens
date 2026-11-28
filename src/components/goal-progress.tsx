@@ -1,4 +1,11 @@
-import { unitLabel, type GoalUnit } from "@/lib/goal-target";
+import {
+  goalHref,
+  goalLimit,
+  goalUnit,
+  unitLabel,
+  type GoalUnit,
+} from "@/lib/goal-target";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -6,9 +13,20 @@ import {
   CircleDashed,
   Equal,
   FlagTriangleRight,
+  ChevronDown,
+  Layers2,
+  Orbit,
+  Pill,
 } from "lucide-react";
-import { formatDose } from "@/lib/domain";
-import { goalLabels, goalStatus, type GoalStatus } from "@/lib/goal-progress";
+import { formatDose, type AppData } from "@/lib/domain";
+import {
+  goalDayReadings,
+  goalLabels,
+  goalStatus,
+  type DayGoalReading,
+  type GoalStatus,
+} from "@/lib/goal-progress";
+import { intakeLaunchFace } from "@/lib/today-control-paint";
 import styles from "./goal-progress.module.css";
 
 const signs = {
@@ -35,6 +53,7 @@ export function GoalReading({
   unit,
   projected = false,
   href,
+  scope,
 }: {
   name: string;
   total: number | null;
@@ -42,21 +61,32 @@ export function GoalReading({
   unit: GoalUnit;
   projected?: boolean;
   href?: string;
+  scope?: "class" | "medication";
 }) {
   const status = goalStatus(total, limit);
+  const ScopeIcon = scope === "class" ? Layers2 : Pill;
   const fill =
     limit > 0 ? Math.min(100, ((total ?? 0) / limit) * 100) : total ? 100 : 0;
   return (
     <div className={styles.reading} data-status={status} data-goal-reading>
       <div className={styles.top}>
-        <strong>
+        <strong className={styles.name}>
+          {scope && (
+            <ScopeIcon
+              aria-label={scope === "class" ? "Medication class" : "Medication"}
+              role="img"
+            />
+          )}
           {href ? (
-            <Link href={href}>
+            <Link href={href} aria-label={`View ${name} goal in ${unit}`}>
               {name}
               <ArrowUpRight size={12} />
             </Link>
           ) : (
             name
+          )}
+          {scope === "class" && (
+            <small className={styles.classLabel}>Class total</small>
           )}
         </strong>
         <GoalBadge status={status} />
@@ -74,5 +104,97 @@ export function GoalReading({
         <i style={{ width: fill + "%" }} />
       </div>
     </div>
+  );
+}
+
+const statusOrder: Record<GoalStatus, number> = {
+  above: 0,
+  at: 1,
+  within: 2,
+  unlogged: 3,
+};
+const visibleGoalCount = 2;
+
+export function CompactGoalReadings({
+  title,
+  readings,
+  medications,
+  linkDay,
+  projected,
+}: {
+  title: string;
+  readings: DayGoalReading[];
+  medications: AppData["medications"];
+  linkDay?: string;
+  projected?: boolean;
+}) {
+  if (!readings.length) return null;
+  const ordered = [...readings].sort(
+    (a, b) => statusOrder[a.status] - statusOrder[b.status],
+  );
+  const remaining = ordered.length - visibleGoalCount;
+  function renderRow({ key, name, goal, amount }: DayGoalReading) {
+    return (
+      <GoalReading
+        key={key}
+        name={name}
+        unit={goalUnit(goal)}
+        limit={goalLimit(goal)}
+        total={amount}
+        scope={goal.category ? "class" : "medication"}
+        projected={projected}
+        href={linkDay ? goalHref(key, linkDay) : undefined}
+      />
+    );
+  }
+  return (
+    <section
+      className={styles.compact}
+      aria-label={title}
+      data-compact-goals
+      style={{ "--goal-face": intakeLaunchFace(medications) } as CSSProperties}
+    >
+      <header className={styles.header}>
+        <Orbit aria-hidden="true" />
+        <h3>{title}</h3>
+        <span>
+          {ordered.length} {ordered.length === 1 ? "goal" : "goals"}
+        </span>
+      </header>
+      {ordered.slice(0, visibleGoalCount).map(renderRow)}
+      {remaining > 0 && (
+        <details className={styles.more}>
+          <summary>
+            <ChevronDown aria-hidden="true" />
+            <span className={styles.closedText}>
+              {remaining} more {remaining === 1 ? "goal" : "goals"}
+            </span>
+            <span className={styles.openText}>Show fewer goals</span>
+          </summary>
+          {ordered.slice(visibleGoalCount).map(renderRow)}
+        </details>
+      )}
+    </section>
+  );
+}
+
+export function CompactDayGoals({
+  data,
+  day,
+  title,
+  linked = true,
+}: {
+  data: AppData;
+  day: string;
+  title: string;
+  linked?: boolean;
+}) {
+  return (
+    <CompactGoalReadings
+      title={title}
+      medications={data.medications}
+      readings={goalDayReadings(data, day)}
+      linkDay={linked ? day : undefined}
+    />
   );
 }

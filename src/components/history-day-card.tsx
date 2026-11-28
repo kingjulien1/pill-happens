@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
+import { Orbit } from "lucide-react";
 import {
   MedicationCardBackground,
   MedicationCardIcon,
 } from "@/components/medication-card-base";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
 import { formatDose, type AppData } from "@/lib/domain";
+import { goalDayReadings, goalDaySummary } from "@/lib/goal-progress";
 import { useHistoryCardSummary } from "@/components/use-history-card-summary";
 import { cn } from "@/lib/utils";
 import styles from "./history-day-card.module.css";
@@ -42,6 +44,11 @@ export function HistoryDayCard({
     shortWeekday,
     shortDate,
   } = useHistoryCardSummary(data, day);
+  const goals = useMemo(
+    () => goalDaySummary(goalDayReadings(data, day)),
+    [data, day],
+  );
+  const linkLabel = goals.label ? `${label}. Goals: ${goals.label}.` : label;
 
   return (
     <article
@@ -67,8 +74,8 @@ export function HistoryDayCard({
           layoutStyles.card,
           styles.dayLink,
         )}
-        aria-label={label}
-        title={label}
+        aria-label={linkLabel}
+        title={linkLabel}
         data-history-day-link
       >
         <MedicationCardBackground />
@@ -188,6 +195,20 @@ export function HistoryDayCard({
                 </span>
                 <span data-history-check-in-summary>{checkInSummary}</span>
               </span>
+              {goals.label && (
+                <span
+                  className={styles.goalIndicator}
+                  title={goals.label}
+                  data-above={goals.above > 0 || undefined}
+                >
+                  <Orbit aria-hidden="true" />
+                  {goals.above
+                    ? `${goals.above} above`
+                    : goals.within
+                      ? `${goals.within} within`
+                      : "No goal logs"}
+                </span>
+              )}
             </div>
           </div>
         </div>

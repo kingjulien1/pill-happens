@@ -9,7 +9,7 @@ import { MedicationIndicatorMark } from "@/components/medication-indicator-mark"
 import {
   MedicationHeroArtwork,
   ReferenceBackLink,
-  ReferenceGoalLinks,
+  ReferenceGoals,
   ReferenceEmpty,
   ReferenceHero,
   ReferenceMedicationCard,
@@ -35,7 +35,7 @@ const ingredientSource =
   "https://www.fda.gov/drugs/generic-drugs/what-approval-process-generic-drugs";
 
 export function MedicationDetailPage({ id }: { id: string }) {
-  const { data } = useJournal();
+  const { data, now } = useJournal();
   if (!data) return null;
   const record = medicationRecordStats(data, id);
   const medication = record.medication;
@@ -141,9 +141,17 @@ export function MedicationDetailPage({ id }: { id: string }) {
           },
         ]}
       />
-      <ReferenceGoalLinks
-        goals={data.goals.filter((g) => g.medicationId === id)}
-      />
+      {now && (
+        <ReferenceGoals
+          data={data}
+          day={dayKey(now, data.settings.timezone)}
+          goals={data.goals.filter(
+            (g) =>
+              g.medicationId === id ||
+              (g.category && categories.includes(g.category)),
+          )}
+        />
+      )}
       {categories.length > 0 && (
         <section
           className={styles.section}

@@ -7,7 +7,7 @@ import { PageHeading, PageSurface } from "@/components/page-heading";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
 import {
   ReferenceBackLink,
-  ReferenceGoalLinks,
+  ReferenceGoals,
   ReferenceEmpty,
   ReferenceHero,
   ReferenceMedicationCard,
@@ -26,6 +26,7 @@ import {
 } from "@/lib/medication-categories";
 import styles from "./journal-reference-details.module.css";
 import { MEDICATION_CATEGORY_NOTES } from "@/lib/medication-category-notes";
+import { dayKey } from "@/lib/domain";
 
 /** Category membership is exactly the user's saved metadata, across all dates. */
 export function MedicationCategoryPage({
@@ -33,11 +34,12 @@ export function MedicationCategoryPage({
 }: {
   category: MedicationCategory;
 }) {
-  const { data } = useJournal();
+  const { data, now } = useJournal();
   if (!data) return null;
   const metadata = getMedicationCategory(category);
   const note = MEDICATION_CATEGORY_NOTES[category];
   const details = categoryRecordDetails(data, category);
+  const memberIds = new Set(details.medications.map((m) => m.id));
   const archived = details.medications.filter(
     (medication) => medication.archived,
   ).length;
@@ -77,9 +79,17 @@ export function MedicationCategoryPage({
           { value: details.days.length, label: "tracking days" },
         ]}
       />
-      <ReferenceGoalLinks
-        goals={data.goals.filter((g) => g.category === category)}
-      />
+      {now && (
+        <ReferenceGoals
+          data={data}
+          day={dayKey(now, data.settings.timezone)}
+          goals={data.goals.filter(
+            (g) =>
+              g.category === category ||
+              (g.medicationId && memberIds.has(g.medicationId)),
+          )}
+        />
+      )}
       <PageSurface className={styles.panel} data-card-entry>
         <h2 className={styles.sectionTitle}>About this category</h2>
         <p className={styles.body}>

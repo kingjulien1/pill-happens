@@ -1,7 +1,8 @@
 .digest {
   min-width: 0;
   margin-block: 8px;
-  border: 1px solid #c9a9e342;
+  border: 1px solid
+    color-mix(in srgb, var(--color-indigo-300, #a3b3ff) 55%, transparent);
   border-radius: 14px;
   background: var(--color-mauve-950);
   color: #f5eaff;
@@ -24,7 +25,7 @@
   flex: none;
   width: 16px;
   height: 16px;
-  color: #bbebda;
+  color: var(--color-fuchsia-300, #f4a8ff);
 }
 .digest:not([open]) > summary svg:first-child {
   stroke-width: 2.5;
@@ -36,7 +37,7 @@
   margin-inline-start: auto;
   text-align: end;
   font-size: 10px;
-  color: #dfd1ed;
+  color: var(--color-pink-200, #fccee8);
 }
 .digest[open] {
   border: 2px solid transparent;

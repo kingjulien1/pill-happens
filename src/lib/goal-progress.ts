@@ -99,14 +99,9 @@ export function goalDayTotal(data: AppData, planKey: string, day: string) {
   };
 }
 
-export function goalDayReadings(
-  data: AppData,
-  day: string,
-  planKeys?: string[],
-) {
-  if (!data.goals.length) return [];
+function computeDayReadings(data: AppData, day: string) {
   const meds = new Map(data.medications.map((m) => [m.id, m]));
-  return (planKeys ?? Array.from(new Set(data.goals.map(goalPlanKey))))
+  return Array.from(new Set(data.goals.map(goalPlanKey)))
     .flatMap((key) => {
       const goal = goalForDay(data, key, day);
       if (!goal) return [];
@@ -135,6 +130,42 @@ export function goalDayReadings(
         a.name.localeCompare(b.name) ||
         a.key.localeCompare(b.key),
     );
+}
+
+export type DayGoalReading = ReturnType<typeof computeDayReadings>[number];
+const dayReadings = new WeakMap<AppData, Map<string, DayGoalReading[]>>();
+
+export function goalDayReadings(
+  data: AppData,
+  day: string,
+  planKeys?: string[],
+) {
+  if (!data.goals.length) return [];
+  let index = dayReadings.get(data);
+  if (!index) dayReadings.set(data, (index = new Map()));
+  let rows = index.get(day);
+  if (!rows) {
+    rows = computeDayReadings(data, day);
+    index.set(day, rows);
+  }
+  if (!planKeys) return rows;
+  const keys = new Set(planKeys);
+  return rows.filter((row) => keys.has(row.key));
+}
+
+export function goalDaySummary(rows: DayGoalReading[]) {
+  const above = rows.filter((row) => row.status === "above").length;
+  const unlogged = rows.filter((row) => row.status === "unlogged").length;
+  const assessed = rows.length - unlogged;
+  const within = assessed - above;
+  const label = [
+    within && within + " within goal",
+    above && above + " above",
+    unlogged && unlogged + " unlogged",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return { assessed, within, above, unlogged, label };
 }
 
 /** Replace a matching saved entry once, even when changing to a different medication in the same class. */

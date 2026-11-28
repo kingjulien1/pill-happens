@@ -26,6 +26,7 @@ import { formatDay } from "@/lib/domain";
 import { reflectionStats } from "@/lib/reflection-writing";
 import styles from "./journal-reference-details.module.css";
 import { Button } from "@/components/ui/button";
+import { CompactDayGoals } from "./goal-progress";
 
 /** Direct journal links have no collection word-count threshold. */
 export function JournalEntryPage({ day }: { day: string }) {
@@ -136,6 +137,7 @@ export function JournalEntryPage({ day }: { day: string }) {
             : "There is no saved journal entry for this check-in yet. Open it whenever you want to leave a few words."}
         </ReferenceEmpty>
       )}
+      <CompactDayGoals data={data} day={day} title="Goals on this day" />
       <nav className={styles.readingFooter} aria-label="Related journal pages">
         <Button
           navigation

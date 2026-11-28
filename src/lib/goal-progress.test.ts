@@ -3,6 +3,7 @@ import test from "node:test";
 import { emptyData, type Goal, type Intake, type Medication } from "./domain";
 import {
   goalDayReadings,
+  goalDaySummary,
   projectedGoalReadings,
   goalHistory,
   goalIntakesBySubject,
@@ -84,6 +85,13 @@ test("recaps and charts use the same tracking day, separate medications and appl
     goalDayReadings(data, "2026-10-27").map((r) => r.goal.id),
     ["b"],
   );
+  assert.deepEqual(goalDaySummary(goalDayReadings(data, "2026-10-25")), {
+    within: 1,
+    above: 0,
+    unlogged: 1,
+    assessed: 1,
+    label: "1 within goal · 1 unlogged",
+  });
   assert.equal(goalHistory([superseded, newest, old])[0].id, newest.id);
   assert.deepEqual(goalWindowStats(days, "2026-10-27"), {
     within: 2,

@@ -25,6 +25,7 @@ import { MedicationCategoryIcon } from "./medication-category-icon";
 import { formatDose, toLocalInput, type AppData } from "@/lib/domain";
 import {
   goalDayReadings,
+  goalDaySummary,
   seriesSubject,
   goalIntakesBySubject,
   type GoalIntake,
@@ -316,18 +317,7 @@ export function DayGoals({
       </CheckInSection>
     );
   if (!rows.length) return null;
-  const within = rows.filter(
-    (row) => row.status === "within" || row.status === "at",
-  ).length;
-  const above = rows.filter((row) => row.status === "above").length;
-  const unlogged = rows.length - within - above;
-  const counts = [
-    within && within + " within goal",
-    above && above + " above",
-    unlogged && unlogged + " unlogged",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const { label } = goalDaySummary(rows);
   return (
     <details
       ref={disclosure}
@@ -338,7 +328,7 @@ export function DayGoals({
       <summary>
         <Orbit aria-hidden="true" />
         <strong>Goal check-in</strong>
-        <span>{counts}</span>
+        <span>{label}</span>
         <ChevronDown aria-hidden="true" />
       </summary>
       {open && <GoalRecap data={data} day={day} readings={rows} />}

@@ -596,3 +596,15 @@
     gap: 4px 12px;
   }
 }
+.otherGoals summary {
+  width: fit-content;
+  padding: 6px 2px;
+  cursor: pointer;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.otherGoals summary span {
+  margin-inline-start: 5px;
+  color: var(--muted-foreground);
+}

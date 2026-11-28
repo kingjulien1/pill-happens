@@ -8,9 +8,21 @@ import {
   MedicationCardIcon,
 } from "@/components/medication-card-base";
 import { PageEmptyState } from "@/components/page-heading";
-import { formatDose, type Goal, type Medication } from "@/lib/domain";
+import {
+  formatDose,
+  type AppData,
+  type Goal,
+  type Medication,
+} from "@/lib/domain";
 import type { MedicationRecordStats } from "@/lib/journal-reference-details";
-import { goalHref, goalPlanKey, goalUnit } from "@/lib/goal-target";
+import {
+  goalHref,
+  goalPlanKey,
+  goalTargetName,
+  goalUnit,
+} from "@/lib/goal-target";
+import { goalDayReadings } from "@/lib/goal-progress";
+import { CompactGoalReadings } from "./goal-progress";
 import { getMedicationColor } from "@/lib/medication-appearance";
 import { getMedicationType } from "@/lib/medication-types";
 import styles from "./journal-reference-details.module.css";
@@ -38,20 +50,51 @@ export function ReferenceBackLink({
   );
 }
 
-/** Static reference artwork keeps long medication histories inexpensive to browse. */
-export function ReferenceGoalLinks({ goals }: { goals: Goal[] }) {
+export function ReferenceGoals({
+  data,
+  day,
+  goals,
+}: {
+  data: AppData;
+  day: string;
+  goals: Goal[];
+}) {
+  if (!goals.length) return null;
   const plans = new Map(goals.map((g) => [goalPlanKey(g), g]));
-  return Array.from(plans, ([key, g]) => (
-    <Link key={key} href={goalHref(key)} className={styles.entryLink}>
-      <span>
-        <Sprout size={16} aria-hidden="true" />{" "}
-        {g.category ? "Class goal" : "Medication goal"} · {goalUnit(g)}/day
-      </span>
-      <span>
-        See progress <ArrowUpRight size={14} aria-hidden="true" />
-      </span>
-    </Link>
-  ));
+  const readings = goalDayReadings(data, day, Array.from(plans.keys()));
+  for (const { key } of readings) plans.delete(key);
+  return (
+    <>
+      <CompactGoalReadings
+        title="Today's related goals"
+        medications={data.medications}
+        readings={readings}
+        linkDay={day}
+      />
+      {plans.size > 0 && (
+        <details className={styles.otherGoals}>
+          <summary>
+            Past and upcoming plans <span>{plans.size}</span>
+          </summary>
+          {Array.from(plans, ([key, g]) => (
+            <Link key={key} href={goalHref(key)} className={styles.entryLink}>
+              <span>
+                <Sprout size={16} aria-hidden="true" />{" "}
+                {goalTargetName(
+                  g,
+                  data.medications.find((m) => m.id === g.medicationId)?.name,
+                )}{" "}
+                · {goalUnit(g)}/day
+              </span>
+              <span>
+                See progress <ArrowUpRight size={14} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </details>
+      )}
+    </>
+  );
 }
 
 export function ReferenceHero({
