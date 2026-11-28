@@ -324,6 +324,7 @@ function restoreRecord(state: AppData, target: UndoTarget, before: UndoRecord) {
   if (target.kind === "intake" || target.kind === "goal") {
     if (
       before &&
+      (target.kind === "intake" || !before.category) &&
       !state.medications.some((entry) => entry.id === before.medicationId)
     )
       conflict(

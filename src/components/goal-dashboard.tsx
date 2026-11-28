@@ -19,11 +19,21 @@ import { PageHeading, PageEmptyState } from "./page-heading";
 import { MedicationIcon } from "./medication-icon";
 import { MedicationClassBadges } from "./medication-class-badge";
 import { DialogPrimaryButton } from "./dialog-primary-button";
+import {
+  goalHref,
+  goalPlanKey,
+  goalTargetName,
+  goalUnit,
+  goalLimit,
+  unitLabel,
+} from "@/lib/goal-target";
+import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalChart } from "./goal-chart";
 import { GoalReading } from "./goal-progress";
 import {
   goalHistory,
-  medicationGoalTrend,
+  goalTrend,
+  goalDayTotal,
   shortGoalDate,
 } from "@/lib/goal-progress";
 import {
@@ -32,7 +42,6 @@ import {
   goalForDay,
   isValidDayKey,
   shiftDayKey,
-  totalsForDay,
   type AppData,
   type Goal,
 } from "@/lib/domain";
@@ -41,9 +50,9 @@ import styles from "./goals-page.module.css";
 const dated = (day: string) =>
   formatDay(day, { weekday: undefined, month: "short", year: "numeric" });
 
-function MedicationJourney({
+function GoalJourney({
   data,
-  medicationId,
+  planKey,
   today,
   focusDay,
   history,
@@ -51,21 +60,29 @@ function MedicationJourney({
   onRemove,
 }: {
   data: AppData;
-  medicationId: string;
+  planKey: string;
   today: string;
   focusDay: string | null;
   history: Goal[];
   onAdd: (id?: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const med = data.medications.find((m) => m.id === medicationId);
-  const active = goalForDay(data, medicationId, today);
+  const subject = history[0];
+  const med = data.medications.find((m) => m.id === subject.medicationId);
+  const unit = goalUnit(subject);
+  const name = goalTargetName(subject, med?.name);
+  const subjectHref = subject.category
+    ? "/medications/categories/" + subject.category
+    : med
+      ? "/medications/" + encodeURIComponent(med.id)
+      : null;
+  const active = goalForDay(data, planKey, today);
   const latestStarted = history.find((g) => g.startsOn <= today);
   const upcoming = history
     .filter(
       (g) =>
         g.startsOn > today &&
-        goalForDay(data, medicationId, g.startsOn)?.id === g.id,
+        goalForDay(data, planKey, g.startsOn)?.id === g.id,
     )
     .at(-1);
   const featured = active ?? upcoming ?? latestStarted ?? history[0];
@@ -76,8 +93,8 @@ function MedicationJourney({
       : today);
   const [chartEnd, setChartEnd] = useState<string | null>(null);
   const trend = useMemo(
-    () => medicationGoalTrend(data, medicationId, today),
-    [data, medicationId, today],
+    () => goalTrend(data, planKey, today),
+    [data, planKey, today],
   );
   const start = history[history.length - 1].startsOn;
   const first =
@@ -90,21 +107,26 @@ function MedicationJourney({
     .slice(history.indexOf(featured) + 1)
     .find((goal) => goal.startsOn < featured.startsOn);
   const targetDifference = priorCheckpoint
-    ? Number((featured.dailyLimitMg - priorCheckpoint.dailyLimitMg).toFixed(8))
+    ? Number((goalLimit(featured) - goalLimit(priorCheckpoint)).toFixed(8))
     : 0;
-  const taken =
-    totalsForDay(data, today).find((t) => t.medicationId === medicationId)
-      ?.totalMg ?? null;
+  const taken = goalDayTotal(data, planKey, today).amount;
   return (
     <div className={styles.journey}>
       <section className={styles.hero}>
         <div className={styles.medRow}>
-          <MedicationIcon
-            small
-            color={med?.color}
-            icon={med?.icon}
-            rotation={med?.iconRotation}
-          />
+          {subject.category ? (
+            <MedicationCategoryIcon
+              category={subject.category}
+              className="size-8"
+            />
+          ) : (
+            <MedicationIcon
+              small
+              color={med?.color}
+              icon={med?.icon}
+              rotation={med?.iconRotation}
+            />
+          )}
           <div className={styles.identity}>
             <span className={styles.eyebrow}>
               {active
@@ -114,22 +136,29 @@ function MedicationJourney({
                   : "Previous checkpoint"}
             </span>
             <h2>
-              {med ? (
-                <Link href={`/medications/${encodeURIComponent(medicationId)}`}>
-                  {med.name}
+              {subjectHref ? (
+                <Link href={subjectHref}>
+                  {name}
                   <ArrowUpRight size={15} />
                 </Link>
               ) : (
-                "Medication"
+                name
               )}
             </h2>
           </div>
           <MedicationClassBadges medication={med} />
         </div>
+        {subject.category && (
+          <p className={styles.tip}>
+            {unit === "intakes"
+              ? "Each saved intake of a medication with this class counts once."
+              : "Adds the recorded milligrams of medications with this class. This total does not measure equivalent strength."}
+          </p>
+        )}
         <div className={styles.heroNumbers}>
           <div>
-            <strong>{formatDose(featured.dailyLimitMg)}</strong>
-            <span>mg daily goal</span>
+            <strong>{formatDose(goalLimit(featured))}</strong>
+            <span>{unitLabel(unit, goalLimit(featured))} daily goal</span>
           </div>
           <span className={styles.pace}>
             {featured.endsOn ? <CalendarDays /> : <InfinityIcon />}
@@ -143,18 +172,22 @@ function MedicationJourney({
         {priorCheckpoint && (
           <p className={styles.targetChange}>
             Previous checkpoint{" "}
-            <b>{formatDose(priorCheckpoint.dailyLimitMg)} mg</b>
+            <b>
+              {formatDose(goalLimit(priorCheckpoint))}{" "}
+              {unitLabel(unit, goalLimit(priorCheckpoint))}
+            </b>
             <span>·</span>
             {targetDifference === 0
               ? "Same daily goal"
-              : `${formatDose(Math.abs(targetDifference))} mg ${targetDifference < 0 ? "lower" : "higher"}`}
+              : `${formatDose(Math.abs(targetDifference))} ${unitLabel(unit, Math.abs(targetDifference))} ${targetDifference < 0 ? "lower" : "higher"}`}
           </p>
         )}
         {active && (
           <GoalReading
             name="Today so far"
-            totalMg={taken}
-            limitMg={active.dailyLimitMg}
+            total={taken}
+            unit={unit}
+            limit={goalLimit(active)}
           />
         )}
         {featured.note && (
@@ -169,7 +202,8 @@ function MedicationJourney({
       </section>
       <GoalChart
         data={data}
-        medicationId={medicationId}
+        planKey={planKey}
+        unit={unit}
         today={today}
         end={chartEnd ?? end}
         first={first}
@@ -191,7 +225,8 @@ function MedicationJourney({
                 <>
                   Your recorded daily average is{" "}
                   <strong>
-                    {formatDose(Math.abs(change))} mg{" "}
+                    {formatDose(Math.abs(change))}{" "}
+                    {unitLabel(unit, Math.abs(change))}{" "}
                     {change < 0 ? "lower" : "higher"}
                   </strong>
                   .
@@ -207,7 +242,10 @@ function MedicationJourney({
                   <dt>
                     {label} {comparison.count} logged days
                   </dt>
-                  <dd>{formatDose(Number(period.average.toFixed(2)))} mg</dd>
+                  <dd>
+                    {formatDose(Number(period.average.toFixed(2)))}{" "}
+                    {unitLabel(unit, period.average)}
+                  </dd>
                   <small>
                     {shortGoalDate(period.start)} – {dated(period.end)}
                   </small>
@@ -258,7 +296,9 @@ function MedicationJourney({
                 <i aria-hidden="true" />
                 <div>
                   <div className={styles.stepAmount}>
-                    <b>{formatDose(g.dailyLimitMg)} mg</b>
+                    <b>
+                      {formatDose(goalLimit(g))} {unitLabel(unit, goalLimit(g))}
+                    </b>
                     <span>{label}</span>
                   </div>
                   <p>
@@ -290,7 +330,7 @@ function MedicationJourney({
                 <button
                   type="button"
                   className={styles.delete}
-                  aria-label={`Remove ${formatDose(g.dailyLimitMg)} mg goal starting ${dated(g.startsOn)}`}
+                  aria-label={`Remove ${formatDose(goalLimit(g))} ${unitLabel(unit, goalLimit(g))} goal starting ${dated(g.startsOn)}`}
                   onClick={() => onRemove(g.id)}
                 >
                   <Trash2 size={15} />
@@ -299,12 +339,18 @@ function MedicationJourney({
             );
           })}
         </ol>
-        {med && !med.archived && (
+        {(subject.category || (med && !med.archived)) && (
           <DialogPrimaryButton
             type="button"
             className="w-full"
             leadingIcon={<Flag />}
-            onClick={() => onAdd(medicationId)}
+            onClick={() =>
+              onAdd(
+                subject.category || unit === "intakes"
+                  ? subject.id
+                  : subject.medicationId,
+              )
+            }
           >
             Add a checkpoint
           </DialogPrimaryButton>
@@ -334,24 +380,30 @@ export function GoalDashboard({
   const plans = useMemo(() => {
     const groups = new Map<string, Goal[]>();
     for (const goal of goalHistory(data.goals)) {
-      const group = groups.get(goal.medicationId);
+      const group = groups.get(goalPlanKey(goal));
       if (group) group.push(goal);
-      else groups.set(goal.medicationId, [goal]);
+      else groups.set(goalPlanKey(goal), [goal]);
     }
     const names = new Map(data.medications.map((m) => [m.id, m.name]));
     return Array.from(groups, ([id, history]) => ({
       id,
       history,
-      name: names.get(id) ?? "Medication",
+      name: goalTargetName(
+        history[0],
+        names.get(history[0].medicationId ?? ""),
+      ),
+      unit: goalUnit(history[0]),
       current: !!goalForDay(data, id, today),
     })).sort(
       (a, b) =>
         Number(b.current) - Number(a.current) || a.name.localeCompare(b.name),
     );
   }, [data, today]);
-  const canCreate = data.medications.some((medication) => !medication.archived);
+
   const selected =
-    plans.find((p) => p.id === search.get("medication")) ?? plans[0];
+    plans.find(
+      (p) => p.id === (search.get("plan") ?? search.get("medication")),
+    ) ?? plans[0];
   const day = search.get("day");
   const focusDay = day && isValidDayKey(day) && day <= today ? day : null;
   return (
@@ -361,7 +413,7 @@ export function GoalDashboard({
         context="At your pace"
         icon={<Sprout />}
         actions={
-          selected && canCreate ? (
+          selected ? (
             <button
               type="button"
               className={styles.newGoal}
@@ -379,29 +431,26 @@ export function GoalDashboard({
         <>
           {plans.length > 1 && (
             <div className={styles.picker}>
-              <label htmlFor="goal-medication">Medication</label>
+              <label htmlFor="goal-medication">Goal</label>
               <select
                 id="goal-medication"
                 value={selected.id}
                 onChange={(e) =>
-                  router.replace(
-                    `/goals?medication=${encodeURIComponent(e.target.value)}`,
-                    { scroll: false },
-                  )
+                  router.replace(goalHref(e.target.value), { scroll: false })
                 }
               >
                 {plans.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}
+                    {p.name} · {p.unit}/day
                   </option>
                 ))}
               </select>
             </div>
           )}
-          <MedicationJourney
+          <GoalJourney
             key={selected.id + ":" + focusDay}
             data={data}
-            medicationId={selected.id}
+            planKey={selected.id}
             today={today}
             focusDay={focusDay}
             history={selected.history}
@@ -412,16 +461,16 @@ export function GoalDashboard({
       ) : (
         <PageEmptyState icon={<Sparkles />} title="Start where you are.">
           <p>
-            Choose one medication and a daily amount you’ve agreed with your
-            prescriber. Your logs will fill in the chart from there.
+            Choose a medication or a medication class. Set a daily goal in
+            logged milligrams or number of intakes, then follow it here.
           </p>
           <DialogPrimaryButton
             type="button"
             className="mt-4 w-full"
             leadingIcon={<Sprout />}
-            onClick={() => (canCreate ? onAdd() : router.push("/medications"))}
+            onClick={() => onAdd()}
           >
-            {canCreate ? "Set your first goal" : "Choose a medication first"}
+            Set your first goal
           </DialogPrimaryButton>
         </PageEmptyState>
       )}

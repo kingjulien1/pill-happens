@@ -48,6 +48,7 @@ import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { GoalDashboard } from "./goal-dashboard";
 import { IntakeReminders } from "./intake-reminders";
 import { reminderDraftKey } from "@/lib/intake-reminders";
+import { goalHref, goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import { DayGoals } from "./day-goals";
 import { intakeLaunchFace } from "@/lib/today-control-paint";
 import {
@@ -1030,7 +1031,7 @@ export function GoalsPage() {
                 facts: [
                   {
                     label: "Removed Maximum",
-                    value: `${formatDose(removed.dailyLimitMg)} mg`,
+                    value: `${formatDose(goalLimit(removed))} ${unitLabel(goalUnit(removed), goalLimit(removed))}`,
                   },
                   { label: "Started", value: removed.startsOn },
                 ],
@@ -1076,13 +1077,10 @@ export function GoalsPage() {
       >
         {open && (
           <GoalForm
-            initialMedicationId={dialog?.id}
-            onSaved={(medicationId) => {
+            checkpointId={dialog?.id}
+            onSaved={(planKey) => {
               closeDialog(dialog ?? undefined);
-              router.replace(
-                `/goals?medication=${encodeURIComponent(medicationId)}`,
-                { scroll: false },
-              );
+              router.replace(goalHref(planKey), { scroll: false });
             }}
           />
         )}

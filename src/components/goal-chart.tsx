@@ -17,15 +17,15 @@ import {
   shortGoalDate,
   type GoalChartDay,
 } from "@/lib/goal-progress";
+import { unitLabel, type GoalUnit } from "@/lib/goal-target";
 import styles from "./goals-page.module.css";
 
 function targetPath(days: GoalChartDay[], ceiling: number) {
   let path = "";
-  days.forEach(({ limitMg }, i) => {
-    if (limitMg === null) return;
-    const y = 100 - (100 * limitMg) / ceiling;
-    path +=
-      i === 0 || days[i - 1].limitMg === null ? ` M ${i},${y}` : ` V ${y}`;
+  days.forEach(({ limit }, i) => {
+    if (limit === null) return;
+    const y = 100 - (100 * limit) / ceiling;
+    path += i === 0 || days[i - 1].limit === null ? ` M ${i},${y}` : ` V ${y}`;
     path += ` H ${i + 1}`;
   });
   return path;
@@ -33,14 +33,16 @@ function targetPath(days: GoalChartDay[], ceiling: number) {
 
 export function GoalChart({
   data,
-  medicationId,
+  planKey,
+  unit,
   today,
   end,
   first,
   onEndChange,
 }: {
   data: AppData;
-  medicationId: string;
+  planKey: string;
+  unit: GoalUnit;
   today: string;
   end: string;
   first: string;
@@ -50,29 +52,27 @@ export function GoalChart({
   const [picked, setPicked] = useState(end);
   const chartId = useId();
   const days = useMemo(
-    () => goalWindow(data, medicationId, end, length),
-    [data, medicationId, end, length],
+    () => goalWindow(data, planKey, end, length),
+    [data, planKey, end, length],
   );
   const priorEnd =
     days[0].day === "0000-01-01" ? null : shiftDayKey(days[0].day, -1);
   const previous = useMemo(
-    () => (priorEnd ? goalWindow(data, medicationId, priorEnd, length) : []),
-    [data, medicationId, priorEnd, length],
+    () => (priorEnd ? goalWindow(data, planKey, priorEnd, length) : []),
+    [data, planKey, priorEnd, length],
   );
   const stats = goalWindowStats(days, today),
     preceding = goalWindowStats(previous, today);
   const delta =
-    stats.averageMg !== null && preceding.averageMg !== null
-      ? stats.averageMg - preceding.averageMg
+    stats.average !== null && preceding.average !== null
+      ? stats.average - preceding.average
       : null;
   const max = Math.max(
-    ...days.map((d) => Math.max(d.totalMg ?? 0, d.limitMg ?? 0)),
+    ...days.map((d) => Math.max(d.total ?? 0, d.limit ?? 0)),
   );
   const ceiling = max || 1;
   const selected = days.find((d) => d.day === picked) ?? days[days.length - 1];
-  const noChartData = !days.some(
-    (d) => d.totalMg !== null || d.limitMg !== null,
-  );
+  const noChartData = !days.some((d) => d.total !== null || d.limit !== null);
   function arrowKey(e: KeyboardEvent<HTMLButtonElement>, i: number) {
     const destination = {
       ArrowLeft: i - 1,
@@ -122,7 +122,7 @@ export function GoalChart({
       <div className={styles.legend}>
         <span>
           <i />
-          Logged mg
+          Logged {unit}
         </span>
         <span>
           <i />
@@ -164,7 +164,7 @@ export function GoalChart({
       <div className={styles.plotWrap}>
         <div aria-hidden="true" className={styles.axis}>
           <span>{max > 0 ? formatDose(ceiling) : "—"}</span>
-          <span>mg</span>
+          <span>{unit}</span>
           <span>0</span>
         </div>
         <div className={styles.plot}>
@@ -182,20 +182,20 @@ export function GoalChart({
                 type="button"
                 aria-pressed={selected.day === d.day}
                 tabIndex={selected.day === d.day ? 0 : -1}
-                aria-label={`${shortGoalDate(d.day)}, ${d.totalMg === null ? "no intake logged" : formatDose(d.totalMg) + " mg logged"}${d.limitMg === null ? "" : ", daily goal " + formatDose(d.limitMg) + " mg"}`}
+                aria-label={`${shortGoalDate(d.day)}, ${d.total === null ? "no intake logged" : formatDose(d.total) + " " + unitLabel(unit, d.total) + " logged"}${d.limit === null ? "" : ", daily goal " + formatDose(d.limit) + " " + unitLabel(unit, d.limit)}`}
                 onKeyDown={(e) => arrowKey(e, i)}
                 onClick={() => setPicked(d.day)}
                 data-status={
-                  d.limitMg === null ? "none" : goalStatus(d.totalMg, d.limitMg)
+                  d.limit === null ? "none" : goalStatus(d.total, d.limit)
                 }
               >
                 <i
-                  data-empty={d.totalMg === null || undefined}
+                  data-empty={d.total === null || undefined}
                   style={{
                     height:
-                      d.totalMg === null
+                      d.total === null
                         ? undefined
-                        : (100 * d.totalMg) / ceiling + "%",
+                        : (100 * d.total) / ceiling + "%",
                   }}
                 />
               </button>
@@ -231,13 +231,16 @@ export function GoalChart({
             {selected.day === today ? " · Today" : ""}
           </strong>
           <span>
-            {selected.totalMg === null
+            {selected.total === null
               ? "No intake logged"
-              : formatDose(selected.totalMg) + " mg logged"}{" "}
+              : formatDose(selected.total) +
+                " " +
+                unitLabel(unit, selected.total) +
+                " logged"}{" "}
             ·{" "}
-            {selected.limitMg === null
+            {selected.limit === null
               ? "No goal set"
-              : `${formatDose(selected.limitMg)} mg goal`}
+              : `${formatDose(selected.limit)} ${unitLabel(unit, selected.limit)} goal`}
           </span>
         </div>
         <Link href={`/history/${selected.day}`}>
@@ -260,12 +263,12 @@ export function GoalChart({
         <div>
           <dt>Daily average</dt>
           <dd>
-            {stats.averageMg === null ? (
+            {stats.average === null ? (
               "—"
             ) : (
               <>
-                {formatDose(Number(stats.averageMg.toFixed(2)))}{" "}
-                <small>mg</small>
+                {formatDose(Number(stats.average.toFixed(2)))}{" "}
+                <small>{unitLabel(unit, stats.average)}</small>
               </>
             )}
           </dd>
@@ -279,13 +282,14 @@ export function GoalChart({
         Figures use finished days with logs.{" "}
         {delta === null
           ? "Days within goal include days exactly at your maximum."
-          : `The average is ${Math.abs(delta) < 0.005 ? "unchanged" : formatDose(Number(Math.abs(delta).toFixed(2))) + " mg " + (delta < 0 ? "lower" : "higher")} compared with ${preceding.recorded} logged ${preceding.recorded === 1 ? "day" : "days"} in the previous ${length}-day window.`}
+          : `The average is ${Math.abs(delta) < 0.005 ? "unchanged" : formatDose(Number(Math.abs(delta).toFixed(2))) + " " + unitLabel(unit, Math.abs(delta)) + " " + (delta < 0 ? "lower" : "higher")} compared with ${preceding.recorded} logged ${preceding.recorded === 1 ? "day" : "days"} in the previous ${length}-day window.`}
       </p>
       <details className={styles.dataDetails}>
         <summary>Daily figures</summary>
         <table>
           <caption className="sr-only">
-            Daily intake totals and goals in milligrams
+            Daily intake totals and goals in{" "}
+            {unit === "mg" ? "milligrams" : "logged intakes"}
           </caption>
           <thead>
             <tr>
@@ -299,12 +303,12 @@ export function GoalChart({
             {[...days].reverse().map((d) => (
               <tr key={d.day}>
                 <th scope="row">{shortGoalDate(d.day)}</th>
-                <td>{d.totalMg === null ? "—" : formatDose(d.totalMg)}</td>
-                <td>{d.limitMg === null ? "—" : formatDose(d.limitMg)}</td>
+                <td>{d.total === null ? "—" : formatDose(d.total)}</td>
+                <td>{d.limit === null ? "—" : formatDose(d.limit)}</td>
                 <td>
-                  {d.limitMg === null
+                  {d.limit === null
                     ? "No goal"
-                    : goalLabels[goalStatus(d.totalMg, d.limitMg)]}
+                    : goalLabels[goalStatus(d.total, d.limit)]}
                 </td>
               </tr>
             ))}

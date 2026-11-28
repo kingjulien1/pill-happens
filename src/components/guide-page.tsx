@@ -245,9 +245,9 @@ export function GuidePage() {
                   Add A Goal, If You Want One
                 </h3>
                 <p>
-                  A goal compares one medication’s recorded daily total with a
-                  maximum you enter. Choose its amount and dates. Goals are
-                  optional; you can start logging without one.
+                  A goal compares a medication or class’s recorded daily total
+                  with a maximum you enter. Choose its amount and dates. Goals
+                  are optional; you can start logging without one.
                 </p>
                 <PageLink href="/goals">Open Goals</PageLink>
               </div>
@@ -632,20 +632,24 @@ export function GuidePage() {
             context="Two Different Views"
           />
           <div className={styles.panel}>
-            <GuideDetail title="Goals Follow One Medication" icon="navGoals">
+            <GuideDetail title="Medication and Class Goals" icon="navGoals">
               <p>
-                A goal is a daily maximum in mg for one medication, with a start
+                Choose one medication or a class from your library. Track the
+                number of saved intakes or the sum of their logged milligrams.
+                Class totals follow your current labels, including benched
+                medications. Class mg goals add the amounts exactly as logged,
+                without converting between medications. Each goal has a start
                 date, optional end date, and optional note. Both dates are
                 included. You can record future goals and a maximum of zero.
               </p>
               <p>
-                When goals overlap, the latest start date takes over. When that
-                newer goal ends, an older goal does not restart automatically.
-                Add a checkpoint when you want another value to apply. Choose
-                “At my pace” to leave the timeline open. The Goals chart
-                compares recorded amounts with each day’s goal. Blank days stay
-                unlogged. You can also see the comparison in Final Look, your
-                day log and the evening check-in.
+                For the same medication or class and unit, the latest checkpoint
+                takes over. When that newer goal ends, an older goal does not
+                restart automatically. Add a checkpoint when you want another
+                value to apply. Choose “At my pace” to leave the timeline open.
+                The Goals chart compares recorded amounts with each day’s goal.
+                Blank days stay unlogged. You can also see the comparison in
+                Final Look, your day log and the evening check-in.
               </p>
               <p>
                 The app shows comparisons with your own entries. It does not

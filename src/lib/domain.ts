@@ -1,5 +1,6 @@
 import type { MedicationColor } from "@/lib/medication-appearance";
 import type { MedicationType } from "@/lib/medication-types";
+import { goalPlanKey, type GoalTarget, type GoalMaximum } from "./goal-target";
 import type { DailyCheckIn } from "@/lib/daily-check-in";
 import type { MedicationCategory } from "@/lib/medication-categories";
 import type { IntakeRoute } from "@/lib/intake-routes";
@@ -50,15 +51,14 @@ export type Intake = {
   note: string;
 };
 
-export type Goal = {
-  id: string;
-  medicationId: string;
-  dailyLimitMg: number;
-  startsOn: string;
-  endsOn: string | null;
-  note: string;
-  createdAt: string;
-};
+export type Goal = GoalTarget &
+  GoalMaximum & {
+    id: string;
+    startsOn: string;
+    endsOn: string | null;
+    note: string;
+    createdAt: string;
+  };
 
 export type Settings = { timezone: string };
 
@@ -264,8 +264,9 @@ function indexedGoals(goals: readonly Goal[]) {
   if (cached) return cached;
   const index = new Map<string, Goal[]>();
   for (const goal of goals) {
-    let records = index.get(goal.medicationId);
-    if (!records) index.set(goal.medicationId, (records = []));
+    const key = goalPlanKey(goal);
+    let records = index.get(key);
+    if (!records) index.set(key, (records = []));
     records.push(goal);
   }
   for (const records of index.values())
@@ -277,11 +278,11 @@ function indexedGoals(goals: readonly Goal[]) {
 /** Newer effective dates supersede older goals without rewriting history. */
 export function goalForDay(
   data: AppData,
-  medicationId: string,
+  planKey: string,
   key: string,
 ): Goal | undefined {
   const latest = indexedGoals(data.goals)
-    .get(medicationId)
+    .get(planKey)
     ?.find((goal) => goal.startsOn <= key);
   // Once superseded, an older goal never silently becomes active again.
   // An expired newest goal leaves no active maximum until another is added.

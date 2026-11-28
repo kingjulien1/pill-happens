@@ -286,14 +286,14 @@ export const dailyCheckInSchema = z
 
 export type DailyCheckInInput = z.infer<typeof dailyCheckInSchema>;
 
+const dailyGoalMaximum = z
+  .number()
+  .finite()
+  .nonnegative("Enter a daily maximum of zero or greater.")
+  .max(100_000, "This amount is too large.");
+
 export const goalSchema = z
   .object({
-    medicationId: z.string().uuid("Choose a medication."),
-    dailyLimitMg: z
-      .number()
-      .finite()
-      .nonnegative("Enter a daily maximum of zero or greater.")
-      .max(100_000, "This amount is too large."),
     startsOn: calendarDate,
     endsOn: calendarDate.nullable().default(null),
     note: z
@@ -302,6 +302,32 @@ export const goalSchema = z
       .max(2000, "Keep notes under 2,000 characters.")
       .default(""),
   })
+  .and(
+    z.union([
+      z.object({
+        medicationId: z.string().uuid("Choose a medication."),
+        category: z.never().optional(),
+      }),
+      z.object({
+        category: z.enum(MEDICATION_CATEGORY_VALUES),
+        medicationId: z.never().optional(),
+      }),
+    ]),
+  )
+  .and(
+    z.union([
+      z.object({
+        dailyLimitMg: dailyGoalMaximum,
+        dailyLimitIntakes: z.never().optional(),
+      }),
+      z.object({
+        dailyLimitIntakes: dailyGoalMaximum.int(
+          "Enter a whole number of intakes.",
+        ),
+        dailyLimitMg: z.never().optional(),
+      }),
+    ]),
+  )
   .refine((goal) => !goal.endsOn || goal.endsOn >= goal.startsOn, {
     message: "The end date must be on or after the start date.",
     path: ["endsOn"],

@@ -1,5 +1,7 @@
 "use client";
 
+import { goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
+import { getMedicationCategory } from "@/lib/medication-categories";
 import { useId, useMemo, type ReactNode } from "react";
 import {
   BedDouble,
@@ -328,11 +330,13 @@ function RecordPreview({ record }: { record: NotificationPreviewRecord }) {
       >
         <div className={styles.heading}>
           <strong className={styles.name}>
-            {record.medication?.name ?? "Medication Goal"}
+            {record.category
+              ? getMedicationCategory(record.category).label
+              : (record.medication?.name ?? "Medication Goal")}
           </strong>
           <strong className={styles.goalAmount}>
-            {formatDose(record.dailyLimitMg)}
-            <small>mg/day</small>
+            {formatDose(goalLimit(record))}
+            <small>{unitLabel(goalUnit(record), goalLimit(record))}/day</small>
           </strong>
         </div>
         <div className={styles.range}>

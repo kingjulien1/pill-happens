@@ -1,3 +1,4 @@
+import { goalPlanKey } from "./goal-target";
 import {
   dayIntakes,
   goalForDay,
@@ -15,6 +16,7 @@ export type DailyOverviewRow = {
   intakeCount: number;
   lastTakenAt: string | null;
   goal?: Goal;
+  countGoal?: Goal;
 };
 
 export type DailyOverviewData = {
@@ -58,7 +60,7 @@ export function dailyOverview(data: AppData, day: string): DailyOverviewData {
   // Preserve the existing totals order, followed by effective goal-only rows.
   const ids = new Set(totals.map((total) => total.medicationId));
   for (const goal of data.goals) {
-    if (applicableGoal(goal.medicationId)?.id === goal.id)
+    if (goal.medicationId && applicableGoal(goalPlanKey(goal))?.id === goal.id)
       ids.add(goal.medicationId);
   }
   return {
@@ -68,8 +70,10 @@ export function dailyOverview(data: AppData, day: string): DailyOverviewData {
     rows: [...ids].map((medicationId) => {
       const total = totalsById.get(medicationId);
       const medication = medicationById.get(medicationId);
+      const countGoal = applicableGoal("count:" + medicationId);
       return {
         medicationId,
+        ...(countGoal ? { countGoal } : {}),
         name: medication?.name || total?.medicationName || "Medication",
         medication,
         totalMg: total?.totalMg ?? 0,

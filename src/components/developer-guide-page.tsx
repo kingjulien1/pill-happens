@@ -2916,9 +2916,9 @@ export function DeveloperGuidePage() {
                   presentation and recalculated dose of past intakes.
                 </li>
                 <li>
-                  Goals compare one medication against its own chosen value.
-                  Different medications are not merged through an automatic
-                  equivalence calculation.
+                  Goals track intake counts or logged milligrams for one medication
+                  or a class. Class totals follow the library’s current labels
+                  and sum the recorded values without a potency conversion.
                 </li>
                 <li>
                   Categories are manually selected labels. Names and ingredients

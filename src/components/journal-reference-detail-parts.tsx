@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Sprout } from "lucide-react";
 import {
   MedicationCardBackground,
   MedicationCardIcon,
 } from "@/components/medication-card-base";
 import { PageEmptyState } from "@/components/page-heading";
-import { formatDose, type Medication } from "@/lib/domain";
+import { formatDose, type Goal, type Medication } from "@/lib/domain";
 import type { MedicationRecordStats } from "@/lib/journal-reference-details";
+import { goalHref, goalPlanKey, goalUnit } from "@/lib/goal-target";
 import { getMedicationColor } from "@/lib/medication-appearance";
 import { getMedicationType } from "@/lib/medication-types";
 import styles from "./journal-reference-details.module.css";
@@ -38,6 +39,21 @@ export function ReferenceBackLink({
 }
 
 /** Static reference artwork keeps long medication histories inexpensive to browse. */
+export function ReferenceGoalLinks({ goals }: { goals: Goal[] }) {
+  const plans = new Map(goals.map((g) => [goalPlanKey(g), g]));
+  return Array.from(plans, ([key, g]) => (
+    <Link key={key} href={goalHref(key)} className={styles.entryLink}>
+      <span>
+        <Sprout size={16} aria-hidden="true" />{" "}
+        {g.category ? "Class goal" : "Medication goal"} · {goalUnit(g)}/day
+      </span>
+      <span>
+        See progress <ArrowUpRight size={14} aria-hidden="true" />
+      </span>
+    </Link>
+  ));
+}
+
 export function ReferenceHero({
   artwork,
   eyebrow,

@@ -1,3 +1,4 @@
+import { goalLimit, goalUnit, type GoalMaximum } from "./goal-target";
 import type { Goal, Intake, Medication } from "@/lib/domain";
 import type { DailyCheckIn, DailyCheckInPeriod } from "@/lib/daily-check-in";
 import { getMedicationCategories } from "@/lib/medication-categories";
@@ -48,13 +49,13 @@ export type NotificationPreviewRecord =
       sleepHours: number | null;
       bedtime?: string | null;
     }
-  | {
+  | (GoalMaximum & {
       kind: "goal";
       medication?: NotificationMedicationSnapshot;
-      dailyLimitMg: number;
+      category?: MedicationCategory;
       startsOn: string;
       endsOn: string | null;
-    }
+    })
   | { kind: "timezone"; timeZone: string };
 
 /** Edits compare actual snapshots; additions/removals have just one side. */
@@ -155,7 +156,11 @@ export function notificationChangeSummary(
       "sleep details",
     );
   } else if (before.kind === "goal" && after.kind === "goal") {
-    changed(before.dailyLimitMg !== after.dailyLimitMg, "daily target");
+    changed(
+      goalLimit(before) !== goalLimit(after) ||
+        goalUnit(before) !== goalUnit(after),
+      "daily target",
+    );
     changed(
       before.startsOn !== after.startsOn || before.endsOn !== after.endsOn,
       "goal dates",
@@ -236,7 +241,10 @@ export function goalNotificationSnapshot(
 ): NotificationPreviewRecord {
   return {
     kind: "goal",
-    dailyLimitMg: goal.dailyLimitMg,
+    ...(goal.dailyLimitIntakes !== undefined
+      ? { dailyLimitIntakes: goal.dailyLimitIntakes }
+      : { dailyLimitMg: goal.dailyLimitMg }),
+    ...(goal.category ? { category: goal.category } : {}),
     startsOn: goal.startsOn,
     endsOn: goal.endsOn,
     ...(medication

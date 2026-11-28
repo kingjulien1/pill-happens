@@ -20,10 +20,13 @@ import {
   Orbit,
   Sprout,
 } from "lucide-react";
+import { goalLimit, goalUnit, goalHref, unitLabel } from "@/lib/goal-target";
+import { MedicationCategoryIcon } from "./medication-category-icon";
 import { formatDose, toLocalInput, type AppData } from "@/lib/domain";
 import {
   goalDayReadings,
-  goalIntakesByMedication,
+  seriesSubject,
+  goalIntakesBySubject,
   type GoalIntake,
 } from "@/lib/goal-progress";
 import { intakeNotificationSnapshot } from "@/lib/notification-change-preview";
@@ -39,12 +42,14 @@ const initialEntries = 2;
 
 function MedicationRecap({
   reading,
+  medications,
   logs,
   day,
   dayPath,
   timeZone,
 }: {
   reading: Reading;
+  medications: ReadonlyMap<string, AppData["medications"][number]>;
   logs: GoalIntake[];
   day: string;
   dayPath: string;
@@ -52,31 +57,38 @@ function MedicationRecap({
 }) {
   const [visibleCount, setVisibleCount] = useState(initialEntries);
   const listId = useId();
-  const { medication, name, goal, totalMg, status } = reading;
-  const limit = goal.dailyLimitMg;
-  const scale = Math.max(limit, totalMg ?? 0);
+  const { medication, name, goal, amount, status } = reading;
+  const limit = goalLimit(goal);
+  const unit = goalUnit(goal);
+  const scale = Math.max(limit, amount ?? 0);
   const target = scale ? (limit / scale) * 100 : 0;
-  const fill = scale ? ((totalMg ?? 0) / scale) * 100 : 0;
-  const difference = totalMg === null ? null : Math.abs(totalMg - limit);
-  const goalHref = `/goals?${new URLSearchParams({ medication: goal.medicationId, day })}`;
+  const fill = scale ? ((amount ?? 0) / scale) * 100 : 0;
+  const difference = amount === null ? null : Math.abs(amount - limit);
 
   return (
     <section
       className={styles.panel}
-      data-goal-panel={goal.medicationId}
+      data-goal-panel={reading.key}
       data-status={status}
       aria-label={name + " goal check-in"}
     >
       <header className={styles.identity}>
-        <MedicationIcon
-          icon={medication?.icon}
-          color={medication?.color}
-          rotation={medication?.iconRotation}
-          small
-          className={styles.medIcon}
-        />
+        {goal.category ? (
+          <MedicationCategoryIcon category={goal.category} className="size-6" />
+        ) : (
+          <MedicationIcon
+            icon={medication?.icon}
+            color={medication?.color}
+            rotation={medication?.iconRotation}
+            small
+            className={styles.medIcon}
+          />
+        )}
         <h4>
-          <Link href={goalHref} aria-label={"View goal history for " + name}>
+          <Link
+            href={goalHref(reading.key, day)}
+            aria-label={"View goal history for " + name}
+          >
             {name}
             <ArrowUpRight aria-hidden="true" />
           </Link>
@@ -89,11 +101,11 @@ function MedicationRecap({
           <div className={styles.logged}>
             <dt>Logged total</dt>
             <dd>
-              {totalMg === null ? (
+              {amount === null ? (
                 <span aria-label="No intake logged">—</span>
               ) : (
                 <>
-                  {formatDose(totalMg)} <small>mg</small>
+                  {formatDose(amount)} <small>{unitLabel(unit, amount)}</small>
                 </>
               )}
             </dd>
@@ -103,7 +115,7 @@ function MedicationRecap({
               <Flag aria-hidden="true" /> Daily goal
             </dt>
             <dd>
-              {formatDose(limit)} <small>mg</small>
+              {formatDose(limit)} <small>{unitLabel(unit, limit)}</small>
             </dd>
           </div>
         </dl>
@@ -125,7 +137,9 @@ function MedicationRecap({
             "Logged total matches your goal."
           ) : (
             <>
-              <b>{formatDose(difference)} mg</b>{" "}
+              <b>
+                {formatDose(difference)} {unitLabel(unit, difference)}
+              </b>{" "}
               {status === "above" ? "above" : "below"} your goal
             </>
           )}
@@ -141,7 +155,9 @@ function MedicationRecap({
             {logs.length > 1 && <span>Latest first</span>}
           </div>
           <ol id={listId} className={styles.entries}>
-            {logs.slice(0, visibleCount).map(({ entry, runningMg }) => {
+            {logs.slice(0, visibleCount).map(({ entry, runningMg }, index) => {
+              const running =
+                unit === "intakes" ? logs.length - index : runningMg;
               const local = toLocalInput(entry.takenAt, timeZone);
               const nextMorning = local.slice(0, 10) !== day;
               return (
@@ -149,14 +165,16 @@ function MedicationRecap({
                   <MedicationPreview
                     record={intakeNotificationSnapshot(
                       entry,
-                      medication,
+                      medications.get(entry.medicationId),
                       timeZone,
                     )}
                   />
                   <div className={styles.entryFoot}>
                     <span>
                       <ListOrdered aria-hidden="true" /> Running total{" "}
-                      <b>{formatDose(runningMg)} mg</b>
+                      <b>
+                        {formatDose(running)} {unitLabel(unit, running)}
+                      </b>
                     </span>
                     <Link
                       scroll={false}
@@ -216,10 +234,11 @@ function GoalRecap({
 }) {
   const pathname = usePathname();
   const dayPath = pathname === "/" ? "/" : "/history/" + day;
-  const entries = useMemo(
-    () => goalIntakesByMedication(data, day),
-    [data, day],
+  const medications = useMemo(
+    () => new Map(data.medications.map((m) => [m.id, m])),
+    [data.medications],
   );
+  const entries = useMemo(() => goalIntakesBySubject(data, day), [data, day]);
   return (
     <div
       className={styles.recap}
@@ -231,7 +250,8 @@ function GoalRecap({
         <MedicationRecap
           key={day + reading.goal.id}
           reading={reading}
-          logs={entries.get(reading.goal.medicationId) ?? []}
+          medications={medications}
+          logs={entries.get(seriesSubject(reading.key)) ?? []}
           day={day}
           dayPath={dayPath}
           timeZone={data.settings.timezone}
@@ -290,7 +310,7 @@ export function DayGoals({
           </>
         }
         context="Day in review"
-        description="See what you logged for each medication and how it compares with the goal you set for this day."
+        description="Compare today’s logs with your medication and class goals. Each goal uses the unit you chose."
       >
         <GoalRecap data={data} day={day} readings={rows} />
       </CheckInSection>

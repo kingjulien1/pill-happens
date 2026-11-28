@@ -1,3 +1,4 @@
+import { unitLabel, type GoalUnit } from "@/lib/goal-target";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -29,24 +30,22 @@ export function GoalBadge({ status }: { status: GoalStatus }) {
 
 export function GoalReading({
   name,
-  totalMg,
-  limitMg,
+  total,
+  limit,
+  unit,
   projected = false,
   href,
 }: {
   name: string;
-  totalMg: number | null;
-  limitMg: number;
+  total: number | null;
+  limit: number;
+  unit: GoalUnit;
   projected?: boolean;
   href?: string;
 }) {
-  const status = goalStatus(totalMg, limitMg);
+  const status = goalStatus(total, limit);
   const fill =
-    limitMg > 0
-      ? Math.min(100, ((totalMg ?? 0) / limitMg) * 100)
-      : totalMg
-        ? 100
-        : 0;
+    limit > 0 ? Math.min(100, ((total ?? 0) / limit) * 100) : total ? 100 : 0;
   return (
     <div className={styles.reading} data-status={status} data-goal-reading>
       <div className={styles.top}>
@@ -64,11 +63,11 @@ export function GoalReading({
       </div>
       <div className={styles.figures}>
         <span>
-          <b>{totalMg === null ? "—" : formatDose(totalMg)}</b> mg{" "}
-          {projected ? "if saved" : "logged"}
+          <b>{total === null ? "—" : formatDose(total)}</b>{" "}
+          {unitLabel(unit, total)} {projected ? "if saved" : "logged"}
         </span>
         <span>
-          Goal <b>{formatDose(limitMg)}</b> mg
+          Goal <b>{formatDose(limit)}</b> {unitLabel(unit, limit)}
         </span>
       </div>
       <div className={styles.track} aria-hidden="true">

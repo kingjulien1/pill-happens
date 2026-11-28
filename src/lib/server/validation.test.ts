@@ -632,3 +632,36 @@ test("medication reminder cutoffs can be set, changed, cleared or omitted by old
     );
   }
 });
+
+test("a goal has exactly one supported target and unit, with whole intake counts", () => {
+  const dates = { startsOn: "2026-11-03" };
+  const medId = "e4856f00-0000-4000-8000-000000000001";
+  for (const category of ["benzodiazepine", "opioid", "stimulant"]) {
+    for (const amount of [{ dailyLimitMg: 0.125 }, { dailyLimitIntakes: 0 }]) {
+      assert.deepEqual(goalSchema.parse({ ...dates, category, ...amount }), {
+        ...dates,
+        category,
+        ...amount,
+        note: "",
+        endsOn: null,
+      });
+    }
+  }
+  assert.ok(
+    goalSchema.safeParse({
+      ...dates,
+      medicationId: medId,
+      dailyLimitIntakes: 2,
+    }).success,
+  );
+  for (const bad of [
+    { category: "unknown", dailyLimitMg: 2 },
+    { dailyLimitIntakes: 2 },
+    { category: "opioid" },
+    { category: "opioid", medicationId: medId, dailyLimitMg: 1 },
+    { category: "opioid", dailyLimitIntakes: 1, dailyLimitMg: 1 },
+    { category: "opioid", dailyLimitIntakes: 1.5 },
+    { category: "opioid", dailyLimitIntakes: -1 },
+  ])
+    assert.equal(goalSchema.safeParse({ ...dates, ...bad }).success, false);
+});

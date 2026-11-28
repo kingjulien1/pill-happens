@@ -17,6 +17,7 @@ export function POST(request: Request) {
       };
       return mutateStateWithUndo({ kind: "goal", id: goal.id }, (state) => {
         if (
+          input.medicationId !== undefined &&
           !state.medications.some(
             (item) => item.id === input.medicationId && !item.archived,
           )

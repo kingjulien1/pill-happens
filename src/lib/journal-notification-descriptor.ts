@@ -39,7 +39,7 @@ const medication = z.object({
   archived: z.boolean(),
   categories: z.array(z.enum(MEDICATION_CATEGORY_VALUES)),
 });
-const previewRecord = z.discriminatedUnion("kind", [
+const previewRecord = z.union([
   z.object({
     kind: z.literal("intake"),
     name: text,
@@ -65,13 +65,26 @@ const previewRecord = z.discriminatedUnion("kind", [
     sleepHours: positive.nullable(),
     bedtime: z.string().nullable().optional(),
   }),
-  z.object({
-    kind: z.literal("goal"),
-    medication: medication.optional(),
-    dailyLimitMg: positive,
-    startsOn: day,
-    endsOn: day.nullable(),
-  }),
+  z
+    .object({
+      kind: z.literal("goal"),
+      medication: medication.optional(),
+      category: z.enum(MEDICATION_CATEGORY_VALUES).optional(),
+      startsOn: day,
+      endsOn: day.nullable(),
+    })
+    .and(
+      z.union([
+        z.object({
+          dailyLimitMg: positive,
+          dailyLimitIntakes: z.never().optional(),
+        }),
+        z.object({
+          dailyLimitIntakes: positive.int(),
+          dailyLimitMg: z.never().optional(),
+        }),
+      ]),
+    ),
   z.object({ kind: z.literal("timezone"), timeZone: timezone }),
 ]);
 

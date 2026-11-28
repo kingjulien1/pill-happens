@@ -48,7 +48,9 @@ function intake(
 function goal(
   id: string,
   medicationId: string,
-  fields: Partial<Goal> = {},
+  fields: Partial<
+    Extract<Goal, { medicationId: string; dailyLimitMg: number }>
+  > = {},
 ): Goal {
   return {
     id,

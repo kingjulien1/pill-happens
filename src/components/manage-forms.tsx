@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  goalHref,
+  goalPlanKey,
+  goalUnit,
+  unitLabel,
+  type GoalUnit,
+} from "@/lib/goal-target";
 import { sortMedicationsByUsage } from "@/lib/medication-usage";
 
 import {
@@ -41,6 +48,8 @@ import {
 import {
   getMedicationCategories,
   MEDICATION_CATEGORY_VALUES,
+  MEDICATION_CATEGORIES,
+  getMedicationCategory,
   type MedicationCategory,
   medicationCategoryFlags,
 } from "@/lib/medication-categories";
@@ -165,6 +174,9 @@ function isMedicationDraft(value: unknown): value is MedicationDraft {
 }
 
 type GoalDraft = {
+  scope?: "medication" | "class";
+  category?: MedicationCategory;
+  unit?: GoalUnit;
   pace?: "open" | "dated";
   medicationId: string;
   limit: string;
@@ -180,6 +192,16 @@ function isGoalDraft(value: unknown): value is GoalDraft {
     ["medicationId", "limit", "startsOn", "endsOn"].every(
       (key) => typeof draft[key] === "string" && draft[key].length <= 256,
     ) &&
+    (draft.scope === undefined ||
+      draft.scope === "medication" ||
+      draft.scope === "class") &&
+    (draft.unit === undefined ||
+      draft.unit === "mg" ||
+      draft.unit === "intakes") &&
+    (draft.category === undefined ||
+      MEDICATION_CATEGORY_VALUES.includes(
+        draft.category as MedicationCategory,
+      )) &&
     (draft.pace === undefined ||
       draft.pace === "open" ||
       draft.pace === "dated") &&
@@ -665,12 +687,15 @@ export function MedicationForm({
   );
 }
 
+const goalOptionClass =
+  "min-h-10 rounded-xl border border-border bg-muted/30 px-2 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary/15 disabled:cursor-default";
+
 export function GoalForm({
   onSaved,
-  initialMedicationId,
+  checkpointId,
 }: {
-  onSaved: (medicationId: string) => void;
-  initialMedicationId?: string;
+  onSaved: (planKey: string) => void;
+  checkpointId?: string;
 }) {
   const { data, mutate, busy, derived } = useJournal();
   const id = useId();
@@ -681,19 +706,43 @@ export function GoalForm({
     data?.intakes ?? [],
     derived?.medicationUsage,
   );
+  const checkpoint = data?.goals.find((g) => g.id === checkpointId);
+  const fixed = !!checkpoint || medications.some((m) => m.id === checkpointId);
   const freshGoal = (): GoalDraft => ({
-    medicationId: initialMedicationId ?? medications[0]?.id ?? "",
+    scope:
+      checkpoint?.category || (!checkpointId && !medications.length)
+        ? "class"
+        : "medication",
+    category: checkpoint?.category,
+    unit: checkpoint
+      ? goalUnit(checkpoint)
+      : medications.length
+        ? "mg"
+        : "intakes",
+    medicationId:
+      checkpoint?.medicationId ??
+      (checkpoint ? undefined : checkpointId) ??
+      medications[0]?.id ??
+      "",
     limit: "",
     startsOn: dayKey(new Date(), data?.settings.timezone ?? "Europe/Vienna"),
     endsOn: "",
     note: "",
   });
   const draft = usePersistentDraft(
-    initialMedicationId ? "goal:checkpoint:" + initialMedicationId : "goal:new",
+    checkpointId ? "goal:checkpoint:" + checkpointId : "goal:new",
     freshGoal,
     isGoalDraft,
   );
-  const { medicationId, limit, startsOn, note } = draft.value;
+  const {
+    medicationId,
+    limit,
+    startsOn,
+    note,
+    scope = "medication",
+    category,
+    unit = "mg",
+  } = draft.value;
   const dated = draft.value.pace
     ? draft.value.pace === "dated"
     : Boolean(draft.value.endsOn);
@@ -710,6 +759,21 @@ export function GoalForm({
     (medication) => medication.id === medicationId,
   );
 
+  const classGoal = scope === "class";
+  const name =
+    classGoal && category
+      ? getMedicationCategory(category).label
+      : selectedMedication?.name;
+  const memberNames =
+    classGoal && category
+      ? (data?.medications
+          .filter((m) => getMedicationCategories(m).includes(category))
+          .map((m) => m.name) ?? [])
+      : [];
+  const categoryHint = !memberNames.length
+    ? "No medications have this label yet. Assign it in your medication library to include their logs."
+    : memberNames.slice(0, 5).join(", ") +
+      (memberNames.length > 5 ? ` and ${memberNames.length - 5} more` : "");
   const reset = () => {
     draft.resetDraft(freshGoal());
     setError(null);
@@ -719,22 +783,31 @@ export function GoalForm({
     event.preventDefault();
     if (busy) return;
     setError(null);
-    const dailyLimitMg = Number(limit);
-    if (!selectedMedication) {
+    const maximum = Number(limit);
+    if (classGoal ? !category : !selectedMedication) {
       setError(
         fieldIssue(
-          "Choose a medication in your rotation.",
+          classGoal
+            ? "Choose a medication class."
+            : "Choose a medication in your rotation.",
           `#${CSS.escape(id)}-medication`,
-          "Choose medication",
+          classGoal ? "Choose class" : "Choose medication",
         ),
       );
       return;
     }
-    if (!limit.trim() || !Number.isFinite(dailyLimitMg) || dailyLimitMg < 0) {
+    if (
+      !limit.trim() ||
+      !Number.isFinite(maximum) ||
+      maximum < 0 ||
+      (unit === "intakes" && !Number.isInteger(maximum))
+    ) {
       setError(
         fieldIssue(
-          "Enter a daily maximum of zero or more.",
-          '[name="dailyLimitMg"]',
+          unit === "intakes"
+            ? "Enter a whole number of intakes, zero or more."
+            : "Enter a daily maximum of zero or more.",
+          '[name="dailyLimit"]',
           "Edit daily maximum",
         ),
       );
@@ -766,9 +839,15 @@ export function GoalForm({
       return;
     }
     try {
+      const target = classGoal && category ? { category } : { medicationId };
+      const amount =
+        unit === "mg"
+          ? { dailyLimitMg: maximum }
+          : { dailyLimitIntakes: maximum };
+      const planKey = goalPlanKey({ ...target, ...amount });
       const saved = await mutate("goals", {
-        medicationId,
-        dailyLimitMg,
+        ...target,
+        ...amount,
         startsOn,
         endsOn: endsOn || null,
         note: note.trim(),
@@ -797,19 +876,25 @@ export function GoalForm({
               }
             : {}),
           paragraphs: [
-            "This maximum is saved for the selected medication and date range. Daily progress compares the recorded dose for that medication with this value; it does not combine different medications.",
-            "A newer goal’s start date supersedes older goals for the same medication. Goals are tracking references you enter yourself; saving one does not change your intakes.",
+            `Your daily goal for ${name} is ${formatDose(maximum)} ${unitLabel(unit, maximum)}. Follow it in Final Look, your daily check-in, and your goal chart.`,
+            "New checkpoints replace earlier ones for the same goal and unit from the date you choose.",
           ],
           facts: [
-            { label: "Medication", value: selectedMedication.name },
-            { label: "Daily Maximum", value: `${formatDose(dailyLimitMg)} mg` },
+            {
+              label: classGoal ? "Medication class" : "Medication",
+              value: name ?? "Medication",
+            },
+            {
+              label: "Daily Maximum",
+              value: `${formatDose(maximum)} ${unitLabel(unit, maximum)}`,
+            },
             { label: "Starts", value: startsOn },
             { label: "Ends", value: endsOn || "Open-ended" },
           ],
           links: [
             {
               label: "Review goal",
-              href: `/goals?medication=${encodeURIComponent(medicationId)}`,
+              href: goalHref(planKey),
             },
             { label: "Daily Log", href: "/" },
           ],
@@ -825,7 +910,7 @@ export function GoalForm({
             }
           : {}),
       });
-      onSaved(medicationId);
+      onSaved(planKey);
     } catch (cause) {
       setError({
         message:
@@ -854,134 +939,239 @@ export function GoalForm({
         stays in the chart.
       </div>
 
-      {medications.length === 0 && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Add a medication before creating a goal.
-        </p>
-      )}
-
-      <fieldset
-        disabled={busy || medications.length === 0}
-        className="flex min-w-0 flex-col gap-4"
-      >
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-medication`}>Medication</Label>
-          <Select
-            name="medicationId"
-            value={medicationId || null}
-            highlightItemOnHover={false}
-            onValueChange={(value) => {
-              if (value) {
-                setMedicationId(value);
-                if (error?.jump?.selector === `#${CSS.escape(id)}-medication`)
-                  setError(null);
-              }
-            }}
-            disabled={busy || medications.length === 0 || !!initialMedicationId}
-            required
-          >
-            <SelectTrigger id={`${id}-medication`} className={selectClass}>
-              <SelectValue placeholder="Choose a medication">
-                {selectedMedication ? (
-                  <>
-                    <MedicationIcon
-                      icon={selectedMedication.icon}
-                      rotation={selectedMedication.iconRotation}
-                      color={selectedMedication.color}
-                      small
-                      className="size-5 rounded-md"
-                    />
-                    <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                      <span
-                        className="min-w-0 truncate"
-                        title={selectedMedication.name}
-                      >
-                        {selectedMedication.name}
-                      </span>
-                      <span className="shrink-0 text-xs">
-                        · {formatDose(selectedMedication.strengthMg)} mg
-                      </span>
-                      {getMedicationIndicatorKinds(selectedMedication).map(
-                        (kind) => (
-                          <MedicationIndicatorMark
-                            key={kind}
-                            kind={kind}
-                            size={20}
-                          />
-                        ),
-                      )}
-                    </span>
-                  </>
-                ) : null}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent
-              data-choice-menu="medication"
-              align="start"
-              alignItemWithTrigger={false}
-              sideOffset={6}
-            >
-              <ChoiceMenuHeader title="Medication" count={medications.length} />
-              {medicationOptions.map((medication) => {
-                const current = medicationId === medication.id;
-                return (
-                  <SelectItem
-                    key={medication.id}
-                    value={medication.id}
-                    label={`${medication.name} ${formatDose(medication.strengthMg)} mg`}
-                    className="min-h-10 pl-2.5 pr-9 text-xs"
-                    data-choice-option
-                    data-current={current || undefined}
-                  >
-                    <ChoiceOptionContent
-                      current={current}
-                      currentLabel="This goal"
-                      icon={
-                        <MedicationIcon
-                          icon={medication.icon}
-                          rotation={medication.iconRotation}
-                          color={medication.color}
-                          small
-                          className="size-6 rounded-md"
-                        />
-                      }
-                      label={
-                        <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-                          <span>
-                            {medication.name} ·{" "}
-                            {formatDose(medication.strengthMg)} mg
-                          </span>
-                          {getMedicationIndicatorKinds(medication).map(
-                            (kind) => (
-                              <MedicationIndicatorMark
-                                key={kind}
-                                kind={kind}
-                                size={20}
-                              />
-                            ),
-                          )}
-                        </span>
-                      }
-                    />
-                  </SelectItem>
+      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+        <fieldset disabled={fixed} className="space-y-2">
+          <legend className="mb-2 text-sm font-semibold">
+            What are you tracking?
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["medication", "class"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                disabled={option === "medication" && !medications.length}
+                aria-pressed={scope === option}
+                className={goalOptionClass}
+                onClick={() => {
+                  if (option !== scope) {
+                    draft.setValue((current) => ({
+                      ...current,
+                      scope: option,
+                      unit: option === "class" ? "intakes" : "mg",
+                      limit: "",
+                    }));
+                    setError(null);
+                  }
+                }}
+              >
+                {option === "class" ? "Medication class" : "One medication"}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {classGoal ? (
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-medication`}>Medication class</Label>
+            <Select
+              value={category ?? null}
+              disabled={busy || fixed}
+              onValueChange={(value) => {
+                const found = MEDICATION_CATEGORIES.find(
+                  (c) => c.value === value,
                 );
-              })}
-            </SelectContent>
-          </Select>
-        </div>
+                if (found) {
+                  draft.setValue((current) => ({
+                    ...current,
+                    category: found.value,
+                  }));
+                  setError(null);
+                }
+              }}
+            >
+              <SelectTrigger id={`${id}-medication`} className={selectClass}>
+                <SelectValue placeholder="Choose a class">
+                  {category && getMedicationCategory(category).label}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {MEDICATION_CATEGORIES.map((item) => (
+                  <SelectItem
+                    key={item.value}
+                    value={item.value}
+                    label={item.label}
+                  >
+                    <MedicationIndicatorMark
+                      kind={item.value}
+                      size={18}
+                      aria-hidden="true"
+                    />
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {category && (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                <strong>{memberNames.length ? "Included · " : ""}</strong>
+                {categoryHint}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-medication`}>Medication</Label>
+            <Select
+              name="medicationId"
+              value={medicationId || null}
+              highlightItemOnHover={false}
+              onValueChange={(value) => {
+                if (value) {
+                  setMedicationId(value);
+                  if (error?.jump?.selector === `#${CSS.escape(id)}-medication`)
+                    setError(null);
+                }
+              }}
+              disabled={busy || medications.length === 0 || fixed}
+              required
+            >
+              <SelectTrigger id={`${id}-medication`} className={selectClass}>
+                <SelectValue placeholder="Choose a medication">
+                  {selectedMedication ? (
+                    <>
+                      <MedicationIcon
+                        icon={selectedMedication.icon}
+                        rotation={selectedMedication.iconRotation}
+                        color={selectedMedication.color}
+                        small
+                        className="size-5 rounded-md"
+                      />
+                      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <span
+                          className="min-w-0 truncate"
+                          title={selectedMedication.name}
+                        >
+                          {selectedMedication.name}
+                        </span>
+                        <span className="shrink-0 text-xs">
+                          · {formatDose(selectedMedication.strengthMg)} mg
+                        </span>
+                        {getMedicationIndicatorKinds(selectedMedication).map(
+                          (kind) => (
+                            <MedicationIndicatorMark
+                              key={kind}
+                              kind={kind}
+                              size={20}
+                            />
+                          ),
+                        )}
+                      </span>
+                    </>
+                  ) : null}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent
+                data-choice-menu="medication"
+                align="start"
+                alignItemWithTrigger={false}
+                sideOffset={6}
+              >
+                <ChoiceMenuHeader
+                  title="Medication"
+                  count={medications.length}
+                />
+                {medicationOptions.map((medication) => {
+                  const current = medicationId === medication.id;
+                  return (
+                    <SelectItem
+                      key={medication.id}
+                      value={medication.id}
+                      label={`${medication.name} ${formatDose(medication.strengthMg)} mg`}
+                      className="min-h-10 pl-2.5 pr-9 text-xs"
+                      data-choice-option
+                      data-current={current || undefined}
+                    >
+                      <ChoiceOptionContent
+                        current={current}
+                        currentLabel="This goal"
+                        icon={
+                          <MedicationIcon
+                            icon={medication.icon}
+                            rotation={medication.iconRotation}
+                            color={medication.color}
+                            small
+                            className="size-6 rounded-md"
+                          />
+                        }
+                        label={
+                          <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
+                            <span>
+                              {medication.name} ·{" "}
+                              {formatDose(medication.strengthMg)} mg
+                            </span>
+                            {getMedicationIndicatorKinds(medication).map(
+                              (kind) => (
+                                <MedicationIndicatorMark
+                                  key={kind}
+                                  kind={kind}
+                                  size={20}
+                                />
+                              ),
+                            )}
+                          </span>
+                        }
+                      />
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+        <fieldset disabled={fixed} className="space-y-2">
+          <legend className="mb-2 text-sm font-semibold">
+            Measure progress in
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["intakes", "mg"] as const).map((option) => (
+              <button
+                type="button"
+                key={option}
+                className={goalOptionClass}
+                aria-pressed={unit === option}
+                onClick={() => {
+                  if (option !== unit)
+                    draft.setValue((current) => ({
+                      ...current,
+                      unit: option,
+                      limit: "",
+                    }));
+                }}
+              >
+                {option === "intakes" ? "Intake count" : "Logged mg"}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {unit === "intakes"
+              ? "Each saved entry counts once, whatever quantity you logged."
+              : classGoal
+                ? "Adds the mg recorded for every matching intake. The sum does not convert between medications or compare their strengths."
+                : "Adds the recorded dose from every intake of this medication."}
+          </p>
+        </fieldset>
 
         <div className="space-y-2">
-          <Label htmlFor={`${id}-limit`}>Daily Maximum (mg)</Label>
+          <Label htmlFor={`${id}-limit`}>Daily maximum ({unit})</Label>
           <Input
             id={`${id}-limit`}
-            name="dailyLimitMg"
+            name="dailyLimit"
             type="number"
-            inputMode="decimal"
+            inputMode={unit === "intakes" ? "numeric" : "decimal"}
             value={limit}
             onChange={(event) => setLimit(event.target.value)}
             min="0"
             max="100000"
-            step="0.0001"
+            step={unit === "intakes" ? 1 : "0.0001"}
             required
             placeholder="Your agreed daily target"
             className={inputClass}
@@ -1001,7 +1191,7 @@ export function GoalForm({
                 onClick={() =>
                   draft.setValue((current) => ({ ...current, pace: mode }))
                 }
-                className="min-h-10 rounded-xl border border-border bg-muted/30 px-2 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary/15"
+                className={goalOptionClass}
               >
                 {mode === "open" ? "At my pace" : "Set an end date"}
               </button>
@@ -1065,11 +1255,15 @@ export function GoalForm({
         </div>
       </fieldset>
 
-      {medicationId && !selectedMedication && medications.length > 0 && (
-        <p role="status" className="text-xs text-muted-foreground">
-          Your draft medication is no longer active. Choose another to continue.
-        </p>
-      )}
+      {!classGoal &&
+        medicationId &&
+        !selectedMedication &&
+        medications.length > 0 && (
+          <p role="status" className="text-xs text-muted-foreground">
+            Your draft medication is no longer active. Choose another to
+            continue.
+          </p>
+        )}
 
       {error && (
         <DialogErrorPanel
@@ -1083,7 +1277,7 @@ export function GoalForm({
       <div className={dialogButtonStyles.formFooter} data-draft-action-footer>
         <DialogPrimaryButton
           type="submit"
-          disabled={busy || medications.length === 0}
+          disabled={busy}
           pending={busy}
           className="w-full"
         >

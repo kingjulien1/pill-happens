@@ -32,6 +32,7 @@ import { BrandMark } from "@/components/brand";
 import { NavigationMenuMark } from "@/components/navigation-menu-mark";
 import { useJournal } from "@/components/journal-provider";
 import { useJournalWorkspace } from "@/components/journal-drafts";
+import { goalPlanKey } from "@/lib/goal-target";
 import { dayIntakes, dayKey, formatDay, goalForDay } from "@/lib/domain";
 import { checkInForDay, journalDays } from "@/lib/daily-check-in";
 import { journalLibraryEntries } from "@/lib/journal-library";
@@ -235,8 +236,13 @@ function NavigationContents({
     const words = pages.reduce((sum, entry) => sum + entry.words, 0);
     const archived = data.medications.length - active.length;
     const activeIds = new Set(active.map((medication) => medication.id));
-    const upcoming = data.goals.filter(
-      (goal) => goal.startsOn > today && activeIds.has(goal.medicationId),
+    const eligibleGoals = data.goals.filter(
+      (g) => g.category || activeIds.has(g.medicationId),
+    );
+    const upcoming = eligibleGoals.filter(
+      (g) =>
+        g.startsOn > today &&
+        goalForDay(data, goalPlanKey(g), g.startsOn)?.id === g.id,
     ).length;
     const checkIns = (["morning", "evening"] as const).filter((period) =>
       checkInForDay(data.dailyCheckIns, today, period),
@@ -260,8 +266,9 @@ function NavigationContents({
       },
       goals: {
         count: countCaption(
-          active.filter((medication) => goalForDay(data, medication.id, today))
-            .length,
+          eligibleGoals.filter(
+            (g) => goalForDay(data, goalPlanKey(g), today)?.id === g.id,
+          ).length,
           "active goal",
         ),
         detail: `${upcoming} upcoming`,

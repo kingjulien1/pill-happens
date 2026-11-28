@@ -3,6 +3,12 @@ import { intakeNotificationText } from "./intake-notification-text";
 import { intakeReceiptMeta } from "./intake-receipt";
 import { getMedicationType } from "./medication-types";
 import { getMedicationColor } from "./medication-appearance";
+import {
+  goalLimit,
+  goalUnit,
+  unitLabel,
+  type GoalMaximum,
+} from "./goal-target";
 import { getMedicationCategory } from "./medication-categories";
 import { DAILY_MOODS } from "./daily-check-in";
 import type {
@@ -38,6 +44,10 @@ const date = (day: string, full = false, year = full) =>
 const words = (value: number, singular: string) =>
   `${formatDose(value)} ${singular}${value === 1 ? "" : "s"}`;
 const dose = (value: number) => `${formatDose(value)} mg`;
+const maximumLabel = (goal: GoalMaximum) =>
+  formatDose(goalLimit(goal)) +
+  " " +
+  unitLabel(goalUnit(goal), goalLimit(goal));
 const range = (
   record: Extract<NotificationPreviewRecord, { kind: "goal" }>,
   full = false,
@@ -132,7 +142,7 @@ export function recordNoticeChanges(
     );
     add("Bedtime", a.bedtime || "Not recorded", b.bedtime || "Not recorded");
   } else if (a?.kind === "goal" && b?.kind === "goal") {
-    add("Daily maximum", dose(a.dailyLimitMg), dose(b.dailyLimitMg));
+    add("Daily maximum", maximumLabel(a), maximumLabel(b));
     add("Date range", range(a, true), range(b, true));
   } else if (a?.kind === "timezone" && b?.kind === "timezone") {
     add(
@@ -255,10 +265,13 @@ export function recordNotificationContent(
       };
     }
     if (record.kind === "goal") {
+      const name = record.category
+        ? getMedicationCategory(record.category).label
+        : record.medication?.name;
       return {
         ...common,
-        heading: `${dose(record.dailyLimitMg)} daily max ${operation}.`,
-        message: `${record.medication?.name ? `${record.medication.name} · ` : ""}${range(record)}`,
+        heading: `${maximumLabel(record)} daily max ${operation}.`,
+        message: `${name ? `${name} · ` : ""}${range(record)}`,
         title: after
           ? "One daily reference."
           : "Maximum removed. Entries kept.",
@@ -266,7 +279,7 @@ export function recordNotificationContent(
         primary: "Applies from",
         secondary: date(record.startsOn, true),
         guidance:
-          "Goals compare recorded totals for one medication with the maximum you entered. They are tracking references and do not change intake records.",
+          "Goals compare matching entries with the daily maximum you entered. They are tracking references and do not change intake records.",
       };
     }
     return {

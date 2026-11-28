@@ -122,7 +122,11 @@ function entry(overrides: Partial<Intake> = {}): Intake {
   };
 }
 
-function goal(overrides: Partial<Goal> = {}): Goal {
+function goal(
+  overrides: Partial<
+    Extract<Goal, { medicationId: string; dailyLimitMg: number }>
+  > = {},
+): Goal {
   return {
     id: "goal-1",
     medicationId: "med-1",

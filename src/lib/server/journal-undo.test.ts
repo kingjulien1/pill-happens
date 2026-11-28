@@ -285,6 +285,24 @@ test("goal add and delete undo preserve goal identity and other goals", async ()
   assert.ok(result.goals.some((entry) => entry.id === "unrelated-goal"));
 });
 
+test("undo restores a class goal even when the library has no matching medication", async () => {
+  const f = fixture();
+  const classGoal = {
+    id: "class-goal",
+    category: "opioid" as const,
+    dailyLimitIntakes: 0,
+    startsOn: goal.startsOn,
+    endsOn: null,
+    note: "",
+    createdAt: goal.createdAt,
+  };
+  f.concurrent((state) => state.goals.push(classGoal));
+  const removed = await f.save({ kind: "goal", id: classGoal.id }, (state) => {
+    state.goals = state.goals.filter((g) => g.id !== classGoal.id);
+  });
+  assert.deepEqual((await f.undo(removed)).goals, [goal, classGoal]);
+});
+
 test("settings undo restores only the matching settings, and refuses a newer timezone", async () => {
   const f = fixture();
   const saved = await f.save({ kind: "settings" }, (state) => {

@@ -7,6 +7,7 @@ import { PageHeading, PageSurface } from "@/components/page-heading";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
 import {
   ReferenceBackLink,
+  ReferenceGoalLinks,
   ReferenceEmpty,
   ReferenceHero,
   ReferenceMedicationCard,
@@ -75,6 +76,9 @@ export function MedicationCategoryPage({
           { value: details.count, label: "recorded intakes" },
           { value: details.days.length, label: "tracking days" },
         ]}
+      />
+      <ReferenceGoalLinks
+        goals={data.goals.filter((g) => g.category === category)}
       />
       <PageSurface className={styles.panel} data-card-entry>
         <h2 className={styles.sectionTitle}>About this category</h2>

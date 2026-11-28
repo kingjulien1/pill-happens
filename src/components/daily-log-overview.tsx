@@ -1,5 +1,6 @@
 "use client";
 
+import { goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
 import type { CSSProperties } from "react";
 import { BookOpenText, Clock3, Layers3 } from "lucide-react";
@@ -27,16 +28,6 @@ function MedicationTotal({
 }) {
   const classes = getMedicationIndicatorKinds(row.medication);
   const amount = formatDose(row.totalMg);
-  const maximum = row.goal?.dailyLimitMg;
-  const overMaximum = maximum !== undefined && row.totalMg > maximum;
-  const percent =
-    maximum === undefined
-      ? 0
-      : maximum > 0
-        ? Math.min(100, Math.max(0, (row.totalMg / maximum) * 100))
-        : row.totalMg > 0
-          ? 100
-          : 0;
   const lastTime = row.lastTakenAt
     ? clock.format(new Date(row.lastTakenAt))
     : null;
@@ -109,27 +100,47 @@ function MedicationTotal({
         <span className={styles.amountUnit}>mg</span>
       </p>
       <div className={styles.cardFooter}>
-        {row.goal && maximum !== undefined ? (
-          <div className={styles.goal} data-over-limit={overMaximum}>
-            <div className={styles.goalLabels}>
-              <span>Daily maximum</span>
-              <span>{formatDose(maximum)} mg</span>
-            </div>
-            <div
-              className={styles.goalTrack}
-              role="progressbar"
-              aria-label={`${row.name}: recorded amount against daily maximum`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              aria-valuetext={`${amount} mg recorded; maximum ${formatDose(maximum)} mg${overMaximum ? "; above daily maximum" : ""}`}
-            >
-              <span style={{ width: `${percent}%` }} />
-            </div>
-            {overMaximum && (
-              <p className={styles.goalNote}>Above daily maximum</p>
-            )}
-          </div>
+        {row.goal || row.countGoal ? (
+          [row.goal, row.countGoal].map((g) => {
+            if (!g) return null;
+            const maximum = goalLimit(g),
+              unit = goalUnit(g);
+            const total = unit === "mg" ? row.totalMg : row.intakeCount;
+            const overMaximum = total > maximum;
+            const percent = maximum
+              ? Math.min(100, (total / maximum) * 100)
+              : total > 0
+                ? 100
+                : 0;
+            return (
+              <div
+                key={g.id}
+                className={styles.goal}
+                data-over-limit={overMaximum}
+              >
+                <div className={styles.goalLabels}>
+                  <span>Daily maximum</span>
+                  <span>
+                    {formatDose(maximum)} {unitLabel(unit, maximum)}
+                  </span>
+                </div>
+                <div
+                  className={styles.goalTrack}
+                  role="progressbar"
+                  aria-label={`${row.name}: recorded amount against daily maximum`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={percent}
+                  aria-valuetext={`${amount} mg recorded; maximum ${formatDose(maximum)} {unitLabel(unit,maximum)}${overMaximum ? "; above daily maximum" : ""}`}
+                >
+                  <span style={{ width: `${percent}%` }} />
+                </div>
+                {overMaximum && (
+                  <p className={styles.goalNote}>Above daily maximum</p>
+                )}
+              </div>
+            );
+          })
         ) : (
           <p className={styles.lastTaken}>
             <Clock3 size={11} aria-hidden="true" />
