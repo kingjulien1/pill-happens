@@ -1191,17 +1191,16 @@ export function DeveloperGuidePage() {
                 padding and two 1px edges. Reduced transparency uses an opaque
                 semantic fallback. The row remains 7px above the 80px Log Intake
                 button, with the plain “Your journal, your pace, your way.”
-                footer 22.5px below it. The 10.4px caption and Heart Pulse icon
-                share Violet 200 at 67% opacity. A double beat sends a trace
-                across the heart. Reduced motion shows the still glyph. Natural
-                wrapping participates in the dock’s existing ResizeObserver
-                measurement and page clearance.
+                footer 22.5px below it. The 10.4px caption uses Violet 200 at
+                67% opacity. The dock measures the caption after wrapping and
+                reserves space for it at the bottom of the page.
               </p>
               <p>
                 IntakeLaunchButton opens the intake dialog from Today. It keeps
                 the 80px footprint and 21px corners of the timeline cards. Its
-                Layers Arrow Up mark, label and short aside sit together in the
-                main action row, with the arrow at the far right. The specular
+                23px Layers Arrow Up mark, label and short aside sit together in
+                the main action row. An 18px heart traces a double beat after
+                the aside, with the arrow at the far right. The specular
                 edge moves with the face on press. Reduced motion keeps the rim
                 still.
               </p>

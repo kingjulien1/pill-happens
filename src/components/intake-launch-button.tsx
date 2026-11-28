@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, HeartPulse } from "lucide-react";
 import { IntakeLogSymbol } from "@/components/intake-log-symbol";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
@@ -13,6 +13,7 @@ import { colorContrast, mixAppColors } from "@/lib/app-theme";
 import { cn } from "@/lib/utils";
 import frameStyles from "./card-frame.module.css";
 import controlStyles from "./today-controls.module.css";
+import heartbeat from "./intake-heartbeat.module.css";
 import styles from "./intake-launch-button.module.css";
 
 export function IntakeLaunchButton({
@@ -65,6 +66,10 @@ export function IntakeLaunchButton({
             </span>
             <span id={id + "-detail"} className="intake-primary-aside">
               Pill me in.
+            </span>
+            <span className={heartbeat.heart} aria-hidden="true">
+              <HeartPulse className={heartbeat.glyph} strokeWidth={3.3} />
+              <HeartPulse className={heartbeat.signal} strokeWidth={3.3} />
             </span>
           </span>
           <span

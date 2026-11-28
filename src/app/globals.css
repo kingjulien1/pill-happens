@@ -3150,6 +3150,12 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   /* The page gutter and this inset still leave room for the exterior glow. */
   padding-bottom: 20px;
 }
+[data-today-layout] [data-day-goals]:not([open]) {
+  margin-block: auto 0;
+}
+[data-today-layout]:has([data-day-goals]:not([open])) > .intake-action-desktop {
+  margin-block-start: 16px;
+}
 .page-action-desktop {
   width: 100%;
   max-width: 446px;
@@ -3176,6 +3182,10 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   .with-intake-dock {
     /* Actual dock height follows wrapping, text size and safe-area changes. */
     padding-bottom: calc(var(--intake-dock-height, 204px) + 24px);
+  }
+  .with-intake-dock:has([data-today-layout] [data-day-goals]:not([open])) {
+    /* The dock already leaves 12px above Log Intake. */
+    padding-bottom: calc(var(--intake-dock-height, 204px) + 4px);
   }
 
   .intake-dock {
@@ -3735,6 +3745,12 @@ input[type="time"] {
 }
 .intake-action-note > span {
   min-width: 0;
+}
+.intake-action-note[data-intake-action-note] {
+  --intake-note-opacity: 0.67;
+  color: var(--color-violet-200, #ddd6ff);
+  font-size: 10.4px;
+  font-weight: 585;
 }
 @media (max-width: 767px) {
   .intake-primary-cta[data-slot="button"] {

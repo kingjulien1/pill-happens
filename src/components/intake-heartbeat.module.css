@@ -1,15 +1,9 @@
-.note:global(.intake-action-note) {
-  --intake-note-opacity: 0.67;
-  color: var(--color-violet-200, #ddd6ff);
-  font-size: 10.4px;
-  font-weight: 585;
-}
-
 .heart {
   display: inline-grid;
   flex: none;
-  width: 1em;
-  height: 1em;
+  width: calc(var(--launch-icon-size) * 0.78);
+  height: calc(var(--launch-icon-size) * 0.78);
+  color: var(--launch-heart);
   transform-origin: 50% 58%;
 }
 
@@ -52,13 +46,9 @@
     animation: trace-pulse var(--beat-period) linear infinite;
   }
 
-  .note[data-active="true"] {
-    --pulse-play-state: running;
-  }
-
   .heart,
   .heart .signal path {
-    animation-play-state: var(--pulse-play-state, paused);
+    animation-play-state: var(--launch-motion, paused);
   }
 }
 

@@ -152,7 +152,7 @@ export function DayGoals({
       </CheckInSection>
     );
   return (
-    <details className={styles.digest}>
+    <details className={styles.digest} data-day-goals>
       <summary>
         <Orbit aria-hidden="true" />
         <strong>Goal check-in</strong>

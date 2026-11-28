@@ -108,6 +108,12 @@
   background: #281e37ed;
   color: #f5eaff;
 }
+.digest:not([open]) {
+  opacity: 0.67;
+}
+.digest:not([open]) summary svg:first-child {
+  stroke-width: 2.5;
+}
 .digest summary {
   padding: 10px 12px;
   list-style: none;
