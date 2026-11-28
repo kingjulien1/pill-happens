@@ -166,15 +166,15 @@
       var(--action-inner-detail-color);
 }
 
-.action[data-control-style="satin"] :global(.intake-primary-row) {
+.primaryLayout :global(.intake-primary-row) {
   grid-template-columns: minmax(0, 1fr) 23px;
   column-gap: 12px;
   padding-inline-end: 2px;
 }
-.action[data-control-style="satin"] :global(.intake-primary-copy) {
+.primaryLayout :global(.intake-primary-copy) {
   gap: 8px;
 }
-.action[data-control-style="satin"] :global(.intake-primary-label) {
+.primaryLayout :global(.intake-primary-label) {
   gap: 11px;
 }
 .action[data-control-style="satin"] :global(.intake-primary-label) > svg {
@@ -190,7 +190,7 @@
   color: var(--control-secondary);
   opacity: 0.55;
 }
-.action[data-control-style="satin"] :global(.intake-primary-aside) {
+.primaryLayout :global(.intake-primary-aside) {
   font-size: 0.86em;
   font-weight: 550;
 }
@@ -329,14 +329,14 @@
   .action[data-control-style="satin"] {
     padding-inline: 15px;
   }
-  .action[data-control-style="satin"] :global(.intake-primary-label) {
+  .primaryLayout :global(.intake-primary-label) {
     gap: 8px;
   }
   .action[data-control-style="satin"][data-log-intake-rim]
     :global(.intake-primary-label) {
     gap: 20px;
   }
-  .action[data-control-style="satin"] :global(.intake-primary-copy) {
+  .primaryLayout :global(.intake-primary-copy) {
     gap: 6px;
   }
 }

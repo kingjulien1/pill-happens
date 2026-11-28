@@ -972,10 +972,9 @@ export function DeveloperGuidePage() {
             >
               <p>
                 Today’s Log Intake button pairs the Layers Arrow Up icon with
-                the label and a short dose-and-time description. The page shows
-                through a 50%-opacity Violet300 gradient. The moving outer rim
-                picks up the five accent colors from the page background.
-                Dialog submissions use the satin buttons shown in the reference.
+                “Log Intake · Pill me in.” on one line. Its face blends the
+                Ritalin card color with white. A sky-to-indigo rim traces the
+                edge, with a brief purple glint.
               </p>
               <p>
                 The{" "}
@@ -1201,11 +1200,10 @@ export function DeveloperGuidePage() {
               <p>
                 IntakeLaunchButton opens the intake dialog from Today. It keeps
                 the 80px footprint and 21px corners of the timeline cards. Its
-                Layers Arrow Up mark, two lines of copy and trailing arrow share
-                a three-column layout. The specular edge moves with the face on
-                press. The face mixes the saved Ritalin card color with white.
-                The check-in frame carries a sky, blue and indigo sweep with a
-                short purple glint. Reduced motion keeps the rim still.
+                Layers Arrow Up mark, label and short aside sit together in the
+                main action row, with the arrow at the far right. The specular
+                edge moves with the face on press. Reduced motion keeps the rim
+                still.
               </p>
               <p>
                 IntakePrimaryButton supplies the satin face and outboard frame

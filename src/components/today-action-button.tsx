@@ -33,8 +33,8 @@ export function TodayActionButton({
       data-control-style="satin"
       className={
         typeof className === "function"
-          ? (state) => cn(styles.action, className(state))
-          : cn(styles.action, className)
+          ? (state) => cn(styles.action, styles.primaryLayout, className(state))
+          : cn(styles.action, styles.primaryLayout, className)
       }
       style={
         typeof style === "function"

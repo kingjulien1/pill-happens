@@ -12,6 +12,7 @@ import {
 import { colorContrast, mixAppColors } from "@/lib/app-theme";
 import { cn } from "@/lib/utils";
 import frameStyles from "./card-frame.module.css";
+import controlStyles from "./today-controls.module.css";
 import styles from "./intake-launch-button.module.css";
 
 export function IntakeLaunchButton({
@@ -33,6 +34,7 @@ export function IntakeLaunchButton({
           "intake-log-card",
           frameStyles.card,
           frameStyles.checkInBands,
+          controlStyles.primaryLayout,
           styles.button,
         )}
         data-intake-launch
@@ -49,17 +51,28 @@ export function IntakeLaunchButton({
           className={frameStyles.detailRim}
           aria-hidden="true"
         />
-        <IntakeLogSymbol variant="layers-arrow-up" className={styles.mark} />
-        <span className={styles.copy}>
-          <span id={id} className={styles.title}>
-            Log Intake
+        <span className="intake-primary-row">
+          <span className={cn("intake-primary-copy", styles.copy)}>
+            <span className="intake-primary-label">
+              <IntakeLogSymbol
+                variant="layers-arrow-up"
+                className={styles.mark}
+              />
+              <span id={id}>Log Intake</span>
+            </span>
+            <span className="intake-primary-dot" aria-hidden="true">
+              ·
+            </span>
+            <span id={id + "-detail"} className="intake-primary-aside">
+              Pill me in.
+            </span>
           </span>
-          <span id={id + "-detail"} className={styles.detail}>
-            Medication, dose &amp; time
+          <span
+            className={cn("intake-primary-next", styles.arrow)}
+            aria-hidden="true"
+          >
+            <ArrowRight size={23} strokeWidth={2.6} />
           </span>
-        </span>
-        <span className={styles.arrow} aria-hidden="true">
-          <ArrowRight size={19} strokeWidth={2.6} />
         </span>
       </button>
     </div>
