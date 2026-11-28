@@ -1,11 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { ArrowRight, HeartPulse } from "lucide-react";
 import { IntakeLogSymbol } from "@/components/intake-log-symbol";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
-import { colorContrast, type AppThemeHex } from "@/lib/app-theme";
+import type { AppThemeHex } from "@/lib/app-theme";
+import { intakeLaunchInk } from "@/lib/today-control-paint";
 import { cn } from "@/lib/utils";
 import frameStyles from "./card-frame.module.css";
 import controlStyles from "./today-controls.module.css";
@@ -21,6 +22,7 @@ export function IntakeLaunchButton({
 }) {
   const ref = useVisibleMotion<HTMLDivElement>(true);
   const id = useId();
+  const { darkFace, secondary } = intakeLaunchInk(face);
   return (
     <div className={styles.frame} ref={ref}>
       <CheckInCardBorder palette="sky-indigo" />
@@ -33,8 +35,13 @@ export function IntakeLaunchButton({
           styles.button,
         )}
         data-intake-launch
-        data-dark-face={colorContrast(face, "#000000") < 4.5 || undefined}
-        style={{ backgroundColor: face }}
+        data-dark-face={darkFace || undefined}
+        style={
+          {
+            backgroundColor: face,
+            "--launch-secondary": secondary,
+          } as CSSProperties
+        }
         type="button"
         onClick={onClick}
         aria-labelledby={id}
@@ -62,8 +69,8 @@ export function IntakeLaunchButton({
               Pill me in.
             </span>
             <span className={heartbeat.heart} aria-hidden="true">
-              <HeartPulse className={heartbeat.glyph} strokeWidth={3.3} />
-              <HeartPulse className={heartbeat.signal} strokeWidth={3.3} />
+              <HeartPulse className={heartbeat.glyph} strokeWidth={3.85} />
+              <HeartPulse className={heartbeat.signal} strokeWidth={3.85} />
             </span>
           </span>
           <span

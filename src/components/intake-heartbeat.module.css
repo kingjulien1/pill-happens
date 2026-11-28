@@ -1,9 +1,10 @@
 .heart {
+  position: relative;
   display: inline-grid;
   flex: none;
-  width: calc(var(--launch-icon-size) * 0.78);
-  height: calc(var(--launch-icon-size) * 0.78);
-  color: var(--launch-heart);
+  width: calc(var(--launch-icon-size) * 0.78 * 8 / 7);
+  height: calc(var(--launch-icon-size) * 0.78 * 8 / 7);
+  color: var(--launch-secondary);
   transform-origin: 50% 58%;
 }
 
@@ -20,13 +21,17 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .heart {
-    --beat-period: 1.85s;
-    animation: heartbeat var(--beat-period) cubic-bezier(0.22, 0.71, 0.28, 1)
+    animation: heartbeat var(--launch-beat) cubic-bezier(0.22, 0.71, 0.28, 1)
       infinite;
   }
 
   /* Lucide draws the heart first and the ECG second. The overlay follows
      those same paths so the bright signal stays on the line as the heart beats. */
+  .glyph path:first-child {
+    fill: currentColor;
+    animation: heart-blush var(--launch-beat) ease-out infinite;
+  }
+
   .glyph path + path {
     stroke-opacity: 0.5;
   }
@@ -36,18 +41,44 @@
   }
 
   .signal path:first-child {
-    stroke-width: 1.5;
+    stroke-width: 1.75;
     transform-origin: 12px 13px;
-    animation: heart-echo var(--beat-period) ease-out infinite;
+    animation: heart-echo var(--launch-beat) ease-out infinite;
   }
 
   .signal path + path {
     stroke-dasharray: 6 36;
-    animation: trace-pulse var(--beat-period) linear infinite;
+    animation: trace-pulse var(--launch-beat) linear infinite;
+  }
+
+  /* One four-point glint on the quieter, second beat of the pair. */
+  .heart::after {
+    content: "";
+    position: absolute;
+    top: 3%;
+    right: -6%;
+    width: 4px;
+    height: 4px;
+    clip-path: polygon(
+      50% 0%,
+      62% 36%,
+      100% 50%,
+      62% 62%,
+      50% 100%,
+      38% 62%,
+      0% 50%,
+      38% 36%
+    );
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    animation: heart-glint calc(var(--launch-beat) * 2) ease-out infinite;
   }
 
   .heart,
-  .heart .signal path {
+  .heart::after,
+  .heart .signal path,
+  .heart .glyph path:first-child {
     animation-play-state: var(--launch-motion, paused);
   }
 }
@@ -60,16 +91,16 @@
     transform: none;
   }
   12% {
-    transform: scale(0.95, 0.97);
+    transform: scale(0.93, 0.96);
   }
   20% {
-    transform: rotate(-2deg) scale(1.2, 1.15);
+    transform: rotate(-2.7deg) scale(1.267, 1.2);
   }
   27% {
-    transform: scale(0.97, 1.02);
+    transform: scale(0.96, 1.027);
   }
   35% {
-    transform: rotate(1deg) scale(1.11, 1.08);
+    transform: rotate(1.35deg) scale(1.147, 1.107);
   }
   44% {
     transform: scale(0.99, 1);
@@ -108,12 +139,46 @@
     transform: scale(0.98);
   }
   37% {
-    opacity: 0.38;
-    transform: scale(1.12);
+    opacity: 0.5;
+    transform: scale(1.16);
   }
   67%,
   100% {
     opacity: 0;
-    transform: scale(1.6);
+    transform: scale(1.8);
+  }
+}
+@keyframes heart-blush {
+  0%,
+  12%,
+  52%,
+  100% {
+    fill-opacity: 0;
+  }
+  20% {
+    fill-opacity: 0.2;
+  }
+  28% {
+    fill-opacity: 0.04;
+  }
+  36% {
+    fill-opacity: 0.13;
+  }
+}
+
+@keyframes heart-glint {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-15deg) scale(0.3);
+  }
+  69% {
+    opacity: 0.85;
+    transform: translate(1px, -2px) rotate(10deg) scale(1.1);
+  }
+  79%,
+  100% {
+    opacity: 0;
+    transform: translate(2px, -4px) rotate(35deg) scale(0.3);
   }
 }

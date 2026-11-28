@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Medication } from "./domain";
-import { mixAppColors } from "./app-theme";
+import { colorContrast, mixAppColors, type AppThemeHex } from "./app-theme";
 import { getMedicationColor } from "./medication-appearance";
 
 /** The Log Intake face follows the journal's chosen Ritalin pigment over white. */
@@ -13,6 +13,29 @@ export function intakeLaunchFace(medications: readonly Medication[]) {
     "#ffffff",
     0.67,
   );
+}
+
+export function intakeLaunchInk(face: AppThemeHex) {
+  const darkFace = colorContrast(face, "#000000") < 4.5;
+  const heart = darkFace
+    ? getMedicationColor("tw-violet-200").hex
+    : mixAppColors("#30203e", getMedicationColor("tw-violet-700").hex, 0.6);
+  const mauveHeart = mixAppColors(
+    heart,
+    getMedicationColor("tw-mauve-800").hex,
+    2 / 3,
+  );
+  const primary = darkFace ? "#ffffff" : "#000000";
+  // Preserve the mixture wherever possible, including on custom medication faces.
+  let secondary = mauveHeart;
+  for (
+    let step = 1;
+    step <= 12 && colorContrast(secondary, face) < 4.5;
+    step++
+  ) {
+    secondary = mixAppColors(primary, mauveHeart, step / 12);
+  }
+  return { darkFace, secondary };
 }
 
 /** One material family: a prominent satin face and quieter glass tools. */

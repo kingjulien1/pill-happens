@@ -8,15 +8,9 @@
 
 .frame .button {
   --launch-ink: #000;
-  --launch-mark: #30203e;
-  --launch-arrow: #301b39;
   --launch-focus: var(--launch-ink);
   --launch-icon-size: 23px;
-  --launch-heart: color-mix(
-    in srgb,
-    var(--launch-mark) 60%,
-    var(--color-violet-700)
-  );
+  --launch-beat: 1.85s;
   --launch-wash: var(--color-blue-300, #8ec5ff);
   position: relative;
   isolation: isolate;
@@ -46,6 +40,9 @@
   .frame .button {
     padding-inline: 13px;
   }
+  .frame .button :global(.intake-primary-row) {
+    column-gap: 6px;
+  }
   .button .copy {
     gap: 4px;
   }
@@ -62,17 +59,17 @@
 
 .button .mark {
   display: grid;
-  width: var(--launch-icon-size);
-  height: var(--launch-icon-size);
+  width: calc(var(--launch-icon-size) * 8 / 7);
+  height: calc(var(--launch-icon-size) * 8 / 7);
   place-items: center;
-  color: var(--launch-mark);
+  color: var(--launch-secondary);
 }
 
 .mark svg {
   position: static;
   width: 100%;
   height: 100%;
-  stroke-width: 2.4;
+  overflow: visible;
 }
 
 .copy {
@@ -97,6 +94,13 @@
   transform-origin: left center;
 }
 
+.copy :global(.intake-primary-aside),
+.copy :global(.intake-primary-dot) {
+  color: var(--launch-secondary);
+}
+.copy :global(.intake-primary-aside) {
+  opacity: 1;
+}
 .copy :global(.intake-primary-dot) {
   opacity: 0.55;
 }
@@ -104,7 +108,7 @@
 .arrow {
   display: grid;
   place-items: center;
-  color: var(--launch-arrow);
+  color: var(--launch-secondary);
 }
 
 .arrow svg {
@@ -112,21 +116,48 @@
   height: 100%;
 }
 
-@media (prefers-color-scheme: light) {
-  .frame .button {
-    --launch-arrow: #492d51;
-  }
-}
-
 .frame .button[data-dark-face] {
   --launch-ink: white;
-  --launch-mark: white;
-  --launch-arrow: white;
-  --launch-heart: var(--color-violet-200);
   --launch-wash: var(--color-indigo-950, #1e1a4d);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .mark [data-part="arrow"] {
+    animation: lift-arrow var(--launch-beat) cubic-bezier(0.2, 0.8, 0.3, 1)
+      infinite;
+  }
+  .mark [data-part="base"],
+  .mark [data-part="layer"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: settle-layer var(--launch-beat) ease-in-out infinite;
+  }
+  .mark [data-part="layer"] {
+    --layer-lift: -1.4px;
+  }
+  .mark::before,
+  .mark::after {
+    content: "";
+    position: absolute;
+    top: 3%;
+    left: 50%;
+    width: 1.75px;
+    height: 3px;
+    border-radius: 2px;
+    background: currentColor;
+    pointer-events: none;
+    opacity: 0;
+    --ray-angle: -45deg;
+    animation: arrow-rays calc(var(--launch-beat) * 2) ease-out infinite;
+  }
+  .mark::after {
+    --ray-angle: 45deg;
+  }
+  .mark [data-part],
+  .mark::before,
+  .mark::after {
+    animation-play-state: var(--launch-motion);
+  }
   .copy {
     animation: label-drift 7s ease-in-out infinite;
   }
@@ -136,6 +167,61 @@
   .copy,
   .copy::before {
     animation-play-state: var(--launch-motion);
+  }
+}
+
+@keyframes lift-arrow {
+  0%,
+  48%,
+  100% {
+    transform: none;
+  }
+  11% {
+    transform: translateY(1px);
+  }
+  21% {
+    transform: translateY(-2.8px);
+  }
+  31% {
+    transform: translateY(0.65px);
+  }
+  38% {
+    transform: translateY(-0.4px);
+  }
+}
+
+@keyframes settle-layer {
+  0%,
+  51%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(0.7px) scale(1.04, 0.92);
+  }
+  24% {
+    transform: translateY(var(--layer-lift, 0.65px)) scale(0.97, 1.04);
+  }
+  38% {
+    transform: translateY(0.35px) scale(1.02, 0.98);
+  }
+}
+
+@keyframes arrow-rays {
+  0%,
+  7% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(var(--ray-angle)) translateY(-3px)
+      scale(0.4);
+  }
+  12% {
+    opacity: 0.75;
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(var(--ray-angle)) translateY(-8px)
+      scale(0.75);
   }
 }
 
@@ -181,7 +267,10 @@
   .frame .button {
     border: 1px solid ButtonText;
   }
-  .arrow {
+  .button .mark,
+  .button .arrow,
+  .button .copy {
+    --launch-secondary: ButtonText;
     color: ButtonText;
   }
   .frame > span,
