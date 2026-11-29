@@ -2,8 +2,8 @@
   position: relative;
   display: inline-grid;
   flex: none;
-  width: calc(var(--launch-icon-size) * 0.78 * 8 / 7);
-  height: calc(var(--launch-icon-size) * 0.78 * 8 / 7);
+  width: calc(var(--launch-icon-size) * 8 / 7);
+  height: calc(var(--launch-icon-size) * 8 / 7);
   color: var(--launch-secondary);
   transform-origin: 50% 58%;
 }
@@ -25,15 +25,9 @@
       infinite;
   }
 
-  /* Lucide draws the heart first and the ECG second. The overlay follows
-     those same paths so the bright signal stays on the line as the heart beats. */
-  .glyph path:first-child {
+  .glyph path {
     fill: currentColor;
     animation: heart-blush var(--launch-beat) ease-out infinite;
-  }
-
-  .glyph path + path {
-    stroke-opacity: 0.5;
   }
 
   .signal {
@@ -78,7 +72,7 @@
   .heart,
   .heart::after,
   .heart .signal path,
-  .heart .glyph path:first-child {
+  .heart .glyph path {
     animation-play-state: var(--launch-motion, paused);
   }
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import { ArrowRight, HeartPulse } from "lucide-react";
-import { IntakeLogSymbol } from "@/components/intake-log-symbol";
+import { ArrowRight, Heart, HeartPulse } from "lucide-react";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
@@ -56,10 +55,10 @@ export function IntakeLaunchButton({
         <span className="intake-primary-row">
           <span className={cn("intake-primary-copy", styles.copy)}>
             <span className="intake-primary-label">
-              <IntakeLogSymbol
-                variant="layers-arrow-up"
-                className={styles.mark}
-              />
+              <span className={heartbeat.heart} aria-hidden="true">
+                <Heart className={heartbeat.glyph} strokeWidth={3.85} />
+                <HeartPulse className={heartbeat.signal} strokeWidth={3.85} />
+              </span>
               <span id={id}>Log Intake</span>
             </span>
             <span className="intake-primary-dot" aria-hidden="true">
@@ -67,10 +66,6 @@ export function IntakeLaunchButton({
             </span>
             <span id={id + "-detail"} className="intake-primary-aside">
               Pill me in.
-            </span>
-            <span className={heartbeat.heart} aria-hidden="true">
-              <HeartPulse className={heartbeat.glyph} strokeWidth={3.85} />
-              <HeartPulse className={heartbeat.signal} strokeWidth={3.85} />
             </span>
           </span>
           <span

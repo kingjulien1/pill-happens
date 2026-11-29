@@ -971,7 +971,7 @@ export function DeveloperGuidePage() {
               open
             >
               <p>
-                Today’s Log Intake button pairs the Layers Arrow Up icon with
+                Today’s Log Intake button pairs a pulsing heart with
                 “Log Intake · Pill me in.” on one line. Its face blends the
                 Ritalin card color with white. A sky-to-indigo rim traces the
                 edge, with a brief purple glint.
@@ -1197,12 +1197,11 @@ export function DeveloperGuidePage() {
               </p>
               <p>
                 IntakeLaunchButton opens the intake dialog from Today. It keeps
-                the 80px footprint and 21px corners of the timeline cards. Its
-                23px Layers Arrow Up mark, label and short aside sit together in
-                the main action row. An 18px heart traces a double beat after
-                the aside, with the arrow at the far right. The specular
-                edge moves with the face on press. Reduced motion keeps the rim
-                still.
+                the 80px footprint and 21px corners of the timeline cards. A
+                26px heart beats to the left of the label, with a signal that
+                appears during each double beat. The arrow sits at the far
+                right. The specular edge moves with the face on press. Reduced
+                motion shows a still heart outline and rim.
               </p>
               <p>
                 IntakePrimaryButton supplies the satin face and outboard frame
