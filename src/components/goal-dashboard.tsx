@@ -1,22 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUpRight,
   CalendarDays,
   Flag,
-  Flower2,
+  Quote,
+  ChevronDown,
+  Layers2,
   Footprints,
   Infinity as InfinityIcon,
   Plus,
   PencilLine,
-  Sparkles,
+  Route,
   Sprout,
   Trash2,
 } from "lucide-react";
-import { PageHeading, PageEmptyState } from "./page-heading";
+import { PageHeading } from "./page-heading";
 import { MedicationIcon } from "./medication-icon";
 import { MedicationClassBadges } from "./medication-class-badge";
 import { DialogPrimaryButton } from "./dialog-primary-button";
@@ -30,11 +32,17 @@ import {
 } from "@/lib/goal-target";
 import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalChart } from "./goal-chart";
-import { GoalReading } from "./goal-progress";
+import { GoalBadge } from "./goal-progress";
+import { GoalMeter } from "./day-goals";
+import { CheckInSectionHeader } from "./check-in-section";
+import { CheckInCardBorder } from "./check-in-card-border";
+import { useVisibleMotion } from "./use-visible-motion";
+import { intakeLaunchFace, intakeLaunchInk } from "@/lib/today-control-paint";
 import {
   goalHistory,
   goalTrend,
   goalDayTotal,
+  goalStatus,
   shortGoalDate,
 } from "@/lib/goal-progress";
 import {
@@ -50,6 +58,17 @@ import styles from "./goals-page.module.css";
 
 const dated = (day: string) =>
   formatDay(day, { weekday: undefined, month: "short", year: "numeric" });
+
+function CheckpointNote({ note }: { note: string }) {
+  return note.length > 180 ? (
+    <details className={styles.fullNote}>
+      <summary>Read full note</summary>
+      <p className={styles.noteCopy}>{note}</p>
+    </details>
+  ) : (
+    <p className={styles.noteCopy}>{note}</p>
+  );
+}
 
 function GoalJourney({
   data,
@@ -70,6 +89,7 @@ function GoalJourney({
   onEdit: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
+  const heroRef = useVisibleMotion<HTMLElement>(true);
   const subject = history[0];
   const med = data.medications.find((m) => m.id === subject.medicationId);
   const unit = goalUnit(subject);
@@ -103,6 +123,9 @@ function GoalJourney({
   const first =
     trend.firstLog && trend.firstLog < start ? trend.firstLog : start;
   const { comparison } = trend;
+  const sampleCeiling = comparison
+    ? Math.max(comparison.first.average, comparison.recent.average) || 1
+    : 1;
   const change = comparison
     ? Number((comparison.recent.average - comparison.first.average).toFixed(2))
     : null;
@@ -113,101 +136,128 @@ function GoalJourney({
     ? Number((goalLimit(featured) - goalLimit(priorCheckpoint)).toFixed(8))
     : 0;
   const taken = goalDayTotal(data, planKey, today).amount;
+  const limit = goalLimit(featured);
   return (
     <div className={styles.journey}>
-      <section className={styles.hero}>
-        <div className={styles.medRow}>
-          {subject.category ? (
-            <MedicationCategoryIcon
-              category={subject.category}
-              className="size-8"
-            />
-          ) : (
-            <MedicationIcon
-              small
-              color={med?.color}
-              icon={med?.icon}
-              rotation={med?.iconRotation}
-            />
-          )}
-          <div className={styles.identity}>
-            <span className={styles.eyebrow}>
-              {active
-                ? "Current checkpoint"
-                : upcoming
-                  ? "Next checkpoint"
-                  : "Previous checkpoint"}
-            </span>
-            <h2>
-              {subjectHref ? (
-                <Link href={subjectHref}>
-                  {name}
-                  <ArrowUpRight size={15} />
-                </Link>
+      <section
+        className={styles.hero}
+        ref={heroRef}
+        aria-labelledby="goal-subject-name"
+      >
+        <CheckInCardBorder palette="sky-indigo" />
+        <div className={styles.heroFace}>
+          <div className={styles.medRow}>
+            <span className={styles.subjectIcon}>
+              {subject.category ? (
+                <MedicationCategoryIcon
+                  category={subject.category}
+                  className="size-7"
+                />
               ) : (
-                name
+                <MedicationIcon
+                  small
+                  color={med?.color}
+                  icon={med?.icon}
+                  rotation={med?.iconRotation}
+                />
               )}
-            </h2>
-          </div>
-          <MedicationClassBadges medication={med} />
-          <button
-            type="button"
-            className={styles.newGoal}
-            onClick={() => onEdit(featured.id)}
-          >
-            <PencilLine aria-hidden="true" size={14} /> Edit goal
-          </button>
-        </div>
-        {subject.category && (
-          <p className={styles.tip}>
-            {unit === "intakes"
-              ? "Each saved intake of a medication with this class counts once."
-              : "Adds the recorded milligrams of medications with this class. This total does not measure equivalent strength."}
-          </p>
-        )}
-        <div className={styles.heroNumbers}>
-          <div>
-            <strong>{formatDose(goalLimit(featured))}</strong>
-            <span>{unitLabel(unit, goalLimit(featured))} daily goal</span>
-          </div>
-          <span className={styles.pace}>
-            {featured.endsOn ? <CalendarDays /> : <InfinityIcon />}
-            {featured.endsOn ? "Date range" : "At my pace"}
-          </span>
-        </div>
-        <p className={styles.date}>
-          {dated(featured.startsOn)}{" "}
-          {featured.endsOn ? "— " + dated(featured.endsOn) : "onward"}
-        </p>
-        {priorCheckpoint && (
-          <p className={styles.targetChange}>
-            Previous checkpoint{" "}
-            <b>
-              {formatDose(goalLimit(priorCheckpoint))}{" "}
-              {unitLabel(unit, goalLimit(priorCheckpoint))}
-            </b>
-            <span>·</span>
-            {targetDifference === 0
-              ? "Same daily goal"
-              : `${formatDose(Math.abs(targetDifference))} ${unitLabel(unit, Math.abs(targetDifference))} ${targetDifference < 0 ? "lower" : "higher"}`}
-          </p>
-        )}
-        {active && (
-          <GoalReading
-            name="Today so far"
-            total={taken}
-            unit={unit}
-            limit={goalLimit(active)}
-          />
-        )}
-        {featured.note && (
-          <blockquote className={styles.note}>
-            <Flower2 size={15} />
-            <div>
-              <strong>Your words</strong>
-              <p>{featured.note}</p>
+            </span>
+            <div className={styles.identity}>
+              <span className={styles.eyebrow}>
+                {active
+                  ? "Current checkpoint"
+                  : upcoming
+                    ? "Upcoming checkpoint"
+                    : "Past checkpoint"}
+              </span>
+              <h2 id="goal-subject-name">
+                {subjectHref ? (
+                  <Link href={subjectHref} title={name}>
+                    {name}
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  name
+                )}
+              </h2>
             </div>
-          </blockquote>
+            <button
+              type="button"
+              className={styles.editGoal}
+              aria-label="Edit goal"
+              title="Edit goal"
+              onClick={() => onEdit(featured.id)}
+            >
+              <PencilLine aria-hidden="true" size={15} />
+              <span>Edit goal</span>
+            </button>
+          </div>
+          <dl className={styles.heroNumbers}>
+            {active && (
+              <div>
+                <dt>Logged today</dt>
+                <dd>
+                  {taken === null ? (
+                    <span aria-label="No intake logged">—</span>
+                  ) : (
+                    <>
+                      {formatDose(taken)}{" "}
+                      <small>{unitLabel(unit, taken)}</small>
+                    </>
+                  )}
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>Daily goal</dt>
+              <dd>
+                {formatDose(limit)} <small>{unitLabel(unit, limit)}</small>
+              </dd>
+            </div>
+          </dl>
+          {active && <GoalMeter amount={taken} limit={limit} />}
+          <div className={styles.heroStatus}>
+            {active && <GoalBadge status={goalStatus(taken, limit)} />}
+            <span className={styles.pace}>
+              {featured.endsOn ? <CalendarDays /> : <InfinityIcon />}
+              {dated(featured.startsOn)}
+              {featured.endsOn ? " – " + dated(featured.endsOn) : " onward"}
+            </span>
+          </div>
+        </div>
+        {(priorCheckpoint || featured.note || med || subject.category) && (
+          <div className={styles.heroFoot}>
+            {med && <MedicationClassBadges medication={med} />}
+            {subject.category && (
+              <p className={styles.tip}>
+                {unit === "intakes"
+                  ? "Each saved intake with this medication class counts once."
+                  : "Class totals add logged milligrams across medications without converting their strengths."}
+              </p>
+            )}
+            {priorCheckpoint && (
+              <p className={styles.targetChange}>
+                Previous goal{" "}
+                <b>
+                  {formatDose(goalLimit(priorCheckpoint))}{" "}
+                  {unitLabel(unit, goalLimit(priorCheckpoint))}
+                </b>
+                <span aria-hidden="true">·</span>
+                {targetDifference === 0
+                  ? "Same daily goal"
+                  : `${formatDose(Math.abs(targetDifference))} ${unitLabel(unit, Math.abs(targetDifference))} ${targetDifference < 0 ? "lower" : "higher"} now`}
+              </p>
+            )}
+            {featured.note && (
+              <blockquote className={styles.note}>
+                <Quote aria-hidden="true" size={16} />
+                <div>
+                  <strong>Your note</strong>
+                  <CheckpointNote note={featured.note} />
+                </div>
+              </blockquote>
+            )}
+          </div>
         )}
       </section>
       <GoalChart
@@ -220,11 +270,16 @@ function GoalJourney({
         onEndChange={setChartEnd}
       />
       <section className={styles.trend} aria-label="Long-term intake trend">
-        <header>
-          <span className={styles.eyebrow}>
-            <Sprout size={14} /> Since you started
-          </span>
-          <h3>Your longer view</h3>
+        <header className={styles.sectionHeading}>
+          <CheckInSectionHeader
+            caption={
+              <>
+                <Sprout /> Longer view
+              </>
+            }
+            context="Daily averages"
+            headingId="goal-trend-title"
+          />
         </header>
         {comparison && change !== null ? (
           <>
@@ -255,10 +310,17 @@ function GoalJourney({
                   <dd>
                     {formatDose(Number(period.average.toFixed(2)))}{" "}
                     {unitLabel(unit, period.average)}
+                    <span aria-hidden="true" className={styles.sampleTrack}>
+                      <i
+                        style={{
+                          width: (100 * period.average) / sampleCeiling + "%",
+                        }}
+                      />
+                    </span>
+                    <small>
+                      {shortGoalDate(period.start)} – {dated(period.end)}
+                    </small>
                   </dd>
-                  <small>
-                    {shortGoalDate(period.start)} – {dated(period.end)}
-                  </small>
                 </div>
               ))}
             </dl>
@@ -272,11 +334,17 @@ function GoalJourney({
         )}
       </section>
       <section className={styles.steps}>
-        <header>
-          <span className={styles.eyebrow}>
-            <Footprints size={14} /> Your checkpoints
-          </span>
-          <h3>How your goal has changed</h3>
+        <header className={styles.sectionHeading}>
+          <CheckInSectionHeader
+            caption={
+              <>
+                <Footprints /> Checkpoints
+              </>
+            }
+
+            headingId="goal-history-title"
+            detail={history.length + " saved"}
+          />
         </header>
         <ol>
           {history.map((g, i) => {
@@ -302,7 +370,7 @@ function GoalJourney({
                     ? "Replaced"
                     : "Ended";
             return (
-              <li key={g.id}>
+              <li key={g.id} data-state={label.toLowerCase()}>
                 <i aria-hidden="true" />
                 <div>
                   <div className={styles.stepAmount}>
@@ -318,7 +386,7 @@ function GoalJourney({
                       : ""}
                   </p>
                   {g.note && g.id !== featured.id && (
-                    <p className={styles.pastNote}>{g.note}</p>
+                    <CheckpointNote note={g.note} />
                   )}
                   {g.startsOn <= today && !replacedSameDay && (
                     <button
@@ -352,7 +420,7 @@ function GoalJourney({
                     aria-label={`Remove ${formatDose(goalLimit(g))} ${unitLabel(unit, goalLimit(g))} goal starting ${dated(g.startsOn)}`}
                     onClick={() => onRemove(g.id)}
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={15} aria-hidden="true" />
                   </button>
                 </div>
               </li>
@@ -364,6 +432,7 @@ function GoalJourney({
             type="button"
             className="w-full"
             leadingIcon={<Flag />}
+            trailingIcon={null}
             onClick={() =>
               onAdd(
                 subject.category || unit === "intakes"
@@ -376,8 +445,8 @@ function GoalJourney({
           </DialogPrimaryButton>
         )}
         <p className={styles.tip}>
-          Keep a checkpoint as long as it fits. A new one takes effect on the
-          day you choose.
+          Editing changes a saved checkpoint. Adding one sets a new target from
+          the date you choose.
         </p>
       </section>
     </div>
@@ -428,11 +497,23 @@ export function GoalDashboard({
     ) ?? plans[0];
   const day = search.get("day");
   const focusDay = day && isValidDayKey(day) && day <= today ? day : null;
+  const face = intakeLaunchFace(data.medications);
+  const ink = intakeLaunchInk(face);
+  const paint = {
+    "--goal-face": face,
+    "--goal-ink": ink.darkFace ? "#fff" : "#17121d",
+    "--goal-secondary": ink.secondary,
+  } as CSSProperties;
+  const currentPlans = plans.filter((plan) => plan.current).length;
   return (
-    <div className={styles.page}>
+    <div className={styles.page} style={paint}>
       <PageHeading
         title="Goals"
-        context="At your pace"
+        context={
+          plans.length
+            ? `${currentPlans} current · ${plans.length} ${plans.length === 1 ? "plan" : "plans"}`
+            : "At your pace"
+        }
         icon={<Sprout />}
         actions={
           selected ? (
@@ -445,28 +526,33 @@ export function GoalDashboard({
             </button>
           ) : undefined
         }
-      >
-        See how your intake changes over time. You choose the next checkpoint
-        and when it starts.
-      </PageHeading>
+      />
       {selected ? (
         <>
           {plans.length > 1 && (
             <div className={styles.picker}>
-              <label htmlFor="goal-medication">Goal</label>
-              <select
-                id="goal-medication"
-                value={selected.id}
-                onChange={(e) =>
-                  router.replace(goalHref(e.target.value), { scroll: false })
-                }
-              >
-                {plans.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} · {p.unit}/day
-                  </option>
-                ))}
-              </select>
+              <label htmlFor="goal-medication">
+                <Layers2 aria-hidden="true" size={15} /> Viewing
+              </label>
+              <div className={styles.selectWrap}>
+                <select
+                  id="goal-medication"
+                  value={selected.id}
+                  onChange={(e) =>
+                    router.replace(
+                      goalHref(e.target.value, focusDay ?? undefined),
+                      { scroll: false },
+                    )
+                  }
+                >
+                  {plans.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} · {p.unit}/day
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" size={15} />
+              </div>
             </div>
           )}
           <GoalJourney
@@ -482,20 +568,25 @@ export function GoalDashboard({
           />
         </>
       ) : (
-        <PageEmptyState icon={<Sparkles />} title="Start where you are.">
+        <section className={styles.empty} aria-labelledby="first-goal-title">
+          <span className={styles.emptyIcon}>
+            <Route aria-hidden="true" />
+          </span>
+          <h2 id="first-goal-title">Set your first checkpoint.</h2>
           <p>
-            Choose a medication or a medication class. Set a daily goal in
-            logged milligrams or number of intakes, then follow it here.
+            Choose a medication or class and a daily maximum. Your chart will
+            compare it with the intakes you log, one day at a time.
           </p>
           <DialogPrimaryButton
             type="button"
-            className="mt-4 w-full"
+            className="w-full"
             leadingIcon={<Sprout />}
+            trailingIcon={null}
             onClick={() => onAdd()}
           >
             Set your first goal
           </DialogPrimaryButton>
-        </PageEmptyState>
+        </section>
       )}
     </div>
   );

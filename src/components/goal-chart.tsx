@@ -18,6 +18,7 @@ import {
   type GoalChartDay,
 } from "@/lib/goal-progress";
 import { unitLabel, type GoalUnit } from "@/lib/goal-target";
+import { CheckInSectionHeader } from "./check-in-section";
 import styles from "./goals-page.module.css";
 
 function targetPath(days: GoalChartDay[], ceiling: number) {
@@ -99,11 +100,15 @@ export function GoalChart({
       data-goal-chart
     >
       <header className={styles.chartHead}>
-        <div>
-          <span className={styles.eyebrow}>
-            <ChartNoAxesColumn size={13} /> Intake history
-          </span>
-          <h3 id={chartId}>Your daily amounts</h3>
+        <div className={styles.sectionHeading}>
+          <CheckInSectionHeader
+            caption={
+              <>
+                <ChartNoAxesColumn /> Intake history
+              </>
+            }
+            headingId={chartId}
+          />
         </div>
         <div className={styles.ranges} role="group" aria-label="Chart range">
           {[7, 14, 28].map((n) => (
@@ -119,20 +124,6 @@ export function GoalChart({
           ))}
         </div>
       </header>
-      <div className={styles.legend}>
-        <span>
-          <i />
-          Logged {unit}
-        </span>
-        <span>
-          <i />
-          Daily goal
-        </span>
-        <span>
-          <i />
-          No log
-        </span>
-      </div>
       <div className={styles.chartWindow}>
         <span>
           {shortGoalDate(days[0].day)} –{" "}
@@ -223,6 +214,20 @@ export function GoalChart({
               <span key={d.day}>{shortGoalDate(d.day)}</span>
             ))}
         </div>
+      </div>
+      <div className={styles.legend}>
+        <span>
+          <i />
+          Logged {unit === "mg" ? "mg" : "intakes"}
+        </span>
+        <span>
+          <i />
+          Daily goal
+        </span>
+        <span>
+          <i />
+          No log
+        </span>
       </div>
       <div className={styles.inspector} aria-live="polite">
         <div>
