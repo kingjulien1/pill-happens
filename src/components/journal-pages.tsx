@@ -1006,10 +1006,26 @@ export function MedicationsPage() {
 
 export function GoalsPage() {
   const router = useRouter();
+  const day = useSearchParams().get("day");
   const { data, now, mutate, busy } = useJournal();
   const { dialog, openDialog, closeDialog } = useJournalWorkspace();
-  const open = dialog?.kind === "goal-new";
+  const goalDialog =
+    dialog?.kind === "goal-new" || dialog?.kind === "goal-edit" ? dialog : null;
+  const editingGoal =
+    goalDialog?.kind === "goal-edit"
+      ? data?.goals.find((g) => g.id === goalDialog.id)
+      : undefined;
+  const open = goalDialog?.kind === "goal-new" || !!editingGoal;
+  const formKey = editingGoal
+    ? "goal:edit:" + editingGoal.id
+    : goalDialog?.id
+      ? "goal:checkpoint:" + goalDialog.id
+      : "goal:new";
   const [deleting, setDeleting] = useState<string | null>(null);
+  useEffect(() => {
+    if (data && goalDialog?.kind === "goal-edit" && !editingGoal)
+      closeDialog(goalDialog);
+  }, [data, goalDialog, editingGoal, closeDialog]);
   if (!data || !now) return null;
   const today = dayKey(now, data.settings.timezone);
   const goals = data.goals;
@@ -1072,23 +1088,41 @@ export function GoalsPage() {
           openDialog(id ? { kind: "goal-new", id } : { kind: "goal-new" })
         }
         onRemove={setDeleting}
+        onEdit={(id) => openDialog({ kind: "goal-edit", id })}
       />
       <ResponsiveModal
         open={open}
         onOpenChange={(next) => {
-          if (!next && dialog?.kind === "goal-new") closeDialog(dialog);
+          if (!next && goalDialog) closeDialog(goalDialog);
         }}
-        scrollKey={dialog?.id ? "goal:checkpoint:" + dialog.id : "goal:new"}
-        title={dialog?.id ? "Add a checkpoint" : "Set a medication goal"}
+        scrollKey={formKey}
+        title={
+          editingGoal
+            ? "Edit goal"
+            : goalDialog?.id
+              ? "Add a checkpoint"
+              : "Set a medication goal"
+        }
         context="Your reduction goals"
-        description="Choose the daily maximum you’ve agreed with your prescriber. You can stay here as long as you need or set an end date."
+        description={
+          editingGoal
+            ? "Update the target, dates or note for this saved checkpoint."
+            : "Choose the daily maximum you’ve agreed with your prescriber. You can stay here as long as you need or set an end date."
+        }
       >
         {open && (
           <GoalForm
-            checkpointId={dialog?.id}
+            key={formKey}
+            draftKey={formKey}
+            checkpointId={
+              goalDialog?.kind === "goal-new" ? goalDialog.id : undefined
+            }
+            editingGoal={editingGoal}
             onSaved={(planKey) => {
               closeDialog(dialog ?? undefined);
-              router.replace(goalHref(planKey), { scroll: false });
+              const focusDay =
+                editingGoal && day && isValidDayKey(day) ? day : undefined;
+              router.replace(goalHref(planKey, focusDay), { scroll: false });
             }}
           />
         )}

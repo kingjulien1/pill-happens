@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { api, ApiError, jsonBody } from "@/lib/server/api";
+import { api, jsonBody } from "@/lib/server/api";
+import { addGoal } from "@/lib/server/goal-write";
 import { mutateStateWithUndo } from "@/lib/server/store";
 import { goalSchema } from "@/lib/server/validation";
 
@@ -15,19 +16,9 @@ export function POST(request: Request) {
         id: randomUUID(),
         createdAt: new Date().toISOString(),
       };
-      return mutateStateWithUndo({ kind: "goal", id: goal.id }, (state) => {
-        if (
-          input.medicationId !== undefined &&
-          !state.medications.some(
-            (item) => item.id === input.medicationId && !item.archived,
-          )
-        ) {
-          throw new ApiError(400, "Choose a medication in your rotation.");
-        }
-        if (state.goals.length >= 10_000)
-          throw new ApiError(400, "Your goal list has reached its limit.");
-        state.goals.push(goal);
-      });
+      return mutateStateWithUndo({ kind: "goal", id: goal.id }, (state) =>
+        addGoal(state, goal),
+      );
     },
     { mutation: true },
   );

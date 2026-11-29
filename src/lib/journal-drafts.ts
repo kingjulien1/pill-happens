@@ -14,6 +14,7 @@ export type RememberedDialog = {
     | "medication-new"
     | "medication-edit"
     | "goal-new"
+    | "goal-edit"
     | "check-in"
     | "preferences";
   id?: string;
@@ -160,7 +161,9 @@ export function safeDraftKey(key: unknown): key is string {
   const reminder = /^intake:reminder:(\d{4}-\d{2}-\d{2}):(.+)$/.exec(key);
   if (reminder)
     return isValidDayKey(reminder[1]) && idPattern.test(reminder[2]);
-  const edit = /^(?:(?:med|intake):edit|goal:checkpoint):(.+)$/.exec(key)?.[1];
+  const edit = /^(?:(?:med|intake|goal):edit|goal:checkpoint):(.+)$/.exec(
+    key,
+  )?.[1];
   if (edit) return idPattern.test(edit);
   const day =
     /^(?:intake:new|checkin|journal):(\d{4}-\d{2}-\d{2})$/.exec(key)?.[1] ??
@@ -259,6 +262,8 @@ export function safeRememberedDialog(
     case "goal-new":
       if (path !== "/goals") return null;
       return id ? { kind: item.kind, id } : { kind: item.kind };
+    case "goal-edit":
+      return path === "/goals" && id ? { kind: item.kind, id } : null;
     case "check-in":
       if (
         !daily ||

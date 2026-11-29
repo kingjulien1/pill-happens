@@ -64,6 +64,7 @@ export type NotificationChangePreview = {
   after?: NotificationPreviewRecord;
   /** Compare confirmed medication IDs without persisting those identifiers. */
   medicationChanged?: boolean;
+  goalNoteChanged?: boolean;
 };
 
 /** Describe only differences carried by the confirmed, display-only snapshots. */
@@ -156,6 +157,12 @@ export function notificationChangeSummary(
       "sleep details",
     );
   } else if (before.kind === "goal" && after.kind === "goal") {
+    changed(
+      before.category !== after.category ||
+        before.medication?.name !== after.medication?.name,
+      "goal subject",
+    );
+    changed(Boolean(preview.goalNoteChanged), "goal note");
     changed(
       goalLimit(before) !== goalLimit(after) ||
         goalUnit(before) !== goalUnit(after),

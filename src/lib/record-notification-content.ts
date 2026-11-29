@@ -44,6 +44,12 @@ const date = (day: string, full = false, year = full) =>
 const words = (value: number, singular: string) =>
   `${formatDose(value)} ${singular}${value === 1 ? "" : "s"}`;
 const dose = (value: number) => `${formatDose(value)} mg`;
+const goalName = (
+  record: Extract<NotificationPreviewRecord, { kind: "goal" }>,
+) =>
+  record.category
+    ? getMedicationCategory(record.category).label
+    : record.medication?.name;
 const maximumLabel = (goal: GoalMaximum) =>
   formatDose(goalLimit(goal)) +
   " " +
@@ -142,8 +148,10 @@ export function recordNoticeChanges(
     );
     add("Bedtime", a.bedtime || "Not recorded", b.bedtime || "Not recorded");
   } else if (a?.kind === "goal" && b?.kind === "goal") {
+    add("Tracking", goalName(a) ?? "Medication", goalName(b) ?? "Medication");
     add("Daily maximum", maximumLabel(a), maximumLabel(b));
     add("Date range", range(a, true), range(b, true));
+    if (preview.goalNoteChanged) add("Private note", "Previous note", "Edited");
   } else if (a?.kind === "timezone" && b?.kind === "timezone") {
     add(
       "Timezone",
@@ -265,9 +273,7 @@ export function recordNotificationContent(
       };
     }
     if (record.kind === "goal") {
-      const name = record.category
-        ? getMedicationCategory(record.category).label
-        : record.medication?.name;
+      const name = goalName(record);
       return {
         ...common,
         heading: `${maximumLabel(record)} daily max ${operation}.`,

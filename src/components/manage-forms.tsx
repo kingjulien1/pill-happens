@@ -2,6 +2,7 @@
 
 import {
   goalHref,
+  goalLimit,
   goalPlanKey,
   goalUnit,
   unitLabel,
@@ -84,6 +85,7 @@ import {
   dayKey,
   formatDose,
   isValidDayKey,
+  type Goal,
   type Medication,
 } from "@/lib/domain";
 
@@ -206,7 +208,7 @@ function isGoalDraft(value: unknown): value is GoalDraft {
       draft.pace === "open" ||
       draft.pace === "dated") &&
     typeof draft.note === "string" &&
-    draft.note.length <= 1000
+    draft.note.length <= 2000
   );
 }
 
@@ -692,48 +694,51 @@ const goalOptionClass =
 
 export function GoalForm({
   onSaved,
+  draftKey,
   checkpointId,
+  editingGoal,
 }: {
   onSaved: (planKey: string) => void;
+  draftKey: string;
   checkpointId?: string;
+  editingGoal?: Goal;
 }) {
   const { data, mutate, busy, derived } = useJournal();
+  const { store } = useJournalWorkspace();
   const id = useId();
   const medications =
-    data?.medications.filter((medication) => !medication.archived) ?? [];
+    data?.medications.filter(
+      (medication) =>
+        !medication.archived || medication.id === editingGoal?.medicationId,
+    ) ?? [];
   const medicationOptions = sortMedicationsByUsage(
     medications,
     data?.intakes ?? [],
     derived?.medicationUsage,
   );
   const checkpoint = data?.goals.find((g) => g.id === checkpointId);
+  const source = editingGoal ?? checkpoint;
   const fixed = !!checkpoint || medications.some((m) => m.id === checkpointId);
   const freshGoal = (): GoalDraft => ({
     scope:
-      checkpoint?.category || (!checkpointId && !medications.length)
+      source?.category || (!source && !checkpointId && !medications.length)
         ? "class"
         : "medication",
-    category: checkpoint?.category,
-    unit: checkpoint
-      ? goalUnit(checkpoint)
-      : medications.length
-        ? "mg"
-        : "intakes",
+    category: source?.category,
+    unit: source ? goalUnit(source) : medications.length ? "mg" : "intakes",
     medicationId:
-      checkpoint?.medicationId ??
-      (checkpoint ? undefined : checkpointId) ??
+      source?.medicationId ??
+      (source ? undefined : checkpointId) ??
       medications[0]?.id ??
       "",
-    limit: "",
-    startsOn: dayKey(new Date(), data?.settings.timezone ?? "Europe/Vienna"),
-    endsOn: "",
-    note: "",
+    limit: editingGoal ? String(goalLimit(editingGoal)) : "",
+    startsOn:
+      editingGoal?.startsOn ??
+      dayKey(new Date(), data?.settings.timezone ?? "Europe/Vienna"),
+    endsOn: editingGoal?.endsOn ?? "",
+    note: editingGoal?.note ?? "",
   });
-  const draft = usePersistentDraft(
-    checkpointId ? "goal:checkpoint:" + checkpointId : "goal:new",
-    freshGoal,
-    isGoalDraft,
-  );
+  const draft = usePersistentDraft(draftKey, freshGoal, isGoalDraft);
   const {
     medicationId,
     limit,
@@ -845,71 +850,100 @@ export function GoalForm({
           ? { dailyLimitMg: maximum }
           : { dailyLimitIntakes: maximum };
       const planKey = goalPlanKey({ ...target, ...amount });
-      const saved = await mutate("goals", {
-        ...target,
-        ...amount,
-        startsOn,
-        endsOn: endsOn || null,
-        note: note.trim(),
-      });
+      const submitted = store.getSnapshot().drafts[draftKey];
+      const saved = await mutate(
+        editingGoal ? `goals/${encodeURIComponent(editingGoal.id)}` : "goals",
+        {
+          ...target,
+          ...amount,
+          startsOn,
+          endsOn: endsOn || null,
+          note: note.trim(),
+        },
+        editingGoal ? "PUT" : "POST",
+      );
       const savedGoal = savedNotificationRecord(
         data?.goals ?? [],
         saved.data.goals,
-        saved.entityId,
+        saved.entityId ?? editingGoal?.id,
       );
-      draft.clearDraft();
-      toast.success("Your goal has been saved.", {
-        journalScope: saved.notificationScope,
-        ...(saved.unchanged ? { variant: "unchanged" as const } : {}),
-        heading: "Daily maximum saved.",
-        details: {
-          ...(savedGoal
-            ? {
-                preview: {
-                  after: goalNotificationSnapshot(
-                    savedGoal,
-                    saved.data.medications.find(
-                      (item) => item.id === savedGoal.medicationId,
+      store.synchronize();
+      if (sameDraftRevision(submitted, store.getSnapshot().drafts[draftKey]))
+        draft.clearDraft();
+      toast.success(
+        editingGoal
+          ? "Your goal has been updated."
+          : "Your goal has been saved.",
+        {
+          journalScope: saved.notificationScope,
+          ...(saved.unchanged ? { variant: "unchanged" as const } : {}),
+          heading: editingGoal ? "Goal updated." : "Daily maximum saved.",
+          details: {
+            ...(savedGoal
+              ? {
+                  preview: {
+                    ...(editingGoal
+                      ? {
+                          before: goalNotificationSnapshot(
+                            editingGoal,
+                            data?.medications.find(
+                              (m) => m.id === editingGoal.medicationId,
+                            ),
+                          ),
+                        }
+                      : {}),
+                    ...(editingGoal && editingGoal.note !== savedGoal.note
+                      ? { goalNoteChanged: true }
+                      : {}),
+                    after: goalNotificationSnapshot(
+                      savedGoal,
+                      saved.data.medications.find(
+                        (item) => item.id === savedGoal.medicationId,
+                      ),
                     ),
-                  ),
+                  },
+                }
+              : {}),
+            paragraphs: [
+              `Your daily goal for ${name} is ${formatDose(maximum)} ${unitLabel(unit, maximum)}. Follow it in Final Look, your daily check-in, and your goal chart.`,
+              editingGoal
+                ? "The revised checkpoint now applies to its date range."
+                : "New checkpoints replace earlier ones for the same goal and unit from the date you choose.",
+            ],
+            facts: [
+              {
+                label: classGoal ? "Medication class" : "Medication",
+                value: name ?? "Medication",
+              },
+              {
+                label: "Daily Maximum",
+                value: `${formatDose(maximum)} ${unitLabel(unit, maximum)}`,
+              },
+              { label: "Starts", value: startsOn },
+              { label: "Ends", value: endsOn || "Open-ended" },
+            ],
+            links: [
+              {
+                label: "Review goal",
+                href: goalHref(planKey),
+              },
+              { label: "Daily Log", href: "/" },
+            ],
+            footer: editingGoal
+              ? "Undo restores the previous values for this checkpoint."
+              : "Undo removes only this newly saved goal.",
+          },
+          ...(saved.undo
+            ? {
+                undo: {
+                  label: "Undo Goal",
+                  onUndo: saved.undo,
+                  receipt: saved.receipt,
                 },
               }
             : {}),
-          paragraphs: [
-            `Your daily goal for ${name} is ${formatDose(maximum)} ${unitLabel(unit, maximum)}. Follow it in Final Look, your daily check-in, and your goal chart.`,
-            "New checkpoints replace earlier ones for the same goal and unit from the date you choose.",
-          ],
-          facts: [
-            {
-              label: classGoal ? "Medication class" : "Medication",
-              value: name ?? "Medication",
-            },
-            {
-              label: "Daily Maximum",
-              value: `${formatDose(maximum)} ${unitLabel(unit, maximum)}`,
-            },
-            { label: "Starts", value: startsOn },
-            { label: "Ends", value: endsOn || "Open-ended" },
-          ],
-          links: [
-            {
-              label: "Review goal",
-              href: goalHref(planKey),
-            },
-            { label: "Daily Log", href: "/" },
-          ],
-          footer: "Undo removes only this newly saved goal.",
         },
-        ...(saved.undo
-          ? {
-              undo: {
-                label: "Undo Goal",
-                onUndo: saved.undo,
-                receipt: saved.receipt,
-              },
-            }
-          : {}),
-      });
+      );
       onSaved(planKey);
     } catch (cause) {
       setError({
@@ -934,9 +968,9 @@ export function GoalForm({
         data-dialog-panel
         className="rounded-xl border border-primary/10 bg-primary/5 p-3.5 text-xs leading-relaxed text-muted-foreground"
       >
-        Your daily total will appear beside this goal in Final Look and your
-        evening check-in. When you choose another checkpoint, your earlier goal
-        stays in the chart.
+        {editingGoal
+          ? "Changes apply to this checkpoint and its dates in your chart and check-ins. To set a new target going forward, use Add a checkpoint."
+          : "Your daily total will appear beside this goal in Final Look and your evening check-in. When you choose another checkpoint, your earlier goal stays in the chart."}
       </div>
 
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
@@ -1171,7 +1205,7 @@ export function GoalForm({
             onChange={(event) => setLimit(event.target.value)}
             min="0"
             max="100000"
-            step={unit === "intakes" ? 1 : "0.0001"}
+            step={unit === "intakes" ? 1 : editingGoal ? "any" : "0.0001"}
             required
             placeholder="Your agreed daily target"
             className={inputClass}
@@ -1248,7 +1282,7 @@ export function GoalForm({
             value={note}
             onChange={(event) => setNote(event.target.value)}
             placeholder="A reminder, intention, or note from your clinician…"
-            maxLength={1000}
+            maxLength={2000}
             rows={2}
             className="min-h-16 rounded-xl px-3 py-2 text-base md:text-sm"
           />
@@ -1281,7 +1315,7 @@ export function GoalForm({
           pending={busy}
           className="w-full"
         >
-          {busy ? "Saving…" : "Save Goal"}
+          {busy ? "Saving…" : editingGoal ? "Save Changes" : "Save Goal"}
         </DialogPrimaryButton>
         <DraftStatus {...draft} onReset={busy ? undefined : reset} />
       </div>

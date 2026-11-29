@@ -12,7 +12,7 @@
 .picker select,
 .ranges button,
 .chartWindow button,
-.delete,
+.stepButton,
 .inline {
   font: inherit;
   cursor: pointer;
@@ -326,7 +326,7 @@
   gap: 5px;
 }
 .chartWindow button,
-.delete {
+.stepButton {
   display: inline-grid;
   place-items: center;
   border: 1px solid var(--line);
@@ -532,7 +532,11 @@
   padding: 0;
   cursor: pointer;
 }
-.delete {
+.stepActions {
+  display: flex;
+  gap: 5px;
+}
+.stepButton {
   border-radius: 9px;
   min-width: 34px;
   min-height: 34px;

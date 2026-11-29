@@ -645,8 +645,10 @@ export function GuidePage() {
               <p>
                 For the same medication or class and unit, the latest checkpoint
                 takes over. When that newer goal ends, an older goal does not
-                restart automatically. Add a checkpoint when you want another
-                value to apply. Choose “At my pace” to leave the timeline open.
+                restart automatically. Choose “Edit goal” to correct the
+                selected checkpoint, or use the pencil beside any checkpoint in
+                its history. Add a checkpoint to start a new target on a
+                different date. Choose “At my pace” to leave the timeline open.
                 The Goals chart compares recorded amounts with each day’s goal.
                 Blank days stay unlogged. You can also see the comparison in
                 Final Look, your day log and the evening check-in.

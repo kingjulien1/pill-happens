@@ -1917,3 +1917,25 @@ test("medication checkpoints keep their own draft and reopen for the intended me
     kind: "goal-new",
   });
 });
+
+test("goal edits reopen for the intended checkpoint and keep their own draft", () => {
+  const dialog = { kind: "goal-edit", id: "goal-a" };
+  assert.deepEqual(safeRememberedDialog(dialog, "/goals"), dialog);
+  assert.equal(safeRememberedDialog(dialog, "/"), null);
+  assert.equal(safeRememberedDialog({ kind: "goal-edit" }, "/goals"), null);
+  assert.equal(safeDraftKey("goal:edit:../../bad"), false);
+  const storage = memoryStorage();
+  const keys = [
+    "goal:new",
+    "goal:checkpoint:goal-a",
+    "goal:edit:goal-a",
+    "goal:edit:goal-b",
+  ];
+  const workspace = createDraftWorkspace("journal_goals");
+  workspace.hydrate(storage);
+  for (const key of keys) workspace.setDraft(key, { note: key });
+  const reopened = createDraftWorkspace("journal_goals");
+  reopened.hydrate(storage);
+  for (const key of keys)
+    assert.deepEqual(reopened.getSnapshot().drafts[key]?.value, { note: key });
+});

@@ -1,7 +1,26 @@
-import { api, ApiError } from "@/lib/server/api";
+import { api, ApiError, jsonBody } from "@/lib/server/api";
+import { editGoal } from "@/lib/server/goal-write";
 import { mutateStateWithUndo } from "@/lib/server/store";
+import { goalSchema } from "@/lib/server/validation";
 
 export const runtime = "nodejs";
+
+export function PUT(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  return api(
+    request,
+    async () => {
+      const { id } = await context.params;
+      const input = goalSchema.parse(await jsonBody(request));
+      return mutateStateWithUndo({ kind: "goal", id }, (state) =>
+        editGoal(state, id, input),
+      );
+    },
+    { mutation: true },
+  );
+}
 
 export function DELETE(
   request: Request,

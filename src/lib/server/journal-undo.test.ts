@@ -19,6 +19,7 @@ import {
   type UndoTargetSource,
 } from "./journal-undo";
 import { intakeEditMutation } from "./intake-edit";
+import { editGoal } from "./goal-write";
 
 const secret = "Synthetic undo tests only. Not an application secret.";
 const now = Date.parse("2026-11-14T12:00:00Z");
@@ -283,6 +284,57 @@ test("goal add and delete undo preserve goal identity and other goals", async ()
     goal,
   );
   assert.ok(result.goals.some((entry) => entry.id === "unrelated-goal"));
+});
+
+test("editing a checkpoint can change its target and unit in place, and undo restores it", async () => {
+  const f = fixture();
+  const sibling = { ...goal, id: "later-goal", startsOn: "2027-01-01" };
+  f.concurrent((state) => state.goals.push(sibling));
+  const revised = {
+    category: "stimulant" as const,
+    dailyLimitIntakes: 0,
+    startsOn: "2026-11-15",
+    endsOn: "2026-11-20",
+    note: "New checkpoint note",
+  };
+  const target = { kind: "goal" as const, id: goal.id };
+  const save = () =>
+    f.save(target, (state) => editGoal(state, goal.id, revised));
+  const saved = await save();
+  assert.deepEqual(saved.goals, [
+    { ...revised, id: goal.id, createdAt: goal.createdAt },
+    sibling,
+  ]);
+  assert.equal(saved._undo?.entityId, goal.id);
+  assert.deepEqual(saved.intakes, [intake]);
+  const repeat = await save();
+  assert.ok(repeat._unchanged);
+  assert.equal(repeat._undo, undefined);
+  assert.deepEqual((await f.undo(saved)).goals, [goal, sibling]);
+});
+
+test("a goal can keep its benched medication but cannot switch to another benched medication", async () => {
+  const f = fixture();
+  f.concurrent((state) => {
+    state.medications[0].archived = true;
+    state.medications.push({ ...medication, id: "other", archived: true });
+  });
+  const input = {
+    medicationId: medication.id,
+    dailyLimitMg: 7,
+    startsOn: goal.startsOn,
+    endsOn: null,
+    note: "",
+  };
+  const save = (id: string, medicationId: string) =>
+    f.save({ kind: "goal", id }, (state) =>
+      editGoal(state, id, { ...input, medicationId }),
+    );
+  await save(goal.id, medication.id);
+  const before = f.state();
+  await assert.rejects(save(goal.id, "other"), status(400));
+  await assert.rejects(save("missing", medication.id), status(404));
+  assert.deepEqual(f.state(), before);
 });
 
 test("undo restores a class goal even when the library has no matching medication", async () => {

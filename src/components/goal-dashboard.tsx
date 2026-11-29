@@ -11,6 +11,7 @@ import {
   Footprints,
   Infinity as InfinityIcon,
   Plus,
+  PencilLine,
   Sparkles,
   Sprout,
   Trash2,
@@ -57,6 +58,7 @@ function GoalJourney({
   focusDay,
   history,
   onAdd,
+  onEdit,
   onRemove,
 }: {
   data: AppData;
@@ -65,6 +67,7 @@ function GoalJourney({
   focusDay: string | null;
   history: Goal[];
   onAdd: (id?: string) => void;
+  onEdit: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
   const subject = history[0];
@@ -147,6 +150,13 @@ function GoalJourney({
             </h2>
           </div>
           <MedicationClassBadges medication={med} />
+          <button
+            type="button"
+            className={styles.newGoal}
+            onClick={() => onEdit(featured.id)}
+          >
+            <PencilLine aria-hidden="true" size={14} /> Edit goal
+          </button>
         </div>
         {subject.category && (
           <p className={styles.tip}>
@@ -327,14 +337,24 @@ function GoalJourney({
                     </button>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className={styles.delete}
-                  aria-label={`Remove ${formatDose(goalLimit(g))} ${unitLabel(unit, goalLimit(g))} goal starting ${dated(g.startsOn)}`}
-                  onClick={() => onRemove(g.id)}
-                >
-                  <Trash2 size={15} />
-                </button>
+                <div className={styles.stepActions}>
+                  <button
+                    type="button"
+                    className={styles.stepButton}
+                    onClick={() => onEdit(g.id)}
+                    aria-label={`Edit ${formatDose(goalLimit(g))} ${unitLabel(unit, goalLimit(g))} goal starting ${dated(g.startsOn)}`}
+                  >
+                    <PencilLine size={15} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.stepButton}
+                    aria-label={`Remove ${formatDose(goalLimit(g))} ${unitLabel(unit, goalLimit(g))} goal starting ${dated(g.startsOn)}`}
+                    onClick={() => onRemove(g.id)}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </li>
             );
           })}
@@ -368,11 +388,13 @@ export function GoalDashboard({
   data,
   today,
   onAdd,
+  onEdit,
   onRemove,
 }: {
   data: AppData;
   today: string;
   onAdd: (id?: string) => void;
+  onEdit: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
   const search = useSearchParams(),
@@ -455,6 +477,7 @@ export function GoalDashboard({
             focusDay={focusDay}
             history={selected.history}
             onAdd={onAdd}
+            onEdit={onEdit}
             onRemove={onRemove}
           />
         </>

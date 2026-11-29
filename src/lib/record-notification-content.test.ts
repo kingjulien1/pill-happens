@@ -149,6 +149,16 @@ test("goal summaries keep zero maximums and cross-year ranges exact", () => {
   assert.equal(removed.heading, "0 mg daily max removed.");
   assert.match(removed.title, /Entries kept/);
   assert.match(saved.guidance, /do not change intake records/);
+  const updated = recordNotificationContent({
+    before: goal,
+    after: { ...goal, medication: undefined, category: "stimulant" },
+    goalNoteChanged: true,
+  })!;
+  assert.equal(updated.heading, "0 mg daily max updated.");
+  assert.deepEqual(updated.changes, [
+    { label: "Tracking", before: "Ritalin", after: "Stimulant" },
+    { label: "Private note", before: "Previous note", after: "Edited" },
+  ]);
 });
 
 test("timezone outcomes distinguish the display change from saved instants", () => {

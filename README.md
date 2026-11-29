@@ -98,7 +98,7 @@ Medication edits apply to every linked intake, including older records created b
 
 Goals are nonnegative daily maximums entered by the user, rather than a generated taper plan. Each medication or class has a separate checkpoint history for each unit. A class uses the current labels in the medication library across all tracking days, including logs for benched medications. One entry counts once in each matching goal, regardless of quantity. Within a history, the latest start date applies. The most recently created goal breaks a tie. Start and end dates are inclusive. A newer goal permanently supersedes earlier goals from its start date. When that newer goal expires, no maximum applies until another goal starts; older maximums do not silently return.
 
-Create a new goal to change a target over time. Removing a goal also removes its effect on historical summaries; intake records remain saved. Progress describes the entries recorded so far and does not prescribe a dose.
+Choose **Edit goal** to correct the selected checkpoint, or use the pencil beside an earlier or upcoming checkpoint. Choose **Add a checkpoint** to start a new target on a different date. Editing or removing a checkpoint updates historical goal summaries while preserving intake records. Progress describes the entries recorded so far and does not prescribe a dose.
 
 Work with your prescriber on dose changes. Stopping benzodiazepines suddenly or reducing them too quickly can cause dangerous withdrawal, including seizures; tapering needs an individual plan and support. See the [FDA's benzodiazepine safety guidance](https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class).
 
