@@ -1,5 +1,4 @@
 import {
-  addIntakeDose,
   doseMg,
   dayIntakes,
   compareGoalsNewestFirst,
@@ -10,7 +9,6 @@ import {
   totalsForDay,
   type AppData,
   type Goal,
-  type Intake,
 } from "./domain";
 import { getMedicationCategories } from "./medication-categories";
 import {
@@ -200,31 +198,6 @@ export function projectedGoalReadings(
       status: goalStatus(amount, goalLimit(reading.goal)),
     };
   });
-}
-
-export type GoalIntake = { entry: Intake; runningMg: number };
-
-/** Add doses in the order they were taken, then return the newest first for review. */
-export function goalIntakesBySubject(data: AppData, day: string) {
-  const bySubject = new Map<string, GoalIntake[]>();
-  const entries = dayIntakes(data, day).sort(
-    (a, b) => Date.parse(a.takenAt) - Date.parse(b.takenAt),
-  );
-  for (const entry of entries) {
-    for (const key of [
-      entry.medicationId,
-      ...classKeys(data, entry.medicationId),
-    ]) {
-      let logs = bySubject.get(key);
-      if (!logs) bySubject.set(key, (logs = []));
-      logs.push({
-        entry,
-        runningMg: addIntakeDose(logs.at(-1)?.runningMg ?? 0, entry),
-      });
-    }
-  }
-  for (const logs of bySubject.values()) logs.reverse();
-  return bySubject;
 }
 
 export type GoalChartDay = {

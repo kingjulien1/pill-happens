@@ -6,7 +6,7 @@ import {
   goalDaySummary,
   projectedGoalReadings,
   goalHistory,
-  goalIntakesBySubject,
+  goalDayTotal,
   goalStatus,
   goalWindow,
   goalWindowStats,
@@ -107,7 +107,7 @@ test("recaps and charts use the same tracking day, separate medications and appl
   });
 });
 
-test("running totals use recorded doses in time-taken order across the tracking night", () => {
+test("daily totals sum every recorded dose across the tracking night regardless of insertion order", () => {
   const first = {
     ...intake("2026-11-03T07:00:00Z", 0.1),
     createdAt: "2026-11-04T12:00:00Z",
@@ -124,21 +124,25 @@ test("running totals use recorded doses in time-taken order across the tracking 
     ],
     intakes: [second, nextDay, other, first, overnight],
   };
-  const logs = goalIntakesBySubject(data, "2026-11-03");
-  assert.deepEqual(logs.get("a"), [
-    { entry: overnight, runningMg: 1.3 },
-    { entry: second, runningMg: 0.3 },
-    { entry: first, runningMg: 0.1 },
-  ]);
-  assert.deepEqual(logs.get("b"), [{ entry: other, runningMg: 6 }]);
+  assert.deepEqual(goalDayTotal(data, "a", "2026-11-03"), {
+    amount: 1.3,
+    count: 3,
+  });
+  assert.deepEqual(goalDayTotal(data, "b", "2026-11-03"), {
+    amount: 6,
+    count: 1,
+  });
   assert.deepEqual(
     goalDayReadings(data, "2026-11-03").map((row) => [row.goal.id, row.amount]),
     [
-      ["daily", logs.get("a")?.[0].runningMg],
+      ["daily", 1.3],
       ["unused", null],
     ],
   );
-  assert.equal(goalIntakesBySubject(data, "2026-11-02").size, 0);
+  assert.deepEqual(goalDayTotal(data, "a", "2026-11-02"), {
+    amount: null,
+    count: 0,
+  });
 });
 
 test("a zero goal, an empty day, and a recorded zero remain distinguishable", () => {
@@ -265,13 +269,6 @@ test("class goals count matching entries once and keep raw milligrams and person
     [
       [2.5, 3],
       [1, 3],
-    ],
-  );
-  assert.deepEqual(
-    goalIntakesBySubject(data, day).get("class:benzodiazepine"),
-    [
-      { entry: overnight, runningMg: 2.5 },
-      { entry: first, runningMg: 0.5 },
     ],
   );
   const project = (medId: string, editedId?: string) =>
