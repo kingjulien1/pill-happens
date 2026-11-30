@@ -421,6 +421,7 @@ function DayGoalTrigger({
             className={styles.exitFrame}
             d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"
           />
+          <path className={styles.exitWake} d="m6 12 3-3m2 8 3-3" />
           {/* Enlarge the exit arrow by 30% in its geometry to keep the stroke uniform. */}
           <path
             className={styles.exitArrow}
