@@ -9,7 +9,6 @@ import { formatQuantityShortcut } from "@/lib/intake-quantity";
 import { intakeAmountPage } from "@/lib/intake-amount-page";
 import styles from "./intake-quantity-shortcuts.module.css";
 
-/** Keep the quantity and its calculated dose on separate, predictable rows. */
 export function IntakeQuantityShortcuts({
   amounts,
   value,
@@ -56,7 +55,7 @@ export function IntakeQuantityShortcuts({
             : "Choose a medication to see its one-tap amounts."}
         </span>
       </div>
-      <div className={styles.browser}>
+      <div className={amountStyles.field} data-disabled={disabled || undefined}>
         <Button
           type="button"
           variant="ghost"
@@ -95,18 +94,9 @@ export function IntakeQuantityShortcuts({
                 aria-pressed={!disabled && value === amount}
                 onClick={() => onSelect(amount)}
               >
-                <span
-                  className={styles.quantity}
-                  data-long={label.length > 5 || undefined}
-                >
-                  {label}
+                <span className={styles.dose} data-long={(dose?.length ?? 0) > 4 || undefined}>
+                  {dose ?? "—"}{dose !== null && <small>mg</small>}
                 </span>
-                {dose !== null && (
-                  <span className={styles.dose}>
-                    {dose}
-                    <span>mg</span>
-                  </span>
-                )}
               </button>
             );
           })}
