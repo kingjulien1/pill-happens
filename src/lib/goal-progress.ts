@@ -294,58 +294,6 @@ export function goalHistory(goals: readonly Goal[]) {
   return [...goals].sort(compareGoalsNewestFirst);
 }
 
-/** Checkpoint results as seen from a tracking day. Only finished, recorded days
- * contribute to the statistics. A same-day replacement keeps its history but
- * never inherits its successor's records. */
-export function goalCheckpointResults(
-  data: AppData,
-  planKey: string,
-  through: string,
-  today: string,
-) {
-  const history = goalHistory(
-    data.goals.filter(
-      (goal) => goalPlanKey(goal) === planKey && goal.startsOn <= through,
-    ),
-  );
-  const checkpoints = history.map((goal, index) => {
-    const next = history[index - 1];
-    const replacedOnStart = next?.startsOn === goal.startsOn;
-    const endsOn =
-      next && !replacedOnStart && (!goal.endsOn || next.startsOn <= goal.endsOn)
-        ? shiftDayKey(next.startsOn, -1)
-        : goal.endsOn;
-    return {
-      goal,
-      endsOn,
-      replacedOnStart,
-      loggedDays: 0,
-      withinDays: 0,
-      sum: 0,
-      low: null as number | null,
-      high: null as number | null,
-    };
-  });
-  const byId = new Map(checkpoints.map((row) => [row.goal.id, row]));
-  let firstLog: string | null = null;
-  for (const day of recordedIntakeDays(data)) {
-    if (day > through) break;
-    const { amount } = goalDayTotal(data, planKey, day);
-    if (amount === null) continue;
-    firstLog ??= day;
-    if (day >= today) continue;
-    const active = goalForDay(data, planKey, day);
-    const row = active && byId.get(active.id);
-    if (!row) continue;
-    row.loggedDays++;
-    if (amount <= goalLimit(row.goal)) row.withinDays++;
-    row.sum += amount;
-    row.low = Math.min(row.low ?? amount, amount);
-    row.high = Math.max(row.high ?? amount, amount);
-  }
-  return { checkpoints, firstLog };
-}
-
 /** Two equal, disjoint samples of finished days while a goal was in effect. */
 export function goalTrend(data: AppData, planKey: string, today: string) {
   const records: { day: string; amount: number }[] = [];

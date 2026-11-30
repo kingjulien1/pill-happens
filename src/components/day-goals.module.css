@@ -365,24 +365,6 @@
   display: flex;
   align-items: center;
   gap: 0.32em;
-  text-align: start;
-  cursor: pointer;
-}
-.subject::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-}
-.subject:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.card .tool,
-.card .details {
-  position: relative;
-  z-index: 2;
 }
 .subject > span:last-child {
   min-width: 0;

@@ -37,10 +37,6 @@ const signs = {
   unlogged: CircleDashed,
 };
 
-export function goalMedicationIcon(name: string, icon?: string) {
-  return /^ritalin\b/i.test(name.trim()) ? "svg:color:ritalin" : icon;
-}
-
 export function GoalBadge({ status }: { status: GoalStatus }) {
   const Sign = signs[status];
   return (

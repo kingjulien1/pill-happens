@@ -22,24 +22,18 @@ import { CheckInSectionHeader } from "./check-in-section";
 import styles from "./goals-page.module.css";
 
 export function GoalChart({
-  id,
   data,
   planKey,
   unit,
   today,
-  latestDay = today,
-  onNavigate,
   end,
   first,
   onEndChange,
 }: {
-  id?: string;
   data: AppData;
   planKey: string;
   unit: GoalUnit;
   today: string;
-  latestDay?: string;
-  onNavigate?: () => void;
   end: string;
   first: string;
   onEndChange: (day: string) => void;
@@ -66,13 +60,13 @@ export function GoalChart({
   const selected = days.find((d) => d.day === picked) ?? days[days.length - 1];
   const noChartData = !days.some((d) => d.total !== null || d.limit !== null);
   function moveEnd(next: string) {
-    const date = next > latestDay ? latestDay : next;
+    const date = next > today ? today : next;
     onEndChange(date);
     setPicked(date);
   }
   return (
     <section
-      id={id}
+      id="goals-plot"
       className={styles.chartPanel}
       aria-labelledby={chartId}
       data-goal-chart
@@ -123,7 +117,7 @@ export function GoalChart({
           <button
             type="button"
             aria-label="Next chart period"
-            disabled={end >= latestDay}
+            disabled={end >= today}
             onClick={() => moveEnd(shiftDayKey(end, length))}
           >
             <ChevronRight />
@@ -170,7 +164,7 @@ export function GoalChart({
               : `${formatDose(selected.limit)} ${unitLabel(unit, selected.limit)} goal`}
           </span>
         </div>
-        <Link href={`/history/${selected.day}`} onNavigate={onNavigate}>
+        <Link href={`/history/${selected.day}`}>
           Day log <ArrowUpRight size={13} />
         </Link>
       </div>
