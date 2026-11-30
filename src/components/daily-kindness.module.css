@@ -6,6 +6,7 @@
   width: fit-content;
   max-width: 100%;
   margin: 7px auto 2px;
+  translate: 0 5px;
   color: var(--color-pink-300);
   font-size: .5625rem;
   font-weight: 500;
