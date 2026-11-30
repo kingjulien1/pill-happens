@@ -64,9 +64,9 @@
   padding-inline-end: 8px;
 }
 .dialogHeading .orbitBadge svg {
-  width: 1em;
-  height: 1em;
-  stroke-width: 3;
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 3.2;
 }
 .trigger:is(:focus-visible, :hover) {
   border-color: #9996ce89;
@@ -87,65 +87,31 @@
     scale: calc(7 / 6);
     stroke-width: 2.73;
   }
-  & .echo {
-    stroke-width: 1.155;
-  }
 }
 .orbitBadge svg,
 .exitMark svg {
   overflow: visible;
 }
-.leadingArm {
-  --assembly: -48deg;
-  --first-turn: -108deg;
-  --first-radius: 1.015;
-  --first-tail: 2;
-  --next-turn: -252deg;
-  --next-radius: 0.88;
-  --next-tail: 42;
-}
-.followingArm {
-  --assembly: 48deg;
-  --first-turn: -72deg;
-  --first-radius: 0.88;
-  --first-tail: 42;
-  --next-turn: -288deg;
-  --next-radius: 1.015;
-  --next-tail: 2;
-}
-.leadingArm,
-.followingArm,
-.core,
-.echo {
+.target, .upperArc, .lowerArc, .beacon, .check, .ripple {
   transform-origin: 12px 12px;
 }
-.echo {
-  opacity: 0;
-}
+.upperArc { --turn: 1turn; }
+.lowerArc { --turn: -1turn; }
+.check, .ripple { opacity: 0; }
+.check { stroke-dasharray: 1; stroke-linejoin: round; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .trigger[data-active="true"] > :is(.orbitBadge, .exitMark),
-  .orbitBadge[data-active="true"] {
+  .trigger[data-active="true"] > .exitMark {
     animation: iconArrival 650ms cubic-bezier(0.2, 0.78, 0.24, 1) 350ms backwards;
   }
   .trigger[data-active="true"] .orbitBadge,
   .orbitBadge[data-active="true"] {
-    --assembly-timing: 650ms cubic-bezier(0.2, 0.82, 0.26, 1.12) 350ms backwards;
-    --lap: 6.4s;
-    --relay-timing: var(--lap) cubic-bezier(0.39, 0.3, 0.58, 0.68) 1s infinite;
-    --pulse-timing: calc(var(--lap) / 2) ease-out 1s infinite;
-    & :is(.leadingArm, .followingArm) {
-      animation: assembleArc var(--assembly-timing), relayTurn var(--relay-timing);
-    }
-    & :is(.leadingArm, .followingArm) path {
-      stroke-dasharray: 100;
-      animation: traceArc var(--assembly-timing), relayTrail var(--relay-timing);
-    }
-    & .core {
-      animation: relayPulse var(--pulse-timing);
-    }
-    & .echo {
-      animation: relayEcho var(--pulse-timing);
-    }
+    --beat: 4.2s cubic-bezier(.45,.02,.22,1) .6s infinite;
+    & .target { animation: targetArrival .6s cubic-bezier(.2,.8,.25,1.15) backwards; }
+    & :is(.upperArc, .lowerArc) { animation: findCenter var(--beat); }
+    & .beacon { animation: gather var(--beat); }
+    & .check { animation: confirmGoal var(--beat); }
+    & .ripple { animation: releaseWave var(--beat); }
   }
   .trigger[data-active="true"] .exitFrame {
     animation: frameRecoil 5.8s ease-in-out 1s infinite;
@@ -185,37 +151,34 @@
   74% { transform: translateY(0.5px) scale(0.97); }
   100% { transform: none; }
 }
-@keyframes assembleArc {
-  from { transform: rotate(var(--assembly)) scale(0.65); }
-  to { transform: rotate(0deg) scale(1); }
+@keyframes targetArrival {
+  from { opacity: 0; transform: rotate(-48deg) scale(.5); }
+  70% { opacity: 1; transform: rotate(5deg) scale(1.09); }
+  to { transform: none; }
 }
-@keyframes traceArc {
-  from { stroke-dashoffset: 95; }
-  to { stroke-dashoffset: 0; }
+@keyframes findCenter {
+  0%, 12% { transform: rotate(0) scale(1); }
+  23% { transform: rotate(calc(var(--turn) * -.05)) scale(.9); }
+  51% { transform: rotate(calc(var(--turn) * 1.035)) scale(1.08); }
+  66%, 100% { transform: rotate(var(--turn)) scale(1); }
 }
-/* Each satellite takes the outside lane for half a lap. Both meet their
-   original radius together, which cues the pulse at the center. */
-@keyframes relayTurn {
-  0% { transform: rotate(0deg) scale(1); }
-  25% { transform: rotate(var(--first-turn)) scale(var(--first-radius)); }
-  50% { transform: rotate(-180deg) scale(1); }
-  75% { transform: rotate(var(--next-turn)) scale(var(--next-radius)); }
-  100% { transform: rotate(-360deg) scale(1); }
+@keyframes gather {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  26% { opacity: 1; transform: scale(1.15); }
+  44%, 78% { opacity: 0; transform: scale(.18); }
+  92% { opacity: 1; transform: scale(1.08); }
 }
-@keyframes relayTrail {
-  0%, 50%, 100% { stroke-dashoffset: 0; }
-  25% { stroke-dashoffset: var(--first-tail); }
-  75% { stroke-dashoffset: var(--next-tail); }
+@keyframes confirmGoal {
+  0%, 40% { opacity: 0; stroke-dashoffset: 1; transform: scale(.75); }
+  46% { opacity: 1; }
+  58% { opacity: 1; stroke-dashoffset: 0; transform: scale(1.12); }
+  74% { opacity: 1; stroke-dashoffset: 0; transform: scale(1); }
+  86%, 100% { opacity: 0; stroke-dashoffset: 0; transform: scale(.82); }
 }
-@keyframes relayPulse {
-  0%, 54%, 100% { transform: scale(1); }
-  12% { transform: scale(1.18); }
-  31% { transform: scale(0.94); }
-}
-@keyframes relayEcho {
-  0%, 9% { opacity: 0; transform: scale(1); }
-  15% { opacity: 0.44; }
-  49%, 100% { opacity: 0; transform: scale(1.96); }
+@keyframes releaseWave {
+  0%, 55% { opacity: 0; transform: scale(.65); }
+  60% { opacity: .58; }
+  80%, 100% { opacity: 0; transform: scale(1.95); }
 }
 @keyframes frameRecoil {
   0%, 27%, 66%, 100% { transform: none; }

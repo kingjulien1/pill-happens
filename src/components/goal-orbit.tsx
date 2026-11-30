@@ -22,22 +22,13 @@ export function GoalOrbit({
         stroke="currentColor"
         strokeLinecap="round"
       >
-        <circle
-          className={styles.echo}
-          cx="12"
-          cy="12"
-          r="3.6"
-          strokeWidth="1.1"
-        />
-        <g className={styles.leadingArm}>
-          <path pathLength="100" d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
-          <circle cx="19" cy="5" r="2" />
+        <g className={styles.target}>
+          <path className={styles.upperArc} d="M3.3 9.7a9 9 0 0 1 11-6.4" />
+          <path className={styles.lowerArc} d="M20.7 14.3a9 9 0 0 1-11 6.4" />
+          <circle className={styles.beacon} cx="12" cy="12" r="2.7" />
+          <path className={styles.check} pathLength="1" d="m7.9 12.2 2.8 2.8 5.7-6" />
+          <circle className={styles.ripple} cx="12" cy="12" r="5" strokeWidth="1.15" />
         </g>
-        <g className={styles.followingArm}>
-          <path pathLength="100" d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
-          <circle cx="5" cy="19" r="2" />
-        </g>
-        <circle className={styles.core} cx="12" cy="12" r="3" />
       </svg>
     </span>
   );
