@@ -48,14 +48,12 @@ export function IntakeQuantityShortcuts({
   };
   return (
     <div className={styles.root} data-intake-quantity-shortcuts>
-      <div className={styles.caption} aria-hidden="true">
+      <div className={styles.caption}>
         <span>Amounts</span>
         <span>
-          {disabled
-            ? "Choose medication first"
-            : strengthMg > 0
-              ? `1 ${unit} = ${formatDose(strengthMg)} mg`
-              : `Amounts in ${units}`}
+          {resetKey
+            ? "Pick in one tap. Past logs for this medication shape the choices."
+            : "Choose a medication to see its one-tap amounts."}
         </span>
       </div>
       <div className={styles.browser}>

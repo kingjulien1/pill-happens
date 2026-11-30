@@ -17,6 +17,8 @@
   font-weight: 550;
 }
 .caption > :last-child {
+  text-align: end;
+  text-wrap: pretty;
   opacity: 0.65;
   font-size: 9px;
 }
