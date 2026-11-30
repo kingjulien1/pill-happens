@@ -66,18 +66,22 @@
 .row + .row { margin-top: 16px; border-top: 1px solid #a7a3ce45; padding-top: 14px; }
 .panel [data-tone="logged"] {
   --pigment: #91a3ef;
+  --glow: #91a3ef54;
   --ink: #d0dbff;
 }
 .panel [data-tone="draft"] {
   --pigment: #b77bea;
+  --glow: #b77bea54;
   --ink: #e4c4ff;
 }
 .panel [data-tone="unused"] {
   --pigment: #7774af;
+  --glow: #7774af54;
   --ink: #cbc7ec;
 }
 .panel [data-tone="over"] {
   --pigment: #b6a1e9;
+  --glow: #b6a1e954;
   --ink: #dfcff7;
 }
 .chart {
@@ -92,7 +96,7 @@
 .track {
   display: flex;
   gap: 3px;
-  height: 5.333px;
+  height: 6.4px;
   border-radius: 99px;
 }
 .track:empty {
@@ -103,13 +107,15 @@
   flex-basis: 0;
   border-radius: inherit;
   background: var(--pigment);
+  box-shadow: 0 0 15px 2px var(--glow);
 }
 .track i[data-tone="unused"] {
-  box-shadow: inset 0 0 0 1px #b3a7e387;
+  outline: 1px solid #b3a7e387;
+  outline-offset: -1px;
 }
 .percent {
   position: absolute;
-  bottom: 15px;
+  bottom: 16px;
   transform: translateX(-50%);
   color: color-mix(in srgb, var(--pigment) 50%, var(--ink));
   font-size: calc(var(--amount-type-size) * 1.135);
@@ -123,7 +129,7 @@
   border-left: 1px solid var(--pigment);
 }
 .percent[data-raised] {
-  bottom: 29px;
+  bottom: 30px;
 }
 .percent[data-raised]::after {
   height: 23px;
@@ -131,7 +137,7 @@
 .limit {
   position: absolute;
   bottom: -1px;
-  height: 8px;
+  height: 9px;
   border-inline-start: 2px solid #d2c1f1;
   transform: translateX(-50%);
 }
