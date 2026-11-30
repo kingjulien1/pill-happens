@@ -1,4 +1,5 @@
-.page {
+.page,
+.theme {
   --goal-sky: var(--color-sky-300, #74d4ff);
   --goal-indigo: var(--color-indigo-400, #7c86ff);
   --goal-rose: var(--color-rose-300, #ffa1ad);
@@ -9,6 +10,8 @@
   --quiet: #c0b5cd;
   --line: #c8b9e133;
   --inset: clamp(15px, 3.5vw, 25px);
+}
+.page {
   min-width: 0;
   padding-bottom: 8px;
 }

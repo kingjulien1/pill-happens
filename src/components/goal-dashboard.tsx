@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -37,7 +37,7 @@ import { GoalMeter } from "./day-goals";
 import { CheckInSectionHeader } from "./check-in-section";
 import { CheckInCardBorder } from "./check-in-card-border";
 import { useVisibleMotion } from "./use-visible-motion";
-import { intakeLaunchFace, intakeLaunchInk } from "@/lib/today-control-paint";
+import { journalDashboardPaint } from "@/lib/today-control-paint";
 import {
   goalHistory,
   goalTrend,
@@ -497,16 +497,9 @@ export function GoalDashboard({
     ) ?? plans[0];
   const day = search.get("day");
   const focusDay = day && isValidDayKey(day) && day <= today ? day : null;
-  const face = intakeLaunchFace(data.medications);
-  const ink = intakeLaunchInk(face);
-  const paint = {
-    "--goal-face": face,
-    "--goal-ink": ink.darkFace ? "#fff" : "#17121d",
-    "--goal-secondary": ink.secondary,
-  } as CSSProperties;
   const currentPlans = plans.filter((plan) => plan.current).length;
   return (
-    <div className={styles.page} style={paint}>
+    <div className={styles.page} style={journalDashboardPaint(data.medications)}>
       <PageHeading
         title="Goals"
         context={

@@ -38,6 +38,19 @@ export function intakeLaunchInk(face: AppThemeHex) {
   return { darkFace, secondary };
 }
 
+/** Shared saturated rim and contrasting face for the journal dashboards. */
+export function journalDashboardPaint(
+  medications: readonly Medication[],
+): CSSProperties {
+  const face = intakeLaunchFace(medications);
+  const ink = intakeLaunchInk(face);
+  return {
+    "--goal-face": face,
+    "--goal-ink": ink.darkFace ? "#fff" : "#17121d",
+    "--goal-secondary": ink.secondary,
+  } as CSSProperties;
+}
+
 /** One material family: a prominent satin face and quieter glass tools. */
 const tones = {
   light: {
