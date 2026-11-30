@@ -516,7 +516,7 @@ function CheckInTimeline({
         checkIn={evening}
       />
       {showTimelineGoals && day <= trackingDay && (
-        <DayGoals data={data} day={day} animateIcons={current} />
+        <DayGoals data={data} day={day} />
       )}
     </IntakeTimelineEntrance>
   );
@@ -605,7 +605,6 @@ export function TodayPage() {
       <DayGoals
         data={data}
         day={today}
-        animateIcons
         renderInDock={(trigger) => (
           <IntakeAction
             onClick={openLog}

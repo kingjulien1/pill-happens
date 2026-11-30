@@ -944,18 +944,19 @@ export function IntakeForm({
           </div>
         </CheckInSection>
         {data && previewGoals.length > 0 && (
-          <IntakeGoalProjection
-            readings={previewGoals}
-            medication={medication}
-            name={medication?.name ?? fallbackIntake?.medicationName ?? ""}
-          >
+          <>
+            <IntakeGoalProjection
+              readings={previewGoals}
+              medication={medication}
+              name={medication?.name ?? fallbackIntake?.medicationName ?? ""}
+            />
             <DayGoals
               data={data}
               day={belongsTo}
-              fromProjection
+              label="Open Goal Check-In"
               onNavigateAway={onSaved}
             />
-          </IntakeGoalProjection>
+          </>
         )}
         {error &&
           !(error.jump?.selector === "#intake-quantity" && validQuantity) && (

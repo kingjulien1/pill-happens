@@ -1,31 +1,34 @@
-.trigger,
-.projectionTrigger {
+.surface {
+  border: 1px solid #9996ce6b;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--color-mauve-950, #211921) 8%, transparent);
+  color: var(--canvas-foreground, var(--foreground));
+}
+[data-dialog-surface] .surface {
+  color: var(--foreground);
+}
+.trigger {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  cursor: pointer;
-  text-align: start;
-}
-.trigger {
   width: 100%;
   margin-block: 8px;
   padding: 6px;
-  border: 1px solid #9996ce89;
-  border-radius: 13px;
-  background: var(--color-mauve-950, #211921);
-  color: #f4ecff;
-  opacity: 0.78;
+  text-align: start;
+  cursor: pointer;
 }
-.trigger strong,
-.projectionTrigger strong {
+.trigger strong {
+  flex: none;
   font-size: 12px;
   font-weight: 650;
 }
 .summary {
   margin-inline-start: auto;
   text-align: end;
-  color: #ddcce6;
+  text-wrap: balance;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 11px;
   line-height: 1.35;
 }
@@ -35,7 +38,7 @@
   font-variant-numeric: tabular-nums;
 }
 .trigger svg,
-.projectionTrigger svg {
+.orbitBadge svg {
   width: 14px;
   height: 14px;
   stroke-width: 2.6;
@@ -66,23 +69,10 @@
   stroke-width: 3;
 }
 .trigger:is(:focus-visible, :hover) {
-  opacity: 1;
+  border-color: #9996ce89;
 }
 [data-intake-entry-part="footer"] .trigger {
   margin: 0;
-  background-color: color-mix(in srgb, var(--color-mauve-950, #211921) 8%, transparent);
-  color: var(--canvas-foreground);
-  opacity: 1;
-}
-[data-intake-entry-part="footer"] .trigger strong {
-  flex: none;
-}
-[data-intake-entry-part="footer"] .summary {
-  color: inherit;
-  text-wrap: balance;
-}
-[data-intake-entry-part="footer"] .trigger:not(:hover, :focus-visible) {
-  border-color: #9996ce6b;
 }
 .orbitBadge svg,
 .exitMark svg {
@@ -116,7 +106,7 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trigger[data-active="true"][data-animated-icons] > :is(.orbitBadge, .exitMark),
+  .trigger[data-active="true"] > :is(.orbitBadge, .exitMark),
   .orbitBadge[data-active="true"] {
     animation: iconArrival 650ms cubic-bezier(0.2, 0.78, 0.24, 1) 350ms backwards;
   }
@@ -194,16 +184,6 @@
   28% { transform: translate(-0.6px, 0.6px); }
   42% { transform: translate(1.3px, -1.3px); }
   59% { transform: translate(-0.2px, 0.2px); }
-}
-.projectionTrigger {
-  margin: 10px auto 0;
-  min-height: 32px;
-  padding: 3px 10px;
-  color: #eee9ff;
-  border-radius: 8px;
-}
-.projectionTrigger:hover {
-  background: #b3a6ea1a;
 }
 .dialog[data-slot][data-dialog-surface] {
   --dialog-surface-paint: var(--color-mauve-950, #211921);
@@ -493,7 +473,6 @@ button.tool {
   font-size: 13px;
 }
 .groups :is(a, button):focus-visible,
-.projectionTrigger:focus-visible,
 .trigger:focus-visible {
   outline: 2px solid #ffbad9;
   outline-offset: 2px;

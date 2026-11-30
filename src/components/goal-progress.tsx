@@ -5,7 +5,7 @@ import {
   unitLabel,
   type GoalUnit,
 } from "@/lib/goal-target";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -15,7 +15,6 @@ import {
   FlagTriangleRight,
   ChevronDown,
   Layers2,
-  Orbit,
   Pill,
 } from "lucide-react";
 import { formatDose, type AppData } from "@/lib/domain";
@@ -26,7 +25,9 @@ import {
   type DayGoalReading,
   type GoalStatus,
 } from "@/lib/goal-progress";
-import { intakeLaunchFace } from "@/lib/today-control-paint";
+import { journalDashboardPaint } from "@/lib/today-control-paint";
+import { GoalOrbit } from "./goal-orbit";
+import checkInStyles from "./day-goals.module.css";
 import styles from "./goal-progress.module.css";
 
 const signs = {
@@ -170,16 +171,16 @@ export function CompactGoalReadings({
   }
   return (
     <section
-      className={styles.compact}
+      className={checkInStyles.surface + " " + styles.compact}
       aria-label={title}
       data-compact-goals
-      style={{ "--goal-face": intakeLaunchFace(medications) } as CSSProperties}
+      style={journalDashboardPaint(medications)}
     >
       <header className={styles.header}>
-        <Orbit aria-hidden="true" />
+        <GoalOrbit viewport="above-intake-dock" />
         <h3>{title}</h3>
-        <span>
-          {readings.length} {readings.length === 1 ? "goal" : "goals"}
+        <span className={checkInStyles.summary}>
+          <b>{readings.length}</b> {readings.length === 1 ? "goal" : "goals"}
         </span>
       </header>
       <GoalReadingList readings={readings} renderRow={renderRow} />

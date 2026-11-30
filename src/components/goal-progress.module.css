@@ -5,7 +5,7 @@
   border: 1px solid #baa7d736;
   border-radius: 14px;
   background: linear-gradient(115deg, #2d2c4a, #251e32);
-  color: #f7efff;
+  color: inherit;
   text-align: start;
 }
 :is(.reading, .badge)[data-status="within"] {
@@ -56,12 +56,9 @@
 .figures {
   flex-wrap: wrap;
   margin-top: 6px;
-  color: #e5cbdf;
+  color: inherit;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-}
-.figures b {
-  color: #fbf4ff;
 }
 .track {
   background: #ffffff17;
@@ -80,7 +77,7 @@
 .top strong a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: #ceb4ea50;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 3px;
 }
 .top strong svg {
@@ -93,38 +90,18 @@
   width: 13px;
   height: 13px;
   margin: 0 5px 2px 0;
-  color: var(--color-indigo-200, #c6d2ff);
 }
 .name .classLabel {
   display: inline-block;
   margin-inline-start: 5px;
   font-size: 10px;
   font-weight: 500;
-  color: var(--color-pink-200, #fccee8);
 }
 .compact {
   min-width: 0;
   width: 100%;
-  border: 1px solid transparent;
-  border-radius: 14px;
   padding: 0 clamp(10px, 3vw, 15px);
-  background:
-    linear-gradient(
-        112deg,
-        color-mix(in srgb, var(--goal-face) 13%, #1c1c34),
-        #231d31 70%
-      )
-      padding-box,
-    linear-gradient(
-        105deg,
-        var(--color-sky-300, #74d4ff),
-        var(--color-indigo-400, #7c86ff) 37%,
-        var(--color-purple-200, #e9d4ff) 44%,
-        var(--color-fuchsia-400, #ed6aff) 83%,
-        var(--color-pink-300, #fda5d5)
-      )
-      border-box;
-  color: #faf6ff;
+  --goal-disclosure-ink: currentColor;
   text-align: start;
 }
 .header,
@@ -138,32 +115,18 @@
 }
 .header {
   padding-block: 9px;
-  color: var(--color-fuchsia-200, #f6cfff);
-}
-.header svg,
-.more summary svg {
-  flex: none;
-  width: 15px;
-  height: 15px;
 }
 .header h3 {
   margin: 0;
-  color: #faf6ff;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
-}
-.header > span {
-  margin-inline-start: auto;
-  color: var(--color-pink-200, #fccee8);
-  font-size: 10px;
-  white-space: nowrap;
 }
 .compact .reading {
   position: relative;
   padding: 8px 0;
   border: 0;
-  border-top: 1px solid #c7d2fe35;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
   border-radius: 0;
   background: transparent;
 }
@@ -172,6 +135,7 @@
   gap: 2px 8px;
 }
 .compact .track {
+  background: color-mix(in srgb, currentColor 16%, transparent);
   height: 2px;
   margin-top: 5px;
 }
@@ -188,7 +152,7 @@
   font-weight: 600;
 }
 .more {
-  border-top: 1px solid #c7d2fe35;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 }
 .more summary::-webkit-details-marker {
   display: none;
@@ -208,7 +172,7 @@
   transform: rotate(180deg);
 }
 .compact :is(a, summary):focus-visible {
-  outline: 2px solid var(--color-sky-200, #b8e6fe);
+  outline: 2px solid currentColor;
   outline-offset: 2px;
   border-radius: 3px;
 }
