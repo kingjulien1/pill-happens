@@ -3413,7 +3413,7 @@ input[type="time"] {
   padding-block-start: 6px;
 }
 [data-intake-entry-part="footer"] {
-  margin-block: 5px 6px;
+  margin-block: 7.7px 6px;
 }
 
 /* The fixed dock stays still; only its already measured contents arrive. */
