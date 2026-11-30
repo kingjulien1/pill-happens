@@ -8,7 +8,12 @@
   text-align: start;
 }
 .detail > [role="separator"] { margin-block: calc((5 * var(--spacing) + var(--form-row-gap, 20px)) * .4) calc(var(--form-row-gap, 20px) * .4); }
-.detail > [data-medication-card] { margin-block: 3px 12px; width: 100%; }
+.medicationFrame {
+  --checkin-section-edge: color-mix(in srgb, var(--intake-section-pigment) var(--intake-section-edge-opacity), transparent);
+  margin: 12px 10.375px 18px;
+  padding: 4px clamp(14px, 5vw, 28px);
+}
+.medicationFrame > [data-medication-card] { width: 100%; }
 .history {
   display: inline-flex;
   align-items: center;
