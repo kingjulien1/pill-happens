@@ -1,4 +1,4 @@
-import { Orbit } from "lucide-react";
+import { ChartPie, Orbit } from "lucide-react";
 import { MedicationIcon } from "./medication-icon";
 import { CheckInSection } from "./check-in-section";
 import { DayGoals } from "./day-goals";
@@ -10,6 +10,7 @@ import styles from "./intake-goal-projection.module.css";
 
 function percentLabel(share: number) {
   const rounded = Math.round(share * 100);
+  if (share === 0) return "0%";
   if (rounded === 0) return "<1%";
   if (rounded === 100 && share < 1) return ">99%";
   return rounded + "%";
@@ -105,6 +106,14 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
           );
         })}
       </dl>
+      <p className={styles.stat}>
+        <ChartPie size={12} aria-hidden="true" />
+        <span>
+          {limit > 0
+            ? `This intake accounts for ${percentLabel(draftAmount / limit)} of your daily goal.`
+            : `Your daily goal is 0 ${unitLabel(unit, 0)}. Saving would bring the total to ${formatDose(amount)} ${unitLabel(unit, amount)}.`}
+        </span>
+      </p>
     </div>
   );
 }
