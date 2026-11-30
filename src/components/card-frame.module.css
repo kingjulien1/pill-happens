@@ -152,6 +152,13 @@
   );
 }
 
+/* Overlapping glass faces accumulate color. Let each grouped intake's wash
+   clear completely at the left edge, including the exposed rear card strips. */
+:global([data-intake-group][data-grouped="true"]) .card[data-intake-card] {
+  --entry-tint-left: transparent;
+  --entry-tint-turn: color-mix(in srgb, var(--entry-frame-pigment) 6%, transparent);
+}
+
 /* A shadow retains fractional widths that CSS borders/outlines round away.
    Center the extra line one third outward from the thick rim's inner edge. */
 .detailRim {
