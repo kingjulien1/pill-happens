@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import {
+  useId,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -39,7 +45,7 @@ import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./day-goals.module.css";
 
 function GoalOrbit({ inHeading = false }: { inHeading?: boolean }) {
-  // The launcher already tracks visibility above the dock. The portaled title
+  // The launcher already tracks its own visibility. The portaled title
   // tracks its own visibility inside the dialog's scroll surface.
   const badge = useVisibleMotion<HTMLSpanElement>(inHeading);
   return (
@@ -328,80 +334,118 @@ function GoalRecap({
   );
 }
 
+function DayGoalTrigger({
+  id,
+  paint,
+  summary,
+  open,
+  onOpen,
+  fromProjection,
+  animateIcons,
+  inDock,
+}: {
+  id: string;
+  paint: CSSProperties;
+  summary: string;
+  open: boolean;
+  onOpen: () => void;
+  fromProjection: boolean;
+  animateIcons: boolean;
+  inDock: boolean;
+}) {
+  const trigger = useVisibleMotion<HTMLButtonElement>(
+    animateIcons,
+    inDock ? "full" : "above-intake-dock",
+  );
+  return (
+    <button
+      id={id}
+      ref={trigger}
+      type="button"
+      className={fromProjection ? styles.projectionTrigger : styles.trigger}
+      style={paint}
+      data-day-goals
+      data-animated-icons={animateIcons || undefined}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      onClick={onOpen}
+    >
+      {fromProjection ? <Orbit aria-hidden="true" /> : <GoalOrbit />}
+      <strong>{fromProjection ? "Open Goal Check-In" : "Goal check-in"}</strong>
+      {!fromProjection && (
+        <span className={styles.summary}>
+          {summary
+            .split(/(\d+)/)
+            .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part))}
+        </span>
+      )}
+      {fromProjection ? (
+        <ChevronRight />
+      ) : (
+        <span className={styles.exitMark}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path
+              className={styles.exitFrame}
+              d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"
+            />
+            {/* Enlarge the exit arrow by 30% in its geometry to keep the stroke uniform. */}
+            <path
+              className={styles.exitArrow}
+              d="M10.3 13.7 22 2M14.2 2H22v7.8"
+            />
+          </svg>
+        </span>
+      )}
+    </button>
+  );
+}
+
 export function DayGoals({
   data,
   day,
   onNavigateAway,
   fromProjection = false,
   animateIcons = false,
+  renderInDock,
 }: {
   data: AppData;
   day: string;
   onNavigateAway?: () => void;
   fromProjection?: boolean;
   animateIcons?: boolean;
+  renderInDock?: (trigger: ReactNode) => ReactNode;
 }) {
   const rows = useMemo(() => goalDayReadings(data, day), [data, day]);
   const [open, setOpen] = useState(false);
-  const trigger = useVisibleMotion<HTMLButtonElement>(
-    animateIcons && rows.length > 0,
-    "above-intake-dock",
-  );
-  if (!onNavigateAway && !rows.length) return null;
+  const id = useId();
+  if (!renderInDock && !onNavigateAway && !rows.length) return null;
   const paint = journalDashboardPaint(data.medications);
+  const trigger = (
+    <DayGoalTrigger
+      id={id}
+      paint={paint}
+      summary={goalDaySummary(rows).label || "View goals"}
+      open={open}
+      onOpen={() => setOpen(true)}
+      fromProjection={fromProjection}
+      animateIcons={animateIcons}
+      inDock={Boolean(renderInDock)}
+    />
+  );
   return (
     <>
-      <button
-        ref={trigger}
-        type="button"
-        className={fromProjection ? styles.projectionTrigger : styles.trigger}
-        style={paint}
-        data-day-goals
-        data-animated-icons={animateIcons || undefined}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-      >
-        {fromProjection ? <Orbit aria-hidden="true" /> : <GoalOrbit />}
-        <strong>
-          {fromProjection ? "Open Goal Check-In" : "Goal check-in"}
-        </strong>
-        {!fromProjection && (
-          <span className={styles.summary}>
-            {(goalDaySummary(rows).label || "View goals")
-              .split(/(\d+)/)
-              .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part))}
-          </span>
-        )}
-        {fromProjection ? (
-          <ChevronRight />
-        ) : (
-          <span className={styles.exitMark}>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path
-                className={styles.exitFrame}
-                d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"
-              />
-              {/* Enlarge the exit arrow by 30% in its geometry to keep the stroke uniform. */}
-              <path
-                className={styles.exitArrow}
-                d="M10.3 13.7 22 2M14.2 2H22v7.8"
-              />
-            </svg>
-          </span>
-        )}
-      </button>
+      {renderInDock ? renderInDock(trigger) : trigger}
       <ResponsiveModal
         open={open}
         onOpenChange={setOpen}
-        returnFocus={trigger}
+        returnFocus={() => document.getElementById(id)}
         headerVariant="intake"
         surfaceClassName={styles.dialog}
         restoreScroll={false}

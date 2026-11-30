@@ -1189,11 +1189,10 @@ export function DeveloperGuidePage() {
                 semantic glass fill over 32px blur with 1.1 saturation. Its
                 single-line height is 36px: 24px content plus 10px vertical
                 padding and two 1px edges. Reduced transparency uses an opaque
-                semantic fallback. The row remains 7px above the 80px Log Intake
-                button, with the plain “Your journal, your pace, your way.”
-                footer 22.5px below it. The 10.4px caption uses Violet 200 at
-                67% opacity. The dock measures the caption after wrapping and
-                reserves space for it at the bottom of the page.
+                semantic fallback. Goal check-in sits 12px below the 80px Log
+                Intake button. Its counts and icons use full opacity over an 8%
+                mauve background. On mobile, the dock measures both buttons and
+                reserves room for them below the last timeline entry.
               </p>
               <p>
                 IntakeLaunchButton opens the intake dialog from Today. It keeps

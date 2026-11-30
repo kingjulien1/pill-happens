@@ -3150,12 +3150,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   /* The page gutter and this inset still leave room for the exterior glow. */
   padding-bottom: 20px;
 }
-[data-today-layout] [data-day-goals] {
-  margin-block: auto 0;
-}
-[data-today-layout]:has([data-day-goals]) > .intake-action-desktop {
-  margin-block-start: 16px;
-}
 .page-action-desktop {
   width: 100%;
   max-width: 446px;
@@ -3183,9 +3177,9 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     /* Actual dock height follows wrapping, text size and safe-area changes. */
     padding-bottom: calc(var(--intake-dock-height, 204px) + 24px);
   }
-  .with-intake-dock:has([data-today-layout] [data-day-goals]) {
-    /* The dock already leaves 12px above Log Intake. */
-    padding-bottom: calc(var(--intake-dock-height, 204px) + 4px);
+  .with-intake-dock:has([data-today-layout]) {
+    /* The measured dock also includes the space immediately above Log Intake. */
+    padding-bottom: calc(var(--intake-dock-height, 204px) + 6px);
   }
 
   .intake-dock {
@@ -3415,6 +3409,12 @@ input[type="time"] {
   flex-direction: column;
   gap: 7px;
 }
+[data-intake-entry-root] {
+  padding-block-start: 6px;
+}
+[data-intake-entry-part="footer"] {
+  margin-block: 5px 6px;
+}
 
 /* The fixed dock stays still; only its already measured contents arrive. */
 .intake-action-entry-button {
@@ -3520,11 +3520,11 @@ input[type="time"] {
     transform: translate3d(0, 12px, 0);
   }
   70% {
-    opacity: var(--intake-note-opacity, 1);
+    opacity: 1;
     transform: translate3d(0, -0.5px, 0);
   }
   100% {
-    opacity: var(--intake-note-opacity, 1);
+    opacity: 1;
     transform: none;
   }
 }
@@ -3544,7 +3544,7 @@ input[type="time"] {
   }
 }
 
-/* With the parent's 7px gap, the tagline clears the button by 22.5px. */
+/* The medication page still uses a text caption below its action. */
 .intake-action-content > .intake-action-note {
   margin-block-start: 15.5px;
 }
@@ -3745,12 +3745,6 @@ input[type="time"] {
 }
 .intake-action-note > span {
   min-width: 0;
-}
-.intake-action-note[data-intake-action-note] {
-  --intake-note-opacity: 0.67;
-  color: var(--color-violet-200, #ddd6ff);
-  font-size: 10.4px;
-  font-weight: 585;
 }
 @media (max-width: 767px) {
   .intake-primary-cta[data-slot="button"] {

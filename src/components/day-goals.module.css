@@ -68,15 +68,21 @@
 .trigger:is(:focus-visible, :hover) {
   opacity: 1;
 }
-[data-today-layout] .trigger {
-  background-color: color-mix(in srgb, var(--color-mauve-950, #211921) 21%, transparent);
+[data-intake-entry-part="footer"] .trigger {
+  margin: 0;
+  background-color: color-mix(in srgb, var(--color-mauve-950, #211921) 8%, transparent);
+  color: var(--canvas-foreground);
   opacity: 1;
 }
-[data-today-layout] .trigger:not(:hover, :focus-visible) {
-  border-color: #9996ce6b;
+[data-intake-entry-part="footer"] .trigger strong {
+  flex: none;
 }
-[data-today-layout] .trigger:not(:hover, :focus-visible) > * {
-  opacity: 0.78;
+[data-intake-entry-part="footer"] .summary {
+  color: inherit;
+  text-wrap: balance;
+}
+[data-intake-entry-part="footer"] .trigger:not(:hover, :focus-visible) {
+  border-color: #9996ce6b;
 }
 .orbitBadge svg,
 .exitMark svg {

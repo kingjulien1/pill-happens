@@ -5,7 +5,7 @@ import {
   subscribePageEntryReadiness,
 } from "@/lib/page-entry-readiness";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
 import type { AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "@/lib/pill-counts";
@@ -179,12 +179,14 @@ function CountSeparator() {
 }
 
 export function IntakeAction({
+  children,
   onClick,
   face,
   pillCounts,
   opioidCount,
   stimulantCount,
 }: {
+  children: ReactNode;
   onClick: () => void;
   face: AppThemeHex;
   pillCounts: PillCounts;
@@ -246,13 +248,7 @@ export function IntakeAction({
       >
         <IntakeLaunchButton onClick={onClick} face={face} />
       </div>
-      <p
-        className="intake-action-note"
-        data-intake-action-note
-        data-intake-entry-part="footer"
-      >
-        Your journal, your pace, your way.
-      </p>
+      <div data-intake-entry-part="footer">{children}</div>
     </div>
   );
 
