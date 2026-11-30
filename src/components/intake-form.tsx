@@ -409,7 +409,7 @@ export function IntakeForm({
       <form
         id={formId}
         data-intake-form="new"
-        className={`${checkStyles.form} ${styles.closingSurface} ${styles.emptySurface}`}
+        className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing} ${styles.closingSurface} ${styles.emptySurface}`}
       >
         <CheckInSectionHeader
           caption="Medication"
@@ -639,7 +639,7 @@ export function IntakeForm({
         )
           setError(null);
       }}
-      className={`${checkStyles.form} ${styles.inputTypography}`}
+      className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing} ${styles.inputTypography}`}
       data-intake-form={intake ? "edit" : "new"}
     >
       <fieldset

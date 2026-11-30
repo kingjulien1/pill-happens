@@ -33,6 +33,38 @@ export const goalLabels: Record<GoalStatus, string> = {
   unlogged: "No log yet",
 };
 
+const percentFormat = new Intl.NumberFormat("en", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+
+export function percentOfGoal(amount: number | null, limit: number) {
+  if (amount === null || limit === 0) return null;
+  const label = percentFormat.format(amount / limit);
+  if (label === "0%" && amount > 0) return "<0.1%";
+  if (label === "100%" && amount !== limit)
+    return amount < limit ? "<100%" : ">100%";
+  return label;
+}
+
+/** Each contribution is chronological. A single intake can straddle the goal. */
+export function goalMeterSegments(
+  contributions: readonly number[],
+  limit: number,
+) {
+  const parts: { tone: "logged" | "over" | "remaining"; value: number }[] = [];
+  let remaining = limit;
+  for (const value of contributions) {
+    const logged = Math.min(remaining, value);
+    const over = Number((value - logged).toFixed(8));
+    if (logged > 0) parts.push({ tone: "logged", value: logged });
+    if (over > 0) parts.push({ tone: "over", value: over });
+    remaining = Number((remaining - logged).toFixed(8));
+  }
+  if (remaining > 0) parts.push({ tone: "remaining", value: remaining });
+  return parts;
+}
+
 export const shortGoalDate = (day: string) =>
   formatDay(day, { weekday: undefined, month: "short", day: "numeric" });
 

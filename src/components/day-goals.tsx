@@ -30,6 +30,8 @@ import { goalHref, goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import {
   goalDayReadings,
   goalDaySummary,
+  goalMeterSegments,
+  percentOfGoal,
   shortGoalDate,
   type DayGoalReading,
 } from "@/lib/goal-progress";
@@ -40,6 +42,9 @@ import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { GoalOrbit } from "./goal-orbit";
 import { GoalBadge } from "./goal-progress";
+import { MedicationIcon } from "./medication-icon";
+import { MedicationCategoryIcon } from "./medication-category-icon";
+import checkInStyles from "./daily-check-in.module.css";
 import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./day-goals.module.css";
 
@@ -81,6 +86,16 @@ function GoalCard({
   const { goal, amount, name, status } = reading;
   const unit = goalUnit(goal);
   const limit = goalLimit(goal);
+  const percentage = percentOfGoal(amount, limit);
+  const difference =
+    amount === null ? null : Number((amount - limit).toFixed(8));
+  const segments = useMemo(() => {
+    const chronological = entries
+      .map((entry) => (unit === "intakes" ? 1 : doseMg(entry)))
+      .reverse();
+    return goalMeterSegments(chronological, limit);
+  }, [entries, unit, limit]);
+  const extent = Math.max(amount ?? 0, limit);
   const format = (n: number) => formatDose(n) + " " + unitLabel(unit, n);
   const subject = goal.category
     ? "/medications/categories/" + goal.category
@@ -88,6 +103,9 @@ function GoalCard({
       ? "/medications/" + encodeURIComponent(reading.medication.id)
       : null;
   const SubjectIcon = goal.category ? Layers2 : Pill;
+  const artwork = /^ritalin\b/i.test(name.trim())
+    ? "svg:color:ritalin"
+    : reading.medication?.icon;
   const detailsId = useId();
   const [expanded, setExpanded] = useState(false);
   return (
@@ -99,18 +117,35 @@ function GoalCard({
       <header className={styles.cardHead}>
         <strong
           className={styles.amount}
-          aria-label={amount === null ? "No intake logged" : format(amount) + " logged"}
+          aria-label={
+            amount === null ? "No intake logged" : format(amount) + " logged"
+          }
         >
           {amount === null ? "—" : formatDose(amount)}
           <small>{unitLabel(unit, amount)}</small>
         </strong>
         <h4>
           <Link
+            className={styles.subject}
             href={goalHref(reading.key, day)}
             onNavigate={onNavigate}
             title={name + " goal history"}
           >
-            {name}
+            {goal.category ? (
+              <MedicationCategoryIcon
+                category={goal.category}
+                className={styles.subjectIcon}
+              />
+            ) : (
+              <MedicationIcon
+                small
+                icon={artwork}
+                color={reading.medication?.color}
+                rotation={reading.medication?.iconRotation}
+                className={styles.subjectIcon}
+              />
+            )}
+            <span>{name}</span>
           </Link>
         </h4>
         {subject && (
@@ -145,7 +180,26 @@ function GoalCard({
           <ChevronDown />
         </button>
       </header>
-      <GoalMeter amount={amount} limit={limit} />
+      <div className={styles.meterRow}>
+        <div
+          className={styles.segmentedTrack}
+          aria-hidden="true"
+          style={{ "--segment-count": segments.length || 1 } as CSSProperties}
+        >
+          {segments.map(({ tone, value }, i) => (
+            <i
+              key={i}
+              data-segment={tone}
+              style={{ flexGrow: (100 * value) / extent }}
+            />
+          ))}
+        </div>
+        {percentage !== null && (
+          <span className={styles.percent}>
+            <b>{percentage}</b> of goal
+          </span>
+        )}
+      </div>
       <div className={styles.cardFoot}>
         <span>
           Daily goal <b>{format(limit)}</b>
@@ -162,13 +216,20 @@ function GoalCard({
                 {goal.endsOn && " to " + shortGoalDate(goal.endsOn)}
               </span>
             </div>
-            {amount !== null && (
+            {difference !== null && (
               <p>
-                {amount === limit
-                  ? "The logged total matches your goal."
-                  : format(Math.abs(Number((amount - limit).toFixed(8)))) +
-                    (amount > limit ? " above" : " below") +
-                    " your goal."}
+                {difference === 0 ? (
+                  "The logged total matches your goal."
+                ) : (
+                  <>
+                    <b>{format(Math.abs(difference))}</b>{" "}
+                    {difference > 0 ? "above" : "below"} your daily goal
+                    {percentage !== null && (
+                      <> ({percentOfGoal(Math.abs(difference), limit)})</>
+                    )}
+                    .
+                  </>
+                )}
               </p>
             )}
             {goal.note && <blockquote>{goal.note}</blockquote>}
@@ -180,7 +241,10 @@ function GoalCard({
             )}
             <div className={styles.detailHead}>
               <strong>Logged intakes</strong>
-              <span>{entries.length}</span>
+              <span>
+                {entries.length}
+                {limit > 0 && entries.length > 0 && " · % of daily goal"}
+              </span>
             </div>
             {entries.slice(0, 4).map((entry) => (
               <Link
@@ -194,6 +258,14 @@ function GoalCard({
                 </time>
                 <span>{entry.medicationName}</span>
                 <b>{formatDose(doseMg(entry))} mg</b>
+                {limit > 0 && (
+                  <small title="Share of the daily goal">
+                    {percentOfGoal(
+                      unit === "intakes" ? 1 : doseMg(entry),
+                      limit,
+                    )}
+                  </small>
+                )}
                 <ArrowUpRight />
               </Link>
             ))}
@@ -419,16 +491,18 @@ export function DayGoals({
         }
         description="Compare your saved intakes with the day’s goals."
       >
-        <GoalRecap
-          key={day}
-          data={data}
-          day={day}
-          rows={rows}
-          onNavigate={() => {
-            setOpen(false);
-            onNavigateAway?.();
-          }}
-        />
+        <div className={`${checkInStyles.form} ${checkInStyles.intakeHeaderSpacing}`}>
+          <GoalRecap
+            key={day}
+            data={data}
+            day={day}
+            rows={rows}
+            onNavigate={() => {
+              setOpen(false);
+              onNavigateAway?.();
+            }}
+          />
+        </div>
       </ResponsiveModal>
     </>
   );

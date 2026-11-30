@@ -202,7 +202,7 @@
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--accent) 32%, #241e32);
   border-radius: 15px;
-  background: #2a2335;
+  background: transparent;
 }
 .sheet[data-scope="class"] {
   --accent: #efb5df;
@@ -240,9 +240,36 @@
 }
 .card {
   --goal-tone: #a9ceff;
+  --wash-angle: 108deg;
+  --indigo: var(--color-indigo-300, #a3b3ff);
+  --violet: var(--color-violet-300, #c4b4ff);
+  position: relative;
+  isolation: isolate;
   min-width: 0;
-  margin-inline: 12px;
-  padding-block: 5px 7px;
+  padding: 3px 10px 4px;
+  background: linear-gradient(
+    var(--wash-angle),
+    color-mix(in srgb, var(--indigo) 12%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--indigo) 65%, var(--violet)) 12%, transparent) 37%,
+    color-mix(in srgb, color-mix(in srgb, var(--violet) 74%, var(--indigo)) 12%, transparent) 72%,
+    color-mix(in srgb, var(--violet) 12%, transparent)
+  );
+}
+.card:nth-of-type(4n + 2) { --wash-angle: 150deg; }
+.card:nth-of-type(4n + 3) { --wash-angle: 235deg; }
+.card:nth-of-type(4n) { --wash-angle: 302deg; }
+.card:last-child {
+  border-radius: 0 0 14px 14px;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 .card + .card {
   border-block-start: 1px solid #c2b5ea27;
@@ -258,7 +285,7 @@
 }
 .cardHead {
   gap: 2px;
-  min-height: 31px;
+  min-height: 30px;
 }
 .amount {
   display: inline-flex;
@@ -291,6 +318,20 @@
   font-weight: 640;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+.subject > span:last-child {
+  min-width: 0;
+}
+.subject .subjectIcon,
+.subjectIcon > [data-medication-glyph] {
+  width: 1em;
+  height: 1em;
+  flex: none;
 }
 .tool {
   display: grid;
@@ -351,21 +392,43 @@ button.tool {
   background: #665374;
   box-shadow: 0 0 0 1px #ffffff85;
 }
-
-.card .track {
-  height: 8px;
-  margin: 4px 1px;
-  background: #51475f;
+.meterRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 12px;
 }
-.card .fill {
+.segmentedTrack {
+  display: flex;
+  gap: min(2px, calc(12% / var(--segment-count)));
+  border-radius: 99px;
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  margin: 0;
+}
+.segmentedTrack > i {
+  min-width: 0;
+  flex-basis: 0;
+  border-radius: inherit;
+}
+.meterRow [data-segment="logged"] {
   background: linear-gradient(90deg, #62baff, #8992ff 72%, #bba3fa);
 }
-.card .fill i {
+.meterRow [data-segment="over"] {
   background: linear-gradient(90deg, #de75d0, #f19bc1);
 }
-.card .notch {
-  background: #ddd2f6;
-  box-shadow: 0 0 0 1px #2a2335;
+.meterRow [data-segment="remaining"],
+.segmentedTrack:empty {
+  background: #b6acff36;
+}
+.percent {
+  color: #e4daef;
+  font-size: 10px;
+  line-height: 1.2;
+}
+.percent b {
+  color: var(--goal-tone);
 }
 .cardFoot,
 .detailHead {
@@ -374,9 +437,11 @@ button.tool {
 }
 .cardFoot {
   flex-wrap: wrap;
-  color: #c5bad1;
-  font-size: 11px;
-  line-height: 1.35;
+  margin-block-start: 2px;
+  opacity: 0.5;
+  color: #e3daef;
+  font-size: 10px;
+  line-height: 1.25;
 }
 .cardFoot b {
   margin-inline-start: 3px;
@@ -435,6 +500,10 @@ button.tool {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.record small {
+  color: #c6bfe5;
+  font-variant-numeric: tabular-nums;
 }
 .moreLinks {
   justify-content: space-between;

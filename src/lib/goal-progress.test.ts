@@ -8,10 +8,38 @@ import {
   goalHistory,
   goalDayTotal,
   goalStatus,
+  goalMeterSegments,
+  percentOfGoal,
   goalWindow,
   goalWindowStats,
   goalTrend,
 } from "./goal-progress";
+
+test("goal meter cuts each intake at the daily goal and leaves unused space visible", () => {
+  assert.deepEqual(goalMeterSegments([0.1, 0.3, 0.1], 0.3), [
+    { tone: "logged", value: 0.1 },
+    { tone: "logged", value: 0.2 },
+    { tone: "over", value: 0.1 },
+    { tone: "over", value: 0.1 },
+  ]);
+  assert.deepEqual(goalMeterSegments([1, 1], 3), [
+    { tone: "logged", value: 1 },
+    { tone: "logged", value: 1 },
+    { tone: "remaining", value: 1 },
+  ]);
+  assert.deepEqual(goalMeterSegments([], 0), []);
+  assert.deepEqual(goalMeterSegments([2], 0), [{ tone: "over", value: 2 }]);
+});
+
+test("daily percentages distinguish missing records, zero goals and rounding near the goal", () => {
+  assert.equal(percentOfGoal(null, 30), null);
+  assert.equal(percentOfGoal(5, 0), null);
+  assert.equal(percentOfGoal(0, 20), "0%");
+  assert.equal(percentOfGoal(1, 3), "33.3%");
+  assert.equal(percentOfGoal(30, 20), "150%");
+  assert.equal(percentOfGoal(99.99, 100), "<100%");
+  assert.equal(percentOfGoal(100.01, 100), ">100%");
+});
 
 function goal(
   id: string,

@@ -359,10 +359,10 @@
 .form {
   padding-top: 24px;
 }
-.form[data-intake-form] {
+.intakeHeaderSpacing {
   --intake-divider-extra: calc(var(--form-row-gap) * 0.4);
 }
-.form[data-intake-form]::before {
+.form.intakeHeaderSpacing::before {
   /* The header already contributes five spacing units above this line. */
   margin-block: calc((5 * var(--spacing) + var(--form-row-gap)) * 0.4)
     var(--intake-divider-extra);
