@@ -1,5 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
+import {
+  MedicationActivity,
+  MedicationSectionLinks,
+} from "./medication-activity";
+import { journalDashboardPaint } from "@/lib/today-control-paint";
+import dashboardStyles from "./goals-page.module.css";
 import Link from "next/link";
 import { ArrowUpRight, FlaskConical, PencilLine } from "lucide-react";
 import { useJournal } from "@/components/journal-provider";
@@ -36,8 +43,11 @@ const ingredientSource =
 
 export function MedicationDetailPage({ id }: { id: string }) {
   const { data, now } = useJournal();
-  if (!data) return null;
-  const record = medicationRecordStats(data, id);
+  const record = useMemo(
+    () => (data ? medicationRecordStats(data, id) : null),
+    [data, id],
+  );
+  if (!data || !record) return null;
   const medication = record.medication;
   if (!medication)
     return (
@@ -79,7 +89,11 @@ export function MedicationDetailPage({ id }: { id: string }) {
       hourCycle: "h23",
     }).format(new Date(value));
   return (
-    <div className={styles.page} data-medication-detail={id}>
+    <div
+      className={`${styles.page} ${styles.medicationPage} ${dashboardStyles.theme}`}
+      style={journalDashboardPaint(data.medications)}
+      data-medication-detail={id}
+    >
       <ReferenceBackLink href="/medications">
         Medication library
       </ReferenceBackLink>
@@ -105,42 +119,41 @@ export function MedicationDetailPage({ id }: { id: string }) {
           </Button>
         }
       >
-        The saved name, the ingredient behind it, and the history you actually
-        recorded.
+        Review your saved strength, compare tracking days and reopen a logged
+        intake.
       </PageHeading>
-      <ReferenceHero
-        artwork={<MedicationHeroArtwork medication={medication} />}
-        eyebrow={
-          medication.archived
-            ? "On the bench"
-            : "In rotation"
-        }
-        title={
-          <>
-            {formatDose(medication.strengthMg)} mg{" "}
-            <span className={styles.unitLabel}>/ {form.unit}</span>
-          </>
-        }
-      >
-        {ingredient ? `${medication.name} · ${ingredient}` : medication.name}.{" "}
-        {form.label}; default quantity{" "}
-        {formatDose(medication.defaultQuantity ?? 1)}{" "}
-        {medication.defaultQuantity === 1 ||
-        medication.defaultQuantity === undefined
-          ? form.unit
-          : form.units}
-        .
-      </ReferenceHero>
-      <ReferenceMetrics
-        items={[
-          { value: record.count, label: "recorded intakes" },
-          { value: record.days.length, label: "tracking days" },
-          {
-            value: formatDose(record.totalMg),
-            label: "mg logged · this medication",
-          },
-        ]}
-      />
+      <div className={styles.overview}>
+        <ReferenceHero
+          artwork={<MedicationHeroArtwork medication={medication} />}
+          eyebrow={medication.archived ? "On the bench" : "In rotation"}
+          title={
+            <>
+              {formatDose(medication.strengthMg)} mg{" "}
+              <span className={styles.unitLabel}>/ {form.unit}</span>
+            </>
+          }
+        >
+          {ingredient ? `${medication.name} · ${ingredient}` : medication.name}.{" "}
+          {form.label}; default quantity{" "}
+          {formatDose(medication.defaultQuantity ?? 1)}{" "}
+          {medication.defaultQuantity === 1 ||
+          medication.defaultQuantity === undefined
+            ? form.unit
+            : form.units}
+          .
+        </ReferenceHero>
+        <ReferenceMetrics
+          items={[
+            { value: record.count, label: "recorded intakes" },
+            { value: record.days.length, label: "tracking days" },
+            {
+              value: formatDose(record.totalMg),
+              label: "mg logged · this medication",
+            },
+          ]}
+        />
+      </div>
+      <MedicationSectionLinks />
       {now && (
         <ReferenceGoals
           data={data}
@@ -150,6 +163,16 @@ export function MedicationDetailPage({ id }: { id: string }) {
               g.medicationId === id ||
               (g.category && categories.includes(g.category)),
           )}
+        />
+      )}
+      {now && (
+        <MedicationActivity
+          medications={data.medications}
+          key={id}
+          entries={record.intakes}
+          medicationId={id}
+          timezone={data.settings.timezone}
+          today={dayKey(now, data.settings.timezone)}
         />
       )}
       {categories.length > 0 && (
@@ -253,7 +276,11 @@ export function MedicationDetailPage({ id }: { id: string }) {
           ))}
         </section>
       )}
-      <PageSurface className={styles.panel} data-card-entry>
+      <PageSurface
+        id="recorded-amounts"
+        className={styles.panel}
+        data-card-entry
+      >
         <h2 className={styles.sectionTitle}>Your recorded amounts</h2>
         {record.count ? (
           <>

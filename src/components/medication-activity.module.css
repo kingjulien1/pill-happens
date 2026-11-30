@@ -1,0 +1,297 @@
+.libraryHero,
+.directory,
+.sectionLinks,
+.plotHead,
+.chronotype,
+.periodNote,
+.bands {
+  min-width: 0;
+}
+.libraryHero {
+  margin: 0 0 17px;
+  padding: 3px;
+  isolation: isolate;
+  border: 1.5px solid #a7b6ff;
+  border-radius: 18px;
+  background: var(--color-mauve-950, #211921);
+  box-shadow: 0 0 0 2px #bb9ce647;
+  overflow: hidden;
+}
+.libraryTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  color: #201b31;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--goal-face) 40%, #e4f3ff),
+    #d9d7fe 68%,
+    #f6d5e7
+  );
+}
+.libraryTop > div {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.libraryTop span,
+.chartJump,
+.directory summary,
+.directory a,
+.sectionLinks,
+.sectionLinks a,
+.plotHead,
+.plotHead strong,
+.periodNote,
+.periodNote button,
+.bands span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.libraryTop svg,
+.sectionLinks svg,
+.plotHead svg,
+.periodNote svg,
+.directory summary svg,
+.chartJump svg,
+.directory a > svg {
+  height: 15px;
+  width: 15px;
+  flex: none;
+}
+.libraryTop span {
+  font-size: 11px;
+  color: #4f425d;
+  font-weight: 650;
+}
+.libraryTop strong {
+  font-size: 26px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+.libraryTop strong small {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.chartJump {
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid #65547569;
+  background: #ffffff6b;
+  font-size: 12px;
+  font-weight: 650;
+}
+.chartJump svg:last-child {
+  height: 12px;
+  width: 12px;
+}
+.directory {
+  color: #eddef5;
+  font-size: 12px;
+}
+.directory summary {
+  cursor: pointer;
+  margin: 2px 1px 0;
+  min-height: 36px;
+  padding: 0 10px;
+  list-style: none;
+  font-weight: 650;
+}
+.directory summary::-webkit-details-marker {
+  display: none;
+}
+.directory summary span {
+  margin-inline-start: auto;
+  color: #efc3e3;
+}
+.directory[open] summary > svg:last-child {
+  transform: rotate(90deg);
+}
+.directory > div {
+  padding: 0 10px 5px;
+}
+.directory a {
+  min-height: 36px;
+  border-top: 1px solid #cebed926;
+}
+.directory a strong {
+  flex: 1;
+}
+.directory small {
+  color: #cdbdda;
+}
+.sectionLinks {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0 4px;
+}
+.sectionLinks a {
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 640;
+  color: var(--canvas-foreground);
+}
+.sectionLinks a + a {
+  border-inline-start: 1px solid var(--canvas-muted-foreground);
+  padding-inline-start: 12px;
+}
+.plotHead,
+.periodNote {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.plotHead strong {
+  font-size: 13px;
+  color: #f4eafb;
+}
+.plotHead strong svg {
+  color: #ecacd4;
+}
+.plotHead small,
+.periodNote {
+  font-size: 11px;
+  color: #d6c9de;
+}
+.chronotype {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.bands {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.bands > div {
+  display: grid;
+  gap: 4px;
+  padding: 6px 7px;
+  border-radius: 8px;
+  background: #ddd2ff0c;
+}
+.bands span {
+  flex-wrap: wrap;
+  font-size: 10px;
+  color: #ddcfe6;
+  gap: 3px;
+}
+.bands span svg {
+  width: 12px;
+  height: 12px;
+  color: #c6b4ff;
+}
+.bands b {
+  font-size: 16px;
+}
+.bands i {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: #c3b4d222;
+}
+.bands i i {
+  background: #aea6ff;
+}
+.bands > div:nth-child(2) i i {
+  background: #8dcfff;
+}
+.bands > div:nth-child(3) i i {
+  background: #e7a4d8;
+}
+.bands > div:nth-child(4) i i {
+  background: #9d95ea;
+}
+.periodNote button {
+  min-height: 27px;
+  font-weight: 650;
+  color: #eed0e5;
+}
+.hint {
+  color: #d5cadf;
+  font-size: 13px;
+  margin: 0;
+}
+.contributions,
+.periodDetail {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.periodDetail strong,
+.contributions summary {
+  font-size: 13px;
+  font-weight: 650;
+}
+.periodDetail p {
+  font-size: 12px;
+  color: var(--mid);
+  margin: 4px 0 0;
+}
+.contributions summary,
+.contributions li,
+.contributions a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.contributions summary {
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+}
+.contributions summary::-webkit-details-marker {
+  display: none;
+}
+.contributions summary small {
+  margin-inline-start: auto;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--quiet);
+}
+.contributions summary svg,
+.contributions a svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.contributions[open] summary > svg {
+  transform: rotate(90deg);
+}
+.contributions ul {
+  margin: 4px 0 0;
+  padding: 0;
+}
+.contributions li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.contributions :is(a, li > span) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contributions li > i,
+.contributions li > i i {
+  display: block;
+  height: 4px;
+  border-radius: 6px;
+  background: #dcd0ed21;
+}
+.contributions li > i {
+  width: 20%;
+}
+.contributions li > i i {
+  background: linear-gradient(90deg, #9994f4, #ed9bc8);
+}
+.contributions li b {
+  min-width: 2ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

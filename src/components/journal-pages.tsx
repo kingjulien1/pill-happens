@@ -5,6 +5,12 @@ import {
   normalizeJournalMentionText,
   parseJournalMentionHref,
 } from "@/lib/journal-mentions";
+import {
+  MedicationActivity,
+  MedicationLibraryOverview,
+} from "./medication-activity";
+import { journalDashboardPaint } from "@/lib/today-control-paint";
+import dashboardStyles from "./goals-page.module.css";
 import mentionStyles from "./medication-mention-filter.module.css";
 
 import {
@@ -815,13 +821,18 @@ export function MedicationsPage() {
     }
   }
   return (
-    <div data-medications-page>
+    <div
+      data-medications-page
+      className={dashboardStyles.theme}
+      style={journalDashboardPaint(data.medications)}
+    >
       <PageTopFade targetSelector="[data-medications-page] [data-page-heading-title]" />
       <MedicationsHeading
         medications={data.medications}
         intakes={data.intakes}
         dialogOpen={open}
       />
+      {!hasReference && now && <MedicationLibraryOverview data={data} />}
       {!hasReference && now && (
         <CompactDayGoals
           data={data}
@@ -935,6 +946,16 @@ export function MedicationsPage() {
           </div>
         )}
       </div>
+      {!hasReference && now && (
+        <div className="mt-6">
+          <MedicationActivity
+            medications={data.medications}
+            entries={data.intakes}
+            today={dayKey(now, data.settings.timezone)}
+            timezone={data.settings.timezone}
+          />
+        </div>
+      )}
       <PageActionDock label="Medication actions">
         <div className="intake-action-content pointer-events-auto">
           <div className="intake-action-shell">
