@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Import, PillBottle, Stamp } from "lucide-react";
+import { CalendarClock, PillBottle, Stamp } from "lucide-react";
 import { getMedicationColor } from "@/lib/medication-appearance";
 import { getMedicationCategories } from "@/lib/medication-categories";
 import { sortMedicationsByUsage } from "@/lib/medication-usage";
@@ -18,7 +18,7 @@ import {
   type DialogIssue,
 } from "./dialog-error-panel";
 import Link from "next/link";
-import { IntakePrimaryButton } from "@/components/intake-primary-button";
+import { IntakeLaunchButton } from "@/components/intake-launch-button";
 import { IntakeMedicationSelect } from "@/components/intake-medication-select";
 import { MedicationPreview } from "./notification-change-preview";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
@@ -973,25 +973,12 @@ export function IntakeForm({
           data-intake-rim-fade={intake ? undefined : ""}
           data-draft-action-footer
         >
-          <IntakePrimaryButton
-            type="submit"
-            aria-describedby={previewHintId}
+          <IntakeLaunchButton
+            action={intake ? "edit" : "create"}
+            describedBy={previewHintId}
             disabled={busy || timingResetting}
             pending={busy}
-            symbol={
-              <span className="intake-log-symbol" aria-hidden="true">
-                <Import
-                  className="intake-log-symbol-pill"
-                  size={23}
-                  strokeWidth={3.25}
-                />
-              </span>
-            }
-            secondaryText={busy ? undefined : intake ? "Update!" : "Log it!"}
-            data-intake-submit
-          >
-            {busy ? "Saving…" : intake ? "Save Edits" : "Save Intake"}
-          </IntakePrimaryButton>
+          />
           <DraftStatus {...draftFeedback} />
           {footerActions}
         </div>
