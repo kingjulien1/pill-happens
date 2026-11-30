@@ -39,6 +39,7 @@ import { journalDashboardPaint } from "@/lib/today-control-paint";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
+import { getMedicationOutlineIcon } from "@/lib/medication-appearance";
 import { MedicationGlyph } from "./medication-icon";
 import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalOrbit } from "./goal-orbit";
@@ -311,12 +312,14 @@ function DayGoalTrigger({
   id,
   paint,
   summary,
+  targeted,
   open,
   onOpen,
 }: {
   id: string;
   paint: CSSProperties;
   summary: ReactNode;
+  targeted: boolean;
   open: boolean;
   onOpen: () => void;
 }) {
@@ -329,6 +332,7 @@ function DayGoalTrigger({
       className={styles.surface + " " + styles.trigger}
       style={paint}
       data-day-goals
+      data-targeted={targeted || undefined}
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={onOpen}
@@ -340,7 +344,7 @@ function DayGoalTrigger({
           .split(/(\d+)/)
           .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part)) : summary}
       </span>
-      <span className={styles.exitMark}>
+      {!targeted && <span className={styles.exitMark}>
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -360,7 +364,7 @@ function DayGoalTrigger({
             d="M10.3 13.7 22 2M14.2 2H22v7.8"
           />
         </svg>
-      </span>
+      </span>}
     </button>
   );
 }
@@ -392,10 +396,11 @@ export function DayGoals({
     <DayGoalTrigger
       id={id}
       paint={paint}
+      targeted={Boolean(target)}
       summary={target ? (
         <span className={styles.subject}>
           {target.goal.category ? <MedicationCategoryIcon category={target.goal.category} />
-            : <MedicationGlyph icon={target.medication?.icon} className="size-[1em]" />}
+            : <MedicationGlyph icon={getMedicationOutlineIcon(target.medication?.icon)} className="size-[1.225em]" />}
           <span>{target.name}</span>
         </span>
       ) : goalDaySummary(rows).label || "View goals"}
