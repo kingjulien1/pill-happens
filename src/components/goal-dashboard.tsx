@@ -261,6 +261,7 @@ function GoalJourney({
         )}
       </section>
       <GoalChart
+        id="goals-plot"
         data={data}
         planKey={planKey}
         unit={unit}

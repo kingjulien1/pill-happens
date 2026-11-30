@@ -3,6 +3,7 @@ import test from "node:test";
 import { emptyData, type Goal, type Intake, type Medication } from "./domain";
 import {
   goalDayReadings,
+  goalCheckpointResults,
   goalDaySummary,
   projectedGoalReadings,
   goalHistory,
@@ -70,6 +71,62 @@ function intake(takenAt: string, mg: number, medicationId = "a"): Intake {
     note: "",
   };
 }
+
+test("checkpoint history uses the effective limit on each finished logged day as of the selected date", () => {
+  const data = {
+    ...emptyData(),
+    goals: [
+      goal("original", "2026-10-01", 8),
+      goal("a", "2026-10-04", 9),
+      goal("b", "2026-10-04", 5, "2026-10-05"),
+      goal("current", "2026-10-08", 3),
+      goal("future", "2026-10-12", 2),
+    ],
+    intakes: [
+      intake("2026-09-30T12:00:00Z", 3),
+      intake("2026-10-02T12:00:00Z", 8),
+      intake("2026-10-03T12:00:00Z", 10),
+      intake("2026-10-04T12:00:00Z", 0),
+      intake("2026-10-06T12:00:00Z", 9),
+      intake("2026-10-09T12:00:00Z", 4),
+      intake("2026-10-12T12:00:00Z", 7),
+    ],
+  };
+  const current = goalCheckpointResults(data, "a", "2026-10-09", "2026-10-09");
+  assert.equal(current.firstLog, "2026-09-30");
+  assert.deepEqual(
+    current.checkpoints.map((r) => [
+      r.goal.id,
+      r.loggedDays,
+      r.withinDays,
+      r.sum,
+      r.low,
+      r.high,
+    ]),
+    [
+      ["current", 0, 0, 0, null, null],
+      ["b", 1, 1, 0, 0, 0],
+      ["a", 0, 0, 0, null, null],
+      ["original", 2, 1, 18, 8, 10],
+    ],
+  );
+  assert.equal(current.checkpoints[2].replacedOnStart, true);
+  assert.equal(current.checkpoints[3].endsOn, "2026-10-03");
+  const historical = goalCheckpointResults(
+    data,
+    "a",
+    "2026-10-09",
+    "2026-10-20",
+  );
+  assert.equal(historical.checkpoints[0].loggedDays, 1);
+  assert.equal(historical.checkpoints[0].high, 4);
+  assert.equal(historical.checkpoints[0].endsOn, null);
+  assert.equal(
+    goalCheckpointResults(data, "count:a", "2026-10-09", "2026-10-20")
+      .checkpoints.length,
+    0,
+  );
+});
 
 test("recaps and charts use the same tracking day, separate medications and apply the effective checkpoint", () => {
   const old = goal("earlier", "2026-10-01", 5);

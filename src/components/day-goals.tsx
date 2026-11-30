@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   useId,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -30,7 +31,6 @@ import { goalHref, goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import {
   goalDayReadings,
   goalDaySummary,
-  goalMeterSegments,
   percentOfGoal,
   shortGoalDate,
   type DayGoalReading,
@@ -41,7 +41,9 @@ import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { GoalOrbit } from "./goal-orbit";
-import { GoalBadge } from "./goal-progress";
+import { DailyGoalMeter } from "./daily-goal-meter";
+import { GoalDetailDialog } from "./goal-detail-dialog";
+import { GoalBadge, goalMedicationIcon } from "./goal-progress";
 import { MedicationIcon } from "./medication-icon";
 import { MedicationCategoryIcon } from "./medication-category-icon";
 import checkInStyles from "./daily-check-in.module.css";
@@ -76,12 +78,14 @@ function GoalCard({
   entries,
   timezone,
   onNavigate,
+  onOpen,
 }: {
   reading: DayGoalReading;
   day: string;
   entries: Intake[];
   timezone: string;
   onNavigate: () => void;
+  onOpen: (trigger: HTMLButtonElement) => void;
 }) {
   const { goal, amount, name, status } = reading;
   const unit = goalUnit(goal);
@@ -89,13 +93,6 @@ function GoalCard({
   const percentage = percentOfGoal(amount, limit);
   const difference =
     amount === null ? null : Number((amount - limit).toFixed(8));
-  const segments = useMemo(() => {
-    const chronological = entries
-      .map((entry) => (unit === "intakes" ? 1 : doseMg(entry)))
-      .reverse();
-    return goalMeterSegments(chronological, limit);
-  }, [entries, unit, limit]);
-  const extent = Math.max(amount ?? 0, limit);
   const format = (n: number) => formatDose(n) + " " + unitLabel(unit, n);
   const subject = goal.category
     ? "/medications/categories/" + goal.category
@@ -103,9 +100,7 @@ function GoalCard({
       ? "/medications/" + encodeURIComponent(reading.medication.id)
       : null;
   const SubjectIcon = goal.category ? Layers2 : Pill;
-  const artwork = /^ritalin\b/i.test(name.trim())
-    ? "svg:color:ritalin"
-    : reading.medication?.icon;
+  const artwork = goalMedicationIcon(name, reading.medication?.icon);
   const detailsId = useId();
   const [expanded, setExpanded] = useState(false);
   return (
@@ -125,11 +120,13 @@ function GoalCard({
           <small>{unitLabel(unit, amount)}</small>
         </strong>
         <h4>
-          <Link
+          <button
+            type="button"
             className={styles.subject}
-            href={goalHref(reading.key, day)}
-            onNavigate={onNavigate}
-            title={name + " goal history"}
+            aria-haspopup="dialog"
+            aria-label={`Explore ${name} goal in ${unit}`}
+            title="View day and checkpoint history"
+            onClick={(event) => onOpen(event.currentTarget)}
           >
             {goal.category ? (
               <MedicationCategoryIcon
@@ -146,7 +143,7 @@ function GoalCard({
               />
             )}
             <span>{name}</span>
-          </Link>
+          </button>
         </h4>
         {subject && (
           <Link
@@ -174,32 +171,13 @@ function GoalCard({
           aria-expanded={expanded}
           aria-controls={detailsId}
           aria-label={`${expanded ? "Hide" : "Show"} details for ${name} in ${unit}`}
-          title={expanded ? "Hide details" : "Show details"}
+          title={expanded ? "Collapse quick summary" : "Expand quick summary"}
           onClick={() => setExpanded(!expanded)}
         >
           <ChevronDown />
         </button>
       </header>
-      <div className={styles.meterRow}>
-        <div
-          className={styles.segmentedTrack}
-          aria-hidden="true"
-          style={{ "--segment-count": segments.length || 1 } as CSSProperties}
-        >
-          {segments.map(({ tone, value }, i) => (
-            <i
-              key={i}
-              data-segment={tone}
-              style={{ flexGrow: (100 * value) / extent }}
-            />
-          ))}
-        </div>
-        {percentage !== null && (
-          <span className={styles.percent}>
-            <b>{percentage}</b> of goal
-          </span>
-        )}
-      </div>
+      <DailyGoalMeter entries={entries} unit={unit} limit={limit} amount={amount} />
       <div className={styles.cardFoot}>
         <span>
           Daily goal <b>{format(limit)}</b>
@@ -299,6 +277,10 @@ function GoalRecap({
   rows: DayGoalReading[];
   onNavigate: () => void;
 }) {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const origin = useRef<HTMLButtonElement | null>(null);
+  const selected = rows.find((row) => row.key === selectedKey);
   const entries = useMemo(() => {
     const classes = new Map(
       data.medications.map((m) => [m.id, getMedicationCategories(m)]),
@@ -319,6 +301,10 @@ function GoalRecap({
     }
     return groups;
   }, [data, day]);
+  const relatedEntries = (row: DayGoalReading) =>
+    entries.get(
+      row.goal.category ? "class:" + row.goal.category : row.goal.medicationId,
+    ) ?? [];
   return (
     <div
       className={styles.groups}
@@ -345,13 +331,12 @@ function GoalRecap({
                 key={reading.key}
                 reading={reading}
                 day={day}
-                entries={
-                  entries.get(
-                    reading.goal.category
-                      ? "class:" + reading.goal.category
-                      : reading.goal.medicationId,
-                  ) ?? []
-                }
+                entries={relatedEntries(reading)}
+                onOpen={(trigger) => {
+                  origin.current = trigger;
+                  setSelectedKey(reading.key);
+                  setDetailOpen(true);
+                }}
                 timezone={data.settings.timezone}
                 onNavigate={onNavigate}
               />
@@ -367,6 +352,23 @@ function GoalRecap({
           <SlidersHorizontal /> Manage goals
         </Link>
       </DialogFooterNavigation>
+      {selected && (
+        <GoalDetailDialog
+          key={selected.key}
+          data={data}
+          day={day}
+          reading={selected}
+          entries={relatedEntries(selected)}
+          open={detailOpen}
+          onOpenChange={setDetailOpen}
+          onClosed={() => setSelectedKey(null)}
+          returnFocus={origin}
+          onNavigate={() => {
+            setDetailOpen(false);
+            onNavigate();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -489,7 +491,7 @@ export function DayGoals({
             detail={formatDay(day, { weekday: undefined, month: "long" })}
           />
         }
-        description="Compare your saved intakes with the day’s goals."
+        description="Compare your saved intakes with the day’s goals. Open a card to see each entry and its checkpoint history."
       >
         <div className={`${checkInStyles.form} ${checkInStyles.intakeHeaderSpacing}`}>
           <GoalRecap
