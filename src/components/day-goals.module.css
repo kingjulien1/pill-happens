@@ -46,6 +46,16 @@
 .trigger:is(:focus-visible, :hover) {
   opacity: 1;
 }
+[data-today-layout] .trigger {
+  background-color: color-mix(in srgb, var(--color-mauve-950, #211921) 21%, transparent);
+  opacity: 1;
+}
+[data-today-layout] .trigger:not(:hover, :focus-visible) {
+  border-color: #9996ce6b;
+}
+[data-today-layout] .trigger:not(:hover, :focus-visible) > * {
+  opacity: 0.78;
+}
 .exitMark {
   overflow: visible;
 }
