@@ -57,7 +57,20 @@ export function IntakeLaunchButton({
             <span className="intake-primary-label">
               <span className={heartbeat.heart} aria-hidden="true">
                 <Heart className={heartbeat.glyph} strokeWidth={3.85} />
-                <HeartPulse className={heartbeat.signal} strokeWidth={3.85} />
+                <HeartPulse className={heartbeat.signal} strokeWidth={3.85}>
+                  <circle
+                    className={heartbeat.traceTip}
+                    cx="18.23"
+                    cy="13"
+                    r="1"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    className={heartbeat.beatMarks}
+                    d="m1.25 4.4-1.6-1.1m4.1-.75-.6-1.65"
+                    strokeWidth="1.35"
+                  />
+                </HeartPulse>
               </span>
               <span id={id}>Log Intake</span>
             </span>
@@ -65,14 +78,14 @@ export function IntakeLaunchButton({
               ·
             </span>
             <span id={id + "-detail"} className="intake-primary-aside">
-              Pill me in.
+              Pill me in
             </span>
           </span>
           <span
             className={cn("intake-primary-next", styles.arrow)}
             aria-hidden="true"
           >
-            <ArrowRight size={23} strokeWidth={2.6} />
+            <ArrowRight strokeWidth={2.6} />
           </span>
         </span>
       </button>

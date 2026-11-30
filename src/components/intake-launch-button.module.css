@@ -9,8 +9,8 @@
 .frame .button {
   --launch-ink: #000;
   --launch-focus: var(--launch-ink);
-  --launch-icon-size: 23px;
-  --launch-beat: 1.85s;
+  --launch-heart-size: calc(23px * 8 / 7);
+  --launch-beat: 3.7s;
   --launch-wash: var(--color-blue-300, #8ec5ff);
   position: relative;
   isolation: isolate;
@@ -101,8 +101,8 @@
 }
 
 .arrow svg {
-  width: 100%;
-  height: 100%;
+  width: calc(var(--launch-heart-size) * 0.71);
+  height: auto;
 }
 
 .frame .button[data-dark-face] {

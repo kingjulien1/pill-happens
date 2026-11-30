@@ -972,7 +972,7 @@ export function DeveloperGuidePage() {
             >
               <p>
                 Today’s Log Intake button pairs a pulsing heart with
-                “Log Intake · Pill me in.” on one line. Its face blends the
+                “Log Intake · Pill me in” on one line. Its face blends the
                 Ritalin card color with white. A sky-to-indigo rim traces the
                 edge, with a brief purple glint.
               </p>
