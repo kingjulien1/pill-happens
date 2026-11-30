@@ -947,6 +947,8 @@ export function IntakeForm({
             <div className={checkStyles.sectionDivider} role="separator" />
             <IntakeGoalProjection
               readings={previewGoals}
+              medication={medication}
+              name={medication?.name ?? fallbackIntake?.medicationName ?? ""}
               data={data}
               day={belongsTo}
               editing={Boolean(intake)}

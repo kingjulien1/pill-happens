@@ -1,6 +1,8 @@
+import { Orbit } from "lucide-react";
+import { MedicationIcon } from "./medication-icon";
 import { CheckInSection } from "./check-in-section";
 import { DayGoals } from "./day-goals";
-import { formatDose, type AppData } from "@/lib/domain";
+import { formatDose, type AppData, type Medication } from "@/lib/domain";
 import { seriesSubject, shortGoalDate, type ProjectedGoalReading } from "@/lib/goal-progress";
 import { goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import { GoalReadingList } from "./goal-progress";
@@ -13,7 +15,7 @@ function percentLabel(share: number) {
   return rounded + "%";
 }
 
-function ProjectionRow({ reading }: { reading: ProjectedGoalReading }) {
+function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalReading; medication?: Medication; name: string }) {
   const { goal, amount, savedAmount, draftAmount } = reading;
   const unit = goalUnit(goal);
   const limit = goalLimit(goal);
@@ -42,15 +44,17 @@ function ProjectionRow({ reading }: { reading: ProjectedGoalReading }) {
       slices[2].center - slices[1].center < 0.19);
   return (
     <div className={styles.row} data-projected-goal={reading.key}>
-      <div className={styles.target}>
-        <span>{reading.name}</span>
-        <span
-          aria-label={`Projected ${formatDose(amount)} of ${formatDose(limit)} ${unitLabel(unit, limit)}`}
-        >
-          <b>{formatDose(amount)}</b> / {formatDose(limit)}{" "}
-          {unitLabel(unit, limit)}
+      <header className={styles.heading}>
+        <h3><Orbit aria-hidden="true" />{goal.category ? reading.name + " goal" : "Goals after this save"}</h3>
+        <span className={styles.subject}>
+          <MedicationIcon small className={styles.medIcon} color={medication?.color} icon={medication?.icon} rotation={medication?.iconRotation} />
+          <b className={styles.name}>{name}</b>
+          <span aria-hidden="true">·</span>
+          <span className={styles.total} aria-label={`Projected ${formatDose(amount)} of ${formatDose(limit)} ${unitLabel(unit, limit)}`}>
+            <strong>{formatDose(amount)}</strong>/<strong>{formatDose(limit)}</strong> {unitLabel(unit, limit)}
+          </span>
         </span>
-      </div>
+      </header>
       <div
         className={styles.chart}
         data-stagger={stagger || undefined}
@@ -61,23 +65,15 @@ function ProjectionRow({ reading }: { reading: ProjectedGoalReading }) {
             <i key={p.tone} data-tone={p.tone} style={{ flexGrow: p.share * 100 }} />
           ))}
         </div>
-        {over ? (
+        {over && (
           <>
-            <span
-              className={styles.limitLabel}
-              style={{
-                insetInlineStart: `clamp(1rem, ${(100 * limit) / extent}%, calc(100% - 1rem))`,
-              }}
-            >
-              Goal
-            </span>
             <span
               className={styles.limit}
               style={{ insetInlineStart: (100 * limit) / extent + "%" }}
             />
           </>
-        ) : (
-          slices.map((p, i) => (
+        )}
+        {slices.map((p, i) => (
             <span
               key={p.tone}
               className={styles.percent}
@@ -89,8 +85,7 @@ function ProjectionRow({ reading }: { reading: ProjectedGoalReading }) {
             >
               {percentLabel(p.share)}
             </span>
-          ))
-        )}
+          ))}
       </div>
       <dl className={styles.legend}>
         {parts.map(({ tone, label, value }) => {
@@ -119,12 +114,16 @@ export function IntakeGoalProjection({
   data,
   day,
   editing,
+  medication,
+  name,
   onNavigateAway,
 }: {
   readings: ProjectedGoalReading[];
   data: AppData;
   day: string;
   editing: boolean;
+  medication?: Medication;
+  name: string;
   onNavigateAway: () => void;
 }) {
   const medicationGoal = readings.find((row) => !row.goal.category);
@@ -133,8 +132,8 @@ export function IntakeGoalProjection({
     : [...new Set(readings.map((row) => seriesSubject(row.key)))];
   return (
     <CheckInSection
-      caption="Goals after this save"
-      context="Daily limits"
+      caption="Daily goals"
+      context="Save preview"
       detail={shortGoalDate(day)}
       description={editing
         ? "See where your edited dose would put each total. The entry you opened is counted once."
@@ -143,7 +142,7 @@ export function IntakeGoalProjection({
       <div className={styles.panel} data-intake-goal-projection>
         <div className={styles.rim}>
           <div className={styles.content}>
-            <GoalReadingList readings={readings} renderRow={(reading) => <ProjectionRow key={reading.key} reading={reading} />} />
+            <GoalReadingList readings={readings} renderRow={(reading) => <ProjectionRow key={reading.key} reading={reading} medication={medication} name={name} />} />
           </div>
         </div>
         {subjects.map((subject) => (
