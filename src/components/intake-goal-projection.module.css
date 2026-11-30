@@ -1,11 +1,8 @@
 .panel {
-  --projection-surface: #29243c;
   --goal-disclosure-ink: #d9d2f5;
-  --section-content-bg: var(--projection-surface);
   display: grid;
   gap: 14px;
   padding: 8px 6px 14px;
-  background: var(--projection-surface);
   color: #f6f1ff;
 
   text-align: start;
@@ -17,8 +14,20 @@
   }
 }
 .rim {
+  position: relative;
   padding: 1.45px;
   border-radius: calc(var(--dialog-radius-surface) - 4px);
+}
+/* Paint only the edge so the translucent wells share Medication’s dialog surface. */
+.rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  border-radius: inherit;
+  pointer-events: none;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
   background: linear-gradient(
     116deg,
     #7577a9,
@@ -31,14 +40,14 @@
   min-width: 0;
   padding: 13.5px clamp(15px, 4.5vw, 22.5px);
   border-radius: inherit;
-  background: color-mix(in srgb, var(--color-mauve-950) 33%, var(--projection-surface));
+  background: color-mix(in srgb, var(--color-mauve-950) 33%, transparent);
 }
 .rim > [data-day-goals] {
   margin: 0;
   border: 0;
   border-radius: inherit;
   padding: 8px 10px;
-  background: color-mix(in srgb, var(--color-mauve-950) 67%, var(--projection-surface));
+  background: color-mix(in srgb, var(--color-mauve-950) 67%, transparent);
 }
 .heading, .heading h3, .subject, .legend dt {
   display: flex;
