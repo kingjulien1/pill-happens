@@ -27,17 +27,19 @@ function saved(overrides: Partial<DailyCheckIn> = {}): DailyCheckIn {
   };
 }
 
-test("no saved check-in leaves all five visible optional sections open by default", () => {
+test("no saved check-in leaves all seven visible optional sections open by default", () => {
   const result = getCheckInCompletion();
   assert.deepEqual(result.sections, [
     { id: "mood", label: "Mood", complete: false },
     { id: "energy", label: "Energy", complete: false },
     { id: "stress", label: "Stress", complete: false },
+    { id: "mentalEffort", label: "Mental effort", complete: false },
+    { id: "physicalEffort", label: "Physical effort", complete: false },
     { id: "notes", label: "Notes", complete: false },
     { id: "helped", label: "What Helped", complete: false },
   ]);
   assert.equal(result.completedCount, 0);
-  assert.equal(result.totalCount, 5);
+  assert.equal(result.totalCount, 7);
   assert.equal(result.complete, false);
   assert.deepEqual(result.missing, result.sections);
   assert.equal(result.missing[0], result.sections[0]);
@@ -174,7 +176,7 @@ test("completion never mutates the saved response or tracked section list", () =
   assert.deepEqual(tracked, allSections);
 });
 
-test("Morning has five independent groups alongside the five visible Evening sections", () => {
+test("Morning has five independent groups alongside the seven current Evening responses", () => {
   const morning = getMorningCheckInCompletion();
   assert.deepEqual(
     morning.sections.map(({ id }) => id),
@@ -188,7 +190,7 @@ test("Morning has five independent groups alongside the five visible Evening sec
   );
   assert.equal(morning.totalCount, 5);
   assert.equal(morning.completedCount, 0);
-  assert.equal(getCheckInCompletion().totalCount, 5);
+  assert.equal(getCheckInCompletion().totalCount, 7);
   for (const { id } of MORNING_CHECK_IN_SECTIONS)
     assert.equal(isCheckInSection(id), true);
 });

@@ -1,15 +1,21 @@
 import { getCheckInPeriod, type DailyCheckIn } from "./daily-check-in";
 import {
   checkInRatingForSlider,
+  EVENING_EFFORT_RATINGS,
   type CheckInRatingScale,
 } from "./check-in-rating";
 import { isValidDayKey } from "./domain";
 
-type RatingAnswers = Pick<
+export type EveningRatingAnswers = Pick<
   DailyCheckIn,
-  "energy" | "stress" | "energyScale" | "stressScale"
+  | "energy"
+  | "stress"
+  | "energyScale"
+  | "stressScale"
+  | "mentalEffort"
+  | "physicalEffort"
 >;
-type RatedCheckIn = RatingAnswers & Pick<DailyCheckIn, "day" | "period">;
+type RatedCheckIn = EveningRatingAnswers & Pick<DailyCheckIn, "day" | "period">;
 
 function difference(
   current: number | null,
@@ -24,10 +30,10 @@ function difference(
     : displayedCurrent - displayedBefore;
 }
 
-/** Compare the same displayed 1–10 values shown by the two sliders. */
+/** Compare on the displayed 1–10 scale against a single earlier evening. */
 export function getEveningRatingComparison(
   day: string,
-  current: RatingAnswers,
+  current: EveningRatingAnswers,
   checkIns: readonly RatedCheckIn[] = [],
 ) {
   const previous = checkIns
@@ -37,11 +43,27 @@ export function getEveningRatingComparison(
         entry.day < day &&
         getCheckInPeriod(entry) === "evening" &&
         (checkInRatingForSlider(entry.energy, entry.energyScale) !== null ||
-          checkInRatingForSlider(entry.stress, entry.stressScale) !== null),
+          checkInRatingForSlider(entry.stress, entry.stressScale) !== null ||
+          EVENING_EFFORT_RATINGS.some(
+            ({ key }) =>
+              checkInRatingForSlider(entry[key] ?? null, 10) !== null,
+          )),
     )
     .sort((left, right) => right.day.localeCompare(left.day))[0];
   return {
     previousDay: previous?.day ?? null,
+    mentalEffort: difference(
+      current.mentalEffort ?? null,
+      previous?.mentalEffort ?? null,
+      10,
+      10,
+    ),
+    physicalEffort: difference(
+      current.physicalEffort ?? null,
+      previous?.physicalEffort ?? null,
+      10,
+      10,
+    ),
     energy: previous
       ? difference(
           current.energy,

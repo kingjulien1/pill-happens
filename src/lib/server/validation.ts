@@ -214,6 +214,8 @@ export const dailyCheckInSchema = z
       .default([]),
     energy: checkInScale.default(null),
     stress: checkInScale.default(null),
+    mentalEffort: checkInScale.optional(),
+    physicalEffort: checkInScale.optional(),
     energyScale: checkInRatingScale,
     stressScale: checkInRatingScale,
     // Evening no longer edits sleep: omission must retain the saved duration.
@@ -239,6 +241,15 @@ export const dailyCheckInSchema = z
           message: "Use a whole rating within its stated scale.",
         });
     }
+    if (
+      entry.period === "morning" &&
+      (entry.mentalEffort !== undefined || entry.physicalEffort !== undefined)
+    )
+      context.addIssue({
+        code: "custom",
+        path: ["period"],
+        message: "Effort ratings belong to the Evening Check-In.",
+      });
     if (entry.period !== "morning" && entry.morningSleep !== undefined)
       context.addIssue({
         code: "custom",
@@ -276,6 +287,8 @@ export const dailyCheckInSchema = z
       Boolean(entry.note.trim() || entry.helped || entry.moods.length) ||
       entry.energy !== null ||
       entry.stress !== null ||
+      entry.mentalEffort != null ||
+      entry.physicalEffort != null ||
       entry.sleepHours != null ||
       entry.bedtime != null ||
       hasMorningSleepData(

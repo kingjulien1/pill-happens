@@ -90,8 +90,8 @@ test("first additions show live drafts with each period's independent denominato
     const result = getCheckInCardProgress({ period, draft });
     assert.equal(result.visible, true);
     assert.equal(result.completion.completedCount, 1);
-    assert.equal(result.completion.totalCount, 5);
-    assert.equal(result.percent, 20);
+    assert.equal(result.completion.totalCount, period === "morning" ? 5 : 7);
+    assert.equal(result.percent, period === "morning" ? 20 : 14);
   }
 });
 
@@ -443,5 +443,5 @@ test("live ten-point draft ratings retain explicit scales in completion projecti
     true,
   );
   assert.equal(result.completion.completedCount, 2);
-  assert.equal(result.percent, 40);
+  assert.equal(result.percent, 29);
 });

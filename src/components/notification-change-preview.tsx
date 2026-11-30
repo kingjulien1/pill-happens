@@ -8,6 +8,8 @@ import {
   ArrowRight,
   BadgeCheck,
   BookOpen,
+  Brain,
+  Footprints,
   CalendarDays,
   Clock3,
   Coffee,
@@ -25,6 +27,7 @@ import {
 import { MedicationCardIcon } from "@/components/medication-card-icon";
 import { DailyMoodIndicators } from "@/components/daily-mood-icon";
 import { DAILY_MOOD_VALUES } from "@/lib/daily-check-in";
+import { EVENING_EFFORT_RATINGS } from "@/lib/check-in-rating";
 import { formatDay, formatDose } from "@/lib/domain";
 import type {
   NotificationChangePreview as ChangePreview,
@@ -291,6 +294,17 @@ function RecordPreview({ record }: { record: NotificationPreviewRecord }) {
             >
               {record.stress}/{record.stressScale}
             </Metric>
+          )}
+          {EVENING_EFFORT_RATINGS.map(({ key, label }) =>
+            record[key] == null ? null : (
+              <Metric
+                key={key}
+                icon={key === "mentalEffort" ? Brain : Footprints}
+                label={`${label} ${record[key]} out of 10`}
+              >
+                {record[key]}/10
+              </Metric>
+            ),
           )}
           {record.sleepHours !== null && (
             <Metric

@@ -8,12 +8,13 @@ import {
   getMorningSleepValidationError,
   MORNING_SLEEP_RATING_FIELDS,
 } from "./morning-sleep";
-import { isCheckInRating } from "./check-in-rating";
+import { EVENING_EFFORT_RATINGS, isCheckInRating } from "./check-in-rating";
 
 export const CHECK_IN_SECTIONS = [
   { id: "mood", label: "Mood" },
   { id: "energy", label: "Energy" },
   { id: "stress", label: "Stress" },
+  ...EVENING_EFFORT_RATINGS.map(({ key, label }) => ({ id: key, label })),
   { id: "sleep", label: "Sleep" },
   { id: "notes", label: "Notes" },
   { id: "helped", label: "What Helped" },
@@ -37,13 +38,18 @@ export const DEFAULT_MORNING_CHECK_IN_SECTIONS = MORNING_CHECK_IN_SECTIONS.map(
 );
 
 /** Evening no longer asks for sleep; the legacy ID remains queryable for saved history. */
-export const DEFAULT_CHECK_IN_SECTIONS = [
+const LEGACY_EVENING_SECTIONS = [
   "mood",
   "energy",
   "stress",
   "notes",
   "helped",
 ] as const satisfies readonly CheckInSectionId[];
+
+export const DEFAULT_CHECK_IN_SECTIONS = [
+  ...LEGACY_EVENING_SECTIONS,
+  ...EVENING_EFFORT_RATINGS.map(({ key }) => key),
+];
 
 export function isCheckInSection(value: unknown): value is CheckInSectionId {
   return [...CHECK_IN_SECTIONS, ...MORNING_CHECK_IN_SECTIONS].some(
@@ -54,7 +60,11 @@ export function isCheckInSection(value: unknown): value is CheckInSectionId {
 /** Only saved responses count; drafts and dialog navigation never mark a section done. */
 export function getCheckInCompletion(
   checkIn?: DailyCheckIn,
-  trackedIds: readonly CheckInSectionId[] = DEFAULT_CHECK_IN_SECTIONS,
+  trackedIds: readonly CheckInSectionId[] = checkIn &&
+  checkIn.mentalEffort === undefined &&
+  checkIn.physicalEffort === undefined
+    ? LEGACY_EVENING_SECTIONS
+    : DEFAULT_CHECK_IN_SECTIONS,
 ) {
   const completeBySection: Partial<Record<CheckInSectionId, boolean>> = {
     mood:
@@ -66,6 +76,12 @@ export function getCheckInCompletion(
     stress:
       checkIn?.stress != null &&
       isCheckInRating(checkIn.stress, checkIn.stressScale),
+    mentalEffort:
+      checkIn?.mentalEffort != null &&
+      isCheckInRating(checkIn.mentalEffort, 10),
+    physicalEffort:
+      checkIn?.physicalEffort != null &&
+      isCheckInRating(checkIn.physicalEffort, 10),
     sleep:
       typeof checkIn?.sleepHours === "number" &&
       Number.isFinite(checkIn.sleepHours) &&

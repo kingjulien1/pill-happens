@@ -5,7 +5,6 @@ import {
   BedDouble,
   Clapperboard,
   FlaskConical,
-  Moon,
   BookOpen,
   BookOpenCheck,
   PencilLine,
@@ -47,6 +46,7 @@ import { rememberJournalDestination } from "@/components/journal-drafts";
 import { CheckInSection } from "./check-in-section";
 import { DailyMoodIndicators } from "./daily-mood-icon";
 import { DayGoals } from "./day-goals";
+import type { EveningEffortKey } from "@/lib/check-in-rating";
 import { EveningDayRatings } from "@/components/evening-day-ratings";
 import { SmallReminders } from "@/components/small-reminders";
 import {
@@ -68,7 +68,6 @@ import {
 } from "@/lib/morning-sleep";
 import {
   DAILY_MOODS,
-  DAILY_MOOD_CHOICES,
   checkInForDay,
   type DailyCheckIn,
   type DailyCheckInPeriod,
@@ -454,6 +453,15 @@ function CheckInForm({
   const { note } = writing;
   const journalHref = writing.page ? `/journal/${day}` : "/journal";
   const { moods, energy, stress, helped, writingOpen = false } = draft.value;
+  // An older device draft may predate effort ratings already saved on the record.
+  const mentalEffort =
+    draft.value.mentalEffort === undefined
+      ? checkIn?.mentalEffort
+      : draft.value.mentalEffort;
+  const physicalEffort =
+    draft.value.physicalEffort === undefined
+      ? checkIn?.physicalEffort
+      : draft.value.physicalEffort;
   // Earlier Morning drafts had only the legacy hours field. Keep it recoverable.
   const morningSleep = morningSleepForDraft(draft.value, checkIn);
   const setField = <K extends keyof CheckInDraft>(
@@ -470,11 +478,16 @@ function CheckInForm({
     acknowledge: writing.acknowledge,
     disabled: locked || reviewingReset,
   });
-  const setRating = (field: "energy" | "stress", value: number | null) =>
+  const setRating = (
+    field: "energy" | "stress" | EveningEffortKey,
+    value: number | null,
+  ) =>
     draft.setValue((current) => ({
       ...current,
       [field]: value,
-      [`${field}Scale`]: 10,
+      ...(field === "energy" || field === "stress"
+        ? { [`${field}Scale`]: 10 }
+        : {}),
     }));
   const setReminders = (items: ReminderItem[]) =>
     draft.setValue((current) => ({
@@ -503,6 +516,7 @@ function CheckInForm({
     moods.length ||
     energy !== null ||
     stress !== null ||
+    (!morning && (mentalEffort != null || physicalEffort != null)) ||
     helped.trim() ||
     (morning && hasMorningSleepContent(morningSleep));
   const sleepError =
@@ -568,7 +582,7 @@ function CheckInForm({
                   ? null
                   : parsedMorning.value.totalSleepMinutes / 60,
             }
-          : {}), // Removed Evening inputs never overwrite current saved sleep details.
+          : { mentalEffort, physicalEffort }),
       });
       const savedCheckIn = checkInForDay(
         result.data.dailyCheckIns,
@@ -730,50 +744,27 @@ function CheckInForm({
         />
       ) : (
         <div className={styles.eveningFields} data-evening-check-in-fields>
-          <CheckInSection
-            caption={
-              <>
-                <Moon aria-hidden="true" />
-                Emotional Autopsy
-              </>
-            }
-            headingId={`${id}-feelings-heading`}
-            context="What lingered?"
-            detail={
-              <>
-                <strong>{DAILY_MOOD_CHOICES.length}</strong> feelings
-              </>
-            }
-            description="Pick as many feelings as fit, including the contradictory ones. A bad moment doesn’t have to become the verdict on your whole day."
-          >
-            <section
-              className={styles.feelingsSection}
-              aria-labelledby={`${id}-feelings-heading`}
-              data-evening-feelings
-            >
-              <DailyMoodPicker
-                cachedUsage={derived?.moodUsage}
-                value={moods}
-                onChange={(value) => setField("moods", value)}
-                checkIns={data?.dailyCheckIns}
-                seed={`${day}:${period}`}
-                disabled={locked}
-              />
-              <hr className={styles.feelingsDivider} />
-              <EveningDayRatings
-                id={`${id}-ratings`}
-                day={day}
-                energy={energy}
-                stress={stress}
-                energyScale={draft.value.energyScale}
-                stressScale={draft.value.stressScale}
-                checkIns={data?.dailyCheckIns}
-                disabled={locked}
-                onEnergyChange={(value) => setRating("energy", value)}
-                onStressChange={(value) => setRating("stress", value)}
-              />
-            </section>
-          </CheckInSection>
+          <DailyMoodPicker
+            cachedUsage={derived?.moodUsage}
+            value={moods}
+            onChange={(value) => setField("moods", value)}
+            checkIns={data?.dailyCheckIns}
+            seed={`${day}:${period}`}
+            disabled={locked}
+          />
+          <EveningDayRatings
+            id={`${id}-ratings`}
+            day={day}
+            energy={energy}
+            stress={stress}
+            energyScale={draft.value.energyScale}
+            stressScale={draft.value.stressScale}
+            mentalEffort={mentalEffort}
+            physicalEffort={physicalEffort}
+            checkIns={data?.dailyCheckIns}
+            disabled={locked}
+            onChange={setRating}
+          />
           <CheckInSection
             caption={
               <>

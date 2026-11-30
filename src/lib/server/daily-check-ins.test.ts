@@ -38,6 +38,25 @@ const input = (fields: Record<string, unknown> = {}) =>
 // deleted-property/empty-array narrowing across the retry-safe mutation call.
 const checkIns = (state: AppData) => state.dailyCheckIns ?? [];
 
+test("evening effort can be the only answer, survives an older save and clears independently", () => {
+  const state = emptyData();
+  upsertDailyCheckIn(state, input({ note: "", mentalEffort: 8 }), now);
+  assert.equal(checkIns(state)[0].mentalEffort, 8);
+  upsertDailyCheckIn(state, input({ note: "", physicalEffort: 3 }), now);
+  assert.equal(checkIns(state)[0].mentalEffort, 8);
+  assert.equal(checkIns(state)[0].physicalEffort, 3);
+  upsertDailyCheckIn(
+    state,
+    input({ note: "", mentalEffort: null, physicalEffort: 3 }),
+    now,
+  );
+  assert.equal(checkIns(state)[0].mentalEffort, null);
+  assert.equal(checkIns(state)[0].physicalEffort, 3);
+  for (const value of [0, 11, 2.5])
+    assert.throws(() => input({ mentalEffort: value }));
+  assert.throws(() => input({ period: "morning", physicalEffort: 2 }));
+});
+
 test("morning saves group old and new sound fields, preserve partial readings and recalculate the recorded stages", () => {
   for (const [readings, expected] of [
     [

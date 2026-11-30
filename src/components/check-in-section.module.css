@@ -256,9 +256,6 @@
   .section .frame > :first-child {
     padding-inline: var(--section-content-inset);
   }
-  .section .frame > [data-evening-feelings] {
-    padding-inline: 8px;
-  }
   .section .frame > [data-journal-card] {
     padding-inline: 22px;
   }
@@ -267,33 +264,6 @@
 @media (prefers-color-scheme: light) {
   [data-check-in-form] .frame {
     --surface-ink: var(--surface-sunken);
-  }
-}
-
-/* Keep the mood prompt readable alongside the full title and library count. */
-@media (max-width: 767px) {
-  .section:has(> .frame > [data-evening-feelings]) > .header > .caption {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 6px;
-  }
-  .section:has(> .frame > [data-evening-feelings])
-    > .header
-    > .caption
-    > .labelRow {
-    display: contents;
-  }
-  .section:has(> .frame > [data-evening-feelings]) .contextGroup {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-left: 21px;
-  }
-  .section:has(> .frame > [data-evening-feelings])
-    > .header
-    > .caption
-    > .detail {
-    grid-column: 2;
-    grid-row: 1;
   }
 }
 

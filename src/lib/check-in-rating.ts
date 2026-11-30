@@ -1,6 +1,25 @@
 /** Untagged historical ratings use the original five-point scale. */
 export type CheckInRatingScale = 5 | 10;
 
+export const EVENING_EFFORT_RATINGS = [
+  {
+    key: "mentalEffort",
+    label: "Mental effort",
+    low: "Almost automatic",
+    high: "Took all my focus",
+  },
+  {
+    key: "physicalEffort",
+    label: "Physical effort",
+    low: "Little exertion",
+    high: "Physically demanding",
+  },
+] as const;
+
+export type EveningEffortKey = (typeof EVENING_EFFORT_RATINGS)[number]["key"];
+/** Optional keys distinguish older forms from an explicitly cleared answer. */
+export type EveningEffort = Partial<Record<EveningEffortKey, number | null>>;
+
 export function isCheckInRating(
   value: unknown,
   scale: unknown = 5,

@@ -62,6 +62,8 @@ const previewRecord = z.union([
     energyScale: positive,
     stress: finite.nullable(),
     stressScale: positive,
+    mentalEffort: z.number().int().min(1).max(10).nullish(),
+    physicalEffort: z.number().int().min(1).max(10).nullish(),
     sleepHours: positive.nullable(),
     bedtime: z.string().nullable().optional(),
   }),

@@ -3781,9 +3781,8 @@ export function DeveloperGuidePage() {
                 The optional morningSleep object remains additive to
                 DailyCheckIn. Its totalSleepMinutes supplies the sleepHours
                 compatibility value; older clients that omit the object preserve
-                existing details, and explicit null clears it. Evening now
-                exposes five completion groups: Notes, Mood, Energy, Stress and
-                What Helped. The former Sleep & Tonight inputs are removed from
+                existing details, and explicit null clears it. The former
+                Evening Sleep & Tonight inputs are removed from
                 the Evening UI, while saved sleepHours and bedtime remain intact
                 in records, exports and compatible drafts. Energy and Stress use
                 optional native 1–10 sliders with endpoint captions and Clear.
@@ -3798,11 +3797,10 @@ export function DeveloperGuidePage() {
             </Detail>
             <Detail
               title="Evening Feelings Library"
-              context="Five Visible Completion Groups"
+              context="Feelings and Effort"
             >
               <p>
-                Evening exposes Notes, Mood, Energy, Stress and What Helped. Its
-                feelings library contains {DAILY_MOODS.length} stable mood IDs
+                The Evening feelings library contains {DAILY_MOODS.length} stable mood IDs
                 across {DAILY_MOOD_FAMILIES.length} families:{" "}
                 {DAILY_MOOD_FAMILIES.map((family) => family.label).join(", ")}.
                 The picker displays {DAILY_MOOD_CHOICES.length} curated choices.
@@ -3840,10 +3838,10 @@ export function DeveloperGuidePage() {
                 five-point scale metadata until edited.
               </p>
               <p>
-                Emotional Autopsy contains the mood picker and Energy/Stress
-                ratings in one section. Its outside heading matches Today, for
-                the Record. A divider separates the two parts within their
-                shared frame. Family metadata supplies the related choice
+                Today Felt Like has its own feelings picker. What Today Cost
+                tracks energy, stress, mental effort and physical effort with
+                four independent, optional sliders. Both effort ratings use a
+                ten-point scale. Family metadata supplies the related feeling
                 colors. Selection feedback respects reduced motion, and hover
                 effects apply to desktop fine pointers.
               </p>
@@ -3926,8 +3924,9 @@ export function DeveloperGuidePage() {
                 Check-in and intake forms share the Reset Draft footer. The
                 check-in heading separates first recorded opening from latest
                 successful save, and opening metadata never claims a save or
-                completion. Evening tracks five visible groups—Notes, Mood,
-                Energy, Stress and What Helped—while Morning tracks Notes, Sleep
+                completion. New Evening check-ins track Notes, Mood, Energy,
+                Stress, Mental Effort, Physical Effort and What Helped. Older
+                records keep their original completion count. Morning tracks Notes, Sleep
                 Ratings, Sleep Schedule, Night Interruptions and Sleep Duration.
                 Sleep/bedtime fields from legacy Evening records remain stored
                 even though the inputs are hidden. Draft comparisons use values,

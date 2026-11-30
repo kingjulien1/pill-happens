@@ -44,6 +44,8 @@ test("new writing, changed check-in fields or a concurrent reset stop an outdate
   for (const latest of [
     { ...submitted, note: `${submitted.note}\nMore words from another tab.` },
     { ...submitted, moods: ["hopeful"] },
+    { ...submitted, mentalEffort: 6 },
+    { ...submitted, physicalEffort: undefined },
     { ...submitted, helped: "Another detail" },
     undefined,
     { note: "Invalid partial record" },

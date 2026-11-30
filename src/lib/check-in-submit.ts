@@ -11,6 +11,7 @@ function content(draft: CheckInDraft) {
     draft.stress,
     draft.energyScale ?? 5,
     draft.stressScale ?? 5,
+    { mentalEffort: draft.mentalEffort, physicalEffort: draft.physicalEffort },
     draft.sleepHours,
     draft.bedtime ?? "",
     draft.helped,

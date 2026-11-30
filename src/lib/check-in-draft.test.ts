@@ -34,6 +34,8 @@ test("new check-in drafts have concise defaults and no obsolete inspiration fiel
     moods: [],
     energy: null,
     stress: null,
+    mentalEffort: null,
+    physicalEffort: null,
     energyScale: 10,
     stressScale: 10,
     sleepHours: "",
@@ -76,6 +78,33 @@ test("legacy prompt selections, missing prompt fields and absent writing state p
   assert.equal(isCheckInDraft(legacy), true);
   assert.equal(isCheckInDraft({ ...legacy, writingOpen: true }), true);
   assert.equal(isCheckInDraft({ ...legacy, writingOpen: "yes" }), false);
+});
+
+test("effort answers restore independently and an old draft cannot implicitly clear one", () => {
+  const saved: DailyCheckIn = {
+    day: "2026-10-30",
+    note: "",
+    moods: [],
+    energy: null,
+    stress: null,
+    mentalEffort: 7,
+    physicalEffort: 3,
+    helped: "",
+    sleepHours: null,
+    createdAt: "2026-10-30T21:00:00Z",
+    updatedAt: "2026-10-30T21:00:00Z",
+  };
+  const draft = checkInDefaults(saved);
+  assert.equal(draft.mentalEffort, 7);
+  assert.equal(draft.physicalEffort, 3);
+  delete draft.mentalEffort;
+  assert.equal(isCheckInDraft(draft), true);
+  assert.equal(hasCheckInDraftChanges(draft, saved), false);
+  assert.equal(
+    hasCheckInDraftChanges({ ...draft, mentalEffort: null }, saved),
+    true,
+  );
+  assert.equal(isCheckInDraft({ ...draft, physicalEffort: 11 }), false);
 });
 
 test("reflection base versions are optional for legacy drafts and persist without changing raw fields", () => {

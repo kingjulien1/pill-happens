@@ -32,6 +32,14 @@ function draftAnswers(
     moods: [...draft.moods],
     energy: draft.energy,
     stress: draft.stress,
+    mentalEffort:
+      draft.mentalEffort === undefined
+        ? checkIn?.mentalEffort
+        : draft.mentalEffort,
+    physicalEffort:
+      draft.physicalEffort === undefined
+        ? checkIn?.physicalEffort
+        : draft.physicalEffort,
     energyScale: draft.energyScale,
     stressScale: draft.stressScale,
     sleepHours: draft.sleepHours.trim() ? Number(draft.sleepHours) : null,
@@ -147,6 +155,8 @@ const sectionHints: Record<CheckInSectionId, string> = {
   mood: "Your mood",
   energy: "Energy",
   stress: "Stress",
+  mentalEffort: "Mental effort",
+  physicalEffort: "Physical effort",
   sleep: "Sleep hours",
   notes: "Your words",
   helped: "What helped",

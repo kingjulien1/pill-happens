@@ -225,30 +225,6 @@
   font-size: 9px;
 }
 
-.feelingsSection {
-  --feelings-pink: var(--color-pink-300, #f9a8d4);
-  --feelings-purple: var(--color-purple-300, #d8b4fe);
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 12px;
-  padding: 10px;
-  color: var(--foreground);
-}
-.feelingsDivider {
-  width: 100%;
-  height: 1px;
-  margin: 0;
-  border: 0;
-  background: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in srgb, var(--feelings-purple) 35%, transparent) 25%,
-    color-mix(in srgb, var(--color-amber-300) 30%, transparent) 75%,
-    transparent
-  );
-}
-
 .fieldHint {
   margin: 0 0 9px;
 }
@@ -413,29 +389,6 @@
 @media (min-width: 768px) {
   .field .detailInput {
     font-size: 14px;
-  }
-}
-
-@media (prefers-color-scheme: light) {
-  .feelingsSection {
-    --feelings-pink: var(--color-pink-600, #db2777);
-    --feelings-purple: var(--color-purple-600, #9333ea);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .feelingsSection {
-    animation: feelings-arrive 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-}
-@keyframes feelings-arrive {
-  from {
-    opacity: 0;
-    translate: 0 5px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
   }
 }
 

@@ -62,6 +62,7 @@ export function DailyMoodPicker({
       kind="feelings"
       headingId={`${id}-heading`}
       title="Today Felt Like"
+      description="Which feelings stayed with you today? Pick as many as fit. Calm and furious can share a day."
       icon={<SmilePlus size={16} strokeWidth={2.1} aria-hidden="true" />}
       detail={
         <>
@@ -164,7 +165,7 @@ export function DailyMoodPicker({
         )}
       </div>
       <section className={styles.selection} aria-labelledby={`${id}-picked`}>
-        <h5 id={`${id}-picked`}>Selected feelings</h5>
+        <h4 id={`${id}-picked`}>Selected feelings</h4>
         {value.length ? (
           <div className={styles.chips}>
             {value.map((selected) => {

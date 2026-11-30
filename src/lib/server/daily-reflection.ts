@@ -75,6 +75,8 @@ export function saveDailyReflection(
       existing.moods.length > 0 ||
       existing.energy != null ||
       existing.stress != null ||
+      existing.mentalEffort != null ||
+      existing.physicalEffort != null ||
       existing.sleepHours != null ||
       existing.bedtime != null ||
       Boolean(existing.helped.trim()) ||

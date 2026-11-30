@@ -1,5 +1,5 @@
 import type { MorningSleep } from "./morning-sleep";
-import type { CheckInRatingScale } from "./check-in-rating";
+import type { CheckInRatingScale, EveningEffort } from "./check-in-rating";
 import { dayKey, isValidDayKey, toLocalInput } from "@/lib/domain";
 
 /** Shared by the reflection editor and API; other check-in fields stay concise. */
@@ -1868,7 +1868,7 @@ export const DAILY_CHECK_IN_PERIODS = ["morning", "evening"] as const;
 export type DailyCheckInPeriod = (typeof DAILY_CHECK_IN_PERIODS)[number];
 
 /** One personal reflection for a tracking day and period, independent of intakes. */
-export type DailyCheckIn = {
+export type DailyCheckIn = EveningEffort & {
   day: string;
   /** Omitted by legacy Evening records; new saves always specify the period. */
   period?: DailyCheckInPeriod;

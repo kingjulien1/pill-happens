@@ -296,6 +296,12 @@
 .rating[data-check-in-section="stress"] {
   --check-in-rating-accent: var(--feelings-pink, var(--palette-rose));
 }
+.rating[data-check-in-section="mentalEffort"] {
+  --check-in-rating-accent: var(--color-indigo-300);
+}
+.rating[data-check-in-section="physicalEffort"] {
+  --check-in-rating-accent: var(--color-amber-300);
+}
 .rating[data-check-in-section] .ratingHeading {
   align-items: stretch;
   flex-direction: column;

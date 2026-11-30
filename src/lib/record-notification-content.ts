@@ -1,4 +1,5 @@
 import { formatDay, formatDose } from "./domain";
+import { EVENING_EFFORT_RATINGS } from "./check-in-rating";
 import { intakeNotificationText } from "./intake-notification-text";
 import { intakeReceiptMeta } from "./intake-receipt";
 import { getMedicationType } from "./medication-types";
@@ -141,6 +142,8 @@ export function recordNoticeChanges(
       rating(a.stress, a.stressScale),
       rating(b.stress, b.stressScale),
     );
+    for (const { key, label } of EVENING_EFFORT_RATINGS)
+      add(label, rating(a[key] ?? null, 10), rating(b[key] ?? null, 10));
     add(
       "Sleep",
       a.sleepHours === null ? "Not recorded" : `${formatDose(a.sleepHours)}h`,
@@ -257,6 +260,9 @@ export function recordNotificationContent(
         metrics.push(`Energy ${record.energy}/${record.energyScale}`);
       if (metrics.length === 1 && record.stress !== null)
         metrics.push(`Stress ${record.stress}/${record.stressScale}`);
+      if (metrics.length === 1)
+        for (const { key, label } of EVENING_EFFORT_RATINGS)
+          if (record[key] != null) metrics.push(`${label} ${record[key]}/10`);
       return {
         ...common,
         heading: `${period} check-in ${operation}.`,

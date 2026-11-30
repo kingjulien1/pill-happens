@@ -728,8 +728,8 @@ export function GuidePage() {
               {DAILY_MOOD_CHOICES.length} feelings with Lucide symbols. Search
               by word and pick every feeling that fits. Shuffle remixes choices
               used equally often. Selected feelings stay below the palette while
-              you search. Add optional Energy and Stress ratings, then note what
-              helped in Worth a Repeat.
+              you search. Rate your energy, stress, mental effort or physical
+              effort in What Today Cost, then note what helped in Worth a Repeat.
             </p>
             <div
               className={styles.moodList}
@@ -810,13 +810,15 @@ export function GuidePage() {
                 <dt
                   id={guideHeadingId("guide-checkin", "Energy & Stress")}
                   data-guide-outline-level="2"
-                  data-guide-outline-label={"Energy & Stress"}
+                  data-guide-outline-label="What Today Cost"
                 >
-                  Energy &amp; Stress
+                  What Today Cost
                 </dt>
                 <dd>
-                  Optional 1–10 sliders with a Clear action. Older five-point
-                  answers keep their original scale until you change them.
+                  Use the 1–10 sliders to record energy left, stress felt, and
+                  the mental and physical effort the day took. You can clear
+                  each answer separately. Older five-point answers keep their
+                  original scale until you change them.
                 </dd>
               </div>
               <div>

@@ -6,6 +6,7 @@ import type { MedicationCategory } from "@/lib/medication-categories";
 import type { MedicationType } from "@/lib/medication-types";
 import type { IntakeRoute } from "@/lib/intake-routes";
 import { reflectionStats } from "@/lib/reflection-writing";
+import { EVENING_EFFORT_RATINGS, type EveningEffort } from "./check-in-rating";
 import { formatDose } from "@/lib/domain";
 
 /** Immutable, serializable presentation data; never carries Undo tokens or callbacks. */
@@ -36,7 +37,7 @@ export type NotificationPreviewRecord =
       medication?: NotificationMedicationSnapshot;
     }
   | { kind: "medication"; medication: NotificationMedicationSnapshot }
-  | {
+  | (EveningEffort & {
       kind: "check-in";
       day: string;
       period: DailyCheckInPeriod;
@@ -48,7 +49,7 @@ export type NotificationPreviewRecord =
       stressScale: number;
       sleepHours: number | null;
       bedtime?: string | null;
-    }
+    })
   | (GoalMaximum & {
       kind: "goal";
       medication?: NotificationMedicationSnapshot;
@@ -151,6 +152,11 @@ export function notificationChangeSummary(
         before.stressScale !== after.stressScale,
       "stress",
     );
+    for (const { key, label } of EVENING_EFFORT_RATINGS)
+      changed(
+        (before[key] ?? null) !== (after[key] ?? null),
+        label.toLowerCase(),
+      );
     changed(
       before.sleepHours !== after.sleepHours ||
         before.bedtime !== after.bedtime,
@@ -237,6 +243,8 @@ export function checkInNotificationSnapshot(
     energyScale: checkIn.energyScale ?? 5,
     stress: checkIn.stress,
     stressScale: checkIn.stressScale ?? 5,
+    mentalEffort: checkIn.mentalEffort,
+    physicalEffort: checkIn.physicalEffort,
     sleepHours: checkIn.sleepHours,
     bedtime: checkIn.bedtime,
   };

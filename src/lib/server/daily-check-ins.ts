@@ -1,6 +1,7 @@
 import { dayKey, type AppData } from "@/lib/domain";
 import { getCheckInPeriod, type DailyCheckIn } from "@/lib/daily-check-in";
 import { groupNightSounds } from "@/lib/morning-sleep";
+import { EVENING_EFFORT_RATINGS } from "@/lib/check-in-rating";
 import type { DailyCheckInInput } from "./validation";
 
 export const DAILY_CHECK_IN_LIMIT = 50_000;
@@ -107,6 +108,12 @@ export function upsertDailyCheckIn(
     createdAt: existing?.createdAt ?? timestamp,
     updatedAt: timestamp,
   };
+  // Older clients omit effort ratings. An explicit null from the new form clears one.
+  if (input.period === "evening" && existing) {
+    for (const { key } of EVENING_EFFORT_RATINGS)
+      if (input[key] === undefined && existing[key] !== undefined)
+        saved[key] = existing[key];
+  }
   // A period's edit leaves its counterpart on the same tracking day untouched.
   state.dailyCheckIns = [...checkIns.filter((entry) => !matches(entry)), saved];
 }

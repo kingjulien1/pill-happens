@@ -12,7 +12,12 @@ import {
   type DailyCheckInPeriod,
   type DailyMood,
 } from "./daily-check-in";
-import { isCheckInRating, type CheckInRatingScale } from "./check-in-rating";
+import {
+  EVENING_EFFORT_RATINGS,
+  isCheckInRating,
+  type CheckInRatingScale,
+  type EveningEffort,
+} from "./check-in-rating";
 import { readReportValue } from "./sleep-cycle-report";
 
 /** Keep the existing Evening key so saved drafts survive the period split. */
@@ -24,7 +29,7 @@ export function checkInDraftKey(
 }
 
 /** The tracking day belongs to the draft key; a clock rollover cannot rename it. */
-export type CheckInDraft = {
+export type CheckInDraft = EveningEffort & {
   /** Writing now belongs to the daily draft key. */
   dailyWriting?: true;
   note: string;
@@ -72,7 +77,11 @@ export function checkInDefaults(
             checkIn?.sleepHours,
           ),
         }
-      : { bedtime: checkIn?.bedtime ?? "" }),
+      : {
+          bedtime: checkIn?.bedtime ?? "",
+          mentalEffort: checkIn ? checkIn.mentalEffort : null,
+          physicalEffort: checkIn ? checkIn.physicalEffort : null,
+        }),
   };
 }
 
@@ -117,6 +126,9 @@ export function isCheckInDraft(value: unknown): value is CheckInDraft {
     ) &&
     isCheckInRating(draft.energy, draft.energyScale) &&
     isCheckInRating(draft.stress, draft.stressScale) &&
+    EVENING_EFFORT_RATINGS.every(
+      ({ key }) => draft[key] === undefined || isCheckInRating(draft[key], 10),
+    ) &&
     typeof draft.sleepHours === "string" &&
     draft.sleepHours.length <= 256 &&
     (draft.bedtime === undefined ||
@@ -158,6 +170,10 @@ export function hasCheckInDraftChanges(
   if (period === "evening")
     return (
       value.sleepHours !== defaults.sleepHours ||
+      EVENING_EFFORT_RATINGS.some(
+        ({ key }) =>
+          value[key] !== undefined && value[key] !== (defaults[key] ?? null),
+      ) ||
       (value.bedtime ?? "") !== (defaults.bedtime ?? "")
     );
   const before = defaults.morningSleep!;
