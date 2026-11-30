@@ -128,6 +128,9 @@
   /* The receipt region also supplies 8px of space above its divider. */
   margin-block: 8.65px calc(var(--form-row-gap) + var(--intake-divider-extra));
 }
+.goalsDivider {
+  margin-block: clamp(32px, 7vw, 48px) clamp(36px, 8vw, 56px);
+}
 .closingRegion > [data-dialog-error] {
   margin-block-start: 28px;
 }

@@ -944,7 +944,7 @@ export function IntakeForm({
         </CheckInSection>
         {data && previewGoals.length > 0 && (
           <>
-            <div className={checkStyles.sectionDivider} role="separator" />
+            <div className={`${checkStyles.sectionDivider} ${styles.goalsDivider}`} role="separator" />
             <IntakeGoalProjection
               readings={previewGoals}
               medication={medication}
