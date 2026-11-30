@@ -44,11 +44,10 @@ export function DailyMoodPicker({
       rankDailyMoods(checkIns, `${seed}:${mix}`, cachedUsage).slice().reverse(),
     [checkIns, seed, mix, cachedUsage],
   );
-  const results = ranked.filter(
-    (mood) =>
-      (visibleMoodIds.has(mood.value) || value.includes(mood.value)) &&
-      matchesDailyMood(mood, query),
+  const available = ranked.filter(
+    (mood) => visibleMoodIds.has(mood.value) || value.includes(mood.value),
   );
+  const results = available.filter((mood) => matchesDailyMood(mood, query));
   useLayoutEffect(() => {
     if (viewport.current) viewport.current.scrollTop = 0;
   }, [query, mix]);
@@ -66,8 +65,10 @@ export function DailyMoodPicker({
       icon={<SmilePlus size={16} strokeWidth={2.1} aria-hidden="true" />}
       detail={
         <>
-          <strong>{value.length}</strong>{" "}
-          {value.length === 1 ? "feeling" : "feelings"} picked
+          <strong>
+            {value.length}/{available.length}
+          </strong>{" "}
+          feelings picked
         </>
       }
     >
@@ -162,34 +163,37 @@ export function DailyMoodPicker({
           </div>
         )}
       </div>
-      <div
-        className={styles.selection}
-        role="group"
-        aria-label="Selected moods"
-      >
+      <section className={styles.selection} aria-labelledby={`${id}-picked`}>
+        <h5 id={`${id}-picked`}>Selected feelings</h5>
         {value.length ? (
-          value.map((selected) => {
-            const mood = DAILY_MOODS.find((entry) => entry.value === selected);
-            return mood ? (
-              <button
-                key={selected}
-                type="button"
-                onClick={() => toggle(selected)}
-                disabled={disabled}
-                aria-label={`Remove ${mood.label}`}
-              >
-                <DailyMoodIcon mood={selected} size={12} />
-                <span>{mood.label}</span>
-                <X size={10} aria-hidden="true" />
-              </button>
-            ) : null;
-          })
+          <div className={styles.chips}>
+            {value.map((selected) => {
+              const mood = DAILY_MOODS.find(
+                (entry) => entry.value === selected,
+              );
+              return mood ? (
+                <button
+                  key={selected}
+                  type="button"
+                  className={`${styles.mood} ${styles.pick}`}
+                  data-mood-family={mood.family}
+                  onClick={() => toggle(selected)}
+                  disabled={disabled}
+                  aria-label={`Remove ${mood.label}`}
+                >
+                  <DailyMoodIcon mood={selected} />
+                  <span>{mood.label}</span>
+                  <X size={10} aria-hidden="true" />
+                </button>
+              ) : null;
+            })}
+          </div>
         ) : (
           <span className={styles.selectionHint}>
             Your picks stay here, even while you search.
           </span>
         )}
-      </div>
+      </section>
     </EveningReflectionPanel>
   );
 }
