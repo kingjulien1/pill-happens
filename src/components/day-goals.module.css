@@ -209,6 +209,15 @@
   --foreground: #faf6ff;
   --muted-foreground: #dacfe6;
 }
+.medicationGoal .dialogHeading .orbitBadge {
+  background: transparent;
+  color: var(--foreground);
+  padding: 0;
+}
+.medicationGoal [data-modal-header] > :last-child {
+  margin-inline-end: calc(var(--dialog-scroll-gutter) * -.3);
+  padding-inline-end: 0;
+}
 .groups {
   display: grid;
   gap: 16px;

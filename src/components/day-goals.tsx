@@ -350,6 +350,29 @@ function DayGoalTrigger({
   );
 }
 
+function medicationGoalHeader(rows: DayGoalReading[]) {
+  const compared = rows.map(({ goal, amount }) => {
+    const limit = goalLimit(goal);
+    const unit = goalUnit(goal);
+    return amount === null
+      ? `Goal: ${formatDose(limit)} ${unitLabel(unit, limit)}`
+      : `${formatDose(amount)} of ${formatDose(limit)} ${unitLabel(unit, limit)}`;
+  });
+  const first = rows[0];
+  const difference = Number(((first.amount ?? 0) - goalLimit(first.goal)).toFixed(8));
+  let summary = "Each total reflects saved entries for this day.";
+  if (first.amount === null) summary = "No intake has been logged for this day.";
+  else if (rows.length === 1) {
+    summary = difference === 0
+      ? "Your saved total matches your daily goal."
+      : `Your saved total is ${formatDose(Math.abs(difference))} ${unitLabel(goalUnit(first.goal), Math.abs(difference))} ${difference > 0 ? "above" : "below"} your daily goal.`;
+  }
+  return {
+    detail: compared.join(" · "),
+    description: summary + " Saving your draft updates the total. Choose a chart day to compare its total and goal.",
+  };
+}
+
 export function DayGoals({
   data,
   day,
@@ -372,6 +395,7 @@ export function DayGoals({
   const id = useId();
   if (subject && !target) return null;
   if (!renderInDock && !onNavigateAway && !rows.length) return null;
+  const header = target?.medication ? medicationGoalHeader(rows) : undefined;
   const paint = journalDashboardPaint(data.medications);
   const trigger = (
     <DayGoalTrigger
@@ -401,30 +425,30 @@ export function DayGoals({
         onOpenChange={setOpen}
         returnFocus={() => document.getElementById(id)}
         headerVariant="intake"
-        surfaceClassName={styles.dialog}
+        surfaceClassName={header ? styles.dialog + " " + styles.medicationGoal : styles.dialog}
         restoreScroll={false}
         showFooterNavigation={false}
         title={
           <span className={styles.dialogHeading} style={paint}>
             <GoalOrbit />
-            <span className="truncate">{target ? target.name + " goals" : "Goal Check-In"}</span>
+            <span className="truncate">{header ? target?.name + " · Goal progress" : target ? target.name + " goals" : "Goal Check-In"}</span>
           </span>
         }
         context={
           <JournalDialogSubheading
             title={
               <time dateTime={day}>
-                {formatDay(day, {
+                {header ? formatDay(day, { weekday: "short", month: "short", day: "numeric" }) : formatDay(day, {
                   weekday: "long",
                   month: undefined,
                   day: undefined,
                 })}
               </time>
             }
-            detail={formatDay(day, { weekday: undefined, month: "long" })}
+            detail={header?.detail ?? formatDay(day, { weekday: undefined, month: "long" })}
           />
         }
-        description={target ? "Your saved intakes and daily limits for this tracking day. The open draft is included once you save it." : "Compare your saved intakes with the day’s goals."}
+        description={header?.description ?? (target ? "Your saved intakes and daily limits for this tracking day. The open draft is included once you save it." : "Compare your saved intakes with the day’s goals.")}
       >
         {target?.medication ? (
           <MedicationGoalDetail data={data} day={day} medication={target.medication} rows={rows} onNavigate={navigateAway} />
