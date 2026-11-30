@@ -803,7 +803,7 @@ function CheckInForm({
               disabled={locked}
             />
           </CheckInSection>
-          {data && <DayGoals data={data} day={day} evening />}
+          {data && <DayGoals data={data} day={day} onLeaveCheckIn={onSaved} />}
         </div>
       )}
 

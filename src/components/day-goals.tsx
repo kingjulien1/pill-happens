@@ -1,33 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
+  CalendarDays,
   ChartNoAxesCombined,
   ChevronDown,
-  Flag,
+  ChevronRight,
+  Layers2,
   Orbit,
-  Sprout,
+  Pill,
+  SlidersHorizontal,
 } from "lucide-react";
-import { goalLimit, goalUnit, goalHref, unitLabel } from "@/lib/goal-target";
-import { MedicationCategoryIcon } from "./medication-category-icon";
-import { formatDose, type AppData } from "@/lib/domain";
+import {
+  dayIntakes,
+  doseMg,
+  formatDay,
+  formatDose,
+  toLocalInput,
+  type AppData,
+  type Intake,
+} from "@/lib/domain";
+import { goalHref, goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import {
   goalDayReadings,
   goalDaySummary,
+  shortGoalDate,
   type DayGoalReading,
 } from "@/lib/goal-progress";
-import { intakeLaunchFace } from "@/lib/today-control-paint";
-import { CheckInSection } from "./check-in-section";
+import { getMedicationCategories } from "@/lib/medication-categories";
+import { JournalDialogSubheading } from "./journal-dialog-subheading";
+import { ResponsiveModal } from "./responsive-modal";
 import { GoalBadge } from "./goal-progress";
-import { MedicationIcon } from "./medication-icon";
 import styles from "./day-goals.module.css";
 
 export function GoalMeter({
@@ -52,126 +57,230 @@ export function GoalMeter({
   );
 }
 
-function MedicationRecap({
+function GoalCard({
   reading,
   day,
+  entries,
+  timezone,
+  onNavigate,
 }: {
   reading: DayGoalReading;
   day: string;
+  entries: Intake[];
+  timezone: string;
+  onNavigate: () => void;
 }) {
-  const { medication, name, goal, amount, status } = reading;
-  const limit = goalLimit(goal);
+  const { goal, amount, name, status } = reading;
   const unit = goalUnit(goal);
-  const difference = amount === null ? null : Math.abs(amount - limit);
-
+  const limit = goalLimit(goal);
+  const format = (n: number) => formatDose(n) + " " + unitLabel(unit, n);
+  const subject = goal.category
+    ? "/medications/categories/" + goal.category
+    : reading.medication
+      ? "/medications/" + encodeURIComponent(reading.medication.id)
+      : null;
+  const SubjectIcon = goal.category ? Layers2 : Pill;
+  const detailsId = useId();
+  const [expanded, setExpanded] = useState(false);
   return (
-    <section
-      className={styles.panel}
-      data-goal-panel={reading.key}
+    <article
+      className={styles.card}
       data-status={status}
-      aria-label={name + " goal check-in"}
+      data-goal-panel={reading.key}
     >
-      <div className={styles.balance}>
-        <div className={styles.figures}>
-          <dl className={styles.logged}>
-            <dt>{goal.category ? "Class total logged" : "Logged total"}</dt>
-            <dd>
-              {amount === null ? (
-                <span aria-label="No intake logged">—</span>
-              ) : (
-                <>
-                  {formatDose(amount)} <small>{unitLabel(unit, amount)}</small>
-                </>
-              )}
-            </dd>
-          </dl>
-          <header className={styles.identity}>
-            <h4>
-              <Link
-                href={goalHref(reading.key, day)}
-                aria-label={`View ${name} goal history in ${unit}`}
-              >
-                {goal.category ? (
-                  <MedicationCategoryIcon
-                    category={goal.category}
-                    className="size-5"
-                  />
-                ) : (
-                  <MedicationIcon
-                    icon={medication?.icon}
-                    color={medication?.color}
-                    rotation={medication?.iconRotation}
-                    small
-                    className={styles.medIcon}
-                  />
-                )}
-                <span>{name}</span>
-                <ArrowUpRight aria-hidden="true" size={12} />
-              </Link>
-            </h4>
-            <GoalBadge status={status} />
-          </header>
-        </div>
-        <GoalMeter amount={amount} limit={limit} />
-        <div className={styles.comparison}>
-          <span className={styles.target}>
-            <Flag aria-hidden="true" /> Daily goal{" "}
-            <b>
-              {formatDose(limit)} {unitLabel(unit, limit)}
-            </b>
-          </span>
-          <p className={styles.delta}>
-            {difference === null ? (
-              "No logs this day"
-            ) : difference === 0 ? (
-              "Matches your goal"
-            ) : (
-              <>
-                <b>
-                  {formatDose(difference)} {unitLabel(unit, difference)}
-                </b>{" "}
-                {status === "above" ? "above" : "below"} goal
-              </>
-            )}
-          </p>
-        </div>
+      <header className={styles.cardHead}>
+        <h4>
+          <Link
+            href={goalHref(reading.key, day)}
+            onNavigate={onNavigate}
+            title={name + " goal history"}
+          >
+            {name}
+            <ArrowUpRight />
+          </Link>
+        </h4>
+        {subject && (
+          <Link
+            className={styles.tool}
+            href={subject}
+            onNavigate={onNavigate}
+            aria-label={`Open ${name} ${goal.category ? "class" : "medication"}`}
+            title={goal.category ? "Medication class" : "Medication details"}
+          >
+            <SubjectIcon />
+          </Link>
+        )}
+        <Link
+          className={styles.tool}
+          href={`/history/${day}`}
+          onNavigate={onNavigate}
+          aria-label={`Open daily log for ${shortGoalDate(day)}`}
+          title="Open daily log"
+        >
+          <CalendarDays />
+        </Link>
+      </header>
+      <div className={styles.numbers}>
+        <strong>
+          {amount === null ? (
+            <span aria-label="No intake logged">—</span>
+          ) : (
+            formatDose(amount)
+          )}{" "}
+          <small>{unitLabel(unit, amount)} logged</small>
+        </strong>
+        <span>
+          Goal <b>{format(limit)}</b>
+        </span>
       </div>
-    </section>
+      <GoalMeter amount={amount} limit={limit} />
+      <div className={styles.cardFoot}>
+        <GoalBadge status={status} />
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          aria-label={`${expanded ? "Hide" : "Show"} details for ${name} in ${unit}`}
+          onClick={() => setExpanded(!expanded)}
+        >
+          Details <ChevronDown />
+        </button>
+      </div>
+      <div id={detailsId} hidden={!expanded} className={styles.details}>
+        {expanded && (
+          <>
+            <div className={styles.detailHead}>
+              <strong>Daily checkpoint</strong>
+              <span>
+                From {shortGoalDate(goal.startsOn)}
+                {goal.endsOn && " to " + shortGoalDate(goal.endsOn)}
+              </span>
+            </div>
+            {amount !== null && (
+              <p>
+                {amount === limit
+                  ? "The logged total matches your goal."
+                  : format(Math.abs(Number((amount - limit).toFixed(8)))) +
+                    (amount > limit ? " above" : " below") +
+                    " your goal."}
+              </p>
+            )}
+            {goal.note && <blockquote>{goal.note}</blockquote>}
+            {goal.category && unit === "mg" && (
+              <p>
+                Class totals add the milligrams recorded for each medication.
+                Their strengths can differ.
+              </p>
+            )}
+            <div className={styles.detailHead}>
+              <strong>Logged intakes</strong>
+              <span>{entries.length}</span>
+            </div>
+            {entries.slice(0, 4).map((entry) => (
+              <Link
+                key={entry.id}
+                className={styles.record}
+                href={`/history/${day}?intake=${encodeURIComponent(entry.id)}`}
+                onNavigate={onNavigate}
+              >
+                <time dateTime={entry.takenAt}>
+                  {toLocalInput(entry.takenAt, timezone).slice(-5)}
+                </time>
+                <span>{entry.medicationName}</span>
+                <b>{formatDose(doseMg(entry))} mg</b>
+                <ArrowUpRight />
+              </Link>
+            ))}
+            {!entries.length && <p>No matching intake logged this day.</p>}
+            <div className={styles.moreLinks}>
+              <Link href={goalHref(reading.key, day)} onNavigate={onNavigate}>
+                <ChartNoAxesCombined />
+                Goal history
+              </Link>
+              {entries.length > 4 && (
+                <Link href={`/history/${day}`} onNavigate={onNavigate}>
+                  All {entries.length} intakes <ArrowUpRight />
+                </Link>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </article>
   );
 }
 
 function GoalRecap({
   data,
   day,
-  readings,
+  rows,
+  onNavigate,
 }: {
   data: AppData;
   day: string;
-  readings: DayGoalReading[];
+  rows: DayGoalReading[];
+  onNavigate: () => void;
 }) {
-  return (
-    <div
-      className={styles.recap}
-      style={
-        { "--goal-face": intakeLaunchFace(data.medications) } as CSSProperties
+  const entries = useMemo(() => {
+    const classes = new Map(
+      data.medications.map((m) => [m.id, getMedicationCategories(m)]),
+    );
+    const groups = new Map<string, Intake[]>();
+    for (const intake of dayIntakes(data, day).sort(
+      (a, b) => Date.parse(b.takenAt) - Date.parse(a.takenAt),
+    )) {
+      const keys = [
+        intake.medicationId,
+        ...(classes.get(intake.medicationId) ?? []).map((c) => "class:" + c),
+      ];
+      for (const key of keys) {
+        const group = groups.get(key);
+        if (group) group.push(intake);
+        else groups.set(key, [intake]);
       }
-    >
-      {readings.map((reading) => (
-        <MedicationRecap
-          key={day + reading.goal.id}
-          reading={reading}
-          day={day}
-        />
-      ))}
-      <footer className={styles.footer}>
-        {readings.length === 0 && (
-          <p>No medication goals were in effect on this day.</p>
-        )}
-        <Link href="/goals">
-          <ChartNoAxesCombined aria-hidden="true" /> View all goals{" "}
-          <ArrowUpRight aria-hidden="true" />
-        </Link>
-      </footer>
+    }
+    return groups;
+  }, [data, day]);
+  return (
+    <div className={styles.groups} data-goal-recap>
+      {[false, true].map((byClass) => {
+        const group = rows.filter((r) => Boolean(r.goal.category) === byClass);
+        if (!group.length) return null;
+        return (
+          <section
+            key={String(byClass)}
+            aria-label={byClass ? "Class goals" : "Medication goals"}
+          >
+            <h3 className={styles.groupHeading}>
+              {byClass ? <Layers2 /> : <Pill />}
+              {byClass ? "Class goals" : "Medication goals"}
+              <span>{group.length}</span>
+            </h3>
+            {group.map((reading) => (
+              <GoalCard
+                key={reading.key}
+                reading={reading}
+                day={day}
+                entries={
+                  entries.get(
+                    reading.goal.category
+                      ? "class:" + reading.goal.category
+                      : reading.goal.medicationId,
+                  ) ?? []
+                }
+                timezone={data.settings.timezone}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </section>
+        );
+      })}
+      {!rows.length && (
+        <p className={styles.empty}>No goals were set for this tracking day.</p>
+      )}
+      <Link className={styles.allGoals} href="/goals" onNavigate={onNavigate}>
+        <SlidersHorizontal /> Manage goals <ArrowUpRight />
+      </Link>
     </div>
   );
 }
@@ -179,64 +288,67 @@ function GoalRecap({
 export function DayGoals({
   data,
   day,
-  evening = false,
+  onLeaveCheckIn,
 }: {
   data: AppData;
   day: string;
-  evening?: boolean;
+  onLeaveCheckIn?: () => void;
 }) {
-  const rows = useMemo(() => goalDayReadings(data, day), [data, day]);
+  const rows = goalDayReadings(data, day);
   const [open, setOpen] = useState(false);
-  const disclosure = useRef<HTMLDetailsElement>(null);
-
-  // Measure after the totals mount and the dock's expanded clearance applies.
-  useEffect(() => {
-    if (!open) return;
-    const frame = requestAnimationFrame(() => {
-      const page = document.scrollingElement;
-      if (!disclosure.current?.open || !page) return;
-      window.scrollTo({
-        top: page.scrollHeight,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [open]);
-
-  if (evening)
-    return (
-      <CheckInSection
-        headingId="evening-goal-check-in"
-        caption={
-          <>
-            <Sprout />
-            Your Goal Check-In
-          </>
-        }
-        context="Day in review"
-        description="See the day’s logged total beside each medication or class goal."
-      >
-        <GoalRecap data={data} day={day} readings={rows} />
-      </CheckInSection>
-    );
-  if (!rows.length) return null;
-  const { label } = goalDaySummary(rows);
+  const trigger = useRef<HTMLButtonElement>(null);
+  if (!onLeaveCheckIn && !rows.length) return null;
   return (
-    <details
-      ref={disclosure}
-      className={styles.digest}
-      data-day-goals
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-    >
-      <summary>
-        <Orbit aria-hidden="true" />
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        className={styles.trigger}
+        data-day-goals
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <Orbit />
         <strong>Goal check-in</strong>
-        <span>{label}</span>
-        <ChevronDown aria-hidden="true" />
-      </summary>
-      {open && <GoalRecap data={data} day={day} readings={rows} />}
-    </details>
+        <span>{goalDaySummary(rows).label || "View goals"}</span>
+        <ChevronRight />
+      </button>
+      <ResponsiveModal
+        open={open}
+        onOpenChange={setOpen}
+        returnFocus={trigger}
+        headerVariant="intake"
+        surfaceClassName={styles.dialog}
+        restoreScroll={false}
+        title={<span className="block truncate pe-2">Goal Check-In</span>}
+        context={
+          <JournalDialogSubheading
+            title={
+              <time dateTime={day}>
+                {formatDay(day, {
+                  weekday: "long",
+                  month: undefined,
+                  day: undefined,
+                })}
+              </time>
+            }
+            detail={formatDay(day, { weekday: undefined, month: "long" })}
+          />
+        }
+        description="Your logged totals against each daily goal. Open a card’s details to see the intakes behind it."
+      >
+        <GoalRecap
+          key={day}
+          data={data}
+          day={day}
+          rows={rows}
+          onNavigate={() => {
+            setOpen(false);
+            onLeaveCheckIn?.();
+          }}
+        />
+      </ResponsiveModal>
+    </>
   );
 }

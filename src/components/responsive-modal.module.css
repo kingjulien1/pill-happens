@@ -138,7 +138,7 @@
     transparent
   );
 }
-.intakeSurface:has([data-intake-form]) .checkInHeader::before {
+.intakeSurface .checkInHeader::before {
   /* Extend the entire gradient, including its header height, by 18 1/3%. */
   bottom: auto;
   height: calc((100% + 48px + var(--fade-tail)) * 71 / 60);
@@ -152,6 +152,7 @@
    behind the handle. Reserve the handle's original space inside that surface. */
 .checkInSurface[data-slot="drawer-popup"]:has(
     [data-check-in-form],
+    [data-goal-recap],
     [data-intake-form]
   )
   > [data-slot="drawer-swipe-handle"] {
@@ -160,6 +161,7 @@
 }
 .checkInSurface[data-slot="drawer-popup"]:has(
     [data-check-in-form],
+    [data-goal-recap],
     [data-intake-form]
   )
   .scrollBody {
@@ -232,7 +234,7 @@
     padding-bottom: var(--dialog-scroll-gutter);
   }
 }
-.checkInSurface:has([data-intake-form]) .description {
+.intakeSurface .description {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
