@@ -5,11 +5,15 @@ import {
   subscribePageEntryReadiness,
 } from "@/lib/page-entry-readiness";
 
-import { useCallback, useRef, type ReactNode } from "react";
+import { useCallback, useId, useRef, type ReactNode } from "react";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
-import type { AppThemeHex } from "@/lib/app-theme";
+import { colorContrast, type AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "@/lib/pill-counts";
 import { formatDose } from "@/lib/domain";
+import { Heart } from "lucide-react";
+import { CheckInCardBorder } from "./check-in-card-border";
+import { dailyKindness } from "@/lib/daily-kindness";
+import styles from "./daily-kindness.module.css";
 import { IntakeLaunchButton } from "@/components/intake-launch-button";
 import { PageActionDock } from "@/components/page-action-dock";
 
@@ -180,6 +184,7 @@ function CountSeparator() {
 
 export function IntakeAction({
   children,
+  day,
   onClick,
   face,
   pillCounts,
@@ -187,6 +192,7 @@ export function IntakeAction({
   stimulantCount,
 }: {
   children: ReactNode;
+  day: string;
   onClick: () => void;
   face: AppThemeHex;
   pillCounts: PillCounts;
@@ -194,6 +200,7 @@ export function IntakeAction({
   stimulantCount: number;
 }) {
   const entryRoot = useIntakeActionEntrance();
+  const heartGradient = useId();
   const action = (
     <div
       ref={entryRoot}
@@ -248,7 +255,21 @@ export function IntakeAction({
       >
         <IntakeLaunchButton onClick={onClick} face={face} />
       </div>
-      <div data-intake-entry-part="footer">{children}</div>
+      <div data-intake-entry-part="footer">
+        {children}
+        <p className={styles.note} data-light={colorContrast(face, "#461329") < 4.5 || undefined} style={{ color: face }}>
+          <CheckInCardBorder palette="berry" />
+          <Heart aria-hidden="true" className={styles.heart} fill={`url(#${heartGradient})`}>
+            <defs>
+              <linearGradient id={heartGradient} x2="100%" y2="100%">
+                <stop stopColor="var(--color-rose-400)" />
+                <stop offset="1" stopColor="var(--color-pink-300)" />
+              </linearGradient>
+            </defs>
+          </Heart>
+          <span>{dailyKindness(day)}</span>
+        </p>
+      </div>
     </div>
   );
 

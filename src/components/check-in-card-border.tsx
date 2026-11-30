@@ -8,12 +8,12 @@ export function CheckInCardBorder({
   palette,
 }: {
   desktop?: boolean;
-  palette?: "sky-indigo";
+  palette?: "sky-indigo" | "berry";
 }) {
-  if (palette === "sky-indigo")
+  if (palette)
     return (
       <span
-        className={cn(styles.border, styles.frame, styles.skyIndigo)}
+        className={cn(styles.border, styles.frame, palette === "berry" ? styles.berry : styles.skyIndigo)}
         aria-hidden="true"
       />
     );

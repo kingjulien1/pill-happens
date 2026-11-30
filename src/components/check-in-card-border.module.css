@@ -145,8 +145,13 @@
     var(--color-indigo-400, #7c86ff) 88%, var(--color-sky-500, #00a6f4) 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .skyIndigo::after {
+  :is(.skyIndigo, .berry)::after {
     animation: specular-card-rim-turn 5.46s linear infinite;
     animation-play-state: var(--launch-motion, paused);
   }
+}
+
+.frame.berry {
+  display: block;
+  --rim-stops: var(--color-fuchsia-800), var(--color-purple-950) 30%, var(--color-violet-800) 58%, var(--color-purple-900) 78%, var(--color-fuchsia-800);
 }

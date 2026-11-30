@@ -1,0 +1,44 @@
+.note {
+  --launch-motion: running;
+  --entry-card-radius: 12px;
+  --check-in-outer-gap: 0px;
+  --check-in-outer-width: 1.5px;
+  --check-in-outer-color: var(--color-purple-900);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  width: fit-content;
+  max-width: calc(100% - 6px);
+  margin: 9px auto 2px;
+  padding: 5px 10px;
+  border-radius: var(--entry-card-radius);
+  background: linear-gradient(110deg, #28101d, #461329, #271124);
+  background-size: 180% 100%;
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.note[data-light] { background-image: linear-gradient(110deg, #fff1f2, #fce7f3, #fff1f2); }
+.heart {
+  flex: none;
+  width: 1.17em;
+  height: 1.17em;
+  stroke: var(--color-pink-300);
+  stroke-width: 1.7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .note { animation: blush 8s ease-in-out infinite alternate; }
+  .heart stop:first-child { animation: roseShift 4s ease-in-out infinite alternate; }
+  .heart { animation: heartbeat 4s ease-in-out infinite; }
+}
+@keyframes blush { to { background-position: 100% 50%; } }
+@keyframes heartbeat {
+  0%, 35%, 100% { transform: scale(1); }
+  14% { transform: scale(1.09); }
+  24% { transform: scale(1.02); }
+}
+
+@keyframes roseShift { to { stop-color: var(--color-pink-500); } }
