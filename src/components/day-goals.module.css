@@ -73,6 +73,13 @@
 }
 .exitWake { opacity: 0; }
 [data-intake-entry-part="footer"] .trigger { margin: 0; }
+[data-intake-entry-part="footer"] .trigger :is(.orbitBadge, .exitMark) {
+  background: color-mix(in srgb, var(--goal-face) 14%, transparent);
+  /* The 26px badge gains one third of its width across both edges. */
+  box-shadow: 0 0 0 4.333px color-mix(
+    in srgb, var(--intake-section-pigment) var(--intake-section-edge-opacity), transparent
+  );
+}
 .subject {
   --medication-indicator-mark-size: 1.225em;
   display: inline-flex;
