@@ -44,7 +44,30 @@ function GoalOrbit({ inHeading = false }: { inHeading?: boolean }) {
   const badge = useVisibleMotion<HTMLSpanElement>(inHeading);
   return (
     <span className={styles.orbitBadge} ref={badge}>
-      <Orbit aria-hidden="true" />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+      >
+        <circle
+          className={styles.echo}
+          cx="12"
+          cy="12"
+          r="3.6"
+          strokeWidth="1.1"
+        />
+        <g className={styles.leadingArm}>
+          <path pathLength="100" d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
+          <circle cx="19" cy="5" r="2" />
+        </g>
+        <g className={styles.followingArm}>
+          <path pathLength="100" d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
+          <circle cx="5" cy="19" r="2" />
+        </g>
+        <circle className={styles.core} cx="12" cy="12" r="3" />
+      </svg>
     </span>
   );
 }
@@ -340,34 +363,39 @@ export function DayGoals({
         onClick={() => setOpen(true)}
       >
         {fromProjection ? <Orbit aria-hidden="true" /> : <GoalOrbit />}
-        <strong>{fromProjection ? "Open Goal Check-In" : "Goal check-in"}</strong>
+        <strong>
+          {fromProjection ? "Open Goal Check-In" : "Goal check-in"}
+        </strong>
         {!fromProjection && (
           <span className={styles.summary}>
-            {goalDaySummary(rows).label || "View goals"}
+            {(goalDaySummary(rows).label || "View goals")
+              .split(/(\d+)/)
+              .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part))}
           </span>
         )}
-        {animateIcons ? (
-          <svg
-            className={styles.exitMark}
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {/* Lucide's square-arrow-out-up-right shares its arrowhead with the chevron. */}
-            <path
-              className={styles.exitFrame}
-              d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"
-            />
-            <g className={styles.exitArrow}>
-              <path className={styles.exitShaft} pathLength="1" d="m21 3-9 9" />
-              <path d="M15 3h6v6" />
-            </g>
-          </svg>
-        ) : (
+        {fromProjection ? (
           <ChevronRight />
+        ) : (
+          <span className={styles.exitMark}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path
+                className={styles.exitFrame}
+                d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"
+              />
+              {/* Enlarge the exit arrow by 30% in its geometry to keep the stroke uniform. */}
+              <path
+                className={styles.exitArrow}
+                d="M10.3 13.7 22 2M14.2 2H22v7.8"
+              />
+            </svg>
+          </span>
         )}
       </button>
       <ResponsiveModal
