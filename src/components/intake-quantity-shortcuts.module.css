@@ -24,35 +24,18 @@
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) 28px;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-}
-.browser .pageButton {
-  --dialog-button-radius: var(--dialog-radius-compact, 8px);
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--dialog-radius-compact, 8px);
-  background: color-mix(in srgb, var(--foreground) 4%, transparent);
-  color: color-mix(in srgb, var(--foreground) 76%, transparent);
-  box-shadow: none;
-}
-.pageButton > svg {
-  width: 14px;
-  height: 14px;
+  padding: 5px;
+  border: 1px solid var(--input);
+  border-radius: var(--dialog-radius-control, 12px);
+  background: var(--amount-surface);
 }
 .options {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px;
   min-width: 0;
-  padding: 3px;
-  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--foreground) 3%, transparent);
 }
 .option {
   position: relative;
@@ -100,8 +83,7 @@
 .option[aria-pressed="true"] .dose {
   opacity: 0.8;
 }
-.option:focus-visible,
-.pageButton:focus-visible {
+.option:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -110,9 +92,6 @@
   opacity: 0.5;
 }
 @media (hover: hover) and (pointer: fine) {
-  .browser .pageButton:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--foreground) 7%, transparent);
-  }
   .option[aria-pressed="false"]:hover:enabled:not(:active) {
     background: color-mix(in srgb, var(--foreground) 6%, transparent);
     color: var(--foreground);

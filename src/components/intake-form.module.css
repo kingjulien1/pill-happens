@@ -25,9 +25,18 @@
 }
 
 .medicationSection {
+  --amount-surface: transparent;
   display: grid;
   gap: 16px;
   padding: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  .medicationSection {
+    --amount-surface: color-mix(in srgb, var(--input) 30%, transparent);
+  }
+}
+[data-intake-form] .medicationSection [data-intake-medication-route-fields] [data-compact-choice-trigger] {
+  background: var(--amount-surface);
 }
 .inputTypography
   :is([data-compact-choice-trigger], [data-intake-date-time-fields] input) {
@@ -38,7 +47,7 @@
 .amountControls {
   --amount-icon: var(--color-violet-200, #ddd6fe);
 }
-.amountControls [data-intake-amount-step],
+.amountControls :is([data-intake-amount-step], [data-intake-amount-page]),
 .amountControls button[aria-pressed="true"],
 .amountControls button[aria-pressed]:enabled:active {
   border: 1px solid color-mix(in srgb, var(--amount-icon) 24%, transparent);
@@ -49,7 +58,7 @@
     color-mix(in srgb, var(--amount-icon) 9%, transparent);
 }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  .amountControls [data-intake-amount-step]:hover:enabled,
+  .amountControls :is([data-intake-amount-step], [data-intake-amount-page]):hover:enabled,
   .amountControls button[aria-pressed="true"]:hover:enabled {
     background: color-mix(in srgb, var(--color-violet-400) 28%, transparent);
     border-color: color-mix(in srgb, var(--amount-icon) 45%, transparent);

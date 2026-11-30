@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import amountStyles from "./intake-amount-field.module.css";
 import { Button } from "./ui/button";
 import { doseMg, formatDose } from "@/lib/domain";
 import { formatQuantityShortcut } from "@/lib/intake-quantity";
@@ -62,7 +63,8 @@ export function IntakeQuantityShortcuts({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className={styles.pageButton}
+          className={amountStyles.stepButton}
+          data-intake-amount-page
           data-dialog-corner="compact"
           aria-label="Show smaller amounts"
           title="Show smaller amounts"
@@ -115,7 +117,8 @@ export function IntakeQuantityShortcuts({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className={styles.pageButton}
+          className={amountStyles.stepButton}
+          data-intake-amount-page
           data-dialog-corner="compact"
           aria-label="Show larger amounts"
           title="Show larger amounts"

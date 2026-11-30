@@ -15,7 +15,7 @@
   padding: 5px;
   border: 1px solid var(--input);
   border-radius: var(--dialog-radius-control, 12px);
-  background: transparent;
+  background: var(--amount-surface);
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
@@ -34,7 +34,7 @@
   opacity: 0.5;
 }
 
-.field .stepButton {
+.stepButton[data-dialog-corner] {
   --dialog-button-radius: var(--dialog-radius-compact, 8px);
   width: 28px;
   min-width: 28px;
@@ -158,12 +158,6 @@
 
 .dose > span {
   flex: 0 0 auto;
-}
-
-@media (prefers-color-scheme: dark) {
-  .field {
-    background: color-mix(in srgb, var(--input) 30%, transparent);
-  }
 }
 
 @media (prefers-color-scheme: light) {
