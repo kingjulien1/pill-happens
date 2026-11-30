@@ -74,7 +74,10 @@
 .exitWake { opacity: 0; }
 [data-intake-entry-part="footer"] .trigger {
   margin: 0;
-  background: color-mix(in srgb, var(--color-indigo-950, #1e1b4b) 13%, transparent);
+  --indigo-wash: color-mix(in srgb, var(--color-indigo-950, #1e1b4b) 13%, transparent);
+  background:
+    linear-gradient(var(--indigo-wash), var(--indigo-wash)),
+    color-mix(in srgb, var(--color-mauve-950, #211921) 9%, transparent);
   -webkit-backdrop-filter: blur(64px);
   backdrop-filter: blur(64px);
   & .exitMark svg { stroke-width: 3.25; }
