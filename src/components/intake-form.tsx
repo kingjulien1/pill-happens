@@ -24,7 +24,6 @@ import { MedicationPreview } from "./notification-change-preview";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/lib/goal-progress";
 import { IntakeGoalProjection } from "./intake-goal-projection";
-import { DayGoals } from "./day-goals";
 import { FinalLookHeading } from "./final-look-heading";
 import {
   IntakePreviewChangeRow,
@@ -945,15 +944,12 @@ export function IntakeForm({
         </CheckInSection>
         {data && previewGoals.length > 0 && (
           <>
+            <div className={checkStyles.sectionDivider} role="separator" />
             <IntakeGoalProjection
               readings={previewGoals}
-              medication={medication}
-              name={medication?.name ?? fallbackIntake?.medicationName ?? ""}
-            />
-            <DayGoals
               data={data}
               day={belongsTo}
-              label="Open Goal Check-In"
+              editing={Boolean(intake)}
               onNavigateAway={onSaved}
             />
           </>

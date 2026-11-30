@@ -1,10 +1,9 @@
-import { Orbit } from "lucide-react";
-import { formatDose, type Medication } from "@/lib/domain";
-import type { ProjectedGoalReading } from "@/lib/goal-progress";
+import { CheckInSection } from "./check-in-section";
+import { DayGoals } from "./day-goals";
+import { formatDose, type AppData } from "@/lib/domain";
+import { seriesSubject, shortGoalDate, type ProjectedGoalReading } from "@/lib/goal-progress";
 import { goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import { GoalReadingList } from "./goal-progress";
-import { MedicationIcon } from "./medication-icon";
-import sectionStyles from "./check-in-section.module.css";
 import styles from "./intake-goal-projection.module.css";
 
 function percentLabel(share: number) {
@@ -44,7 +43,7 @@ function ProjectionRow({ reading }: { reading: ProjectedGoalReading }) {
   return (
     <div className={styles.row} data-projected-goal={reading.key}>
       <div className={styles.target}>
-        <span>{goal.category ? reading.name : "Daily goal"}</span>
+        <span>{reading.name}</span>
         <span
           aria-label={`Projected ${formatDose(amount)} of ${formatDose(limit)} ${unitLabel(unit, limit)}`}
         >
@@ -117,45 +116,42 @@ function ProjectionRow({ reading }: { reading: ProjectedGoalReading }) {
 
 export function IntakeGoalProjection({
   readings,
-  medication,
-  name,
+  data,
+  day,
+  editing,
+  onNavigateAway,
 }: {
   readings: ProjectedGoalReading[];
-  medication?: Medication;
-  name: string;
+  data: AppData;
+  day: string;
+  editing: boolean;
+  onNavigateAway: () => void;
 }) {
+  const medicationGoal = readings.find((row) => !row.goal.category);
+  const subjects = medicationGoal
+    ? [seriesSubject(medicationGoal.key)]
+    : [...new Set(readings.map((row) => seriesSubject(row.key)))];
   return (
-    <section
-      className={`${sectionStyles.frame} ${styles.panel}`}
-      aria-label="Goals after this save"
-      data-intake-goal-projection
+    <CheckInSection
+      caption="Goals after this save"
+      context="Daily limits"
+      detail={shortGoalDate(day)}
+      description={editing
+        ? "See where your edited dose would put each total. The entry you opened is counted once."
+        : "See how much this dose would add to each goal and how much room would remain for the day."}
     >
-      <div className={styles.rim}>
-        <div className={styles.content}>
-          <header className={styles.heading}>
-            <h3>
-              <Orbit aria-hidden="true" />
-              Goals after this save
-            </h3>
-            <span className={styles.subject}>
-              <MedicationIcon
-                small
-                className={styles.medIcon}
-                color={medication?.color}
-                icon={medication?.icon}
-                rotation={medication?.iconRotation}
-              />
-              <b>{name}</b>
-            </span>
-          </header>
-          <GoalReadingList
-            readings={readings}
-            renderRow={(reading) => (
-              <ProjectionRow key={reading.key} reading={reading} />
-            )}
-          />
+      <div className={styles.panel} data-intake-goal-projection>
+        <div className={styles.rim}>
+          <div className={styles.content}>
+            <GoalReadingList readings={readings} renderRow={(reading) => <ProjectionRow key={reading.key} reading={reading} />} />
+          </div>
         </div>
+        {subjects.map((subject) => (
+          <div key={subject} className={styles.rim}>
+            <DayGoals data={data} day={day} subject={subject} onNavigateAway={onNavigateAway} />
+          </div>
+        ))}
       </div>
-    </section>
+    </CheckInSection>
   );
 }

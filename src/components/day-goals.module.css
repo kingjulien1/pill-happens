@@ -37,7 +37,7 @@
   font-weight: 630;
   font-variant-numeric: tabular-nums;
 }
-.trigger svg,
+.exitMark svg,
 .orbitBadge svg {
   width: 14px;
   height: 14px;
@@ -72,8 +72,15 @@
   border-color: #9996ce89;
 }
 .exitWake { opacity: 0; }
-[data-intake-entry-part="footer"] .trigger {
-  margin: 0;
+[data-intake-entry-part="footer"] .trigger { margin: 0; }
+.subject {
+  --medication-indicator-mark-size: 1em;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font-weight: 650;
+}
+.trigger {
   --indigo-wash: color-mix(in srgb, var(--color-indigo-950, #1e1b4b) 9%, transparent);
   background:
     linear-gradient(var(--indigo-wash), var(--indigo-wash)),
@@ -118,7 +125,7 @@
   .trigger[data-active="true"] .exitArrow {
     animation: arrowLift 5.8s cubic-bezier(0.4, 0.04, 0.2, 1) 1s infinite;
   }
-  [data-intake-entry-part="footer"] .trigger[data-active="true"] {
+  .trigger[data-active="true"] {
     --exit-loop: 2.4s cubic-bezier(.36,.06,.22,1) .18s infinite;
     & .exitFrame { animation: dockFrame var(--exit-loop); }
     & .exitArrow { animation: dockLaunch var(--exit-loop); }

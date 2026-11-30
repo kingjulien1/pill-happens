@@ -31,6 +31,7 @@ import {
   goalDayReadings,
   goalDaySummary,
   shortGoalDate,
+  seriesSubject,
   type DayGoalReading,
 } from "@/lib/goal-progress";
 import { getMedicationCategories } from "@/lib/medication-categories";
@@ -38,6 +39,8 @@ import { journalDashboardPaint } from "@/lib/today-control-paint";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
+import { MedicationGlyph } from "./medication-icon";
+import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalOrbit } from "./goal-orbit";
 import { GoalBadge } from "./goal-progress";
 import { useVisibleMotion } from "./use-visible-motion";
@@ -70,12 +73,14 @@ function GoalCard({
   day,
   entries,
   timezone,
+  scoped,
   onNavigate,
 }: {
   reading: DayGoalReading;
   day: string;
   entries: Intake[];
   timezone: string;
+  scoped: boolean;
   onNavigate: () => void;
 }) {
   const { goal, amount, name, status } = reading;
@@ -89,7 +94,7 @@ function GoalCard({
       : null;
   const SubjectIcon = goal.category ? Layers2 : Pill;
   const detailsId = useId();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(scoped);
   return (
     <article
       className={styles.card}
@@ -220,11 +225,13 @@ function GoalRecap({
   data,
   day,
   rows,
+  scoped,
   onNavigate,
 }: {
   data: AppData;
   day: string;
   rows: DayGoalReading[];
+  scoped: boolean;
   onNavigate: () => void;
 }) {
   const entries = useMemo(() => {
@@ -263,11 +270,11 @@ function GoalRecap({
             data-scope={byClass ? "class" : "medication"}
             aria-label={byClass ? "Class goals" : "Medication goals"}
           >
-            <h3 className={styles.groupHeading}>
+            {!scoped && <h3 className={styles.groupHeading}>
               {byClass ? <Layers2 /> : <Pill />}
               {byClass ? "Class goals" : "Medication goals"}
               <span>{group.length}</span>
-            </h3>
+            </h3>}
             {group.map((reading) => (
               <GoalCard
                 key={reading.key}
@@ -280,6 +287,7 @@ function GoalRecap({
                       : reading.goal.medicationId,
                   ) ?? []
                 }
+                scoped={scoped}
                 timezone={data.settings.timezone}
                 onNavigate={onNavigate}
               />
@@ -305,14 +313,12 @@ function DayGoalTrigger({
   summary,
   open,
   onOpen,
-  label,
 }: {
   id: string;
   paint: CSSProperties;
-  summary: string;
+  summary: ReactNode;
   open: boolean;
   onOpen: () => void;
-  label: string;
 }) {
   const trigger = useVisibleMotion<HTMLButtonElement>(true);
   return (
@@ -328,11 +334,11 @@ function DayGoalTrigger({
       onClick={onOpen}
     >
       <GoalOrbit viewport={false} />
-      <strong>{label}</strong>
+      <strong>Open Goal Check-In</strong>
       <span className={styles.summary}>
-        {summary
+        {typeof summary === "string" ? summary
           .split(/(\d+)/)
-          .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part))}
+          .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part)) : summary}
       </span>
       <span className={styles.exitMark}>
         <svg
@@ -363,28 +369,38 @@ export function DayGoals({
   data,
   day,
   onNavigateAway,
-  label = "Goal check-in",
+  subject,
   renderInDock,
 }: {
   data: AppData;
   day: string;
   onNavigateAway?: () => void;
-  label?: string;
+  subject?: string;
   renderInDock?: (trigger: ReactNode) => ReactNode;
 }) {
-  const rows = useMemo(() => goalDayReadings(data, day), [data, day]);
+  const rows = useMemo(() => {
+    const all = goalDayReadings(data, day);
+    return subject ? all.filter((row) => seriesSubject(row.key) === subject) : all;
+  }, [data, day, subject]);
+  const target = subject ? rows[0] : undefined;
   const [open, setOpen] = useState(false);
   const id = useId();
+  if (subject && !target) return null;
   if (!renderInDock && !onNavigateAway && !rows.length) return null;
   const paint = journalDashboardPaint(data.medications);
   const trigger = (
     <DayGoalTrigger
       id={id}
       paint={paint}
-      summary={goalDaySummary(rows).label || "View goals"}
+      summary={target ? (
+        <span className={styles.subject}>
+          {target.goal.category ? <MedicationCategoryIcon category={target.goal.category} />
+            : <MedicationGlyph icon={target.medication?.icon} className="size-[1em]" />}
+          <span>{target.name}</span>
+        </span>
+      ) : goalDaySummary(rows).label || "View goals"}
       open={open}
       onOpen={() => setOpen(true)}
-      label={label}
     />
   );
   return (
@@ -401,7 +417,7 @@ export function DayGoals({
         title={
           <span className={styles.dialogHeading} style={paint}>
             <GoalOrbit />
-            <span className="truncate">Goal Check-In</span>
+            <span className="truncate">{target ? target.name + " goals" : "Goal Check-In"}</span>
           </span>
         }
         context={
@@ -418,12 +434,13 @@ export function DayGoals({
             detail={formatDay(day, { weekday: undefined, month: "long" })}
           />
         }
-        description="Compare your saved intakes with the day’s goals."
+        description={target ? "Your saved intakes and daily limits for this tracking day. The open draft is included once you save it." : "Compare your saved intakes with the day’s goals."}
       >
         <GoalRecap
           key={day}
           data={data}
           day={day}
+          scoped={Boolean(target)}
           rows={rows}
           onNavigate={() => {
             setOpen(false);

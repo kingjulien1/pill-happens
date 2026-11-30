@@ -1,16 +1,14 @@
 .panel {
   --projection-surface: #29243c;
   --goal-disclosure-ink: #d9d2f5;
-  margin-block: calc(var(--form-row-gap) + 8px) 6px;
-  padding: 5px;
+  --section-content-bg: var(--projection-surface);
+  display: grid;
+  gap: 14px;
+  padding: 8px 6px 14px;
   background: var(--projection-surface);
   color: #f6f1ff;
-  opacity: 0.47;
+
   text-align: start;
-}
-.panel::before {
-  z-index: -1;
-  background-color: var(--projection-surface);
 }
 .rim {
   padding: 1.45px;
@@ -29,57 +27,15 @@
   border-radius: inherit;
   background: var(--projection-surface);
 }
-.heading,
-.heading h3,
-.subject,
-.target,
-.legend dt {
-  display: flex;
-  align-items: center;
-}
-.heading,
-.target {
-  justify-content: space-between;
-  gap: 8px;
-}
-.heading {
-  flex-wrap: wrap;
-  row-gap: 5px;
-}
-.heading h3 {
+.rim > [data-day-goals] {
   margin: 0;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.4;
+  border: 0;
+  border-radius: inherit;
+  padding: 8px 10px;
+  background: linear-gradient(color-mix(in srgb, var(--color-mauve-950, #211921) 8%, transparent) 0 0), var(--projection-surface);
 }
-.heading h3 svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: #c9bbec;
-}
-.subject {
-  min-width: 0;
-  max-width: 100%;
-  gap: 5px;
-  margin-inline-start: auto;
-  color: #e2dafa;
-  font-size: 12px;
-}
-.subject b {
-  font-weight: 620;
-  overflow-wrap: anywhere;
-}
-.subject .medIcon {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-}
-.medIcon > :first-child {
-  width: 15px;
-  height: 15px;
-}
+.target, .legend dt { display: flex; align-items: center; }
+.target { justify-content: space-between; gap: 8px; }
 .row {
   margin-block-start: 10px;
   padding-block: 9px 2px;
