@@ -1,53 +1,86 @@
-.trigger {
+.trigger,
+.projectionTrigger {
   display: flex;
   align-items: center;
-  text-align: start;
   gap: 8px;
-  width: 100%;
   min-width: 0;
+  cursor: pointer;
+  text-align: start;
+}
+.trigger {
+  width: 100%;
   margin-block: 8px;
-  padding: 9px 12px;
-  border: 1px solid #a5a1e080;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid #9996ce89;
   border-radius: 13px;
   background: var(--color-mauve-950, #211921);
   color: #f4ecff;
-  cursor: pointer;
   opacity: 0.78;
 }
-.trigger strong {
+.trigger strong,
+.projectionTrigger strong {
   font-size: 12px;
+  font-weight: 650;
 }
 .trigger span {
   margin-inline-start: auto;
   text-align: end;
-  color: #e4c5e5;
-  font-size: 10px;
+  color: #ddcce6;
+  font-size: 11px;
+  line-height: 1.35;
 }
-.trigger svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.5;
+.trigger svg,
+.projectionTrigger svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
   flex: none;
-  color: #d6b1fa;
+}
+.trigger svg:first-child {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--goal-face);
+  color: var(--goal-secondary);
 }
 .trigger:is(:focus-visible, :hover) {
   opacity: 1;
 }
+.projectionTrigger {
+  margin: 10px auto 0;
+  min-height: 32px;
+  padding: 3px 10px;
+  color: #eee9ff;
+  border-radius: 8px;
+}
+.projectionTrigger:hover {
+  background: #b3a6ea1a;
+}
 .dialog[data-slot][data-dialog-surface] {
   --dialog-surface-paint: var(--color-mauve-950, #211921);
+  --foreground: #faf6ff;
+  --muted-foreground: #dacfe6;
 }
 .groups {
   display: grid;
-  gap: 19px;
-  color: #f9f3ff;
+  gap: 16px;
+  color: #f8f4ff;
   text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.sheet {
+  --accent: #bac4fc;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, #241e32);
+  border-radius: 15px;
+  background: #2a2335;
+}
+.sheet[data-scope="class"] {
+  --accent: #efb5df;
 }
 .groupHeading,
 .cardHead,
-.cardHead h4 a,
-.numbers,
 .cardFoot,
-.cardFoot button,
 .allGoals,
 .detailHead,
 .record,
@@ -57,105 +90,108 @@
   align-items: center;
 }
 .groupHeading {
-  gap: 8px;
-  margin: 0 0 8px;
-  padding: 0 2px 7px;
-  border-bottom: 1px solid #b6a6cd44;
-  font-size: 14px;
-  font-weight: 700;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 14px 14px 0 0;
+  border-bottom: 1px solid #c2b5ea27;
+  background: color-mix(in srgb, var(--accent) 10%, #2a2335);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 680;
+  line-height: 1.25;
 }
 .groupHeading svg {
-  width: 16px;
-  height: 16px;
-  color: #b7baff;
+  width: 14px;
+  height: 14px;
 }
 .groupHeading span {
-  margin-left: auto;
-  color: #cebbd5;
+  margin-inline-start: auto;
   font-size: 11px;
-  font-variant-numeric: tabular-nums;
 }
 .card {
-  --tone: #9edbff;
+  --goal-tone: #a9ceff;
   min-width: 0;
-  padding: 8px 12px 5px;
-  border: 1px solid #b9a4df38;
-  border-radius: 12px;
-  background: #28202b;
+  margin-inline: 12px;
+  padding-block: 5px 7px;
 }
 .card + .card {
-  margin-top: 6px;
+  border-block-start: 1px solid #c2b5ea27;
 }
 .card[data-status="above"] {
-  --tone: #ff9bc5;
+  --goal-tone: #ffaad1;
 }
 .card[data-status="at"] {
-  --tone: #efa9ff;
+  --goal-tone: #e5bbff;
 }
 .card[data-status="unlogged"] {
-  --tone: #d1c4dd;
+  --goal-tone: #c5b9d4;
 }
 .cardHead {
-  gap: 4px;
+  gap: 2px;
+  min-height: 31px;
+}
+.amount {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 3px;
+  max-width: 40%;
+  margin-inline-end: 6px;
+  color: #fff6ff;
+  overflow-wrap: anywhere;
+  font-size: 19px;
+  font-weight: 725;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.amount small {
+  color: var(--goal-tone);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 .cardHead h4 {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 690;
-  margin: 0;
-}
-.cardHead h4 a {
-  width: fit-content;
-  max-width: 100%;
-  gap: 3px;
+  margin: 0 3px 0 0;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid #d0b2e642;
+  color: #eae0f3;
+  font-size: 13px;
+  font-weight: 640;
+  line-height: 1.25;
   overflow-wrap: anywhere;
-}
-.cardHead h4 svg,
-.moreLinks svg,
-.record svg {
-  width: 12px;
-  height: 12px;
-  flex: none;
-}
-.cardHead h4 svg {
-  color: #c8afd5;
 }
 .tool {
   display: grid;
   place-items: center;
   flex: none;
-  width: 30px;
-  height: 28px;
+  width: 31px;
+  height: 31px;
   border-radius: 8px;
-  background: #b0a4ee12;
-  color: #cac4ee;
+  color: #c6bbd9;
+  cursor: pointer;
 }
 .tool svg {
   width: 15px;
   height: 15px;
 }
-.numbers {
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 7px;
-  margin: 1px 0 4px;
-  font-size: 11px;
-  color: #cfc1d7;
+button.tool {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
-.numbers strong {
-  line-height: 1.15;
-  color: var(--tone);
-  font-size: 22px;
-  font-weight: 740;
-  font-variant-numeric: tabular-nums;
+.tool:hover,
+.tool[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
-.numbers small {
-  font-size: 11px;
-  font-weight: 540;
+.tool[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
-.numbers b {
-  color: #efe4f6;
+@media (prefers-reduced-motion: no-preference) {
+  .tool svg {
+    transition: transform 180ms ease-out;
+  }
 }
 .track {
   position: relative;
@@ -186,42 +222,54 @@
   background: #665374;
   box-shadow: 0 0 0 1px #ffffff85;
 }
+
 .card .track {
-  height: 7.5px;
-  margin: 0 1px 2px;
-  background: #494051;
+  height: 8px;
+  margin: 4px 1px;
+  background: #51475f;
 }
 .card .fill {
-  background: linear-gradient(90deg, #34bcff, #7384ff 70%, #c18cff);
+  background: linear-gradient(90deg, #62baff, #8992ff 72%, #bba3fa);
+}
+.card .fill i {
+  background: linear-gradient(90deg, #de75d0, #f19bc1);
 }
 .card .notch {
-  background: #f0d9fa;
-  box-shadow: 0 0 0 1px #221726;
+  background: #ddd2f6;
+  box-shadow: 0 0 0 1px #2a2335;
 }
 .cardFoot,
 .detailHead {
   justify-content: space-between;
   gap: 6px;
 }
-.cardFoot button,
-.allGoals,
-.moreLinks a {
-  gap: 5px;
+.cardFoot {
+  flex-wrap: wrap;
+  color: #c5bad1;
   font-size: 11px;
+  line-height: 1.35;
+}
+.cardFoot b {
+  margin-inline-start: 3px;
+  font-weight: 600;
+  color: #e4d9ef;
+}
+.cardFoot [data-status] {
+  padding: 0;
+  background: transparent;
+  color: var(--goal-tone);
+}
+.moreLinks a,
+.allGoals {
+  gap: 5px;
+  font-size: 12px;
   font-weight: 640;
-  color: #ddc8e9;
 }
-.cardFoot button {
-  min-height: 26px;
-  cursor: pointer;
-}
-.cardFoot button svg {
-  width: 13px;
-  height: 13px;
-  transition: transform 0.2s;
-}
-.cardFoot button[aria-expanded="true"] svg {
-  transform: rotate(180deg);
+.moreLinks svg,
+.record svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
 }
 .details:not([hidden]) {
   border-top: 1px solid #b7a0c83a;
@@ -264,31 +312,44 @@
   gap: 9px;
   padding-top: 6px;
 }
-.moreLinks a,
-.allGoals {
+
+.moreLinks a {
   min-height: 30px;
   color: #ced4ff;
 }
+.groups [data-dialog-footer-navigation] {
+  margin-inline: 0;
+}
 .allGoals {
-  justify-self: center;
-  gap: 8px;
-  font-size: 12px;
+  align-self: start;
+  justify-content: center;
+  min-height: 35px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--goal-face);
+  color: var(--goal-ink);
 }
 .allGoals svg {
   width: 14px;
   height: 14px;
+  color: var(--goal-secondary);
 }
 .empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #a897c544;
+  border-radius: 14px;
   color: #e2d3e8;
+  background: #2a2335;
   font-size: 13px;
 }
 .groups :is(a, button):focus-visible,
+.projectionTrigger:focus-visible,
 .trigger:focus-visible {
   outline: 2px solid #ffbad9;
   outline-offset: 2px;
 }
 .groups a:hover {
-  color: white;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

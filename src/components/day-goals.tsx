@@ -30,8 +30,10 @@ import {
   type DayGoalReading,
 } from "@/lib/goal-progress";
 import { getMedicationCategories } from "@/lib/medication-categories";
+import { journalDashboardPaint } from "@/lib/today-control-paint";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
+import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { GoalBadge } from "./goal-progress";
 import styles from "./day-goals.module.css";
 
@@ -89,6 +91,13 @@ function GoalCard({
       data-goal-panel={reading.key}
     >
       <header className={styles.cardHead}>
+        <strong
+          className={styles.amount}
+          aria-label={amount === null ? "No intake logged" : format(amount) + " logged"}
+        >
+          {amount === null ? "—" : formatDose(amount)}
+          <small>{unitLabel(unit, amount)}</small>
+        </strong>
         <h4>
           <Link
             href={goalHref(reading.key, day)}
@@ -96,7 +105,6 @@ function GoalCard({
             title={name + " goal history"}
           >
             {name}
-            <ArrowUpRight />
           </Link>
         </h4>
         {subject && (
@@ -119,32 +127,24 @@ function GoalCard({
         >
           <CalendarDays />
         </Link>
-      </header>
-      <div className={styles.numbers}>
-        <strong>
-          {amount === null ? (
-            <span aria-label="No intake logged">—</span>
-          ) : (
-            formatDose(amount)
-          )}{" "}
-          <small>{unitLabel(unit, amount)} logged</small>
-        </strong>
-        <span>
-          Goal <b>{format(limit)}</b>
-        </span>
-      </div>
-      <GoalMeter amount={amount} limit={limit} />
-      <div className={styles.cardFoot}>
-        <GoalBadge status={status} />
         <button
           type="button"
+          className={styles.tool}
           aria-expanded={expanded}
           aria-controls={detailsId}
           aria-label={`${expanded ? "Hide" : "Show"} details for ${name} in ${unit}`}
+          title={expanded ? "Hide details" : "Show details"}
           onClick={() => setExpanded(!expanded)}
         >
-          Details <ChevronDown />
+          <ChevronDown />
         </button>
+      </header>
+      <GoalMeter amount={amount} limit={limit} />
+      <div className={styles.cardFoot}>
+        <span>
+          Daily goal <b>{format(limit)}</b>
+        </span>
+        <GoalBadge status={status} />
       </div>
       <div id={detailsId} hidden={!expanded} className={styles.details}>
         {expanded && (
@@ -242,13 +242,19 @@ function GoalRecap({
     return groups;
   }, [data, day]);
   return (
-    <div className={styles.groups} data-goal-recap>
+    <div
+      className={styles.groups}
+      style={journalDashboardPaint(data.medications)}
+      data-goal-recap
+    >
       {[false, true].map((byClass) => {
         const group = rows.filter((r) => Boolean(r.goal.category) === byClass);
         if (!group.length) return null;
         return (
           <section
             key={String(byClass)}
+            className={styles.sheet}
+            data-scope={byClass ? "class" : "medication"}
             aria-label={byClass ? "Class goals" : "Medication goals"}
           >
             <h3 className={styles.groupHeading}>
@@ -278,9 +284,11 @@ function GoalRecap({
       {!rows.length && (
         <p className={styles.empty}>No goals were set for this tracking day.</p>
       )}
-      <Link className={styles.allGoals} href="/goals" onNavigate={onNavigate}>
-        <SlidersHorizontal /> Manage goals <ArrowUpRight />
-      </Link>
+      <DialogFooterNavigation>
+        <Link className={styles.allGoals} href="/goals" onNavigate={onNavigate}>
+          <SlidersHorizontal /> Manage goals
+        </Link>
+      </DialogFooterNavigation>
     </div>
   );
 }
@@ -288,30 +296,35 @@ function GoalRecap({
 export function DayGoals({
   data,
   day,
-  onLeaveCheckIn,
+  onNavigateAway,
+  fromProjection = false,
 }: {
   data: AppData;
   day: string;
-  onLeaveCheckIn?: () => void;
+  onNavigateAway?: () => void;
+  fromProjection?: boolean;
 }) {
-  const rows = goalDayReadings(data, day);
+  const rows = useMemo(() => goalDayReadings(data, day), [data, day]);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  if (!onLeaveCheckIn && !rows.length) return null;
+  if (!onNavigateAway && !rows.length) return null;
   return (
     <>
       <button
         ref={trigger}
         type="button"
-        className={styles.trigger}
+        className={fromProjection ? styles.projectionTrigger : styles.trigger}
+        style={journalDashboardPaint(data.medications)}
         data-day-goals
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
         <Orbit />
-        <strong>Goal check-in</strong>
-        <span>{goalDaySummary(rows).label || "View goals"}</span>
+        <strong>{fromProjection ? "Open Goal Check-In" : "Goal check-in"}</strong>
+        {!fromProjection && (
+          <span>{goalDaySummary(rows).label || "View goals"}</span>
+        )}
         <ChevronRight />
       </button>
       <ResponsiveModal
@@ -321,6 +334,7 @@ export function DayGoals({
         headerVariant="intake"
         surfaceClassName={styles.dialog}
         restoreScroll={false}
+        showFooterNavigation={false}
         title={<span className="block truncate pe-2">Goal Check-In</span>}
         context={
           <JournalDialogSubheading
@@ -336,7 +350,7 @@ export function DayGoals({
             detail={formatDay(day, { weekday: undefined, month: "long" })}
           />
         }
-        description="Your logged totals against each daily goal. Open a card’s details to see the intakes behind it."
+        description="Compare your saved intakes with the day’s goals."
       >
         <GoalRecap
           key={day}
@@ -345,7 +359,7 @@ export function DayGoals({
           rows={rows}
           onNavigate={() => {
             setOpen(false);
-            onLeaveCheckIn?.();
+            onNavigateAway?.();
           }}
         />
       </ResponsiveModal>

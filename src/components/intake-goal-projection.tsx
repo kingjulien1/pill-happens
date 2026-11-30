@@ -1,4 +1,5 @@
 import { Orbit } from "lucide-react";
+import type { ReactNode } from "react";
 import { formatDose, type Medication } from "@/lib/domain";
 import type { ProjectedGoalReading } from "@/lib/goal-progress";
 import { goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
@@ -119,10 +120,12 @@ export function IntakeGoalProjection({
   readings,
   medication,
   name,
+  children,
 }: {
   readings: ProjectedGoalReading[];
   medication?: Medication;
   name: string;
+  children: ReactNode;
 }) {
   return (
     <section
@@ -154,6 +157,7 @@ export function IntakeGoalProjection({
               <ProjectionRow key={reading.key} reading={reading} />
             )}
           />
+          {children}
         </div>
       </div>
     </section>
