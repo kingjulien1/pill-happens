@@ -43,31 +43,12 @@ import { getMedicationOutlineIcon } from "@/lib/medication-appearance";
 import { MedicationGlyph } from "./medication-icon";
 import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalOrbit } from "./goal-orbit";
+import { GoalMeter } from "./goal-meter";
+export { GoalMeter } from "./goal-meter";
+import { MedicationGoalDetail } from "./medication-goal-detail";
 import { GoalBadge } from "./goal-progress";
 import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./day-goals.module.css";
-
-export function GoalMeter({
-  amount,
-  limit,
-}: {
-  amount: number | null;
-  limit: number;
-}) {
-  const scale = Math.max(limit, amount ?? 0);
-  const target = scale ? (limit / scale) * 100 : 0;
-  const fill = scale ? ((amount ?? 0) / scale) * 100 : 0;
-  return (
-    <div className={styles.track} aria-hidden="true">
-      <div className={styles.fill} style={{ width: fill + "%" }}>
-        {amount !== null && amount > limit && (
-          <i style={{ insetInlineStart: target + "%" }} />
-        )}
-      </div>
-      <i className={styles.notch} style={{ insetInlineStart: target + "%" }} />
-    </div>
-  );
-}
 
 function GoalCard({
   reading,
@@ -408,6 +389,10 @@ export function DayGoals({
       onOpen={() => setOpen(true)}
     />
   );
+  function navigateAway() {
+    setOpen(false);
+    onNavigateAway?.();
+  }
   return (
     <>
       {renderInDock ? renderInDock(trigger) : trigger}
@@ -441,17 +426,16 @@ export function DayGoals({
         }
         description={target ? "Your saved intakes and daily limits for this tracking day. The open draft is included once you save it." : "Compare your saved intakes with the day’s goals."}
       >
-        <GoalRecap
+        {target?.medication ? (
+          <MedicationGoalDetail data={data} day={day} medication={target.medication} rows={rows} onNavigate={navigateAway} />
+        ) : <GoalRecap
           key={day}
           data={data}
           day={day}
           scoped={Boolean(target)}
           rows={rows}
-          onNavigate={() => {
-            setOpen(false);
-            onNavigateAway?.();
-          }}
-        />
+          onNavigate={navigateAway}
+        />}
       </ResponsiveModal>
     </>
   );

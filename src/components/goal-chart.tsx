@@ -29,6 +29,8 @@ export function GoalChart({
   end,
   first,
   onEndChange,
+  onNavigate,
+  plotId,
 }: {
   data: AppData;
   planKey: string;
@@ -36,6 +38,8 @@ export function GoalChart({
   today: string;
   end: string;
   first: string;
+  onNavigate?: () => void;
+  plotId?: string;
   onEndChange: (day: string) => void;
 }) {
   const [length, setLength] = useState(14);
@@ -66,7 +70,7 @@ export function GoalChart({
   }
   return (
     <section
-      id="goals-plot"
+      id={plotId}
       className={styles.chartPanel}
       aria-labelledby={chartId}
       data-goal-chart
@@ -164,7 +168,7 @@ export function GoalChart({
               : `${formatDose(selected.limit)} ${unitLabel(unit, selected.limit)} goal`}
           </span>
         </div>
-        <Link href={`/history/${selected.day}`}>
+        <Link onNavigate={onNavigate} href={`/history/${selected.day}`}>
           Day log <ArrowUpRight size={13} />
         </Link>
       </div>

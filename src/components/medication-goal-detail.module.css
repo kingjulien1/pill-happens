@@ -1,0 +1,35 @@
+.detail {
+  --panel: color-mix(in srgb, var(--color-violet-900) 14%, var(--color-mauve-950));
+  --line: color-mix(in srgb, var(--color-violet-300) 24%, transparent);
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  padding-inline: 3px;
+  text-align: start;
+}
+.detail > [role="separator"] { margin-block: calc((5 * var(--spacing) + var(--form-row-gap, 20px)) * .4) calc(var(--form-row-gap, 20px) * .4); }
+.detail > [data-medication-card] { margin-block: 3px 12px; width: 100%; }
+.history {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-violet-200);
+  font-size: .75rem;
+}
+.farewell {
+  --launch-heart-size: 1.15em;
+  --launch-secondary: currentColor;
+  --launch-beat: 3.7s;
+  --launch-motion: running;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 10px;
+  max-width: 35ch;
+  color: var(--color-rose-300);
+  opacity: .47;
+  font-size: .72rem;
+  text-align: center;
+  text-wrap: balance;
+}

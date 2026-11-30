@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import { ArrowRight, Heart, HeartPulse } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
@@ -9,7 +9,7 @@ import { intakeLaunchInk } from "@/lib/today-control-paint";
 import { cn } from "@/lib/utils";
 import frameStyles from "./card-frame.module.css";
 import controlStyles from "./today-controls.module.css";
-import heartbeat from "./intake-heartbeat.module.css";
+import { IntakeHeart } from "./intake-heart";
 import styles from "./intake-launch-button.module.css";
 
 export function IntakeLaunchButton({
@@ -55,23 +55,7 @@ export function IntakeLaunchButton({
         <span className="intake-primary-row">
           <span className={cn("intake-primary-copy", styles.copy)}>
             <span className="intake-primary-label">
-              <span className={heartbeat.heart} aria-hidden="true">
-                <Heart className={heartbeat.glyph} strokeWidth={3.85} />
-                <HeartPulse className={heartbeat.signal} strokeWidth={3.85}>
-                  <circle
-                    className={heartbeat.traceTip}
-                    cx="18.23"
-                    cy="13"
-                    r="1"
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    className={heartbeat.beatMarks}
-                    d="m1.25 4.4-1.6-1.1m4.1-.75-.6-1.65"
-                    strokeWidth="1.35"
-                  />
-                </HeartPulse>
-              </span>
+              <IntakeHeart />
               <span id={id}>Log Intake</span>
             </span>
             <span className="intake-primary-dot" aria-hidden="true">
