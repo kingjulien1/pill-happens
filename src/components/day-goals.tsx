@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -35,6 +35,7 @@ import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { GoalBadge } from "./goal-progress";
+import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./day-goals.module.css";
 
 export function GoalMeter({
@@ -298,15 +299,20 @@ export function DayGoals({
   day,
   onNavigateAway,
   fromProjection = false,
+  animateIcons = false,
 }: {
   data: AppData;
   day: string;
   onNavigateAway?: () => void;
   fromProjection?: boolean;
+  animateIcons?: boolean;
 }) {
   const rows = useMemo(() => goalDayReadings(data, day), [data, day]);
   const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useVisibleMotion<HTMLButtonElement>(
+    animateIcons && rows.length > 0,
+    "above-intake-dock",
+  );
   if (!onNavigateAway && !rows.length) return null;
   return (
     <>
@@ -316,6 +322,7 @@ export function DayGoals({
         className={fromProjection ? styles.projectionTrigger : styles.trigger}
         style={journalDashboardPaint(data.medications)}
         data-day-goals
+        data-animated-icons={animateIcons || undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -325,7 +332,29 @@ export function DayGoals({
         {!fromProjection && (
           <span>{goalDaySummary(rows).label || "View goals"}</span>
         )}
-        <ChevronRight />
+        {animateIcons ? (
+          <svg
+            className={styles.exitMark}
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {/* Lucide's square-arrow-out-up-right shares its arrowhead with the chevron. */}
+            <path
+              className={styles.exitFrame}
+              d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"
+            />
+            <g className={styles.exitArrow}>
+              <path className={styles.exitShaft} pathLength="1" d="m21 3-9 9" />
+              <path d="M15 3h6v6" />
+            </g>
+          </svg>
+        ) : (
+          <ChevronRight />
+        )}
       </button>
       <ResponsiveModal
         open={open}

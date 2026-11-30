@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { INTAKE_DOCK_RESIZE_EVENT } from "./use-intake-dock";
 
 /** Let visible artwork advance its CSS timeline while its dialog is active. */
 export function useVisibleMotion<T extends HTMLElement = HTMLDivElement>(
   enabled: boolean,
+  viewport: "full" | "above-intake-dock" = "full",
 ) {
   const anchor = useRef<T>(null);
   useEffect(() => {
@@ -20,17 +22,34 @@ export function useVisibleMotion<T extends HTMLElement = HTMLDivElement>(
           !element.closest('[inert], [aria-hidden="true"], [data-closed]'),
       );
     };
-    const intersection =
-      typeof IntersectionObserver === "function"
-        ? new IntersectionObserver(
-            ([entry]) => {
-              visible = entry.isIntersecting && entry.intersectionRatio > 0.15;
-              sync();
-            },
-            { threshold: [0, 0.15] },
-          )
-        : null;
-    intersection?.observe(element);
+    let intersection: IntersectionObserver | undefined;
+    let bottomInset: number | undefined;
+    const observeViewport = () => {
+      if (typeof IntersectionObserver !== "function") return;
+      const dockHeight =
+        viewport === "above-intake-dock"
+          ? parseFloat(
+              document.documentElement.style.getPropertyValue(
+                "--intake-dock-height",
+              ),
+            ) || 0
+          : 0;
+      if (dockHeight === bottomInset) return;
+      bottomInset = dockHeight;
+      intersection?.disconnect();
+      intersection = new IntersectionObserver(
+        ([entry], observer) => {
+          if (observer !== intersection) return;
+          visible = entry.isIntersecting && entry.intersectionRatio >= 0.15;
+          sync();
+        },
+        { rootMargin: `0px 0px -${dockHeight}px`, threshold: [0, 0.15] },
+      );
+      intersection.observe(element);
+    };
+    observeViewport();
+    if (viewport === "above-intake-dock")
+      window.addEventListener(INTAKE_DOCK_RESIZE_EVENT, observeViewport);
     const visibility = new MutationObserver(sync);
     for (
       let parent = element.parentElement;
@@ -48,10 +67,12 @@ export function useVisibleMotion<T extends HTMLElement = HTMLDivElement>(
     return () => {
       element.dataset.active = "false";
       intersection?.disconnect();
+      if (viewport === "above-intake-dock")
+        window.removeEventListener(INTAKE_DOCK_RESIZE_EVENT, observeViewport);
       visibility.disconnect();
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);
     };
-  }, [enabled]);
+  }, [enabled, viewport]);
   return anchor;
 }

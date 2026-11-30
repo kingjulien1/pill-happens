@@ -513,7 +513,9 @@ function CheckInTimeline({
         day={day}
         checkIn={evening}
       />
-      {day <= trackingDay && <DayGoals data={data} day={day} />}
+      {day <= trackingDay && (
+        <DayGoals data={data} day={day} animateIcons={current} />
+      )}
     </IntakeTimelineEntrance>
   );
 }
