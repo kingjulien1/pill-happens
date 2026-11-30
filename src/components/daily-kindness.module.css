@@ -5,32 +5,38 @@
   gap: .55em;
   width: fit-content;
   max-width: 100%;
-  margin: 7px auto 2px;
-  translate: 0 5px;
+  margin: 12px auto 2px;
   color: var(--color-pink-300);
-  font-size: .5625rem;
+  opacity: .65;
+  font-size: .875rem;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.3;
+  text-align: center;
   text-wrap: pretty;
 }
-
-.note > span { opacity: .37; }
 
 .heart {
   flex: none;
   width: 1.17em;
   height: 1.17em;
-  stroke-width: 1.7;
-  opacity: .48;
+  fill: var(--color-pink-500);
+  stroke: var(--color-pink-800);
+  stroke-width: 3;
+  transform-origin: 50% 62%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .heart { animation: heartbeat 1.12s ease-in-out infinite; }
+  .heart { animation: heartbeat 1.16s cubic-bezier(.33, 0, .22, 1) infinite; }
 }
 
 @keyframes heartbeat {
-  0%, 88%, 100% { transform: scale(1); }
-  20% { transform: scale(1.14); }
-  38% { transform: scale(.98); }
-  56% { transform: scale(1.08); }
+  0%, 90%, 100% { transform: none; filter: drop-shadow(0 0 0 transparent); }
+  10% { transform: scale(1.05, .91); }
+  26% {
+    transform: translateY(-.06em) rotate(-4deg) scale(1.16, 1.22);
+    filter: drop-shadow(0 0 .18em var(--color-pink-400));
+  }
+  43% { transform: rotate(2deg) scale(.97, .94); }
+  61% { transform: translateY(-.025em) scale(1.1, 1.13); }
+  77% { transform: scale(1.02, .98); }
 }

@@ -256,7 +256,7 @@ export function IntakeAction({
       <div data-intake-entry-part="footer">
         {children}
         <p className={styles.note}>
-          <Heart aria-hidden="true" className={styles.heart} fill="currentColor" />
+          <Heart aria-hidden="true" className={styles.heart} />
           <span>{dailyKindness(day)}</span>
         </p>
       </div>
