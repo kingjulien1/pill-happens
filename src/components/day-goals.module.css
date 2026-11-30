@@ -73,6 +73,14 @@
 }
 [data-intake-entry-part="footer"] .trigger {
   margin: 0;
+  & .orbitBadge svg {
+    /* Scaling the glyph also thickens its strokes. Together these add 22.5% in ink width. */
+    scale: calc(7 / 6);
+    stroke-width: 2.73;
+  }
+  & .echo {
+    stroke-width: 1.155;
+  }
 }
 .orbitBadge svg,
 .exitMark svg {
