@@ -74,18 +74,17 @@
 .exitWake { opacity: 0; }
 [data-intake-entry-part="footer"] .trigger {
   margin: 0;
-  --indigo-wash: color-mix(in srgb, var(--color-indigo-950, #1e1b4b) 13%, transparent);
+  --indigo-wash: color-mix(in srgb, var(--color-indigo-950, #1e1b4b) 9%, transparent);
   background:
     linear-gradient(var(--indigo-wash), var(--indigo-wash)),
-    color-mix(in srgb, var(--color-mauve-950, #211921) 9%, transparent);
+    color-mix(in srgb, var(--color-mauve-950, #211921) 12.75%, transparent);
   -webkit-backdrop-filter: blur(64px);
   backdrop-filter: blur(64px);
-  & .exitMark svg { stroke-width: 3.25; }
+  & .exitMark svg { scale: 1.18; stroke-width: 4; }
   & .exitFrame { transform-origin: 5px 19px; }
   & .orbitBadge svg {
-    /* Scaling the glyph also thickens its strokes. Together these add 22.5% in ink width. */
-    scale: calc(7 / 6);
-    stroke-width: 2.73;
+    scale: calc(7 / 6 * 1.18);
+    stroke-width: 3.4;
   }
 }
 .orbitBadge svg,
