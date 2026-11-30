@@ -56,7 +56,7 @@ export function DayTimeMarker({
       <span className={styles.label} aria-hidden="true">
         {label}
       </span>
-      <time dateTime={boundary.time}>{boundary.time}</time>
+      <time className="intake-card-time" dateTime={boundary.time}>{boundary.time}</time>
     </div>
   );
 }

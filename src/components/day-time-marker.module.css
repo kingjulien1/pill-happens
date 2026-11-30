@@ -1,4 +1,5 @@
 .marker {
+  --card-foreground: var(--canvas-foreground);
   display: grid;
   grid-template-columns: 24px max-content 24px;
   grid-template-rows: auto auto;
@@ -36,11 +37,6 @@
   grid-column: 2;
   grid-row: 2;
   text-align: center;
-  color: color-mix(in srgb, var(--canvas-foreground) 78%, transparent);
-  font-size: 13.5px;
-  line-height: 16px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
 }
 
 .label {
@@ -57,7 +53,11 @@
   .label {
     color: var(--canvas-muted-foreground);
   }
-  .marker time {
-    color: var(--canvas-foreground);
-  }
+}
+
+@media (prefers-color-scheme: light), (prefers-reduced-transparency: reduce) {
+  .marker { --card-foreground: var(--foreground); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .marker { --card-foreground: var(--foreground); }
 }
