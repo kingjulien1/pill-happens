@@ -23,9 +23,9 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
   const over = difference < 0;
   const extent = Math.max(limit, amount);
   const parts = [
-    { tone: "logged", label: "Other logs", value: savedAmount },
-    { tone: "draft", label: "This intake", value: draftAmount },
-    { tone: "unused", label: "Remaining", value: Math.max(0, difference) },
+    { tone: "logged", label: "Logged", value: savedAmount },
+    { tone: "draft", label: "Draft", value: draftAmount },
+    { tone: "unused", label: "Left", value: Math.max(0, difference) },
   ];
   const visible = parts.filter((p) => p.value > 0);
   let position = 0;
@@ -94,7 +94,7 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
             <div key={tone} data-tone={excess ? "over" : tone}>
               <dt>
                 <i />
-                {excess ? "Over goal" : label}
+                {excess ? "Over" : label}
               </dt>
               <dd>
                 {tone === "draft" ? "+" : ""}
