@@ -2,11 +2,11 @@
   --watch-accent: color-mix(in srgb, var(--guide-accent) 67%, currentColor);
   display: block;
   flex: none;
-  width: 2.875rem;
+  width: 2.396rem;
 }
 @container (max-width: 16.5rem) {
   .watch {
-    width: 3.875rem;
+    width: 3.229rem;
   }
 }
 .drawing {

@@ -292,14 +292,9 @@ export function IntakeTimingSection({
       headingId={headingId}
       context={context}
       detail={
-        !pinned && (
-          <span
-            className={styles.lockCaption}
-            data-busy={hold.stage || locked || undefined}
-          >
-            Hold to lock
-          </span>
-        )
+        <span className={styles.lockCaption}>
+          {hold.stage || locked ? status : pinned ? "Tap to unlock" : "Hold to lock"}
+        </span>
       }
       contextSeparator={
         <svg
