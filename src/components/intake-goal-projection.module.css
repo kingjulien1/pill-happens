@@ -61,6 +61,12 @@
 .name { min-width: 0; overflow-wrap: anywhere; font-weight: 620; }
 .subject .medIcon { width: 20px; height: 20px; border-radius: 6px; }
 .medIcon > :first-child { width: 15px; height: 15px; }
+.medIcon svg[stroke-width="2"] { stroke-width: 2.667; }
+.medIcon svg[stroke-width="2.5"] { stroke-width: 3.333; }
+.medIcon svg[stroke-width="2.75"] { stroke-width: 3.667; }
+/* Filled artwork gains visual weight through its painted area. */
+.medIcon [data-tablet-variant="color"],
+.medIcon [data-medication-glyph="emoji"] { scale: 1.155; }
 .total { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .total strong { color: #faf5ff; font-weight: 700; }
 .row + .row { margin-top: 16px; border-top: 1px solid #a7a3ce45; padding-top: 14px; }
