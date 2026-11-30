@@ -38,6 +38,17 @@ import { GoalBadge } from "./goal-progress";
 import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./day-goals.module.css";
 
+function GoalOrbit({ inHeading = false }: { inHeading?: boolean }) {
+  // The launcher already tracks visibility above the dock. The portaled title
+  // tracks its own visibility inside the dialog's scroll surface.
+  const badge = useVisibleMotion<HTMLSpanElement>(inHeading);
+  return (
+    <span className={styles.orbitBadge} ref={badge}>
+      <Orbit aria-hidden="true" />
+    </span>
+  );
+}
+
 export function GoalMeter({
   amount,
   limit,
@@ -314,23 +325,26 @@ export function DayGoals({
     "above-intake-dock",
   );
   if (!onNavigateAway && !rows.length) return null;
+  const paint = journalDashboardPaint(data.medications);
   return (
     <>
       <button
         ref={trigger}
         type="button"
         className={fromProjection ? styles.projectionTrigger : styles.trigger}
-        style={journalDashboardPaint(data.medications)}
+        style={paint}
         data-day-goals
         data-animated-icons={animateIcons || undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <Orbit />
+        {fromProjection ? <Orbit aria-hidden="true" /> : <GoalOrbit />}
         <strong>{fromProjection ? "Open Goal Check-In" : "Goal check-in"}</strong>
         {!fromProjection && (
-          <span>{goalDaySummary(rows).label || "View goals"}</span>
+          <span className={styles.summary}>
+            {goalDaySummary(rows).label || "View goals"}
+          </span>
         )}
         {animateIcons ? (
           <svg
@@ -364,7 +378,12 @@ export function DayGoals({
         surfaceClassName={styles.dialog}
         restoreScroll={false}
         showFooterNavigation={false}
-        title={<span className="block truncate pe-2">Goal Check-In</span>}
+        title={
+          <span className={styles.dialogHeading} style={paint}>
+            <GoalOrbit inHeading />
+            <span className="truncate">Goal Check-In</span>
+          </span>
+        }
         context={
           <JournalDialogSubheading
             title={
