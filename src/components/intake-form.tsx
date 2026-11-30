@@ -23,7 +23,7 @@ import { IntakeMedicationSelect } from "@/components/intake-medication-select";
 import { MedicationPreview } from "./notification-change-preview";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/lib/goal-progress";
-import { CompactGoalReadings } from "./goal-progress";
+import { IntakeGoalProjection } from "./intake-goal-projection";
 import { FinalLookHeading } from "./final-look-heading";
 import {
   IntakePreviewChangeRow,
@@ -867,14 +867,6 @@ export function IntakeForm({
                 motion={false}
                 color={getMedicationColor(medication?.color ?? "tw-mauve-400")}
               />
-              {data && (
-                <CompactGoalReadings
-                  title="Goals after this save"
-                  readings={previewGoals}
-                  medications={data.medications}
-                  projected
-                />
-              )}
               {belongsTo && (medication || fallbackIntake) && (
                 <IntakePreviewSummary
                   newIntake={
@@ -950,6 +942,13 @@ export function IntakeForm({
             </p>
           </div>
         </CheckInSection>
+        {previewGoals.length > 0 && (
+          <IntakeGoalProjection
+            readings={previewGoals}
+            medication={medication}
+            name={medication?.name ?? fallbackIntake?.medicationName ?? ""}
+          />
+        )}
         {error &&
           !(error.jump?.selector === "#intake-quantity" && validQuantity) && (
             <DialogErrorPanel

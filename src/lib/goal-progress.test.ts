@@ -296,6 +296,33 @@ test("class goals count matching entries once and keep raw milligrams and person
     own: 4,
     count: 1,
   });
+  // The preview bar splits other saved entries from this draft, including a
+  // replacement that switches medications within the same class.
+  const breakdown = (editedId?: string) =>
+    Object.fromEntries(
+      projectedGoalReadings(data, day, "a", 4, editedId).map((row) => [
+        row.goal.id,
+        [row.savedAmount, row.draftAmount],
+      ]),
+    );
+  assert.deepEqual(breakdown(), {
+    classCount: [2, 1],
+    classMg: [2.5, 4],
+    own: [0.5, 4],
+    count: [1, 1],
+  });
+  assert.deepEqual(breakdown(overnight.id), {
+    classCount: [1, 1],
+    classMg: [0.5, 4],
+    own: [0.5, 4],
+    count: [1, 1],
+  });
+  assert.deepEqual(breakdown(first.id), {
+    classCount: [1, 1],
+    classMg: [2, 4],
+    own: [0, 4],
+    count: [0, 1],
+  });
   assert.equal(
     goalDayReadings({ ...data, intakes: [] }, day).every(
       (r) => r.status === "unlogged",

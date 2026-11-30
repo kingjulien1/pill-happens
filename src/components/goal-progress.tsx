@@ -5,7 +5,7 @@ import {
   unitLabel,
   type GoalUnit,
 } from "@/lib/goal-target";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -51,7 +51,6 @@ export function GoalReading({
   total,
   limit,
   unit,
-  projected = false,
   href,
   scope,
 }: {
@@ -59,7 +58,6 @@ export function GoalReading({
   total: number | null;
   limit: number;
   unit: GoalUnit;
-  projected?: boolean;
   href?: string;
   scope?: "class" | "medication";
 }) {
@@ -94,7 +92,7 @@ export function GoalReading({
       <div className={styles.figures}>
         <span>
           <b>{total === null ? "—" : formatDose(total)}</b>{" "}
-          {unitLabel(unit, total)} {projected ? "if saved" : "logged"}
+          {unitLabel(unit, total)} logged
         </span>
         <span>
           Goal <b>{formatDose(limit)}</b> {unitLabel(unit, limit)}
@@ -115,24 +113,48 @@ const statusOrder: Record<GoalStatus, number> = {
 };
 const visibleGoalCount = 2;
 
+export function GoalReadingList<T extends DayGoalReading>({
+  readings,
+  renderRow,
+}: {
+  readings: T[];
+  renderRow: (reading: T) => ReactNode;
+}) {
+  const ordered = [...readings].sort(
+    (a, b) => statusOrder[a.status] - statusOrder[b.status],
+  );
+  const remaining = ordered.length - visibleGoalCount;
+  return (
+    <>
+      {ordered.slice(0, visibleGoalCount).map(renderRow)}
+      {remaining > 0 && (
+        <details className={styles.more}>
+          <summary>
+            <ChevronDown aria-hidden="true" />
+            <span className={styles.closedText}>
+              {remaining} more {remaining === 1 ? "goal" : "goals"}
+            </span>
+            <span className={styles.openText}>Show fewer goals</span>
+          </summary>
+          {ordered.slice(visibleGoalCount).map(renderRow)}
+        </details>
+      )}
+    </>
+  );
+}
+
 export function CompactGoalReadings({
   title,
   readings,
   medications,
   linkDay,
-  projected,
 }: {
   title: string;
   readings: DayGoalReading[];
   medications: AppData["medications"];
   linkDay?: string;
-  projected?: boolean;
 }) {
   if (!readings.length) return null;
-  const ordered = [...readings].sort(
-    (a, b) => statusOrder[a.status] - statusOrder[b.status],
-  );
-  const remaining = ordered.length - visibleGoalCount;
   function renderRow({ key, name, goal, amount }: DayGoalReading) {
     return (
       <GoalReading
@@ -142,7 +164,6 @@ export function CompactGoalReadings({
         limit={goalLimit(goal)}
         total={amount}
         scope={goal.category ? "class" : "medication"}
-        projected={projected}
         href={linkDay ? goalHref(key, linkDay) : undefined}
       />
     );
@@ -158,22 +179,10 @@ export function CompactGoalReadings({
         <Orbit aria-hidden="true" />
         <h3>{title}</h3>
         <span>
-          {ordered.length} {ordered.length === 1 ? "goal" : "goals"}
+          {readings.length} {readings.length === 1 ? "goal" : "goals"}
         </span>
       </header>
-      {ordered.slice(0, visibleGoalCount).map(renderRow)}
-      {remaining > 0 && (
-        <details className={styles.more}>
-          <summary>
-            <ChevronDown aria-hidden="true" />
-            <span className={styles.closedText}>
-              {remaining} more {remaining === 1 ? "goal" : "goals"}
-            </span>
-            <span className={styles.openText}>Show fewer goals</span>
-          </summary>
-          {ordered.slice(visibleGoalCount).map(renderRow)}
-        </details>
-      )}
+      <GoalReadingList readings={readings} renderRow={renderRow} />
     </section>
   );
 }

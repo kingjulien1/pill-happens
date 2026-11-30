@@ -181,7 +181,7 @@
 .more summary {
   width: fit-content;
   min-height: 32px;
-  color: var(--color-pink-200, #fccee8);
+  color: var(--goal-disclosure-ink, var(--color-pink-200, #fccee8));
   cursor: pointer;
   list-style: none;
   font-size: 11px;

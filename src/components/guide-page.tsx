@@ -650,8 +650,9 @@ export function GuidePage() {
                 its history. Add a checkpoint to start a new target on a
                 different date. Choose “At my pace” to leave the timeline open.
                 The Goals chart compares recorded amounts with each day’s goal.
-                Blank days stay unlogged. You can also see the comparison in
-                Final Look, your day log and the evening check-in.
+                Blank days stay unlogged. The projection below Final Look shows
+                what this intake adds. Your day log and evening check-in show
+                the saved total.
               </p>
               <p>
                 The app shows comparisons with your own entries. It does not

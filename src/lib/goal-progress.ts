@@ -189,16 +189,21 @@ export function projectedGoalReadings(
     const byCount = goalUnit(reading.goal) === "intakes";
     const previous = replaces ? (byCount ? 1 : doseMg(edited)) : 0;
     const added = byCount ? 1 : draftMg;
-    const amount = Number(
-      ((reading.amount ?? 0) - previous + added).toFixed(8),
-    );
+    const savedAmount = Number(((reading.amount ?? 0) - previous).toFixed(8));
+    const amount = Number((savedAmount + added).toFixed(8));
     return {
       ...reading,
+      savedAmount,
+      draftAmount: added,
       amount,
       status: goalStatus(amount, goalLimit(reading.goal)),
     };
   });
 }
+
+export type ProjectedGoalReading = ReturnType<
+  typeof projectedGoalReadings
+>[number];
 
 export type GoalChartDay = {
   day: string;

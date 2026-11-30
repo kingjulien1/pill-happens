@@ -905,7 +905,7 @@ export function GoalForm({
                 }
               : {}),
             paragraphs: [
-              `Your daily goal for ${name} is ${formatDose(maximum)} ${unitLabel(unit, maximum)}. Follow it in Final Look, your daily check-in, and your goal chart.`,
+              `Your daily goal for ${name} is ${formatDose(maximum)} ${unitLabel(unit, maximum)}. See the projection below Final Look, or follow your totals in Goal Check-In and your goal chart.`,
               editingGoal
                 ? "The revised checkpoint now applies to its date range."
                 : "New checkpoints replace earlier ones for the same goal and unit from the date you choose.",
@@ -970,7 +970,7 @@ export function GoalForm({
       >
         {editingGoal
           ? "Changes apply to this checkpoint and its dates in your chart and check-ins. To set a new target going forward, use Add a checkpoint."
-          : "Your daily total will appear beside this goal in Final Look and your evening check-in. When you choose another checkpoint, your earlier goal stays in the chart."}
+          : "Preview your daily total below Final Look and review it in your evening check-in. When you choose another checkpoint, your earlier goal stays in the chart."}
       </div>
 
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
