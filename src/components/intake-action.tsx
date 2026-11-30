@@ -5,13 +5,12 @@ import {
   subscribePageEntryReadiness,
 } from "@/lib/page-entry-readiness";
 
-import { useCallback, useId, useRef, type ReactNode } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
-import { colorContrast, type AppThemeHex } from "@/lib/app-theme";
+import type { AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "@/lib/pill-counts";
 import { formatDose } from "@/lib/domain";
 import { Heart } from "lucide-react";
-import { CheckInCardBorder } from "./check-in-card-border";
 import { dailyKindness } from "@/lib/daily-kindness";
 import styles from "./daily-kindness.module.css";
 import { IntakeLaunchButton } from "@/components/intake-launch-button";
@@ -200,7 +199,6 @@ export function IntakeAction({
   stimulantCount: number;
 }) {
   const entryRoot = useIntakeActionEntrance();
-  const heartGradient = useId();
   const action = (
     <div
       ref={entryRoot}
@@ -257,16 +255,8 @@ export function IntakeAction({
       </div>
       <div data-intake-entry-part="footer">
         {children}
-        <p className={styles.note} data-light={colorContrast(face, "#461329") < 4.5 || undefined} style={{ color: face }}>
-          <CheckInCardBorder palette="berry" />
-          <Heart aria-hidden="true" className={styles.heart} fill={`url(#${heartGradient})`}>
-            <defs>
-              <linearGradient id={heartGradient} x2="100%" y2="100%">
-                <stop stopColor="var(--color-rose-400)" />
-                <stop offset="1" stopColor="var(--color-pink-300)" />
-              </linearGradient>
-            </defs>
-          </Heart>
+        <p className={styles.note}>
+          <Heart aria-hidden="true" className={styles.heart} fill="currentColor" />
           <span>{dailyKindness(day)}</span>
         </p>
       </div>
