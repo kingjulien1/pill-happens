@@ -10,9 +10,6 @@ import { MedicationIndicatorMark } from "@/components/medication-indicator-mark"
 import type { AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "@/lib/pill-counts";
 import { formatDose } from "@/lib/domain";
-import { Heart } from "lucide-react";
-import { dailyKindness } from "@/lib/daily-kindness";
-import styles from "./daily-kindness.module.css";
 import { IntakeLaunchButton } from "@/components/intake-launch-button";
 import { PageActionDock } from "@/components/page-action-dock";
 
@@ -183,7 +180,6 @@ function CountSeparator() {
 
 export function IntakeAction({
   children,
-  day,
   onClick,
   face,
   pillCounts,
@@ -191,7 +187,6 @@ export function IntakeAction({
   stimulantCount,
 }: {
   children: ReactNode;
-  day: string;
   onClick: () => void;
   face: AppThemeHex;
   pillCounts: PillCounts;
@@ -255,10 +250,6 @@ export function IntakeAction({
       </div>
       <div data-intake-entry-part="footer">
         {children}
-        <p className={styles.note}>
-          <Heart aria-hidden="true" className={styles.heart} />
-          <span>{dailyKindness(day)}</span>
-        </p>
       </div>
     </div>
   );

@@ -607,7 +607,6 @@ export function TodayPage() {
         day={today}
         renderInDock={(trigger) => (
           <IntakeAction
-            day={today}
             onClick={openLog}
             face={intakeLaunchFace(data.medications)}
             pillCounts={pillCounts}
