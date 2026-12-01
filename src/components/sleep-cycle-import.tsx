@@ -24,10 +24,7 @@ import {
 import { Button } from "./ui/button";
 import { ResponsiveModal } from "./responsive-modal";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
-import {
-  withSleepStageTotals,
-  type MorningSleepDraft,
-} from "@/lib/morning-sleep";
+import { type MorningSleepDraft } from "@/lib/morning-sleep";
 import styles from "./sleep-cycle-import.module.css";
 import dialogStyles from "./responsive-modal.module.css";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
@@ -366,12 +363,13 @@ export function SleepCycleImport({
           <SleepReportReview
             key={attempt}
             source={source}
+            initial={value}
             onPaste={() => pasteImage(true)}
             onFile={(file) => open({ retry: true, image: async () => file })}
             disabled={disabled}
             onDiscard={close}
             onApply={(values) => {
-              onChange(withSleepStageTotals({ ...value, ...values }));
+              onChange(values);
               close();
               setMessage(
                 "Report applied to your draft. Save Check-In to keep it.",

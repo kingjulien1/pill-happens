@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { Check, ListChecks, RefreshCw, X } from "lucide-react";
+import { MoonStar, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { reportLabels } from "@/lib/sleep-cycle-report";
 import {
-  readReportValue,
-  reportLabels,
-  sleepCycleMetrics,
-  type ReportKey,
-  type ReportValues,
-} from "@/lib/sleep-cycle-report";
+  parseMorningSleepDraft,
+  withSleepStageTotals,
+  type MorningSleepDraft,
+} from "@/lib/morning-sleep";
+import { SleepReadingSections } from "./sleep-reading-sections";
+import { DialogFooterNavigation } from "./dialog-footer-navigation";
+import { IntakePrimaryButton } from "./intake-primary-button";
+import { SaveStatusLine } from "./save-status-line";
+import navigation from "./dialog-footer-navigation.module.css";
+import fields from "./morning-sleep-fields.module.css";
+import checkIn from "./daily-check-in.module.css";
 import { SleepReportRecovery } from "./sleep-report-recovery";
-import { Button } from "./ui/button";
 import styles from "./sleep-cycle-import.module.css";
 import motion from "./sleep-report-review.module.css";
 
@@ -20,20 +25,12 @@ export type ReportSource = {
 };
 type Phase =
   "enter" | "scan" | "finish" | "exit" | "review" | "interrupted" | "error";
-const keys = Object.keys(reportLabels) as ReportKey[];
+const keys = Object.keys(reportLabels);
 const entryMs = 500;
-
-function normalize(key: ReportKey, value: string) {
-  if (key.endsWith("Minutes")) {
-    return /^\d+$/.test(value)
-      ? readReportValue(key, value + "min")
-      : undefined;
-  }
-  return readReportValue(key, value);
-}
 
 export function SleepReportReview({
   source,
+  initial,
   disabled,
   onApply,
   onDiscard,
@@ -41,8 +38,9 @@ export function SleepReportReview({
   onFile,
 }: {
   source: ReportSource;
+  initial: MorningSleepDraft;
   disabled: boolean;
-  onApply: (values: ReportValues) => void;
+  onApply: (values: MorningSleepDraft) => void;
   onDiscard: () => void;
   onPaste: () => void;
   onFile: (file: File) => void;
@@ -53,8 +51,9 @@ export function SleepReportReview({
   const gauge = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("enter");
   const [error, setError] = useState("");
-  const [values, setValues] = useState<ReportValues>({});
-  const [detected, setDetected] = useState(0);
+  const [opening] = useState(initial);
+  const [baseline, setBaseline] = useState(opening);
+  const [values, setValues] = useState(opening);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -135,8 +134,9 @@ export function SleepReportReview({
           throw Error(
             "No readings found. Try the full portrait report from Sleep Cycle.",
           );
-        setValues(result);
-        setDetected(found);
+        const converted = withSleepStageTotals({ ...opening, ...result });
+        setBaseline(converted);
+        setValues(converted);
         target = 100;
         complete = true;
       } catch (reason) {
@@ -155,17 +155,7 @@ export function SleepReportReview({
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [source]);
-
-  const selected: ReportValues = {};
-  const invalid = keys.filter((key) => {
-    const raw = values[key]?.trim();
-    if (!raw) return false;
-    const value = normalize(key, raw);
-    if (value === undefined) return true;
-    selected[key] = value;
-    return false;
-  });
+  }, [source, opening]);
 
   if (phase === "error")
     return (
@@ -178,97 +168,67 @@ export function SleepReportReview({
         onBack={onDiscard}
       />
     );
-  if (phase === "review")
+  if (phase === "review") {
+    const validation = parseMorningSleepDraft(values);
     return (
       <div
-        className={styles.review + " " + motion.reveal}
+        className={`${fields.fields} ${checkIn.form} ${motion.reveal}`}
         data-sleep-report-review
       >
-        <div className={styles.reviewHeading}>
-          <strong>
-            <ListChecks size={16} aria-hidden="true" />
-            {detected ? "Check the readings" : "Enter your readings"}
-          </strong>
-          <span>
-            {detected ? (
-              <>
-                <strong>{detected}</strong> / {keys.length} found
-              </>
-            ) : (
-              "Manual entry"
-            )}
-          </span>
-        </div>
-        <p className={styles.hint}>
-          Correct any reading or leave it blank to keep that field in your
-          draft.
-        </p>
-        <fieldset className={styles.readingFields} disabled={disabled}>
-          <legend className="sr-only">Sleep report readings</legend>
-          {keys.map((key) => {
-            const clock = key === "lightsOut" || key === "gotUp";
-            const unit = key.endsWith("Minutes")
-              ? "min"
-              : key in sleepCycleMetrics
-                ? sleepCycleMetrics[key as keyof typeof sleepCycleMetrics].unit
-                : "";
-            return (
-              <label key={key}>
-                <span>
-                  {reportLabels[key]} {unit && `(${unit})`}
-                </span>
-                <input
-                  type={clock ? "time" : "text"}
-                  inputMode={
-                    clock
-                      ? undefined
-                      : key === "coughingRate"
-                        ? "decimal"
-                        : "numeric"
-                  }
-                  placeholder="Not read"
-                  value={values[key] ?? ""}
-                  aria-invalid={invalid.includes(key)}
-                  onChange={(event) =>
-                    setValues({ ...values, [key]: event.target.value })
-                  }
-                />
-              </label>
-            );
-          })}
-        </fieldset>
-        {invalid.length > 0 && (
-          <p role="status" className={styles.hint}>
-            Check {invalid.map((key) => reportLabels[key]).join(", ")}. Use
-            whole minutes up to 1440, scores from 0 to 100, or a nonnegative
-            coughing rate.
+        <SleepReadingSections
+          id={gradient}
+          value={values}
+          onChange={setValues}
+          disabled={disabled}
+        />
+        <hr className={checkIn.sectionDivider} />
+        {validation.error && (
+          <p role="alert" className={styles.hint}>
+            {validation.error}
           </p>
         )}
-        <div className={styles.reviewActions}>
-          <Button
-            type="button"
-            className={styles.reviewApply}
-            disabled={
-              disabled || invalid.length > 0 || !Object.keys(selected).length
-            }
-            onClick={() => onApply(selected)}
-            data-sleep-apply
-          >
-            <Check size={15} />
-            Use These Readings
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className={styles.reviewDiscard}
-            onClick={onDiscard}
-          >
-            <X size={14} />
-            Discard
-          </Button>
-        </div>
+        <IntakePrimaryButton
+          type="button"
+          symbol={<MoonStar aria-hidden="true" />}
+          secondaryText="Night filed"
+          disabled={disabled || !!validation.error || !validation.value}
+          data-sleep-apply
+          onClick={() => onApply(values)}
+        >
+          Apply Readings
+        </IntakePrimaryButton>
+        <SaveStatusLine text="Apply to your morning draft. Save Check-In to keep it." />
+        <DialogFooterNavigation>
+          <div className="flex items-start gap-4">
+            <button
+              type="button"
+              className={navigation.labeledControl}
+              onClick={() => setValues(baseline)}
+            >
+              <span className={navigation.face}>
+                <RotateCcw />
+              </span>
+              Reset edits
+            </button>
+            <button
+              type="button"
+              className={navigation.labeledControl}
+              onClick={onDiscard}
+            >
+              <span className={navigation.face}>
+                <Trash2 />
+              </span>
+              Discard report
+            </button>
+          </div>
+        </DialogFooterNavigation>
+        <p className={`${styles.hint} text-center`}>
+          Reset restores the opening readings. Discard returns to your morning
+          draft with its original values.
+        </p>
       </div>
     );
+  }
   return (
     <div className={motion.stage} data-phase={phase}>
       <div
