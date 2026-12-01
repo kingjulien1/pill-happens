@@ -90,6 +90,7 @@ export type DailyTotal = {
   medicationId: string;
   medicationName: string;
   totalMg: number;
+  totalQuantity: number;
   count: number;
 };
 
@@ -240,9 +241,11 @@ export function totalsForDay(data: AppData, key: string): DailyTotal[] {
       medicationId: intake.medicationId,
       medicationName: intake.medicationName,
       totalMg: 0,
+      totalQuantity: 0,
       count: 0,
     };
     current.totalMg = addIntakeDose(current.totalMg, intake);
+    current.totalQuantity = cleanDecimal(current.totalQuantity + intake.quantity);
     current.count += 1;
     totals.set(intake.medicationId, current);
   }

@@ -105,7 +105,7 @@ function MedicationTotal({
             if (!g) return null;
             const maximum = goalLimit(g),
               unit = goalUnit(g);
-            const total = unit === "mg" ? row.totalMg : row.intakeCount;
+            const total = unit === "mg" ? row.totalMg : row.totalQuantity;
             const overMaximum = total > maximum;
             const percent = maximum
               ? Math.min(100, (total / maximum) * 100)
@@ -131,7 +131,7 @@ function MedicationTotal({
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={percent}
-                  aria-valuetext={`${amount} mg recorded; maximum ${formatDose(maximum)} {unitLabel(unit,maximum)}${overMaximum ? "; above daily maximum" : ""}`}
+                  aria-valuetext={`${formatDose(total)} ${unitLabel(unit, total)} recorded; maximum ${formatDose(maximum)} {unitLabel(unit,maximum)}${overMaximum ? "; above daily maximum" : ""}`}
                 >
                   <span style={{ width: `${percent}%` }} />
                 </div>

@@ -166,7 +166,7 @@ function GoalCard({
               </p>
             )}
             <div className={styles.detailHead}>
-              <strong>Logged intakes</strong>
+              <strong>Log entries</strong>
               <span>{entries.length}</span>
             </div>
             {entries.slice(0, 4).map((entry) => (
@@ -180,7 +180,7 @@ function GoalCard({
                   {toLocalInput(entry.takenAt, timezone).slice(-5)}
                 </time>
                 <span>{entry.medicationName}</span>
-                <b>{formatDose(doseMg(entry))} mg</b>
+                <b>{format(unit === "intakes" ? entry.quantity : doseMg(entry))}</b>
                 <ArrowUpRight />
               </Link>
             ))}
@@ -192,7 +192,7 @@ function GoalCard({
               </Link>
               {entries.length > 4 && (
                 <Link href={`/history/${day}`} onNavigate={onNavigate}>
-                  All {entries.length} intakes <ArrowUpRight />
+                  All {entries.length} entries <ArrowUpRight />
                 </Link>
               )}
             </div>

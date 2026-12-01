@@ -335,16 +335,17 @@ export function IntakeForm({
     includingDraftMg === null ? null : otherIntakes.count + 1;
   const previewGoals = useMemo(
     () =>
-      data && hasPreview && calculatedDose !== null
+      data && hasPreview && calculatedDose !== null && effectiveQuantity !== null
         ? projectedGoalReadings(
             data,
             belongsTo,
             medicationId,
             calculatedDose,
+            effectiveQuantity,
             intake?.id,
           )
         : [],
-    [data, hasPreview, belongsTo, medicationId, calculatedDose, intake?.id],
+    [data, hasPreview, belongsTo, medicationId, calculatedDose, effectiveQuantity, intake?.id],
   );
   const previewHintId = `${formId}-preview-hint`;
   const receiptDate = takenAt.slice(0, 10);

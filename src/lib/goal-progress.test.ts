@@ -213,7 +213,7 @@ test("a chart near the first representable calendar day keeps the available days
   );
 });
 
-test("class goals count matching entries once and keep raw milligrams and personal checkpoints independent", () => {
+test("count goals sum matching quantities for saved days, new drafts, and replacement edits", () => {
   const data = emptyData();
   const day = "2026-11-03";
   const common = {
@@ -272,10 +272,10 @@ test("class goals count matching entries once and keep raw milligrams and person
   assert.deepEqual(
     Object.fromEntries(rows.map((r) => [r.goal.id, [r.amount, r.status]])),
     {
-      classCount: [2, "at"],
+      classCount: [3, "above"],
       classMg: [2.5, "within"],
       own: [0.5, "within"],
-      count: [1, "above"],
+      count: [2, "above"],
     },
   );
   const counts = goalWindow(
@@ -288,7 +288,7 @@ test("class goals count matching entries once and keep raw milligrams and person
   assert.deepEqual(
     counts.map((r) => [r.total, r.limit]),
     [
-      [2, 2],
+      [3, 2],
       [1, 1],
     ],
   );
@@ -301,55 +301,55 @@ test("class goals count matching entries once and keep raw milligrams and person
   );
   const project = (medId: string, editedId?: string) =>
     Object.fromEntries(
-      projectedGoalReadings(data, day, medId, 4, editedId).map((r) => [
+      projectedGoalReadings(data, day, medId, 4, 0.5, editedId).map((r) => [
         r.goal.id,
         r.amount,
       ]),
     );
   assert.deepEqual(project("a"), {
-    classCount: 3,
+    classCount: 3.5,
     classMg: 6.5,
     own: 4.5,
-    count: 2,
+    count: 2.5,
   });
   assert.deepEqual(project("a", overnight.id), {
-    classCount: 2,
+    classCount: 2.5,
     classMg: 4.5,
     own: 4.5,
-    count: 2,
+    count: 2.5,
   });
   assert.deepEqual(project("a", first.id), {
-    classCount: 2,
+    classCount: 1.5,
     classMg: 6,
     own: 4,
-    count: 1,
+    count: 0.5,
   });
   // The preview bar splits other saved entries from this draft, including a
   // replacement that switches medications within the same class.
   const breakdown = (editedId?: string) =>
     Object.fromEntries(
-      projectedGoalReadings(data, day, "a", 4, editedId).map((row) => [
+      projectedGoalReadings(data, day, "a", 4, 0.5, editedId).map((row) => [
         row.goal.id,
         [row.savedAmount, row.draftAmount],
       ]),
     );
   assert.deepEqual(breakdown(), {
-    classCount: [2, 1],
+    classCount: [3, 0.5],
     classMg: [2.5, 4],
     own: [0.5, 4],
-    count: [1, 1],
+    count: [2, 0.5],
   });
   assert.deepEqual(breakdown(overnight.id), {
-    classCount: [1, 1],
+    classCount: [2, 0.5],
     classMg: [0.5, 4],
     own: [0.5, 4],
-    count: [1, 1],
+    count: [2, 0.5],
   });
   assert.deepEqual(breakdown(first.id), {
-    classCount: [1, 1],
+    classCount: [1, 0.5],
     classMg: [2, 4],
     own: [0, 4],
-    count: [0, 1],
+    count: [0, 0.5],
   });
   assert.equal(
     goalDayReadings({ ...data, intakes: [] }, day).every(

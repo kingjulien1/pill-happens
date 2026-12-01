@@ -188,12 +188,14 @@ describe("intake history and per-medication totals", () => {
         medicationId: "med-1",
         medicationName: "Medication A",
         totalMg: 0.5,
+        totalQuantity: 1.5,
         count: 2,
       },
       {
         medicationId: "med-2",
         medicationName: "Medication B",
         totalMg: 2,
+        totalQuantity: 1,
         count: 1,
       },
     ]);

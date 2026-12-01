@@ -225,7 +225,7 @@ export function GoalJourney({
             {subject.category && (
               <p className={styles.tip}>
                 {unit === "intakes"
-                  ? "Each saved intake with this medication class counts once."
+                  ? "Adds the quantities taken across medications in this class, including partial amounts."
                   : "Class totals add logged milligrams across medications without converting their strengths."}
               </p>
             )}

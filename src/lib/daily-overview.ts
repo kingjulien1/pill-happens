@@ -13,6 +13,7 @@ export type DailyOverviewRow = {
   name: string;
   medication?: Medication;
   totalMg: number;
+  totalQuantity: number;
   intakeCount: number;
   lastTakenAt: string | null;
   goal?: Goal;
@@ -77,6 +78,7 @@ export function dailyOverview(data: AppData, day: string): DailyOverviewData {
         name: medication?.name || total?.medicationName || "Medication",
         medication,
         totalMg: total?.totalMg ?? 0,
+        totalQuantity: total?.totalQuantity ?? 0,
         intakeCount: total?.count ?? 0,
         lastTakenAt: lastById.get(medicationId) ?? null,
         goal: applicableGoal(medicationId),

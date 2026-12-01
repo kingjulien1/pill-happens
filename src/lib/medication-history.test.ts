@@ -102,12 +102,14 @@ test("historical totals recalculate with current strengths while quantities and 
       medicationId: "medication-a",
       medicationName: "Current Name",
       totalMg: 8,
+      totalQuantity: 2,
       count: 2,
     },
     {
       medicationId: "medication-b",
       medicationName: "Other Medication",
       totalMg: 2.5,
+      totalQuantity: 0.25,
       count: 1,
     },
   ]);
@@ -125,6 +127,7 @@ test("missing medications retain their saved fallback name, strength and unit", 
       medicationId: "medication-a",
       medicationName: "Old Name",
       totalMg: 0.25,
+      totalQuantity: 0.5,
       count: 1,
     },
   ]);

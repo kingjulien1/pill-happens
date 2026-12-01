@@ -24,6 +24,7 @@ function total(medicationId: string, count = 1, totalMg = 1): DailyTotal {
     medicationName: `Recorded ${medicationId}`,
     count,
     totalMg,
+    totalQuantity: count,
   };
 }
 

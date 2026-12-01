@@ -83,6 +83,7 @@ test("empty days have no actual counts or last time; an effective goal can still
       name: "Medication",
       medication: undefined,
       totalMg: 0,
+      totalQuantity: 0,
       intakeCount: 0,
       lastTakenAt: null,
       goal: data.goals[0],
@@ -108,6 +109,7 @@ test("fractional doses retain domain precision and entry counts never become qua
   ];
   const result = dailyOverview(data, day);
   assert.equal(result.intakeCount, 3);
+  assert.deepEqual(result.rows.map((row) => row.totalQuantity), [3, 2.5]);
   assert.equal(result.medicationCount, 2);
   assert.deepEqual(
     result.rows.map(({ medicationId, totalMg, intakeCount }) => ({

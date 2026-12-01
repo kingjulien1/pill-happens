@@ -1187,7 +1187,7 @@ export function GoalForm({
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {unit === "intakes"
-              ? "Each saved entry counts once, whatever quantity you logged."
+              ? "Counts the amount taken. A 2× entry adds 2, and a half adds 0.5."
               : classGoal
                 ? "Adds the mg recorded for every matching intake. The sum does not convert between medications or compare their strengths."
                 : "Adds the recorded dose from every intake of this medication."}

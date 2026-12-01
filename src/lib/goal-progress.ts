@@ -69,7 +69,7 @@ export const shortGoalDate = (day: string) =>
   formatDay(day, { weekday: undefined, month: "short", day: "numeric" });
 
 /** Daily totals by medication and by its current library labels, including benched medications. */
-type GoalTotal = { totalMg: number; count: number; medicationName?: string };
+type GoalTotal = { totalMg: number; totalQuantity: number; count: number; medicationName?: string };
 const totalIndexes = new WeakMap<
   AppData,
   Map<string, Map<string, GoalTotal>>
@@ -104,6 +104,7 @@ function goalTotals(data: AppData, day: string) {
     for (const key of classKeys(data, row.medicationId)) {
       const prev = totals.get(key);
       totals.set(key, {
+        totalQuantity: Number(((prev?.totalQuantity ?? 0) + row.totalQuantity).toFixed(8)),
         count: (prev?.count ?? 0) + row.count,
         totalMg: Number(((prev?.totalMg ?? 0) + row.totalMg).toFixed(8)),
       });
@@ -122,7 +123,7 @@ export function goalDayTotal(data: AppData, planKey: string, day: string) {
   return {
     amount: total
       ? planKey.startsWith("count:")
-        ? total.count
+        ? total.totalQuantity
         : total.totalMg
       : null,
     count: total?.count ?? 0,
@@ -204,6 +205,7 @@ export function projectedGoalReadings(
   day: string,
   medicationId: string,
   draftMg: number,
+  draftQuantity: number,
   editedId?: string,
 ) {
   if (!data.goals.length) return [];
@@ -219,8 +221,8 @@ export function projectedGoalReadings(
     const replaces =
       edited && editedSubjects.includes(seriesSubject(reading.key));
     const byCount = goalUnit(reading.goal) === "intakes";
-    const previous = replaces ? (byCount ? 1 : doseMg(edited)) : 0;
-    const added = byCount ? 1 : draftMg;
+    const previous = replaces ? (byCount ? edited.quantity : doseMg(edited)) : 0;
+    const added = byCount ? draftQuantity : draftMg;
     const savedAmount = Number(((reading.amount ?? 0) - previous).toFixed(8));
     const amount = Number((savedAmount + added).toFixed(8));
     return {
