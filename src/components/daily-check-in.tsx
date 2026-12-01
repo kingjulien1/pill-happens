@@ -27,6 +27,7 @@ import {
 import { recordedSleepAverage } from "@/lib/daily-derived-values";
 import { getCheckInCardMetric } from "@/lib/check-in-card-metric";
 import { getCheckInCardProgress } from "@/lib/check-in-card-progress";
+import { intakeLaunchFace } from "@/lib/today-control-paint";
 import { useJournal } from "@/components/journal-provider";
 import {
   DraftStatus,
@@ -829,7 +830,12 @@ function CheckInForm({
         data-check-in-submit
       >
         <div className="flex w-full flex-col" data-draft-action-footer>
-          <IntakeLaunchButton action="check-in" disabled={locked} pending={locked} />
+          <IntakeLaunchButton
+            action="check-in"
+            face={intakeLaunchFace(data?.medications ?? [])}
+            disabled={locked}
+            pending={locked}
+          />
           <DraftStatus
             {...draft}
             hasDraft={draft.hasDraft || Boolean(writing.draft)}

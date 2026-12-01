@@ -23,6 +23,7 @@ type IntakeButtonProps =
     }
   | {
       action: "check-in";
+      face: AppThemeHex;
       pending: boolean;
       disabled: boolean;
       describedBy?: string;
@@ -72,7 +73,7 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
         data-dark-face={ink?.darkFace || undefined}
         style={
           checkIn
-            ? undefined
+            ? ({ "--goal-face": props.face } as CSSProperties)
             : ({
                 backgroundColor: props.face,
                 "--launch-secondary": ink?.secondary,
