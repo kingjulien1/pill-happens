@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useId } from "react";
+import { useMemo, useState, useId, type ReactNode } from "react";
 import Link from "next/link";
 
 import {
@@ -9,6 +9,8 @@ import {
   Flag,
   Quote,
   Footprints,
+  ListChecks,
+  Gauge,
   Infinity as InfinityIcon,
   PencilLine,
   Sprout,
@@ -28,7 +30,7 @@ import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalChart } from "./goal-chart";
 import { GoalBadge } from "./goal-progress";
 import { GoalMeter } from "./goal-meter";
-import { CheckInSectionHeader } from "./check-in-section";
+import { CheckInSection, CheckInSectionHeader } from "./check-in-section";
 import { CheckInCardBorder } from "./check-in-card-border";
 import { useVisibleMotion } from "./use-visible-motion";
 
@@ -69,6 +71,7 @@ export function GoalJourney({
   focusDay,
   history,
   actions,
+  medicationCard,
   onNavigate,
 }: {
   data: AppData;
@@ -77,6 +80,7 @@ export function GoalJourney({
   focusDay: string | null;
   history: Goal[];
   onNavigate?: () => void;
+  medicationCard?: ReactNode;
   actions?: {
     onAdd: (id?: string) => void;
     onEdit: (id: string) => void;
@@ -131,13 +135,20 @@ export function GoalJourney({
   const targetDifference = priorCheckpoint
     ? Number((goalLimit(featured) - goalLimit(priorCheckpoint)).toFixed(8))
     : 0;
-  const taken = goalDayTotal(data, planKey, today).amount;
+  const { amount: taken, count } = goalDayTotal(data, planKey, today);
   const limit = goalLimit(featured);
-  return (
-    <div className={styles.journey}>
-      <section className={styles.hero} ref={heroRef} aria-labelledby={id}>
-        <CheckInCardBorder palette="sky-indigo" />
-        <div className={styles.heroFace}>
+  const checkpoint = (
+    <section
+      className={styles.hero}
+      ref={heroRef}
+      aria-labelledby={id}
+      data-medication-checkpoint={medicationCard ? "" : undefined}
+    >
+      <CheckInCardBorder palette="sky-indigo" />
+      <div className={styles.heroFace}>
+        {medicationCard ? (
+          <div className={styles.checkpointCard}>{medicationCard}</div>
+        ) : (
           <div className={styles.medRow}>
             <span className={styles.subjectIcon}>
               {subject.category ? (
@@ -186,74 +197,125 @@ export function GoalJourney({
               </button>
             )}
           </div>
-          <dl className={styles.heroNumbers}>
-            {active && (
-              <div>
-                <dt>{actions ? "Logged today" : "Logged this day"}</dt>
-                <dd>
-                  {taken === null ? (
-                    <span aria-label="No intake logged">—</span>
-                  ) : (
-                    <>
-                      {formatDose(taken)}{" "}
-                      <small>{unitLabel(unit, taken)}</small>
-                    </>
-                  )}
-                </dd>
-              </div>
-            )}
+        )}
+        <dl className={styles.heroNumbers}>
+          {active && (
             <div>
-              <dt>Daily goal</dt>
+              <dt>
+                {medicationCard
+                  ? "Logged total"
+                  : actions
+                    ? "Logged today"
+                    : "Logged this day"}
+              </dt>
               <dd>
-                {formatDose(limit)} <small>{unitLabel(unit, limit)}</small>
+                {taken === null ? (
+                  <span aria-label="No intake logged">—</span>
+                ) : (
+                  <>
+                    {formatDose(taken)} <small>{unitLabel(unit, taken)}</small>
+                  </>
+                )}
               </dd>
             </div>
-          </dl>
-          {active && <GoalMeter amount={taken} limit={limit} />}
-          <div className={styles.heroStatus}>
-            {active && <GoalBadge status={goalStatus(taken, limit)} />}
-            <span className={styles.pace}>
-              {featured.endsOn ? <CalendarDays /> : <InfinityIcon />}
-              {dated(featured.startsOn)}
-              {featured.endsOn ? " – " + dated(featured.endsOn) : " onward"}
-            </span>
+          )}
+          <div>
+            <dt>{medicationCard ? "Daily maximum" : "Daily goal"}</dt>
+            <dd>
+              {formatDose(limit)} <small>{unitLabel(unit, limit)}</small>
+            </dd>
           </div>
+        </dl>
+        {active && <GoalMeter amount={taken} limit={limit} />}
+        <div className={styles.heroStatus}>
+          {active && <GoalBadge status={goalStatus(taken, limit)} />}
+          <span className={styles.pace}>
+            {featured.endsOn ? <CalendarDays /> : <InfinityIcon />}
+            {dated(featured.startsOn)}
+            {featured.endsOn ? " – " + dated(featured.endsOn) : " onward"}
+          </span>
         </div>
-        {(priorCheckpoint || featured.note || med || subject.category) && (
-          <div className={styles.heroFoot}>
-            {med && <MedicationClassBadges medication={med} />}
-            {subject.category && (
-              <p className={styles.tip}>
-                {unit === "intakes"
-                  ? "Adds the quantities taken across medications in this class, including partial amounts."
-                  : "Class totals add logged milligrams across medications without converting their strengths."}
-              </p>
-            )}
-            {priorCheckpoint && (
-              <p className={styles.targetChange}>
-                Previous goal{" "}
-                <b>
-                  {formatDose(goalLimit(priorCheckpoint))}{" "}
-                  {unitLabel(unit, goalLimit(priorCheckpoint))}
-                </b>
-                <span aria-hidden="true">·</span>
-                {targetDifference === 0
-                  ? "Same daily goal"
-                  : `${formatDose(Math.abs(targetDifference))} ${unitLabel(unit, Math.abs(targetDifference))} ${targetDifference < 0 ? "lower" : "higher"} now`}
-              </p>
-            )}
-            {featured.note && (
-              <blockquote className={styles.note}>
-                <Quote aria-hidden="true" size={16} />
-                <div>
-                  <strong>Your note</strong>
-                  <CheckpointNote note={featured.note} />
-                </div>
-              </blockquote>
-            )}
-          </div>
-        )}
-      </section>
+      </div>
+      {(priorCheckpoint || featured.note || med || subject.category) && (
+        <div className={styles.heroFoot}>
+          {medicationCard ? (
+            <div className={styles.checkpointStats}>
+              <span>
+                <ListChecks aria-hidden="true" /> <b>{count}</b>{" "}
+                {count === 1 ? "log entry" : "log entries"}
+              </span>
+              {taken !== null && count > 0 && (
+                <span>
+                  <Gauge aria-hidden="true" />{" "}
+                  <b>{formatDose(taken / count)}</b>{" "}
+                  {unitLabel(unit, taken / count)} per entry
+                </span>
+              )}
+            </div>
+          ) : (
+            med && <MedicationClassBadges medication={med} />
+          )}
+          {subject.category && (
+            <p className={styles.tip}>
+              {unit === "intakes"
+                ? "Adds the quantities taken across medications in this class, including partial amounts."
+                : "Class totals add logged milligrams across medications without converting their strengths."}
+            </p>
+          )}
+          {priorCheckpoint && (
+            <p className={styles.targetChange}>
+              Previous goal{" "}
+              <b>
+                {formatDose(goalLimit(priorCheckpoint))}{" "}
+                {unitLabel(unit, goalLimit(priorCheckpoint))}
+              </b>
+              <span aria-hidden="true">·</span>
+              {targetDifference === 0
+                ? "Same daily goal"
+                : `${formatDose(Math.abs(targetDifference))} ${unitLabel(unit, Math.abs(targetDifference))} ${targetDifference < 0 ? "lower" : "higher"} now`}
+            </p>
+          )}
+          {featured.note && (
+            <blockquote className={styles.note}>
+              <Quote aria-hidden="true" size={16} />
+              <div>
+                <strong>Your note</strong>
+                <CheckpointNote note={featured.note} />
+              </div>
+            </blockquote>
+          )}
+        </div>
+      )}
+    </section>
+  );
+  return (
+    <div className={styles.journey}>
+      {medicationCard ? (
+        <div className={styles.checkpointSection}>
+          <CheckInSection
+            caption="Daily checkpoint"
+            context={unit === "mg" ? "Logged dose" : "Quantity taken"}
+            detail={shortGoalDate(today)}
+            headingId={id}
+            action={
+              subjectHref && (
+                <Link
+                  href={subjectHref}
+                  onNavigate={onNavigate}
+                  aria-label={`Open ${name} medication details`}
+                >
+                  <ArrowUpRight size={16} />
+                </Link>
+              )
+            }
+            description={`Compare saved ${name} intakes with the maximum set for this tracking day.`}
+          >
+            <div className={styles.checkpointInset}>{checkpoint}</div>
+          </CheckInSection>
+        </div>
+      ) : (
+        checkpoint
+      )}
       <GoalChart
         data={data}
         planKey={planKey}

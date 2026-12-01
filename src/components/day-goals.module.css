@@ -362,7 +362,7 @@ button.tool {
 }
 .track {
   position: relative;
-  height: 5px;
+  height: var(--goal-meter-height, 5px);
   margin: 14px 2px 8px;
   background: #453b5230;
   border-radius: 99px;

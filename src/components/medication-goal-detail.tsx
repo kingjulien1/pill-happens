@@ -1,10 +1,14 @@
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { ChartNoAxesCombined } from "lucide-react";
 import type { AppData, Medication } from "@/lib/domain";
 import { goalHistory, type DayGoalReading } from "@/lib/goal-progress";
 import { goalHref, goalPlanKey } from "@/lib/goal-target";
-import { journalDashboardPaint } from "@/lib/today-control-paint";
+import { colorContrast, mixAppColors } from "@/lib/app-theme";
+import {
+  intakeLaunchFace,
+  journalDashboardPaint,
+} from "@/lib/today-control-paint";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { GoalJourney } from "./goal-journey";
 import { IntakeHeart } from "./intake-heart";
@@ -12,7 +16,6 @@ import { MedicationCard } from "./medication-card";
 import { MedicationCardDose } from "./medication-card-dose";
 import theme from "./goals-page.module.css";
 import styles from "./medication-goal-detail.module.css";
-import section from "./check-in-section.module.css";
 import checkIn from "./daily-check-in.module.css";
 
 export function GoalSubjectDetail({
@@ -38,29 +41,25 @@ export function GoalSubjectDetail({
       })),
     [data.goals, rows],
   );
+  const checkpointFace = mixAppColors(
+    intakeLaunchFace(data.medications),
+    "#160f1f",
+    0.67,
+  );
   return (
     <div
       className={`${theme.theme} ${styles.detail}`}
-      style={journalDashboardPaint(data.medications)}
+      style={
+        {
+          ...journalDashboardPaint(data.medications),
+          "--checkpoint-ink":
+            colorContrast(checkpointFace, "#15101c") >= 4.5
+              ? "#15101c"
+              : "#ffffff",
+        } as CSSProperties
+      }
     >
       <div role="separator" className={checkIn.sectionDivider} />
-      {medication && <div className={`${section.frame} ${styles.medicationFrame}`}>
-        <MedicationCard
-          readOnly
-          data-medication-library-card={medication.id}
-          medication={medication}
-          name={medication.name}
-          formPresentation="library"
-          trailing={
-            <MedicationCardDose
-              source="default"
-              quantity={medication.defaultQuantity ?? 1}
-              strengthMg={medication.strengthMg}
-              form={medication.form}
-            />
-          }
-        />
-      </div>}
       {plans.map(({ key, history }) => (
         <GoalJourney
           key={key}
@@ -69,6 +68,25 @@ export function GoalSubjectDetail({
           today={day}
           focusDay={day}
           history={history}
+          medicationCard={
+            medication && (
+              <MedicationCard
+                readOnly
+                data-medication-library-card={medication.id}
+                medication={medication}
+                name={medication.name}
+                formPresentation="library"
+                trailing={
+                  <MedicationCardDose
+                    source="default"
+                    quantity={medication.defaultQuantity ?? 1}
+                    strengthMg={medication.strengthMg}
+                    form={medication.form}
+                  />
+                }
+              />
+            )
+          }
           onNavigate={onNavigate}
         />
       ))}
