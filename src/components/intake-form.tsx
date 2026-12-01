@@ -18,6 +18,7 @@ import {
   type DialogIssue,
 } from "./dialog-error-panel";
 import Link from "next/link";
+import { intakeLaunchFace } from "@/lib/today-control-paint";
 import { IntakeLaunchButton } from "@/components/intake-launch-button";
 import { IntakeMedicationSelect } from "@/components/intake-medication-select";
 import { MedicationPreview } from "./notification-change-preview";
@@ -975,6 +976,7 @@ export function IntakeForm({
         >
           <IntakeLaunchButton
             action={intake ? "edit" : "create"}
+            face={intakeLaunchFace(data!.medications)}
             describedBy={previewHintId}
             disabled={busy || timingResetting}
             pending={busy}

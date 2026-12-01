@@ -16,6 +16,7 @@ type IntakeButtonProps =
   | { action?: never; face: AppThemeHex; onClick: () => void }
   | {
       action: "create" | "edit";
+      face: AppThemeHex;
       pending: boolean;
       disabled: boolean;
       describedBy: string;
@@ -26,7 +27,7 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
   const id = useId();
   const submit = "pending" in props;
   const pending = submit && props.pending;
-  const ink = !submit ? intakeLaunchInk(props.face) : undefined;
+  const ink = intakeLaunchInk(props.face);
   const label = pending
     ? "Saving…"
     : !submit
@@ -40,8 +41,8 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
       ? "Update!"
       : "Log it!";
   return (
-    <div className={styles.frame} ref={ref} data-action={props.action}>
-      <CheckInCardBorder palette={submit ? "amber-citrus" : "sky-indigo"} />
+    <div className={styles.frame} ref={ref}>
+      <CheckInCardBorder palette="sky-indigo" />
       <button
         className={cn(
           "intake-log-card",
@@ -52,11 +53,11 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
         )}
         data-intake-launch
         data-intake-submit={submit || undefined}
-        data-dark-face={ink?.darkFace || undefined}
+        data-dark-face={ink.darkFace || undefined}
         style={
           {
-            backgroundColor: submit ? undefined : props.face,
-            "--launch-secondary": ink?.secondary,
+            backgroundColor: props.face,
+            "--launch-secondary": ink.secondary,
           } as CSSProperties
         }
         type={submit ? "submit" : "button"}

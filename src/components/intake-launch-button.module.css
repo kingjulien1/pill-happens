@@ -161,24 +161,6 @@
   }
 }
 
-.frame[data-action="create"] {
-  --save-face: color-mix(in srgb, var(--color-cyan-200) 76%, var(--color-teal-200));
-  --save-edge: var(--color-teal-500);
-}
-.frame[data-action="edit"] {
-  --save-face: color-mix(in srgb, var(--color-emerald-200) 76%, var(--color-cyan-200));
-  --save-edge: var(--color-emerald-500);
-}
-.frame:is([data-action="create"], [data-action="edit"]) {
-  --check-in-outer-color: color-mix(in srgb, var(--save-edge) 64%, var(--color-amber-400));
-}
-.frame[data-action] .button {
-  --launch-ink: var(--color-teal-950);
-  --launch-secondary: color-mix(in srgb, var(--color-emerald-800), var(--color-teal-800));
-  --launch-wash: var(--color-cyan-400);
-  --entry-rim-color: color-mix(in srgb, var(--save-edge) 70%, var(--color-amber-300));
-  background-color: var(--save-face);
-}
 .frame .button:disabled { opacity: .65; cursor: default; }
 
 @media (forced-colors: active) {
