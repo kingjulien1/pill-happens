@@ -145,7 +145,7 @@
     var(--color-indigo-400, #7c86ff) 88%, var(--color-sky-500, #00a6f4) 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.skyIndigo, .berry, .amberCitrus)::after {
+  :is(.skyIndigo, .indigoBloom, .berry, .amberCitrus)::after {
     animation: specular-card-rim-turn 5.46s linear infinite;
     animation-play-state: var(--launch-motion, paused);
   }
@@ -160,4 +160,12 @@
   display: block;
   opacity: 1;
   --rim-stops: var(--color-amber-500), var(--color-orange-600) 23%, var(--color-orange-300) 41%, var(--color-amber-200) 54%, var(--color-lime-200) 58%, var(--color-amber-400) 66%, var(--color-orange-500) 86%, var(--color-amber-500);
+}
+
+.frame.indigoBloom {
+  display: block;
+  opacity: 1;
+  --rim-stops: var(--color-indigo-600), var(--color-violet-500) 22%,
+    var(--color-purple-400) 37%, var(--color-fuchsia-500) 51%,
+    var(--color-pink-600) 59%, var(--color-purple-600) 76%, var(--color-indigo-600);
 }

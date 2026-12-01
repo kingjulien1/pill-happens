@@ -9,12 +9,11 @@ import {
   BookOpenCheck,
   PencilLine,
   Sunset,
-  Save,
 } from "lucide-react";
 import { toast } from "@/components/ui/journal-toast";
 import { checkInNotificationSnapshot } from "@/lib/notification-change-preview";
 import { ActionIcon } from "@/components/action-icon";
-import { IntakePrimaryButton } from "@/components/intake-primary-button";
+import { IntakeLaunchButton } from "@/components/intake-launch-button";
 import { DialogErrorPanel } from "./dialog-error-panel";
 import { MedicationCardBase } from "@/components/medication-card-base";
 import frameStyles from "./card-frame.module.css";
@@ -830,23 +829,7 @@ function CheckInForm({
         data-check-in-submit
       >
         <div className="flex w-full flex-col" data-draft-action-footer>
-          <IntakePrimaryButton
-            type="submit"
-            disabled={locked}
-            pending={locked}
-            secondaryText={locked ? undefined : "Keep it!"}
-            symbol={
-              <span className="intake-log-symbol" aria-hidden="true">
-                <Save
-                  className="intake-log-symbol-pill"
-                  size={23}
-                  strokeWidth={3.25}
-                />
-              </span>
-            }
-          >
-            {locked ? "Saving…" : "Save Check-In"}
-          </IntakePrimaryButton>
+          <IntakeLaunchButton action="check-in" disabled={locked} pending={locked} />
           <DraftStatus
             {...draft}
             hasDraft={draft.hasDraft || Boolean(writing.draft)}

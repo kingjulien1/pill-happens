@@ -8,7 +8,7 @@ export function CheckInCardBorder({
   palette,
 }: {
   desktop?: boolean;
-  palette?: "sky-indigo" | "berry" | "amber-citrus";
+  palette?: "sky-indigo" | "indigo-bloom" | "berry" | "amber-citrus";
 }) {
   if (palette)
     return (
@@ -17,6 +17,7 @@ export function CheckInCardBorder({
           styles.border,
           styles.frame,
           {
+            "indigo-bloom": styles.indigoBloom,
             berry: styles.berry,
             "sky-indigo": styles.skyIndigo,
             "amber-citrus": styles.amberCitrus,
