@@ -45,24 +45,24 @@ import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalOrbit } from "./goal-orbit";
 import { GoalMeter } from "./goal-meter";
 export { GoalMeter } from "./goal-meter";
-import { MedicationGoalDetail } from "./medication-goal-detail";
+import { GoalSubjectDetail } from "./medication-goal-detail";
 import { GoalBadge } from "./goal-progress";
 import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./day-goals.module.css";
 
 function GoalCard({
+  data,
   reading,
   day,
   entries,
   timezone,
-  scoped,
   onNavigate,
 }: {
+  data: AppData;
   reading: DayGoalReading;
   day: string;
   entries: Intake[];
   timezone: string;
-  scoped: boolean;
   onNavigate: () => void;
 }) {
   const { goal, amount, name, status } = reading;
@@ -76,7 +76,7 @@ function GoalCard({
       : null;
   const SubjectIcon = goal.category ? Layers2 : Pill;
   const detailsId = useId();
-  const [expanded, setExpanded] = useState(scoped);
+  const [expanded, setExpanded] = useState(false);
   return (
     <article
       className={styles.card}
@@ -185,6 +185,9 @@ function GoalCard({
               </Link>
             ))}
             {!entries.length && <p>No matching intake logged this day.</p>}
+            {goal.category && (
+              <DayGoals data={data} day={day} subject={seriesSubject(reading.key)} onNavigateAway={onNavigate} />
+            )}
             <div className={styles.moreLinks}>
               <Link href={goalHref(reading.key, day)} onNavigate={onNavigate}>
                 <ChartNoAxesCombined />
@@ -207,13 +210,11 @@ function GoalRecap({
   data,
   day,
   rows,
-  scoped,
   onNavigate,
 }: {
   data: AppData;
   day: string;
   rows: DayGoalReading[];
-  scoped: boolean;
   onNavigate: () => void;
 }) {
   const entries = useMemo(() => {
@@ -252,14 +253,15 @@ function GoalRecap({
             data-scope={byClass ? "class" : "medication"}
             aria-label={byClass ? "Class goals" : "Medication goals"}
           >
-            {!scoped && <h3 className={styles.groupHeading}>
+            <h3 className={styles.groupHeading}>
               {byClass ? <Layers2 /> : <Pill />}
               {byClass ? "Class goals" : "Medication goals"}
               <span>{group.length}</span>
-            </h3>}
+            </h3>
             {group.map((reading) => (
               <GoalCard
                 key={reading.key}
+                data={data}
                 reading={reading}
                 day={day}
                 entries={
@@ -269,7 +271,6 @@ function GoalRecap({
                       : reading.goal.medicationId,
                   ) ?? []
                 }
-                scoped={scoped}
                 timezone={data.settings.timezone}
                 onNavigate={onNavigate}
               />
@@ -350,7 +351,7 @@ function DayGoalTrigger({
   );
 }
 
-function medicationGoalHeader(rows: DayGoalReading[]) {
+function subjectGoalHeader(rows: DayGoalReading[]) {
   const compared = rows.map(({ goal, amount }) => {
     const limit = goalLimit(goal);
     const unit = goalUnit(goal);
@@ -395,7 +396,7 @@ export function DayGoals({
   const id = useId();
   if (subject && !target) return null;
   if (!renderInDock && !onNavigateAway && !rows.length) return null;
-  const header = target?.medication ? medicationGoalHeader(rows) : undefined;
+  const header = target ? subjectGoalHeader(rows) : undefined;
   const paint = journalDashboardPaint(data.medications);
   const trigger = (
     <DayGoalTrigger
@@ -431,7 +432,7 @@ export function DayGoals({
         title={
           <span className={styles.dialogHeading} style={paint}>
             <GoalOrbit />
-            <span className="truncate">{header ? target?.name + " · Goal progress" : target ? target.name + " goals" : "Goal Check-In"}</span>
+            <span className="truncate">{target ? target.name + " · Goal progress" : "Goal Check-In"}</span>
           </span>
         }
         context={
@@ -448,15 +449,14 @@ export function DayGoals({
             detail={header?.detail ?? formatDay(day, { weekday: undefined, month: "long" })}
           />
         }
-        description={header?.description ?? (target ? "Your saved intakes and daily limits for this tracking day. The open draft is included once you save it." : "Compare your saved intakes with the day’s goals.")}
+        description={header?.description ?? "Compare your saved intakes with the day’s goals."}
       >
-        {target?.medication ? (
-          <MedicationGoalDetail data={data} day={day} medication={target.medication} rows={rows} onNavigate={navigateAway} />
+        {target ? (
+          <GoalSubjectDetail data={data} day={day} medication={target.medication} rows={rows} onNavigate={navigateAway} />
         ) : <GoalRecap
           key={day}
           data={data}
           day={day}
-          scoped={Boolean(target)}
           rows={rows}
           onNavigate={navigateAway}
         />}

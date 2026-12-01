@@ -15,7 +15,7 @@ import styles from "./medication-goal-detail.module.css";
 import section from "./check-in-section.module.css";
 import checkIn from "./daily-check-in.module.css";
 
-export function MedicationGoalDetail({
+export function GoalSubjectDetail({
   data,
   day,
   medication,
@@ -24,7 +24,7 @@ export function MedicationGoalDetail({
 }: {
   data: AppData;
   day: string;
-  medication: Medication;
+  medication?: Medication;
   rows: DayGoalReading[];
   onNavigate: () => void;
 }) {
@@ -44,7 +44,7 @@ export function MedicationGoalDetail({
       style={journalDashboardPaint(data.medications)}
     >
       <div role="separator" className={checkIn.sectionDivider} />
-      <div className={`${section.frame} ${styles.medicationFrame}`}>
+      {medication && <div className={`${section.frame} ${styles.medicationFrame}`}>
         <MedicationCard
           readOnly
           data-medication-library-card={medication.id}
@@ -60,7 +60,7 @@ export function MedicationGoalDetail({
             />
           }
         />
-      </div>
+      </div>}
       {plans.map(({ key, history }) => (
         <GoalJourney
           key={key}
