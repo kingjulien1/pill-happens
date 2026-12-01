@@ -167,13 +167,14 @@
   --check-in-outer-color: var(--color-pink-800);
 }
 .frame .button[data-check-in-launch] {
-  --launch-ink: var(--foreground);
-  --launch-secondary: color-mix(in srgb, var(--foreground) 78%, var(--color-fuchsia-500));
+  --launch-ink: var(--color-purple-950);
+  --launch-secondary: var(--color-fuchsia-900);
   --launch-wash: var(--color-violet-500);
   --entry-color: var(--color-violet-500);
   --check-in-tint: color-mix(in srgb, var(--color-violet-500) 33.333%,
     color-mix(in srgb, var(--color-pink-500), var(--color-purple-500)));
-  background: color-mix(in srgb, var(--check-in-tint) 21%, transparent);
+  --check-in-base: color-mix(in srgb, var(--color-purple-100), var(--color-purple-200));
+  background: color-mix(in srgb, var(--check-in-tint) 21%, var(--check-in-base));
 }
 .checkInWash {
   position: absolute;
