@@ -156,12 +156,6 @@
   --rest-weight: 2.35px;
   --throw: 1.75;
 }
-.impact[data-unlock] {
-  --arrival-turn: 1turn;
-  --rest-weight: 2.15px;
-  --glyph-size: 1.171875rem;
-  --throw: 1;
-}
 .rotor,
 .recoil {
   opacity: 0;

@@ -263,10 +263,6 @@
 .lockControl[data-state="resetting"] {
   opacity: 1;
 }
-.lockControl[data-state="resetting"] .glyph {
-  visibility: hidden;
-  transition: none;
-}
 .lockControl
   :is(:global(.lucide-lock-keyhole), :global(.lucide-lock-keyhole-open)) {
   scale: 1.2;
@@ -506,10 +502,30 @@
   }
   .lockControl[data-state="resetting"],
   .lockControl[data-state="resetting"] .face {
-    transition:
-      background-color 420ms ease-out,
-      box-shadow 420ms ease-out,
-      color 320ms ease-out;
+    transition: background-color 1050ms ease-in-out, box-shadow 1050ms ease-in-out,
+      color 1050ms ease-in-out;
+  }
+  .lockControl[data-state="resetting"] .glyph[data-glyph="fixed"] {
+    visibility: visible;
+    animation: release-lock var(--unlock-duration) both;
+  }
+  .lockControl[data-state="resetting"] .glyph[data-glyph="fixed"] path {
+    transform-box: fill-box;
+    transform-origin: left bottom;
+    animation: lift-shackle var(--unlock-duration) both;
+  }
+  .lockControl[data-state="resetting"] .glyph[data-glyph="idle"] {
+    animation: reveal-timer var(--unlock-duration) both;
+  }
+  .lockControl[data-state="resetting"] .glyph[data-glyph="idle"] :is(svg, line) {
+    animation: none;
+  }
+  .timingBody[data-timing-phase="resetting"] {
+    --intake-time-lock-progress: 0;
+    transition-duration: 1250ms;
+  }
+  .lockCaption {
+    transition: background-color 850ms ease-in-out, color 850ms ease-in-out;
   }
   .glyph[data-current][data-glyph="refreshing"] svg {
     animation: rewind var(--refresh-duration) ease-out both;
@@ -724,4 +740,18 @@
 }
 .lockControl[aria-pressed="true"]:focus-visible {
   outline-color: var(--color-amber-200);
+}
+
+@keyframes lift-shackle {
+  0%, 10% { transform: none; }
+  40%, 100% { transform: translateY(-2px) rotate(-17deg); }
+}
+@keyframes release-lock {
+  0%, 38% { opacity: 1; transform: none; }
+  68%, 100% { opacity: 0; transform: translateY(-2px) scale(.86); }
+}
+@keyframes reveal-timer {
+  0%, 48% { opacity: 0; transform: translateY(3px) scale(.87); }
+  84% { opacity: 1; transform: translateY(-.4px) scale(1.025); }
+  100% { opacity: 1; transform: none; }
 }

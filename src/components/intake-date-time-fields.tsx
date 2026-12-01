@@ -25,7 +25,6 @@ import {
 import { useHoldPress } from "./use-hold-press";
 import {
   HoldCountdown,
-  TimeLockImpact,
   timeLockCaption,
 } from "./time-lock-countdown";
 import { TimeLockStopwatch } from "./time-lock-stopwatch";
@@ -73,7 +72,7 @@ const reducedMotion = () =>
 
 const revealDuration = 580;
 const manualEntryDuration = 700;
-const unlockDuration = 820;
+const unlockDuration = 1500;
 const refreshDuration = 460;
 const lockStatus = {
   idle: "Unlocked",
@@ -292,7 +291,7 @@ export function IntakeTimingSection({
       headingId={headingId}
       context={context}
       detail={
-        <span className={styles.lockCaption} data-pinned={pinned}>
+        <span className={styles.lockCaption} data-pinned={pinned && state !== "resetting"}>
           {hold.stage || locked ? status : pinned ? "Tap to unlock" : "Hold to lock"}
         </span>
       }
@@ -347,6 +346,7 @@ export function IntakeTimingSection({
                 "--charge-duration": `${chargeDuration}ms`,
                 "--key-duration": `${manualEntryDuration}ms`,
                 "--settle-duration": `${revealDuration}ms`,
+                "--unlock-duration": `${unlockDuration}ms`,
                 "--refresh-duration": `${refreshDuration}ms`,
               } as CSSProperties
             }
@@ -367,9 +367,8 @@ export function IntakeTimingSection({
                 </span>
               ))}
             </span>
-            {state === "resetting" && <TimeLockImpact unlock />}
           </Button>
-          {hold.feedback && (
+          {hold.feedback && state !== "resetting" && (
             <HoldCountdown
               phase={hold.feedback}
               pinned={pinned}

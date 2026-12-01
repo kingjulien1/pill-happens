@@ -3,7 +3,6 @@
 import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 import {
   LockKeyhole,
-  LockKeyholeOpen,
   RefreshCcw,
   RefreshCw,
   Timer,
@@ -44,22 +43,13 @@ function CountdownBurst({ impact = false }: { impact?: boolean }) {
   );
 }
 
-export function TimeLockImpact({ unlock = false }: { unlock?: boolean }) {
-  const Outgoing = unlock ? LockKeyholeOpen : RefreshCcw;
-  const Incoming = unlock ? Timer : LockKeyhole;
+function TimeLockImpact() {
   return (
-    <span
-      className={styles.impact}
-      data-unlock={unlock || undefined}
-      aria-hidden="true"
-    >
+    <span className={styles.impact} aria-hidden="true">
       <CountdownBurst impact />
       <span className={styles.impactGlyphs}>
-        <Outgoing className={styles.recoil} />
-        <Incoming
-          className={styles.arrival}
-          strokeWidth={unlock ? 2.15 : 2.35}
-        />
+        <RefreshCcw className={styles.recoil} />
+        <LockKeyhole className={styles.arrival} strokeWidth={2.35} />
       </span>
     </span>
   );
