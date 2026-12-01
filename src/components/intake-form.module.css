@@ -359,6 +359,10 @@
   color: var(--foreground);
   opacity: 0.37;
 }
+.hintLead + .saveCaption {
+  color: color-mix(in srgb, currentColor, var(--color-violet-100) 33.333%);
+  opacity: 0.47;
+}
 .editFootnote {
   max-inline-size: min(40ch, 78%);
   color: color-mix(in srgb, var(--footer-caption-ink) 65%, transparent);
