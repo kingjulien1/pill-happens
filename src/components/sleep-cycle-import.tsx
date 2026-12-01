@@ -93,16 +93,19 @@ export function SleepCycleImport({
   const returnFocus = useRef<HTMLElement | null>(null);
   const picker = useRef<((file: File | null) => void) | null>(null);
   const [source, setSource] = useState<ReportSource | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState("");
   const [exportHelpOpen, setExportHelpOpen] = useState(false);
   const pendingImage = usePendingSleepImage();
   const open = useCallback((request: ReportSource) => {
-    returnFocus.current =
-      document.activeElement instanceof HTMLElement &&
-      section.current?.contains(document.activeElement)
-        ? document.activeElement
-        : (section.current?.querySelector("[data-sleep-paste]") ?? null);
+    if (!request.retry)
+      returnFocus.current =
+        document.activeElement instanceof HTMLElement &&
+        section.current?.contains(document.activeElement)
+          ? document.activeElement
+          : (section.current?.querySelector("[data-sleep-paste]") ?? null);
     setMessage("");
+    setAttempt((id) => id + 1);
     setSource(request);
   }, []);
   const load = useCallback(
@@ -129,13 +132,14 @@ export function SleepCycleImport({
     open({ image: () => selected });
     input.current?.click();
   }
-  function pasteImage() {
+  function pasteImage(retry = false) {
     // Request clipboard permission within the tap for Safari. Defer extracting
     // the image and starting the OCR worker until the ring has entered.
     const items = navigator.clipboard?.read
       ? navigator.clipboard.read().catch(() => null)
       : undefined;
     open({
+      retry,
       image: async () => {
         if (!items)
           throw Error(
@@ -360,7 +364,10 @@ export function SleepCycleImport({
       >
         {source && (
           <SleepReportReview
+            key={attempt}
             source={source}
+            onPaste={() => pasteImage(true)}
+            onFile={(file) => open({ retry: true, image: async () => file })}
             disabled={disabled}
             onDiscard={close}
             onApply={(values) => {

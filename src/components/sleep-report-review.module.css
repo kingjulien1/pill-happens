@@ -189,3 +189,18 @@
     transform: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-phase="interrupted"] .dial {
+    animation: interrupted 280ms ease-in both;
+  }
+}
+@keyframes interrupted {
+  30% {
+    transform: rotate(-5deg) scale(1.025);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}

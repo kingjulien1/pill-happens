@@ -9,13 +9,17 @@ import {
   type ReportKey,
   type ReportValues,
 } from "@/lib/sleep-cycle-report";
-import { DialogErrorPanel } from "./dialog-error-panel";
+import { SleepReportRecovery } from "./sleep-report-recovery";
 import { Button } from "./ui/button";
 import styles from "./sleep-cycle-import.module.css";
 import motion from "./sleep-report-review.module.css";
 
-export type ReportSource = { image: () => Promise<File | null> };
-type Phase = "enter" | "scan" | "finish" | "exit" | "review" | "error";
+export type ReportSource = {
+  retry?: boolean;
+  image: () => Promise<File | null>;
+};
+type Phase =
+  "enter" | "scan" | "finish" | "exit" | "review" | "interrupted" | "error";
 const keys = Object.keys(reportLabels) as ReportKey[];
 const entryMs = 500;
 
@@ -33,11 +37,15 @@ export function SleepReportReview({
   disabled,
   onApply,
   onDiscard,
+  onPaste,
+  onFile,
 }: {
   source: ReportSource;
   disabled: boolean;
   onApply: (values: ReportValues) => void;
   onDiscard: () => void;
+  onPaste: () => void;
+  onFile: (file: File) => void;
 }) {
   const gradient = useId();
   const ring = useRef<HTMLDivElement>(null);
@@ -56,14 +64,17 @@ export function SleepReportReview({
     ).matches;
     let frame = 0,
       timer = 0,
-      target = 0,
+      target = 12,
       shown = 0,
       velocity = 0,
       angle = 0;
     let complete = false,
       previousTime = 0,
       lastNumber = -1;
+    let failure = "",
+      firstScanFrame: number | undefined;
     const paint = (time: number) => {
+      firstScanFrame ??= time;
       const dt = Math.min((time - (previousTime || time)) / 1000, 0.05);
       previousTime = time;
       // Ease into each OCR burst. Longer advances crest and coast several
@@ -82,6 +93,12 @@ export function SleepReportReview({
         if (number.current) number.current.textContent = String(rounded);
         gauge.current?.setAttribute("aria-valuenow", String(rounded));
         lastNumber = rounded;
+      }
+      if (failure && time - firstScanFrame >= 850 && rounded > 0) {
+        setError(failure);
+        setPhase("interrupted");
+        timer = window.setTimeout(() => setPhase("error"), reduced ? 0 : 280);
+        return;
       }
       if (!complete || shown < 100) {
         frame = requestAnimationFrame(paint);
@@ -124,13 +141,10 @@ export function SleepReportReview({
         complete = true;
       } catch (reason) {
         if (signal.aborted) return;
-        cancelAnimationFrame(frame);
-        setError(
+        failure =
           reason instanceof Error
-            ? reason.message
-            : "Couldn’t read this image.",
-        );
-        setPhase("error");
+            ? reason.message || "Couldn’t read this image."
+            : "Couldn’t read this image.";
       }
     }
     frame = requestAnimationFrame(() => {
@@ -155,10 +169,13 @@ export function SleepReportReview({
 
   if (phase === "error")
     return (
-      <DialogErrorPanel
-        title="Report couldn’t be read"
+      <SleepReportRecovery
         message={error}
-        action={{ label: "Back to import", onClick: onDiscard }}
+        disabled={disabled}
+        onPaste={onPaste}
+        onFile={onFile}
+        onManual={() => setPhase("review")}
+        onBack={onDiscard}
       />
     );
   if (phase === "review")
@@ -170,10 +187,16 @@ export function SleepReportReview({
         <div className={styles.reviewHeading}>
           <strong>
             <ListChecks size={16} aria-hidden="true" />
-            Check the readings
+            {detected ? "Check the readings" : "Enter your readings"}
           </strong>
           <span>
-            <strong>{detected}</strong> / {keys.length} found
+            {detected ? (
+              <>
+                <strong>{detected}</strong> / {keys.length} found
+              </>
+            ) : (
+              "Manual entry"
+            )}
           </span>
         </div>
         <p className={styles.hint}>
