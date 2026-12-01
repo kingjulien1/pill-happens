@@ -32,3 +32,8 @@
   text-align: center;
   text-wrap: balance;
 }
+.nextSteps { text-align: center; padding: 0 12px; }
+.nextSteps > svg { margin: 0 auto 7px; color: var(--goal-sky); }
+.nextSteps h3 { font-size: 15px; font-weight: 650; }
+.nextSteps p { margin: 6px auto 10px; max-width: 44ch; color: var(--mid); font-size: 12px; }
+.nextSteps a { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 10px; color: var(--goal-pink); font-size: 12px; }

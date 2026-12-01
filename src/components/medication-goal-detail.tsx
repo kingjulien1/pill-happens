@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useMemo, type CSSProperties } from "react";
-import { ChartNoAxesCombined } from "lucide-react";
+import { BookOpen, ChartNoAxesCombined, ArrowUpRight } from "lucide-react";
 import type { AppData, Medication } from "@/lib/domain";
 import { goalHistory, type DayGoalReading } from "@/lib/goal-progress";
 import { goalHref, goalPlanKey } from "@/lib/goal-target";
@@ -90,6 +90,19 @@ export function GoalSubjectDetail({
           onNavigate={onNavigate}
         />
       ))}
+      {medication && (
+        <aside className={styles.nextSteps}>
+          <BookOpen size={20} aria-hidden="true" />
+          <h3>Follow up on a number</h3>
+          <p>
+            Open the day’s log to check a dose or correct an entry. Goal history
+            shows when your daily maximum changed.
+          </p>
+          <Link href={`/history/${day}`} onNavigate={onNavigate}>
+            View day log <ArrowUpRight size={14} />
+          </Link>
+        </aside>
+      )}
       <DialogFooterNavigation>
         <Link
           className={styles.history}

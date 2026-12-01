@@ -10,6 +10,7 @@ import {
   Quote,
   Footprints,
   ListChecks,
+  Info,
   Gauge,
   Infinity as InfinityIcon,
   PencilLine,
@@ -88,6 +89,7 @@ export function GoalJourney({
   };
 }) {
   const id = useId();
+  const [showMethod, setShowMethod] = useState(false);
   const plotId = actions ? "goals-plot" : id + "-plot";
   const heroRef = useVisibleMotion<HTMLElement>(true);
   const subject = history[0];
@@ -288,6 +290,81 @@ export function GoalJourney({
       )}
     </section>
   );
+  const longerView = (
+    <section className={styles.trend} aria-label="Long-term intake trend">
+      {!medicationCard && (
+        <header className={styles.sectionHeading}>
+          <CheckInSectionHeader
+            caption={
+              <>
+                <Sprout /> Longer view
+              </>
+            }
+            context="Daily averages"
+            headingId={id + "-trend"}
+          />
+        </header>
+      )}
+      {medicationCard && showMethod && (
+        <p className={styles.tip}>
+          Each period uses the same number of finished days with a recorded
+          intake and an active goal. The comparison uses up to seven days per
+          period and skips days without entries.
+        </p>
+      )}
+      {comparison && change !== null ? (
+        <>
+          <p className={styles.trendLead}>
+            {change === 0 ? (
+              "Your recorded daily average held steady."
+            ) : (
+              <>
+                Your recorded daily average is{" "}
+                <strong>
+                  {formatDose(Math.abs(change))}{" "}
+                  {unitLabel(unit, Math.abs(change))}{" "}
+                  {change < 0 ? "lower" : "higher"}
+                </strong>
+                .
+              </>
+            )}
+          </p>
+          <dl className={styles.samples}>
+            {[
+              { period: comparison.first, label: "First" },
+              { period: comparison.recent, label: "Latest" },
+            ].map(({ period, label }) => (
+              <div key={label}>
+                <dt>
+                  {label} {comparison.count} logged days
+                </dt>
+                <dd>
+                  {formatDose(Number(period.average.toFixed(2)))}{" "}
+                  {unitLabel(unit, period.average)}
+                  <span aria-hidden="true" className={styles.sampleTrack}>
+                    <i
+                      style={{
+                        width: (100 * period.average) / sampleCeiling + "%",
+                      }}
+                    />
+                  </span>
+                  <small>
+                    {shortGoalDate(period.start)} – {dated(period.end)}
+                  </small>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ) : (
+        <p className={styles.tip}>
+          {trend.recorded} of 6 logged, finished days available for a first
+          comparison. Once there are enough, you’ll see your earlier and more
+          recent averages side by side.
+        </p>
+      )}
+    </section>
+  );
   return (
     <div className={styles.journey}>
       {medicationCard ? (
@@ -324,73 +401,39 @@ export function GoalJourney({
         end={chartEnd ?? end}
         first={first}
         plotId={plotId}
+        dialog={Boolean(medicationCard)}
         onNavigate={onNavigate}
         onEndChange={setChartEnd}
       />
-      <section className={styles.trend} aria-label="Long-term intake trend">
-        <header className={styles.sectionHeading}>
-          <CheckInSectionHeader
-            caption={
-              <>
-                <Sprout /> Longer view
-              </>
-            }
-            context="Daily averages"
-            headingId={id + "-trend"}
-          />
-        </header>
-        {comparison && change !== null ? (
-          <>
-            <p className={styles.trendLead}>
-              {change === 0 ? (
-                "Your recorded daily average held steady."
-              ) : (
-                <>
-                  Your recorded daily average is{" "}
-                  <strong>
-                    {formatDose(Math.abs(change))}{" "}
-                    {unitLabel(unit, Math.abs(change))}{" "}
-                    {change < 0 ? "lower" : "higher"}
-                  </strong>
-                  .
-                </>
-              )}
-            </p>
-            <dl className={styles.samples}>
-              {[
-                { period: comparison.first, label: "First" },
-                { period: comparison.recent, label: "Latest" },
-              ].map(({ period, label }) => (
-                <div key={label}>
-                  <dt>
-                    {label} {comparison.count} logged days
-                  </dt>
-                  <dd>
-                    {formatDose(Number(period.average.toFixed(2)))}{" "}
-                    {unitLabel(unit, period.average)}
-                    <span aria-hidden="true" className={styles.sampleTrack}>
-                      <i
-                        style={{
-                          width: (100 * period.average) / sampleCeiling + "%",
-                        }}
-                      />
-                    </span>
-                    <small>
-                      {shortGoalDate(period.start)} – {dated(period.end)}
-                    </small>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </>
-        ) : (
-          <p className={styles.tip}>
-            {trend.recorded} of 6 logged, finished days available for a first
-            comparison. Once there are enough, you’ll see your earlier and more
-            recent averages side by side.
-          </p>
-        )}
-      </section>
+      {medicationCard ? (
+        <>
+          <div className={styles.checkpointSection}>
+            <CheckInSection
+              caption="Longer view"
+              context="Daily averages"
+              detail={unit + " per logged day"}
+              headingId={id + "-trend"}
+              description="Compare your earliest and most recent logged days under this goal."
+              action={
+                <button
+                  className={styles.methodButton}
+                  type="button"
+                  aria-label="How averages are calculated"
+                  aria-expanded={showMethod}
+                  onClick={() => setShowMethod(!showMethod)}
+                >
+                  <Info size={16} />
+                </button>
+              }
+            >
+              <div className={styles.checkpointInset}>{longerView}</div>
+            </CheckInSection>
+          </div>
+          <hr className={styles.detailRule} />
+        </>
+      ) : (
+        longerView
+      )}
       {actions && (
         <section className={styles.steps}>
           <header className={styles.sectionHeading}>

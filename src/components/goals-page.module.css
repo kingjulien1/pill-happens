@@ -932,3 +932,39 @@
 }
 .checkpointStats { grid-column: 1 / -1; gap: 8px 18px; font-size: 12px; }
 .checkpointStats svg { width: 14px; height: 14px; color: var(--goal-sky); }
+
+.checkpointInset .chartPanel { border-width: 2.5px; }
+.checkpointInset .trend { border-width: 4px; }
+.checkpointInset .dataDetails summary { width: 100%; }
+.dataDetails summary small { float: right; color: var(--quiet); font-weight: 500; }
+.methodButton {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border: 1px solid var(--line); border-radius: 11px; color: var(--goal-sky); background: var(--panel);
+}
+.methodButton[aria-expanded="true"] { color: var(--goal-pink); }
+.detailRule { width: 100%; margin: 8px 0 22px; border: 0; border-top: 1px solid var(--line); }
+.selectedDay {
+  padding: clamp(12px, 3vw, 18px); border: 4px solid var(--goal-secondary);
+  border-radius: 16px; background: var(--goal-face); color: var(--goal-ink);
+}
+.selectedDay header, .selectedDay header strong, .selectedDay header a {
+  display: flex; align-items: center; gap: 6px;
+}
+.selectedDay header { justify-content: space-between; gap: 12px; }
+.selectedDay header small { display: block; font-size: 11px; margin-bottom: 4px; }
+.selectedDay header a { min-height: 36px; font-size: 12px; font-weight: 650; color: var(--goal-secondary); }
+.dayReadout { position: relative; margin-top: 12px; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); padding-top: 12px; }
+.dayLoading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 650; }
+.dayValues dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
+.dayValues dt, .dayValues p { font-size: 11px; }
+.dayValues dd { font-weight: 700; font-size: 15px; margin: 3px 0 0; overflow-wrap: anywhere; }
+.dayValues p { margin: 12px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .selectedDay[data-phase="opening"] .dayReadout::before {
+    content: ""; position: absolute; inset: -2px 0 auto; height: 3px; border-radius: 9px;
+    background: var(--goal-secondary); transform-origin: left; animation: dayTrace 1.05s ease-in-out both;
+  }
+  .selectedDay[data-phase="revealing"] .dayValues { animation: dayReveal 1.1s cubic-bezier(.18,.75,.22,1) both; }
+}
+@keyframes dayTrace { from { transform: scaleX(.02); } to { transform: scaleX(1); } }
+@keyframes dayReveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
