@@ -102,10 +102,12 @@
     ),
     var(--mauve-base);
 }
-.closingRegion {
+.receiptBody {
   --summary-type: 15.5px;
   --summary-copy-size: calc(var(--summary-type) * 0.75);
   --summary-ink-base: var(--color-violet-100, #ede9fe);
+}
+.closingRegion {
   --footer-caption-ink: color-mix(
     in srgb,
     var(--color-purple-300),
@@ -292,7 +294,7 @@
 .savePreviewHint {
   --stamp-ink: color-mix(
     in srgb,
-    var(--checkin-line) calc(3 * var(--intake-section-edge-opacity)),
+    var(--checkin-line, var(--intake-section-pigment)) calc(3 * var(--intake-section-edge-opacity)),
     transparent
   );
   padding-inline: clamp(4px, 1.5vw, 10px);

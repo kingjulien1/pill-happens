@@ -42,6 +42,7 @@ const medication = z.object({
 const previewRecord = z.union([
   z.object({
     kind: z.literal("intake"),
+    dayTotal: z.object({ count: z.number().int().positive(), totalMg: positive }).optional(),
     name: text,
     quantity: positive,
     strengthMg: positive,

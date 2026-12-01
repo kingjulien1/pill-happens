@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronRight, ChevronsRight } from "lucide-react";
+import { ChevronRight, ChevronsRight, Stamp } from "lucide-react";
 import { formatDay, formatDose, type Medication } from "@/lib/domain";
 import { InlineMedicationMark } from "./medication-card-icon";
 import { useVisibleMotion } from "./use-visible-motion";
@@ -16,6 +16,24 @@ const ordinalSuffix = (count: number) => {
     "th"
   );
 };
+
+export function IntakeReceiptStamp({ showHint }: { showHint: boolean }) {
+  return (
+    <>
+      <Stamp
+        aria-hidden="true"
+        className={styles.receiptStamp}
+        size="1em"
+        strokeWidth={2.1}
+      />
+      {showHint && (
+        <strong className={styles.hintLead}>
+          To edit later, reopen this intake from your day.
+        </strong>
+      )}
+    </>
+  );
+}
 
 function DraftTotal({ mg }: { mg: number }) {
   return (
@@ -37,19 +55,20 @@ function ChangeReading({
 }) {
   return (
     <span className={projected ? change.projected : change.prior}>
-      <span className={change.amount}>{formatDose(value)}</span>
-      {" "}
+      <span className={change.amount}>{formatDose(value)}</span>{" "}
       <span>{dosage ? "mg" : value === 1 ? "Intake" : "Intakes"}</span>
     </span>
   );
 }
 
 export function IntakePreviewChangeRow({
+  saved = false,
   priorCount,
   projectedCount,
   priorMg,
   projectedMg,
 }: {
+  saved?: boolean;
   priorCount: number;
   projectedCount: number;
   priorMg: number;
@@ -69,7 +88,11 @@ export function IntakePreviewChangeRow({
     <dl
       ref={row}
       className={change.row}
-      aria-label="Tracking-day totals if you save this intake"
+      aria-label={
+        saved
+          ? "Tracking-day totals without and with this saved intake"
+          : "Tracking-day totals if you save this intake"
+      }
     >
       {readings.map(({ label, before, after, dosage }) => (
         <div key={label} className={change.metric}>
@@ -94,6 +117,7 @@ export function IntakePreviewChangeRow({
 
 /** The draft's projected log number and resulting tracking-day total. */
 export function IntakePreviewSummary({
+  saved = false,
   medicationName,
   newIntake,
   count,
@@ -101,6 +125,7 @@ export function IntakePreviewSummary({
   trackingDay,
   isToday,
 }: {
+  saved?: boolean;
   medicationName: string;
   newIntake?: { medication: Medication; savedTotalMg: number };
   count: number | null;
@@ -139,7 +164,15 @@ export function IntakePreviewSummary({
         </span>
       </strong>
     );
-    if (newIntake) {
+    if (saved) {
+      heading = (
+        <>
+          With this entry, you logged <strong>{count}</strong>{" "}
+          {count === 1 ? "intake" : "intakes"} of {name} {day}, totaling{" "}
+          <DraftTotal mg={totalMg} />.
+        </>
+      );
+    } else if (newIntake) {
       heading = (
         <>
           This would be the {ordinal} logged intake for {name} {day}.

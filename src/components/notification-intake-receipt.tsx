@@ -21,6 +21,13 @@ import {
   type IntakeReceiptField,
 } from "@/lib/intake-receipt-changes";
 import type { IntakeSnapshot } from "@/lib/intake-update-preview";
+import { dayKey, doseMg } from "@/lib/domain";
+import {
+  IntakePreviewSummary,
+  IntakePreviewChangeRow,
+  IntakeReceiptStamp,
+} from "./intake-preview-summary";
+import receiptStyles from "./intake-form.module.css";
 import styles from "./notification-intake-receipt.module.css";
 
 const icons = {
@@ -121,42 +128,79 @@ export function NotificationIntakeReceipt({
       data-intake-receipt={before ? "updated" : "created"}
       data-notification-intake-update={before ? "" : undefined}
     >
-      <div ref={stage} className={styles.stage} data-intake-change-stage>
-        {top.length > 0 && (
-          <div className={styles.callouts} data-callout-side="top">
-            {top.map((change) => (
-              <ChangeCallout
-                key={change.field}
-                change={change}
-                id={`${id}-callout-${change.field}`}
-              />
-            ))}
+      <div className={after.dayTotal ? receiptStyles.receiptBody : undefined}>
+        <div className={after.dayTotal ? receiptStyles.preview : undefined}>
+          {after.dayTotal && (
+            <IntakePreviewSummary
+              saved
+              medicationName={after.name}
+              count={after.dayTotal.count}
+              totalMg={after.dayTotal.totalMg}
+              trackingDay={dayKey(after.takenAt, after.timeZone)}
+              isToday={false}
+            />
+          )}
+          <div ref={stage} className={styles.stage} data-intake-change-stage>
+            {top.length > 0 && (
+              <div className={styles.callouts} data-callout-side="top">
+                {top.map((change) => (
+                  <ChangeCallout
+                    key={change.field}
+                    change={change}
+                    id={`${id}-callout-${change.field}`}
+                  />
+                ))}
+              </div>
+            )}
+            <section
+              className={styles.card}
+              aria-label={
+                before ? "Saved intake after your edit" : "Saved intake"
+              }
+              data-notification-snapshot="after"
+            >
+              <MedicationPreview record={after} decorate={decorate} />
+            </section>
+            {bottom.length > 0 && (
+              <div className={styles.callouts} data-callout-side="bottom">
+                {bottom.map((change) => (
+                  <ChangeCallout
+                    key={change.field}
+                    change={change}
+                    id={`${id}-callout-${change.field}`}
+                  />
+                ))}
+              </div>
+            )}
+            {changes.length > 0 && (
+              <svg className={styles.connectors} aria-hidden="true">
+                {changes.map((change) => (
+                  <path
+                    key={change.field}
+                    data-change-connector={change.field}
+                  />
+                ))}
+              </svg>
+            )}
           </div>
-        )}
-        <section
-          className={styles.card}
-          aria-label={before ? "Saved intake after your edit" : "Saved intake"}
-          data-notification-snapshot="after"
-        >
-          <MedicationPreview record={after} decorate={decorate} />
-        </section>
-        {bottom.length > 0 && (
-          <div className={styles.callouts} data-callout-side="bottom">
-            {bottom.map((change) => (
-              <ChangeCallout
-                key={change.field}
-                change={change}
-                id={`${id}-callout-${change.field}`}
-              />
-            ))}
-          </div>
-        )}
-        {changes.length > 0 && (
-          <svg className={styles.connectors} aria-hidden="true">
-            {changes.map((change) => (
-              <path key={change.field} data-change-connector={change.field} />
-            ))}
-          </svg>
+        </div>
+        {after.dayTotal && (
+          <>
+            <IntakePreviewChangeRow
+              saved
+              priorCount={after.dayTotal.count - 1}
+              projectedCount={after.dayTotal.count}
+              priorMg={Number(
+                (after.dayTotal.totalMg - doseMg(after)).toFixed(8),
+              )}
+              projectedMg={after.dayTotal.totalMg}
+            />
+            <p
+              className={`${receiptStyles.footerCaption} ${receiptStyles.savePreviewHint}`}
+            >
+              <IntakeReceiptStamp showHint />
+            </p>
+          </>
         )}
       </div>
       {changes.length > 0 && (

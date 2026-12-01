@@ -17,6 +17,7 @@ const notice = {
         kind: "intake",
         name: "Synthetic tablet",
         quantity: 0.5,
+        dayTotal: { count: 3, totalMg: 4.5 },
         strengthMg: 2,
         takenAt: "2026-11-17T18:00:00Z",
         timeZone: "Europe/Vienna",

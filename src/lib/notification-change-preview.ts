@@ -31,6 +31,7 @@ export type NotificationPreviewRecord =
       quantity: number;
       strengthMg: number;
       form?: MedicationType;
+      dayTotal?: { count: number; totalMg: number };
       takenAt: string;
       timeZone: string;
       route?: IntakeRoute;
@@ -214,10 +215,12 @@ export function intakeNotificationSnapshot(
   intake: Intake,
   medication: Medication | undefined,
   timeZone: string,
+  dayTotal?: { count: number; totalMg: number },
 ): Extract<NotificationPreviewRecord, { kind: "intake" }> {
   return {
     kind: "intake",
     name: intake.medicationName,
+    ...(dayTotal ? { dayTotal: { count: dayTotal.count, totalMg: dayTotal.totalMg } } : {}),
     quantity: intake.quantity,
     strengthMg: intake.strengthMg,
     form: intake.medicationForm ?? medication?.form,

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, PillBottle, Stamp } from "lucide-react";
+import { CalendarClock, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/lib/medication-appearance";
 import { getMedicationCategories } from "@/lib/medication-categories";
 import { sortMedicationsByUsage } from "@/lib/medication-usage";
@@ -27,6 +27,7 @@ import { projectedGoalReadings } from "@/lib/goal-progress";
 import { IntakeGoalProjection } from "./intake-goal-projection";
 import { FinalLookHeading } from "./final-look-heading";
 import {
+  IntakeReceiptStamp,
   IntakePreviewChangeRow,
   IntakePreviewSummary,
 } from "./intake-preview-summary";
@@ -577,6 +578,8 @@ export function IntakeForm({
                         (item) => item.id === savedEntry.medicationId,
                       ),
                       saved.data.settings.timezone,
+                      totalsForDay(saved.data, dayKey(savedEntry.takenAt, saved.data.settings.timezone))
+                        .find((total) => total.medicationId === savedEntry.medicationId),
                     ),
                   },
                 }
@@ -927,17 +930,7 @@ export function IntakeForm({
                   : styles.previewHint
               }
             >
-              <Stamp
-                aria-hidden="true"
-                className={styles.receiptStamp}
-                size="1em"
-                strokeWidth={2.1}
-              />
-              {hasPreview && !intake && (
-                <strong className={styles.hintLead}>
-                  To edit later, reopen this intake from your day.
-                </strong>
-              )}
+              <IntakeReceiptStamp showHint={hasPreview && !intake} />
               <span className={hasPreview ? styles.saveCaption : undefined}>
                 {previewHint}
               </span>
