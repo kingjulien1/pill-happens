@@ -165,7 +165,7 @@
 .frame.indigoBloom {
   display: block;
   opacity: 1;
-  --rim-stops: var(--color-indigo-600), var(--color-violet-500) 22%,
-    var(--color-purple-400) 37%, var(--color-fuchsia-500) 51%,
-    var(--color-pink-600) 59%, var(--color-purple-600) 76%, var(--color-indigo-600);
+  --rim-stops: var(--color-pink-800), var(--color-pink-700) 22%,
+    var(--color-fuchsia-400) 37%, var(--color-fuchsia-500) 51%,
+    var(--color-fuchsia-600) 59%, var(--color-pink-700) 76%, var(--color-pink-800);
 }

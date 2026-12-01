@@ -164,7 +164,7 @@
 .frame .button:disabled { opacity: .65; cursor: default; }
 
 .frame[data-check-in-theme] {
-  --check-in-outer-color: var(--color-indigo-600);
+  --check-in-outer-color: var(--color-pink-800);
 }
 .frame .button[data-check-in-launch] {
   --launch-ink: var(--foreground);
