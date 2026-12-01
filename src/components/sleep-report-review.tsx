@@ -8,6 +8,7 @@ import {
   withSleepStageTotals,
   type MorningSleepDraft,
 } from "@/lib/morning-sleep";
+import { SleepScoreSummary } from "./sleep-score-summary";
 import { SleepReadingSections } from "./sleep-reading-sections";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { IntakePrimaryButton } from "./intake-primary-button";
@@ -181,6 +182,7 @@ export function SleepReportReview({
           onChange={setValues}
           disabled={disabled}
         />
+        <SleepScoreSummary compact value={values} disabled={disabled} />
         <hr className={checkIn.sectionDivider} />
         {validation.error && (
           <p role="alert" className={styles.hint}>

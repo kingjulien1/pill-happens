@@ -450,3 +450,11 @@
     padding-block: 16px;
   }
 }
+
+.section[data-compact] .overview {
+  display: block;
+  margin-bottom: 12px;
+}
+.section[data-compact] .ringSlot > * {
+  max-width: 196px;
+}

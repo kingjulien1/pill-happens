@@ -62,9 +62,11 @@ function SleepMetric({
 export function SleepScoreSummary({
   value,
   disabled,
+  compact = false,
 }: {
   value: MorningSleepDraft;
   disabled: boolean;
+  compact?: boolean;
 }) {
   const id = useId();
   const stageTotal = recordedStageMinutes(value);
@@ -119,14 +121,19 @@ export function SleepScoreSummary({
     <CheckInSection
       recap
       caption="The Night, In Numbers"
-      context="Sleep Cycle"
-      detail="Night recap"
+      context={compact ? undefined : "Sleep Cycle"}
+      detail={compact ? undefined : "Night recap"}
       headingId={`${id}-heading`}
-      description="Your Sleep Cycle report supplies the score. The stages and bedtimes above show how much of the night you spent asleep."
+      description={
+        compact
+          ? undefined
+          : "Your Sleep Cycle report supplies the score. The stages and bedtimes above show how much of the night you spent asleep."
+      }
     >
       <section
         className={styles.section}
         aria-labelledby={`${id}-heading`}
+        data-compact={compact || undefined}
         data-sleep-score-summary
       >
         <dl className={styles.overnightTiming} aria-label="Overnight timing">
@@ -149,82 +156,92 @@ export function SleepScoreSummary({
           <div className={styles.ringSlot}>
             <SleepScoreRing id={id} score={score} disabled={disabled} />
           </div>
-          <div className={styles.readings}>
-            <p className={styles.groupLabel}>Night details</p>
-            <dl className={styles.stats}>
-              <SleepMetric
-                label="Sleep target gap"
-                value={
-                  total === null
-                    ? null
-                    : duration(Math.max(0, sleepTargetMinutes - total))
-                }
-                detail="To your 10h 30m target"
-              />
-              <div data-sleep-metric="night-sounds">
-                <dt className={styles.soundHeading}>Night sounds</dt>
-                <dd className={styles.soundReadings}>
-                  <span>
-                    Snoring{" "}
-                    <strong>{snoring === null ? "—" : `${snoring} min`}</strong>
-                  </span>
-                  <span>
-                    Coughing{" "}
-                    <strong>{coughing === null ? "—" : `${coughing}/h`}</strong>
-                  </span>
-                </dd>
+          {!compact && (
+            <>
+              <div className={styles.readings}>
+                <p className={styles.groupLabel}>Night details</p>
+                <dl className={styles.stats}>
+                  <SleepMetric
+                    label="Sleep target gap"
+                    value={
+                      total === null
+                        ? null
+                        : duration(Math.max(0, sleepTargetMinutes - total))
+                    }
+                    detail="To your 10h 30m target"
+                  />
+                  <div data-sleep-metric="night-sounds">
+                    <dt className={styles.soundHeading}>Night sounds</dt>
+                    <dd className={styles.soundReadings}>
+                      <span>
+                        Snoring{" "}
+                        <strong>
+                          {snoring === null ? "—" : `${snoring} min`}
+                        </strong>
+                      </span>
+                      <span>
+                        Coughing{" "}
+                        <strong>
+                          {coughing === null ? "—" : `${coughing}/h`}
+                        </strong>
+                      </span>
+                    </dd>
+                  </div>
+                  <SleepMetric
+                    label="How the night felt"
+                    value={felt}
+                    unit="%"
+                    detail={
+                      felt === null
+                        ? "Rate your sleep above"
+                        : "From your check-in ratings"
+                    }
+                  />
+                </dl>
               </div>
-              <SleepMetric
-                label="How the night felt"
-                value={felt}
-                unit="%"
-                detail={
-                  felt === null
-                    ? "Rate your sleep above"
-                    : "From your check-in ratings"
-                }
-              />
-            </dl>
-          </div>
-          <div className={styles.totals}>
-            <p className={styles.groupLabel}>Sleep totals</p>
-            <dl className={styles.stats}>
-              <SleepMetric
-                label="Total asleep"
-                value={duration(total)}
-                detail={
-                  total === null
-                    ? "Add sleep stages above"
-                    : recordedStages.length > 0
-                      ? recordedStages.map((stage) => stage.label).join(" + ")
-                      : "Saved sleep duration"
-                }
-              />
-              <SleepMetric
-                label="Time in bed"
-                value={duration(summary.timeInBedMinutes)}
-                detail={
-                  summary.timeInBedMinutes !== null
-                    ? `${value.lightsOut} → ${value.gotUp}`
-                    : "Add bed & wake times"
-                }
-              />
-              <SleepMetric
-                label="Sleep efficiency"
-                value={regularity ?? timeShare}
-                unit="%"
-                detail={
-                  regularity !== null
-                    ? timeShare === null
-                      ? "Sleep Cycle · Regularity"
-                      : `Report regularity · ${timeShare}% of bed time asleep`
-                    : timeShare !== null
-                      ? "Recorded sleep ÷ time in bed"
-                      : "Add a report or sleep times"
-                }
-              />
-            </dl>
-          </div>
+              <div className={styles.totals}>
+                <p className={styles.groupLabel}>Sleep totals</p>
+                <dl className={styles.stats}>
+                  <SleepMetric
+                    label="Total asleep"
+                    value={duration(total)}
+                    detail={
+                      total === null
+                        ? "Add sleep stages above"
+                        : recordedStages.length > 0
+                          ? recordedStages
+                              .map((stage) => stage.label)
+                              .join(" + ")
+                          : "Saved sleep duration"
+                    }
+                  />
+                  <SleepMetric
+                    label="Time in bed"
+                    value={duration(summary.timeInBedMinutes)}
+                    detail={
+                      summary.timeInBedMinutes !== null
+                        ? `${value.lightsOut} → ${value.gotUp}`
+                        : "Add bed & wake times"
+                    }
+                  />
+                  <SleepMetric
+                    label="Sleep efficiency"
+                    value={regularity ?? timeShare}
+                    unit="%"
+                    detail={
+                      regularity !== null
+                        ? timeShare === null
+                          ? "Sleep Cycle · Regularity"
+                          : `Report regularity · ${timeShare}% of bed time asleep`
+                        : timeShare !== null
+                          ? "Recorded sleep ÷ time in bed"
+                          : "Add a report or sleep times"
+                    }
+                  />
+                </dl>
+              </div>
+            </>
+          )}
         </div>
 
         <div
@@ -270,7 +287,7 @@ export function SleepScoreSummary({
             </div>
           </div>
           <dl className={styles.stageLegend}>
-            {recordedStages.map((stage) => (
+            {(compact ? sleepStages : recordedStages).map((stage) => (
               <div key={stage.key}>
                 <dt>
                   <i data-stage-tone={stage.tone} aria-hidden="true" />
@@ -281,50 +298,52 @@ export function SleepScoreSummary({
             ))}
           </dl>
         </div>
-        <footer
-          className={styles.footer}
-          aria-labelledby={`${id}-footer-heading`}
-          data-sleep-summary-footer
-        >
-          <div className={styles.footerFade} aria-hidden="true" />
-          <h4 id={`${id}-footer-heading`}>
-            <Info size={14} strokeWidth={2} aria-hidden="true" />
-            How this recap works
-            <Info size={14} strokeWidth={2} aria-hidden="true" />
-          </h4>
-          <p>
-            <strong>Sleep efficiency</strong> shows Regularity when your report
-            includes it. The time-based percentage divides recorded sleep by
-            time in bed. Stage bars share only the minutes you have entered. A
-            blank stage is unknown, and 0 is a recorded zero.
-          </p>
-          <p>
-            <strong>How the night felt</strong> averages your answered
-            restfulness, sleep quality, depth and wakefulness ratings on a 0–100
-            scale. Lower sleepiness means more wakefulness. Dream recall
-            describes what you remember and stays separate.
-          </p>
-          <nav className={styles.footerLinks} aria-label="Sleep recap help">
-            <a
-              href="/guide#check-in"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Check-in guide (opens in a new tab)"
-            >
-              Check-in guide
-              <ArrowUpRight size={11} aria-hidden="true" />
-            </a>
-            <a
-              href="https://support.sleepcycle.com/hc/en-us/articles/206704659-How-does-the-app-calculate-Sleep-Quality"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Sleep Cycle score explanation (opens in a new tab)"
-            >
-              Sleep Cycle score
-              <ArrowUpRight size={11} aria-hidden="true" />
-            </a>
-          </nav>
-        </footer>
+        {!compact && (
+          <footer
+            className={styles.footer}
+            aria-labelledby={`${id}-footer-heading`}
+            data-sleep-summary-footer
+          >
+            <div className={styles.footerFade} aria-hidden="true" />
+            <h4 id={`${id}-footer-heading`}>
+              <Info size={14} strokeWidth={2} aria-hidden="true" />
+              How this recap works
+              <Info size={14} strokeWidth={2} aria-hidden="true" />
+            </h4>
+            <p>
+              <strong>Sleep efficiency</strong> shows Regularity when your
+              report includes it. The time-based percentage divides recorded
+              sleep by time in bed. Stage bars share only the minutes you have
+              entered. A blank stage is unknown, and 0 is a recorded zero.
+            </p>
+            <p>
+              <strong>How the night felt</strong> averages your answered
+              restfulness, sleep quality, depth and wakefulness ratings on a
+              0–100 scale. Lower sleepiness means more wakefulness. Dream recall
+              describes what you remember and stays separate.
+            </p>
+            <nav className={styles.footerLinks} aria-label="Sleep recap help">
+              <a
+                href="/guide#check-in"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Check-in guide (opens in a new tab)"
+              >
+                Check-in guide
+                <ArrowUpRight size={11} aria-hidden="true" />
+              </a>
+              <a
+                href="https://support.sleepcycle.com/hc/en-us/articles/206704659-How-does-the-app-calculate-Sleep-Quality"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Sleep Cycle score explanation (opens in a new tab)"
+              >
+                Sleep Cycle score
+                <ArrowUpRight size={11} aria-hidden="true" />
+              </a>
+            </nav>
+          </footer>
+        )}
       </section>
     </CheckInSection>
   );
