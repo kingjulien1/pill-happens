@@ -12,12 +12,8 @@ import {
   ArrowUpRight,
   BookOpenText,
   FolderOpen,
-  ListChecks,
   Import,
   Paperclip,
-  LoaderCircle,
-  Check,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -26,12 +22,8 @@ import {
   readSleepImageClipboard,
 } from "@/lib/sleep-image-clipboard";
 import { Button } from "./ui/button";
-import { DialogErrorPanel } from "./dialog-error-panel";
-import {
-  reportLabels,
-  type ReportKey,
-  type ReportValues,
-} from "@/lib/sleep-cycle-report";
+import { ResponsiveModal } from "./responsive-modal";
+import { SleepReportReview, type ReportSource } from "./sleep-report-review";
 import {
   withSleepStageTotals,
   type MorningSleepDraft,
@@ -45,8 +37,6 @@ import {
   acknowledgeSleepImage,
   getPendingSleepImage,
 } from "@/lib/shared-sleep-image";
-
-const reportFieldCount = Object.keys(reportLabels).length;
 
 function ReportAction({
   icon: Icon,
@@ -100,72 +90,74 @@ export function SleepCycleImport({
   const input = useRef<HTMLInputElement>(null);
   const section = useRef<HTMLElement>(null);
   const helpButton = useRef<HTMLButtonElement>(null);
-  const mounted = useRef(false);
-  const task = useRef<AbortController | null>(null);
-  const [reading, setReading] = useState(false);
-  const [pasting, setPasting] = useState(false);
-  const [message, setMessage] = useState<string | { problem: string }>("");
-  const [review, setReview] = useState<ReportValues | null>(null);
-  const [count, setCount] = useState(0);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const picker = useRef<((file: File | null) => void) | null>(null);
+  const [source, setSource] = useState<ReportSource | null>(null);
+  const [message, setMessage] = useState("");
   const [exportHelpOpen, setExportHelpOpen] = useState(false);
   const pendingImage = usePendingSleepImage();
+  const open = useCallback((request: ReportSource) => {
+    returnFocus.current =
+      document.activeElement instanceof HTMLElement &&
+      section.current?.contains(document.activeElement)
+        ? document.activeElement
+        : (section.current?.querySelector("[data-sleep-paste]") ?? null);
+    setMessage("");
+    setSource(request);
+  }, []);
+  const load = useCallback(
+    (file: File) => open({ image: async () => file }),
+    [open],
+  );
+  function close() {
+    picker.current?.(null);
+    picker.current = null;
+    setSource(null);
+  }
   useEffect(() => {
-    mounted.current = true;
+    const field = input.current;
+    field?.addEventListener("cancel", close);
     return () => {
-      mounted.current = false;
-      task.current?.abort();
+      field?.removeEventListener("cancel", close);
+      picker.current?.(null);
     };
   }, []);
-
-  const load = useCallback(async (file: File) => {
-    if (!mounted.current) return;
-    task.current?.abort();
-    const controller = new AbortController();
-    task.current = controller;
-    setReading(true);
-    setCount(0);
-    setReview(null);
-    setMessage("Waking up the image reader…");
-    try {
-      const { readSleepCycleImage } =
-        await import("@/lib/read-sleep-cycle-image");
-      controller.signal.throwIfAborted();
-      const result = await readSleepCycleImage(
-        file,
-        controller.signal,
-        (next) => {
-          if (!controller.signal.aborted) {
-            setCount(next);
-            setMessage(`Reading your night · ${next} / ${reportFieldCount}`);
-          }
-        },
-      );
-      if (controller.signal.aborted) return;
-      const found = Object.keys(result).length;
-      if (found) setReview(result);
-      setMessage(
-        found
-          ? `${found} of ${reportFieldCount} readings found. Give them a quick once-over.`
-          : {
-              problem:
-                "Couldn’t read the values. Try the full export, or fill in the fields below.",
-            },
-      );
-    } catch (error) {
-      if (!controller.signal.aborted)
-        setMessage({
-          problem:
-            error instanceof Error
-              ? error.message
-              : "Couldn’t read this image.",
-        });
-    } finally {
-      if (!controller.signal.aborted) setReading(false);
-    }
-  }, []);
+  function chooseFile() {
+    const selected = new Promise<File | null>((resolve) => {
+      picker.current = resolve;
+    });
+    open({ image: () => selected });
+    input.current?.click();
+  }
+  function pasteImage() {
+    // Request clipboard permission within the tap for Safari. Defer extracting
+    // the image and starting the OCR worker until the ring has entered.
+    const items = navigator.clipboard?.read
+      ? navigator.clipboard.read().catch(() => null)
+      : undefined;
+    open({
+      image: async () => {
+        if (!items)
+          throw Error(
+            "Use your browser’s Paste command with a copied image, or choose Bring Receipts to open a file.",
+          );
+        const allowed = await items;
+        if (!allowed)
+          throw Error(
+            "Paste wasn’t allowed. Allow clipboard access or choose a saved report.",
+          );
+        const file = await readSleepImageClipboard(async () => allowed);
+        if (!file)
+          throw Error(
+            "No image on the clipboard. Copy the full report image from Sleep Cycle and try again.",
+          );
+        return file;
+      },
+    });
+  }
 
   useEffect(() => {
-    if (!pendingImage || disabled || reading || pasting) return;
+    if (!pendingImage || disabled || source !== null || exportHelpOpen) return;
     let cancelled = false;
     // Receive the external handoff after commit; a replacement/closed form must
     // not consume a newer file or start a duplicate reader during effect replay.
@@ -177,14 +169,13 @@ export function SleepCycleImport({
     return () => {
       cancelled = true;
     };
-  }, [pendingImage, disabled, reading, pasting, load]);
+  }, [pendingImage, disabled, source, exportHelpOpen, load]);
 
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
       if (
         disabled ||
-        reading ||
-        pasting ||
+        source ||
         exportHelpOpen ||
         event.defaultPrevented ||
         isSleepImagePasteTarget(event.target)
@@ -202,57 +193,7 @@ export function SleepCycleImport({
     };
     document.addEventListener("paste", paste);
     return () => document.removeEventListener("paste", paste);
-  }, [disabled, reading, pasting, exportHelpOpen, load]);
-
-  async function pasteImage() {
-    if (disabled || reading || pasting) return;
-    if (!navigator.clipboard?.read) {
-      setMessage({
-        problem:
-          "Use your browser’s Paste command with a copied image, or choose a saved report below.",
-      });
-      return;
-    }
-    setPasting(true);
-    try {
-      const file = await readSleepImageClipboard(() =>
-        navigator.clipboard.read(),
-      );
-      if (!mounted.current) return;
-      if (file) void load(file);
-      else
-        setMessage({
-          problem:
-            "No image on the clipboard. In Sleep Cycle, share the full report and choose Copy Image, then try Paste Report again.",
-        });
-    } catch {
-      if (mounted.current)
-        setMessage({
-          problem:
-            "Paste wasn’t allowed. Tap Paste Report and choose Paste in the browser prompt, or choose a saved image.",
-        });
-    } finally {
-      if (mounted.current) setPasting(false);
-    }
-  }
-
-  function apply() {
-    if (!review) return;
-    onChange(withSleepStageTotals({ ...value, ...review }));
-    setReview(null);
-    setMessage(
-      "Night imported. Everything below is ready to check before you save.",
-    );
-  }
-
-  const found = review ? Object.keys(review).length : 0;
-  const validSounds =
-    (review?.snoringMinutes === undefined ||
-      (/^\d+$/.test(review.snoringMinutes) &&
-        Number(review.snoringMinutes) <= 1440)) &&
-    (review?.coughingRate === undefined ||
-      (/^\d+(?:\.\d+)?$/.test(review.coughingRate) &&
-        Number.isFinite(Number(review.coughingRate))));
+  }, [disabled, source, exportHelpOpen, load]);
 
   return (
     <section
@@ -260,7 +201,6 @@ export function SleepCycleImport({
       className={styles.import}
       data-sleep-cycle-import
       aria-labelledby={`${id}-heading`}
-      aria-busy={reading || pasting}
       onDragOver={(event) => {
         if (
           !exportHelpOpen &&
@@ -274,8 +214,7 @@ export function SleepCycleImport({
         const file = pastedSleepImage(event.dataTransfer);
         if (!file) return;
         event.preventDefault();
-        if (!disabled && !reading && !pasting && !exportHelpOpen)
-          void load(file);
+        if (!disabled && !source && !exportHelpOpen) void load(file);
       }}
     >
       <hr className={styles.separator} />
@@ -325,11 +264,15 @@ export function SleepCycleImport({
         accept="image/*"
         aria-label="Choose a saved Sleep Cycle report image"
         data-sleep-report-file
-        disabled={disabled || reading || pasting}
+        disabled={disabled}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
-          if (file) void load(file);
+          if (picker.current) {
+            picker.current(file ?? null);
+            picker.current = null;
+            if (!file) close();
+          } else if (file) load(file);
         }}
       />
       <div className={styles.actionPanel}>
@@ -349,15 +292,11 @@ export function SleepCycleImport({
             </div>
             <ReportAction
               icon={Import}
-              label={pasting ? "Choose Paste…" : "Paste Report"}
+              label="Paste Report"
               aside="Peak Effort"
-              disabled={disabled || reading || pasting}
+              disabled={disabled || source !== null}
               onClick={() => void pasteImage()}
-              aria-label={
-                pasting
-                  ? "Choose Paste…"
-                  : "Paste Report: read a copied Sleep Cycle image"
-              }
+              aria-label="Paste Report: read a copied Sleep Cycle image"
               aria-describedby={`${id}-paste-description`}
               data-sleep-paste
             />
@@ -383,8 +322,8 @@ export function SleepCycleImport({
               icon={Paperclip}
               label="Bring Receipts"
               aside="Snooze Snitch"
-              disabled={disabled || reading || pasting}
-              onClick={() => input.current?.click()}
+              disabled={disabled || source !== null}
+              onClick={chooseFile}
               aria-label="Bring Receipts: choose a saved report image"
               aria-describedby={`${id}-choose-description`}
               data-sleep-choose
@@ -396,139 +335,44 @@ export function SleepCycleImport({
           </section>
         </div>
       </div>
-      {typeof message !== "string" ? (
-        <DialogErrorPanel
-          title="Report couldn’t be read"
-          message={message.problem}
-          action={
-            !disabled && !reading && !pasting
-              ? {
-                  label: "Choose a saved report",
-                  onClick: () => input.current?.click(),
-                }
-              : undefined
-          }
-        />
-      ) : (
-        message && (
-          <div className={styles.statusArea}>
-            <p role="status" className={styles.status}>
-              {reading && (
-                <LoaderCircle
-                  size={13}
-                  className={styles.spinner}
-                  aria-hidden="true"
-                />
-              )}
-              {message}
-            </p>
-            {reading && (
-              <progress
-                className={styles.progress}
-                value={count}
-                max={reportFieldCount}
-                aria-label="Reading sleep report fields"
-              />
-            )}
-          </div>
-        )
+      {message && (
+        <p role="status" className={styles.status}>
+          {message}
+        </p>
       )}
-      {review && (
-        <div className={styles.review} data-sleep-report-review>
-          <div className={styles.reviewHeading}>
-            <strong>
-              <ListChecks size={16} aria-hidden="true" />
-              Check the readings
-            </strong>
-            <span>
-              <strong>{found}</strong> / {reportFieldCount}
-            </span>
-          </div>
-          <dl>
-            {(Object.keys(review) as ReportKey[])
-              .filter(
-                (key) => key !== "snoringMinutes" && key !== "coughingRate",
-              )
-              .map((key) => {
-                const raw = review[key];
-                const display = key.endsWith("Minutes")
-                  ? `${Math.floor(Number(raw) / 60)} h ${Number(raw) % 60} min`
-                  : raw;
-                return (
-                  <div key={key}>
-                    <dt>{reportLabels[key]}</dt>
-                    <dd>
-                      {display}
-                      {key === "reportScore"
-                        ? " / 100"
-                        : key === "regularity"
-                          ? "%"
-                          : ""}
-                    </dd>
-                  </div>
-                );
-              })}
-          </dl>
-          <fieldset className={styles.soundFields} disabled={disabled}>
-            <legend>Night sounds</legend>
-            {(["snoringMinutes", "coughingRate"] as const).map((key) => (
-              <label key={key}>
-                {key === "snoringMinutes"
-                  ? "Snoring (min)"
-                  : "Coughing (per hour)"}
-                <input
-                  type="text"
-                  inputMode={key === "snoringMinutes" ? "numeric" : "decimal"}
-                  placeholder="Not read"
-                  value={review[key] ?? ""}
-                  onChange={(event) => {
-                    const updated = { ...review };
-                    const raw = event.target.value.trim().replace(",", ".");
-                    if (raw) updated[key] = raw;
-                    else delete updated[key];
-                    setReview(updated);
-                  }}
-                />
-              </label>
-            ))}
-          </fieldset>
-          {!validSounds && (
-            <p role="status" className={styles.hint}>
-              Use 0–1440 whole minutes for snoring and a nonnegative number for
-              coughs per hour.
-            </p>
-          )}
-          <p className={styles.hint}>
-            Only the readings shown here replace matching fields. Anything else
-            stays as you entered it. Save Check-In keeps the finished draft with
-            this day.
-          </p>
-          <div className={styles.reviewActions}>
-            <Button
-              type="button"
-              disabled={disabled || !found || !validSounds}
-              onClick={apply}
-              className={styles.reviewApply}
-              data-sleep-apply
-            >
-              <Check size={15} />
-              Use These Readings
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              className={styles.reviewDiscard}
-              onClick={() => {
-                setReview(null);
-                setMessage("");
-              }}
-            >
-              <X size={14} />
-              Discard
-            </Button>
-          </div>
-        </div>
-      )}
+      <ResponsiveModal
+        open={source !== null}
+        onOpenChange={(next) => {
+          if (!next) close();
+        }}
+        title="Review your sleep report"
+        headerVariant="check-in"
+        context={
+          <JournalDialogSubheading
+            title="Morning check-in"
+            detail="Sleep Cycle"
+          />
+        }
+        description="Check the times and readings from your report. Apply the values you want to keep in this morning’s draft."
+        returnFocus={returnFocus}
+        restoreScroll={false}
+        showFooterNavigation={false}
+      >
+        {source && (
+          <SleepReportReview
+            source={source}
+            disabled={disabled}
+            onDiscard={close}
+            onApply={(values) => {
+              onChange(withSleepStageTotals({ ...value, ...values }));
+              close();
+              setMessage(
+                "Report applied to your draft. Save Check-In to keep it.",
+              );
+            }}
+          />
+        )}
+      </ResponsiveModal>
       <SleepCycleExportHelp
         open={exportHelpOpen}
         onOpenChange={setExportHelpOpen}

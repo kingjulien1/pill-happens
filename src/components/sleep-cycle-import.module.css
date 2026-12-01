@@ -240,35 +240,6 @@
 .actionTransition::after {
   transform: scaleX(-1);
 }
-.statusArea {
-  display: grid;
-  gap: 8px;
-}
-.progress {
-  width: 100%;
-  height: 4px;
-  border: 0;
-  border-radius: 99px;
-  overflow: hidden;
-  accent-color: var(--color-violet-300);
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
-}
-.progress::-webkit-progress-bar {
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  border-radius: 99px;
-}
-.progress::-webkit-progress-value {
-  background: linear-gradient(
-    to right,
-    var(--color-violet-300),
-    var(--color-pink-300)
-  );
-  border-radius: 99px;
-}
-.progress::-moz-progress-bar {
-  background: var(--color-violet-300);
-  border-radius: 99px;
-}
 @media (hover: hover) and (pointer: fine) {
   .import .headingHelp:hover {
     background: color-mix(in srgb, var(--color-violet-400) 15%, transparent);
@@ -323,34 +294,14 @@
   font-size: 14px;
   color: var(--foreground);
 }
-.review dl > div {
-  padding-bottom: 6px;
-  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-}
-.review dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 18px;
-  margin: 0 0 18px;
-}
-.review dt {
-  color: var(--muted-foreground);
-  font-size: 10px;
-}
-.review dd {
-  color: var(--foreground);
-  font-size: 12px;
-  font-weight: 600;
-  margin: 2px 0 0;
-  font-variant-numeric: tabular-nums;
-}
+.review > .hint { margin: 0 auto 15px; }
 .reviewActions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   margin-top: 15px;
 }
-.soundFields {
+.readingFields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
@@ -358,19 +309,19 @@
   padding: 0;
   border: 0;
 }
-.soundFields legend {
+.readingFields legend {
   padding-bottom: 6px;
   color: var(--foreground);
   font-size: 12px;
   font-weight: 600;
 }
-.soundFields label {
+.readingFields label {
   display: grid;
   gap: 4px;
   color: var(--muted-foreground);
   font-size: 11px;
 }
-.soundFields input {
+.readingFields input {
   min-width: 0;
   padding: 6px 9px;
   border: 1px solid var(--border);
@@ -386,7 +337,7 @@
   font-weight: 650;
   border: 1px solid;
   border-color: color-mix(in srgb, var(--color-violet-300) 45%, transparent);
-  background: color-mix(in srgb, var(--checkin-line) 24%, var(--card));
+  background: color-mix(in srgb, var(--intake-section-pigment) 24%, var(--card));
   color: var(--foreground);
 }
 .reviewActions .reviewDiscard {
@@ -399,17 +350,4 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-}
-.status > svg {
-  flex: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .spinner {
-    animation: reading-turn 1.8s linear infinite;
-  }
-}
-@keyframes reading-turn {
-  to {
-    transform: rotate(360deg);
-  }
 }

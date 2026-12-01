@@ -1,0 +1,191 @@
+.stage {
+  --snap: cubic-bezier(0.18, 0.84, 0.27, 1.12);
+  min-height: clamp(280px, 44svh, 420px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+}
+.stage p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+.dial {
+  position: relative;
+  width: min(167px, 48vw);
+  aspect-ratio: 1;
+  isolation: isolate;
+  --offset: 100;
+}
+.gauge,
+.scene,
+.hub,
+.value,
+.burst {
+  position: absolute;
+  inset: 0;
+}
+.scene {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  overflow: visible;
+}
+.track {
+  stroke: color-mix(in srgb, var(--color-violet-400) 21%, transparent);
+  stroke-width: 10;
+}
+.arc,
+.glow {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--offset);
+  stroke-linecap: round;
+}
+.arc {
+  opacity: var(--filled, 0);
+  stroke-width: 10;
+}
+.glow {
+  stroke-width: 19;
+  filter: blur(5px);
+  opacity: calc(0.63 * var(--filled, 0));
+}
+.hub,
+.value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hub {
+  color: var(--color-violet-300);
+}
+.hub svg {
+  width: 26px;
+  height: 26px;
+  transform: rotate(var(--angle, 0deg));
+}
+.value {
+  gap: 3px;
+  color: var(--foreground);
+  font-size: 2rem;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-9px);
+}
+.value small {
+  color: color-mix(in srgb, currentColor 50%, var(--color-fuchsia-400));
+  font-weight: 560;
+  font-size: 0.58em;
+}
+.stage[data-phase="enter"] .value {
+  opacity: 0;
+}
+.stage:not([data-phase="enter"]) .hub {
+  transform: translateY(23px) scale(0.8);
+}
+.burst {
+  pointer-events: none;
+}
+.burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 9px;
+  border-radius: 8px;
+  background: var(--color-pink-500);
+  opacity: 0;
+}
+.burst i:nth-child(3n) {
+  height: 4px;
+  background: var(--color-violet-300);
+}
+.burst i:nth-child(3n + 1) {
+  background: var(--color-fuchsia-400);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gauge {
+    animation: arrive var(--entry-time) var(--snap) both;
+  }
+  .hub {
+    transition: transform 360ms var(--snap);
+  }
+  .value {
+    transition: opacity 260ms ease;
+  }
+  .stage:is([data-phase="finish"], [data-phase="exit"]) .burst i {
+    animation: scatter 660ms cubic-bezier(0.12, 0.75, 0.22, 1) var(--delay) both;
+  }
+  .stage[data-phase="finish"] .dial {
+    animation: stamp 560ms var(--snap) both;
+  }
+  .stage[data-phase="exit"] .dial {
+    animation: fold 550ms cubic-bezier(0.5, 0.02, 0.78, 0.45) both;
+  }
+  .stage[data-phase="exit"] p {
+    animation: fade 500ms ease reverse both;
+  }
+  .reveal {
+    animation: reveal 340ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.64) rotate(-95deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scatter {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--ray)) translateY(-57px) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ray)) translateY(-104px) scale(0.35);
+  }
+}
+@keyframes stamp {
+  30% {
+    transform: scale(1.09);
+  }
+  64% {
+    transform: scale(0.97);
+  }
+}
+@keyframes fold {
+  20% {
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.58) rotate(28deg);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
