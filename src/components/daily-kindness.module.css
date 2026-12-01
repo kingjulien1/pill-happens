@@ -5,17 +5,20 @@
   gap: .55em;
   width: fit-content;
   max-width: 100%;
-  margin: 12px auto 2px;
-  color: var(--color-pink-300);
-  opacity: .65;
-  font-size: .875rem;
+  margin: 15px auto 0;
+  translate: 0 3px;
+  color: var(--canvas-foreground, var(--foreground));
+  font-size: .59375rem;
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
   text-wrap: pretty;
 }
 
+.note > span { opacity: .39; }
+
 .heart {
+  opacity: .65;
   flex: none;
   width: 1.17em;
   height: 1.17em;
