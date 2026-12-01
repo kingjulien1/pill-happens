@@ -166,13 +166,13 @@ export function HoldCountdown({
                 x2="26"
                 y2="4.5"
               >
-                <stop stopColor="var(--color-orange-200)" stopOpacity="0" />
+                <stop stopColor="var(--color-sky-200)" stopOpacity="0" />
                 <stop
                   offset=".65"
-                  stopColor="var(--color-amber-200)"
+                  stopColor="var(--color-purple-200)"
                   stopOpacity=".46"
                 />
-                <stop offset="1" stopColor="var(--color-amber-100)" />
+                <stop offset="1" stopColor="var(--color-violet-100)" />
               </linearGradient>
             </defs>
           )}

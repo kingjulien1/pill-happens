@@ -5,7 +5,7 @@ import { getMedicationColor } from "@/lib/medication-appearance";
 import { getMedicationCategories } from "@/lib/medication-categories";
 import { sortMedicationsByUsage } from "@/lib/medication-usage";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   DraftResetFooter,
   type IntakeDeletionActions,
@@ -18,7 +18,7 @@ import {
   type DialogIssue,
 } from "./dialog-error-panel";
 import Link from "next/link";
-import { intakeLaunchFace } from "@/lib/today-control-paint";
+import { intakeLaunchFace, intakeLaunchInk } from "@/lib/today-control-paint";
 import { IntakeLaunchButton } from "@/components/intake-launch-button";
 import { IntakeMedicationSelect } from "@/components/intake-medication-select";
 import { MedicationPreview } from "./notification-change-preview";
@@ -631,6 +631,8 @@ export function IntakeForm({
     }
   };
 
+  const launchFace = intakeLaunchFace(data!.medications);
+  const launchInk = intakeLaunchInk(launchFace);
   return (
     <form
       id={formId}
@@ -644,6 +646,11 @@ export function IntakeForm({
           setError(null);
       }}
       className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing} ${styles.inputTypography}`}
+      style={{
+        "--timing-face": launchFace,
+        "--timing-ink": launchInk.darkFace ? "#fff" : "#000",
+        "--timing-secondary": launchInk.secondary,
+      } as CSSProperties}
       data-intake-form={intake ? "edit" : "new"}
     >
       <fieldset
@@ -970,7 +977,7 @@ export function IntakeForm({
         >
           <IntakeLaunchButton
             action={intake ? "edit" : "create"}
-            face={intakeLaunchFace(data!.medications)}
+            face={launchFace}
             describedBy={previewHintId}
             disabled={busy || timingResetting}
             pending={busy}
