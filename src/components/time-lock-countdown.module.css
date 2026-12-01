@@ -17,7 +17,7 @@
   width: var(--disc-size);
   height: var(--disc-size);
   margin-left: calc(var(--disc-size) / -2);
-  color: #fff1f2;
+  color: var(--color-amber-50);
   pointer-events: none;
   user-select: none;
 }
@@ -36,7 +36,7 @@
   left: calc(50% - 1px);
   width: 2px;
   height: var(--gap);
-  background: linear-gradient(#fda4af, #fda4af40);
+  background: linear-gradient(var(--color-amber-300), transparent);
 }
 .countdown[data-side="below"]::before {
   top: auto;
@@ -51,9 +51,9 @@
   /* Both labels pivot on the dial center, even when their widths differ. */
   transform-origin: calc(100% + var(--caption-gap) + var(--disc-size) / 2) 50%;
   padding: 3px 8px;
-  border: 1px solid #d691ab;
+  border: 1px solid var(--color-amber-500);
   border-radius: 100px;
-  background: #382033;
+  background: var(--color-orange-950);
   color: #ffedd5;
   font-size: 11px;
   font-weight: 650;
@@ -176,11 +176,11 @@
   content: "";
   position: absolute;
   inset: 9%;
-  border: 2px solid var(--color-rose-300);
+  border: 2px solid var(--color-amber-300);
   border-radius: inherit;
 }
 .burst::after {
-  border: 1.5px dashed #f9a8d4;
+  border: 1.5px dashed var(--color-orange-300);
 }
 .burst i {
   position: absolute;
@@ -190,23 +190,23 @@
   height: 8px;
   margin: -4px 0 0 -1.5px;
   border-radius: 2px;
-  background: var(--color-rose-400);
+  background: var(--color-orange-400);
 }
 .burst i:nth-child(3n + 1) {
   width: 7px;
   height: 7px;
   margin: -3.5px;
-  background: var(--color-pink-300);
+  background: var(--color-amber-200);
 }
 .burst i:nth-child(3n + 2) {
   height: 4px;
-  background: var(--color-pink-700);
+  background: var(--color-amber-600);
 }
 .burst[data-impact] {
   display: none;
 }
 .burst[data-impact]::after {
-  border-color: var(--color-pink-500);
+  border-color: var(--color-orange-500);
   border-style: solid;
   inset: 15%;
 }
@@ -240,7 +240,7 @@
       display: initial;
       transform-origin: 26px 26px;
       transform: rotate(calc(3.6deg * var(--filled-arc)));
-      /* Wait until the filled arc can hold the 45-degree highlight, then fade it into rose. */
+      /* Wait until the filled arc can hold the 45-degree highlight, then fade it into amber. */
       opacity: clamp(
         0,
         min((var(--progress) - 0.135) * 5, (1 - var(--progress)) * 4),
@@ -375,13 +375,13 @@
     color: var(--color-indigo-400);
   }
   41% {
-    color: var(--color-purple-400);
+    color: var(--color-orange-300);
   }
   60% {
-    color: var(--color-fuchsia-500);
+    color: var(--color-orange-500);
   }
   76% {
-    color: var(--color-pink-400);
+    color: var(--color-amber-500);
   }
   87% {
     color: color-mix(
@@ -677,3 +677,5 @@
     transform: none;
   }
 }
+
+.impact .burst i:nth-child(11n) { background: var(--color-rose-300); }

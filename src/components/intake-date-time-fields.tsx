@@ -292,13 +292,14 @@ export function IntakeTimingSection({
       headingId={headingId}
       context={context}
       detail={
-        <span className={styles.lockCaption}>
+        <span className={styles.lockCaption} data-pinned={pinned}>
           {hold.stage || locked ? status : pinned ? "Tap to unlock" : "Hold to lock"}
         </span>
       }
       contextSeparator={
         <svg
           className={styles.timingTicks}
+          data-pinned={pinned}
           viewBox="0 0 26 12"
           fill="none"
           stroke="currentColor"

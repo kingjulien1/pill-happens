@@ -13,11 +13,6 @@
 }
 .timingBody {
   --intake-time-lock-progress: 0;
-  --section-content-bg: color-mix(
-    in srgb,
-    var(--color-pink-700) calc(8% * var(--intake-time-lock-progress)),
-    transparent
-  );
   display: grid;
   gap: clamp(22px, 5vw, 28px);
   padding: 1rem;
@@ -104,13 +99,10 @@
   background-color: color-mix(in srgb, var(--input) 30%, transparent);
   --lock-tint: color-mix(
     in srgb,
-    var(--color-rose-400) calc(12.75% * var(--intake-time-lock-progress)),
+    var(--color-amber-400) calc(12.75% * var(--intake-time-lock-progress)),
     transparent
   );
   background-image: linear-gradient(var(--lock-tint), var(--lock-tint));
-}
-@media (prefers-color-scheme: light) {
-  .lockGuide { background-color: color-mix(in srgb, var(--surface-reading) 90%, var(--palette-rose)); }
 }
 .field .input {
   display: flex;
@@ -132,11 +124,11 @@
 }
 
 .fields[data-timing-pinned="true"] {
-  --indicator-color: var(--color-rose-500);
+  --indicator-color: var(--color-amber-400);
   --indicator-opacity: 1;
   --indicator-size: 0.814em;
   --lock-strength: 37.5%;
-  --lock-accent: var(--color-rose-400);
+  --lock-accent: var(--color-amber-400);
   --lock-edge: color-mix(
     in srgb,
     var(--lock-accent) var(--lock-strength),
@@ -145,7 +137,7 @@
   --lock-focus: color-mix(
     in srgb,
     var(--lock-accent) var(--lock-strength),
-    var(--ring)
+    var(--color-amber-200)
   );
 }
 .fields[data-timing-pinned="true"] .field input.input {
@@ -222,11 +214,11 @@
 .lockControl[aria-pressed="true"]:not([data-state="resetting"]) {
   --enamel: color-mix(
     in srgb,
-    var(--color-rose-900) 82%,
+    var(--color-orange-900) 82%,
     var(--color-mauve-900)
   );
   --rim: var(--time-lock-fixed-rim);
-  --icon-ink: var(--color-rose-50);
+  --icon-ink: var(--color-amber-50);
 }
 .lockCaption {
   padding: 2px 6px;
@@ -324,7 +316,7 @@
   color: var(--foreground);
 }
 .lockGuide[data-pinned="true"] {
-  --guide-accent: var(--color-pink-400);
+  --guide-accent: var(--color-orange-400);
 }
 .guideHeading {
   display: grid;
@@ -341,7 +333,7 @@
   opacity: 0.27;
 }
 .lockGuide[data-pinned="true"] .guideLock {
-  color: var(--color-rose-500);
+  color: var(--color-amber-400);
   opacity: 1;
 }
 .guideHeading h4 {
@@ -618,8 +610,8 @@
     stroke: currentColor;
   }
   34% {
-    fill: var(--color-rose-200);
-    stroke: var(--color-rose-200);
+    fill: var(--color-amber-200);
+    stroke: var(--color-amber-200);
   }
 }
 @keyframes flip-glass {
@@ -720,4 +712,16 @@
   100% {
     transform: none;
   }
+}
+
+.lockCaption[data-pinned="true"] {
+  background: var(--color-amber-200);
+  color: var(--color-orange-950);
+}
+.timingTicks[data-pinned="true"],
+.timingBody[data-pinned="true"] .guideNote {
+  color: var(--color-amber-300);
+}
+.lockControl[aria-pressed="true"]:focus-visible {
+  outline-color: var(--color-amber-200);
 }

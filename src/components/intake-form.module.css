@@ -147,7 +147,6 @@
 }
 
 .receiptBody {
-  --section-content-bg: var(--recap-fade);
   --receipt-gutter: 18px;
   --receipt-gap: clamp(24px, 6vw, 32px);
   display: grid;
