@@ -347,6 +347,40 @@
   font-size: 0.8rem;
   line-height: 1.5;
 }
+.logDestination {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  margin-top: .35rem;
+  padding-top: .7rem;
+  border-top: 1px solid var(--guide-edge);
+  color: var(--guide-accent);
+}
+.logDestination svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: .1rem;
+}
+.logDestination > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .65rem;
+  font-size: .8rem;
+}
+.logDestination span, .logDestination p {
+  color: var(--muted-foreground);
+}
+.logDestination strong {
+  color: var(--foreground);
+  font-weight: 650;
+}
+.logDestination p {
+  flex-basis: 100%;
+  margin: 0;
+  line-height: 1.45;
+}
 .guideNote {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

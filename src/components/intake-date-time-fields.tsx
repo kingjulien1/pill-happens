@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   CalendarClock,
+  CalendarDays,
   ClockCheck,
   Hourglass,
   KeyRound,
@@ -32,7 +33,7 @@ import { CheckInSection } from "./check-in-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toLocalInput } from "@/lib/domain";
+import { formatDay, toLocalInput } from "@/lib/domain";
 import styles from "./intake-date-time-fields.module.css";
 
 const TIME_LOCK_PRESS = { delay: 300, duration: 2333 };
@@ -55,6 +56,8 @@ const timeLockIcons = Object.entries({
 >);
 type IntakeTimingSectionProps = {
   headingId: string;
+  trackingDay: string;
+  savedDay?: string;
   context: ReactNode;
   value: string;
   onChange: (combined: string) => void;
@@ -123,6 +126,8 @@ function TimingField({
 /** Pin immediately; celebrate only after leaving the native date/time controls. */
 export function IntakeTimingSection({
   headingId,
+  trackingDay,
+  savedDay,
   context,
   value,
   onChange,
@@ -460,6 +465,22 @@ export function IntakeTimingSection({
               Tap the locked button to return to the live clock. To pin the
               current time instead, hold or pull again and release.
             </p>
+            <div className={styles.logDestination}>
+              <CalendarDays aria-hidden="true" />
+              <div>
+                <span>Day log on save</span>
+                {trackingDay ? (
+                  <strong><time dateTime={trackingDay}>{formatDay(trackingDay, { weekday: "short", month: "short", year: "numeric" })}</time></strong>
+                ) : (
+                  <strong>Choose a date and time</strong>
+                )}
+                {trackingDay && savedDay && trackingDay !== savedDay ? (
+                  <p>This edit moves the entry from {formatDay(savedDay, { weekday: "short", month: "short", year: "numeric" })}.</p>
+                ) : trackingDay && trackingDay !== date ? (
+                  <p>{time} falls before 06:00, so this dose goes in the previous day’s log.</p>
+                ) : null}
+              </div>
+            </div>
           </div>
           <span
             className="sr-only"

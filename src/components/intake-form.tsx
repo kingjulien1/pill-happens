@@ -792,6 +792,8 @@ export function IntakeForm({
         <div className={checkStyles.sectionDivider} role="separator" />
         <IntakeTimingSection
           headingId={`${formId}-timing-heading`}
+          trackingDay={belongsTo}
+          savedDay={intake ? dayKey(intake.takenAt, timezone) : undefined}
           context={
             <IntakeSectionContext
               kind="timing"
