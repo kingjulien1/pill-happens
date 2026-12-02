@@ -314,26 +314,31 @@
   --timing-secondary: var(--color-amber-100);
   --lock-pulse-period: 3.6s;
 }
-.frame:has(> [data-pinned="true"]) {
-  --wash: color-mix(in srgb, var(--lock-color) 11%, transparent);
+.frame > [data-timing-phase] {
+  --wash-strength: calc(11% * var(--intake-time-lock-progress));
+  --wash: color-mix(in srgb, var(--lock-color) var(--wash-strength), transparent);
   --section-content-bg: linear-gradient(118deg,
-    color-mix(in oklab, var(--wash) 80%, var(--color-amber-400) 2.2%),
+    color-mix(in oklab, var(--wash) 80%, var(--color-amber-400) calc(var(--wash-strength) * .2)),
     var(--wash) 34%,
-    color-mix(in oklab, var(--wash) 80%, var(--color-orange-600) 2.2%) 67%,
-    color-mix(in oklab, var(--wash) 80%, var(--color-red-500) 2.2%));
+    color-mix(in oklab, var(--wash) 80%, var(--color-orange-600) calc(var(--wash-strength) * .2)) 67%,
+    color-mix(in oklab, var(--wash) 80%, var(--color-red-500) calc(var(--wash-strength) * .2)));
 }
-.frame:has(> [data-pinned="true"])::after {
+.frame:has(> [data-timing-phase])::after {
   content: "";
   position: absolute;
   pointer-events: none;
   inset: -10.375px;
   border-radius: calc(var(--dialog-radius-surface) + 10.375px);
-  color: var(--locked-mix-2);
+  color: transparent;
   box-shadow: 0 0 8px 1px currentColor;
   opacity: .37;
 }
+.frame:has(> [data-pinned="true"])::after {
+  color: var(--locked-mix-2);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .frame:has(> [data-pinned="true"])::after {
+  .frame:has(> [data-timing-phase])::after {
+    transition: color 1250ms ease-in-out;
     animation: pulse-lock-edge var(--lock-pulse-period) ease-in-out infinite;
   }
 }

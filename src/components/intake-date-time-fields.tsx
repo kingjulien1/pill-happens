@@ -280,6 +280,7 @@ export function IntakeTimingSection({
     };
   }, []);
 
+  const showPinned = pinned && phase !== "resetting";
   const status = hold.stage
     ? timeLockCaption(hold.stage, pinned)
     : lockStatus[
@@ -295,14 +296,14 @@ export function IntakeTimingSection({
       headingId={headingId}
       context={context}
       detail={
-        <span className={styles.lockCaption} data-pinned={pinned && state !== "resetting"}>
+        <span className={styles.lockCaption} data-pinned={showPinned}>
           {hold.stage || locked ? status : pinned ? "Tap to unlock" : "Hold to lock"}
         </span>
       }
       contextSeparator={
         <svg
           className={styles.timingTicks}
-          data-pinned={pinned}
+          data-pinned={showPinned}
           viewBox="0 0 26 12"
           fill="none"
           stroke="currentColor"
@@ -313,16 +314,7 @@ export function IntakeTimingSection({
           <path d="M13 1v10" />
         </svg>
       }
-      description={
-        <>
-          <span key={String(pinned)} className={styles.changingCopy}>
-            {pinned
-              ? "Your saved time carries over until you unlock it."
-              : "Choose the date and time you took this dose."}
-          </span>
-          Before 06:00, doses count toward the previous day.
-        </>
-      }
+      description="Choose when you took the dose. Before 06:00, it counts toward the previous day’s log."
       action={
         <>
           <Button
@@ -385,13 +377,13 @@ export function IntakeTimingSection({
     >
       <div
         className={styles.timingBody}
-        data-pinned={pinned}
+        data-pinned={showPinned}
         data-timing-phase={state}
       >
         <div
           className={styles.fields}
           data-intake-date-time-fields
-          data-timing-pinned={pinned}
+          data-timing-pinned={showPinned}
         >
           <TimingField
             id={`${id}-date`}
@@ -438,10 +430,10 @@ export function IntakeTimingSection({
         >
           <p className={styles.guideNote}>
             <Layers2 aria-hidden="true" />
-            <span>Only the timestamp carries over. Log each medication and amount separately.</span>
+            <span>For doses taken together, pin the time once and log each medication separately.</span>
           </p>
           <hr className={styles.guideDivider} />
-          <div className={styles.lockGuide} data-pinned={pinned}>
+          <div className={styles.lockGuide} data-pinned={showPinned}>
             <div className={styles.guideHeading}>
               <TimeLockStopwatch />
               <div>
