@@ -35,11 +35,11 @@
 .dose {
   white-space: nowrap;
   font-size: clamp(10px, 2.8vw, 13px);
-  font-weight: 625;
+  font-weight: var(--intake-input-font-weight);
   line-height: 1;
 }
 .dose[data-long] { font-size: 10px; }
-.dose small { margin-inline-start: .12em; font-size: .75em; font-weight: 450; }
+.dose small { margin-inline-start: .12em; font-size: .75em; font-weight: var(--intake-input-font-weight); }
 .option:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
