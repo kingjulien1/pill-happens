@@ -152,13 +152,14 @@ export function IntakeGoalProjection({
         : "See how much this dose would add to each goal and how much room would remain for the day."}
     >
       <div className={styles.panel} data-intake-goal-projection>
-        <div className={styles.content}>
-            <GoalReadingList readings={readings} renderRow={(reading) => <ProjectionRow key={reading.key} reading={reading} medication={medication} name={name} />} />
-        </div>
+        <GoalReadingList
+          readings={readings}
+          renderRow={(reading) => (
+            <ProjectionRow key={reading.key} reading={reading} medication={medication} name={name} />
+          )}
+        />
         {subjects.map((subject) => (
-          <div key={subject} className={styles.rim}>
-            <DayGoals data={data} day={day} subject={subject} onNavigateAway={onNavigateAway} />
-          </div>
+          <DayGoals key={subject} data={data} day={day} subject={subject} onNavigateAway={onNavigateAway} />
         ))}
       </div>
     </CheckInSection>

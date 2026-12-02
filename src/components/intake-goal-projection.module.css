@@ -2,51 +2,22 @@
   --amount-type-size: 10px;
   --goal-disclosure-ink: #d9d2f5;
   display: grid;
-  gap: 14px;
-  padding: 8px 6px 14px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 1rem;
   color: #f6f1ff;
-
   text-align: start;
 }
-@media (max-width: 767px) {
-  .panel {
-    --section-content-inset: 8px;
-    padding: var(--section-content-inset);
-  }
-}
-.rim {
-  position: relative;
-  padding: 1.45px;
-  border-radius: calc(var(--dialog-radius-surface) - 4px);
-}
-/* Paint only the edge so the translucent wells share Medication’s dialog surface. */
-.rim::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: inherit;
-  border-radius: inherit;
-  pointer-events: none;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  background: linear-gradient(
-    116deg,
-    #7577a9,
-    #76639c 46%,
-    #605682 71%,
-    #686eab
-  );
-}
-.content {
-  min-width: 0;
-  padding: 13.5px clamp(15px, 4.5vw, 22.5px);
-}
-.rim > [data-day-goals] {
-  margin: 0;
+.panel > [data-day-goals] {
+  --accent-mix: color-mix(in srgb, var(--goal-secondary), var(--color-fuchsia-300));
+  --trigger-tint: color-mix(in srgb, var(--goal-face) 60%, var(--accent-mix));
+  margin: clamp(24px, 5vw, 32px) 0 0;
   border: 0;
-  border-radius: inherit;
+  border-radius: calc(var(--dialog-radius-surface) - 4px);
   padding: 8px 10px;
-  background: color-mix(in srgb, var(--color-mauve-950) 82%, transparent);
+  background: color-mix(in srgb, var(--trigger-tint) 15%, transparent);
+}
+.panel > [data-day-goals] + [data-day-goals] {
+  margin-block-start: 10px;
 }
 .heading, .heading h3, .subject, .figures, .legend dt {
   display: flex;
@@ -202,10 +173,10 @@
   font-size: 0.8em;
   font-weight: 550;
 }
-.content details {
+.panel > details {
   margin-top: 8px;
 }
-.content summary:focus-visible {
+.panel > details > summary:focus-visible {
   outline: 2px solid #c9b6ed;
   outline-offset: 1px;
   border-radius: 4px;
