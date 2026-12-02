@@ -73,7 +73,19 @@
 }
 .exitWake { opacity: 0; }
 [data-intake-entry-part="footer"] .trigger { margin: 0; }
-[data-intake-entry-part="footer"] .trigger :is(.orbitBadge, .exitMark) {
+[data-intake-entry-part="footer"] .trigger .orbitBadge {
+  margin-inline: 4px 8px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+[data-intake-entry-part="footer"] .trigger .orbitBadge svg {
+  width: 23px;
+  height: 23px;
+  scale: none;
+}
+[data-intake-entry-part="footer"] .trigger .exitMark {
   background: color-mix(in srgb, var(--goal-face) 14%, transparent);
   /* The 26px badge gains one third of its width across both edges. */
   box-shadow: 0 0 0 4.333px color-mix(
