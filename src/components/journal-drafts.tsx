@@ -482,6 +482,7 @@ export function DraftStatus({
     <div
       className={statusStyles.footerStatus}
       data-draft-status={status}
+      data-active-draft={durable && hasDraft ? "" : undefined}
       data-restored={restoredDraft ? "" : undefined}
     >
       <SaveStatusLine text={text} tone={durable ? draftTone : "warning"} />

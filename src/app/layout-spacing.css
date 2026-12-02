@@ -15,6 +15,16 @@
   );
 }
 
+/* Keep the save face inside its usual horizontal gutters as it gains height. */
+[data-draft-action-footer]:has(> [data-active-draft]) {
+  --draft-save-height: 96px;
+  --draft-halo: color-mix(in oklab, var(--color-teal-400) 66.667%, var(--color-emerald-400));
+}
+[data-draft-action-footer] > :is([data-dialog-primary-button], :has(> :is([data-intake-submit], [data-check-in-launch]))):has(+ [data-active-draft]) {
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--draft-halo) 30%, transparent))
+          drop-shadow(0 0 15px color-mix(in srgb, var(--draft-halo) 16%, transparent));
+}
+
 @media (min-width: 48rem) {
   [data-draft-action-footer] {
     --draft-action-clearance: 72px;
