@@ -98,10 +98,9 @@ function TimingField({
         <span id={`${id}-label`}>
           {type === "date" ? "Date Taken" : "Time Taken"}
         </span>
-        <span aria-hidden="true" className={styles.labelDot} />
         <span aria-hidden="true" className={styles.labelStatus}>
-          <LockKeyhole className={styles.indicator} />
           <span>Locked</span>
+          <LockKeyhole className={styles.indicator} />
         </span>
       </Label>
       <Input
@@ -432,6 +431,11 @@ export function IntakeTimingSection({
           className={styles.guideGroup}
           aria-labelledby={`${id}-guide-title`}
         >
+          <p className={styles.guideNote}>
+            <Layers2 aria-hidden="true" />
+            <span>Only the timestamp carries over. Log each medication and amount separately.</span>
+          </p>
+          <hr className={styles.guideDivider} />
           <div className={styles.lockGuide} data-pinned={pinned}>
             <div className={styles.guideHeading}>
               <TimeLockStopwatch />
@@ -457,10 +461,6 @@ export function IntakeTimingSection({
               current time instead, hold or pull again and release.
             </p>
           </div>
-          <p className={styles.guideNote}>
-            <Layers2 aria-hidden="true" />
-            <span>Only the timestamp carries over. Log each medication and amount separately.</span>
-          </p>
           <span
             className="sr-only"
             role="status"
