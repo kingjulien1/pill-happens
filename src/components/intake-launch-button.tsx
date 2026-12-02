@@ -6,7 +6,7 @@ import {
   BookOpenCheck,
   ListChecks,
   LoaderCircle,
-  Save,
+  Stamp,
 } from "lucide-react";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
@@ -46,7 +46,7 @@ const buttonCopy = {
   log: ["Log Intake", "Pill me in"],
   edit: ["Save Edits", "Update!"],
   create: ["Save Intake", "Log it!"],
-  "check-in": ["Save Check-In", "Keep it!"],
+  "check-in": ["Save Check-In", "Seal it"],
   report: ["Apply Readings", "Night filed"],
   "resume-report": ["Resume review", ""],
 } as const;
@@ -58,8 +58,8 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
   const pending = submit && props.pending;
   const report = props.action === "report";
   const resume = props.action === "resume-report";
-  const checkIn = props.action === "check-in" || report;
-  const ink = checkIn ? undefined : intakeLaunchInk(props.face);
+  const checkIn = props.action === "check-in";
+  const ink = report ? undefined : intakeLaunchInk(props.face);
   const action = props.action ?? "log";
   const label = pending ? "Saving…" : buttonCopy[action][0];
   const aside = resume ? props.detail : buttonCopy[action][1];
@@ -68,9 +68,8 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
       className={styles.frame}
       ref={ref}
       data-report-action={report ? "apply" : resume ? "resume" : undefined}
-      data-check-in-theme={checkIn || undefined}
     >
-      <CheckInCardBorder palette={checkIn ? "indigo-bloom" : "sky-indigo"} />
+      <CheckInCardBorder palette={report ? "indigo-bloom" : "sky-indigo"} />
       <button
         className={cn(
           "intake-log-card",
@@ -79,12 +78,12 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
           controlStyles.primaryLayout,
           styles.button,
         )}
-        data-intake-launch={!checkIn || undefined}
-        data-check-in-launch={checkIn || undefined}
+        data-intake-launch={!report || undefined}
+        data-check-in-launch={checkIn || report || undefined}
         data-intake-submit={(submit && !checkIn) || undefined}
         data-dark-face={ink?.darkFace || undefined}
         style={
-          checkIn
+          report
             ? ({ "--goal-face": props.face } as CSSProperties)
             : ({
                 backgroundColor: props.face,
@@ -105,7 +104,7 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
           .join(" ")}
         aria-haspopup={submit || report ? undefined : "dialog"}
       >
-        {checkIn && <span className={styles.checkInWash} aria-hidden="true" />}
+        {report && <span className={styles.reportWash} aria-hidden="true" />}
         <span
           data-card-rim-detail
           className={frameStyles.detailRim}
@@ -118,14 +117,14 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
                 <LoaderCircle
                   aria-hidden="true"
                   size={26}
-                  className="motion-safe:animate-spin"
+                  className={cn("motion-safe:animate-spin", checkIn && styles.actionGlyph)}
                 />
               ) : report ? (
                 <ListChecks aria-hidden="true" size={26} strokeWidth={2.75} />
               ) : resume ? (
                 <BookOpenCheck aria-hidden="true" size={19} strokeWidth={2.4} />
               ) : checkIn ? (
-                <Save aria-hidden="true" size={26} strokeWidth={2.75} />
+                <Stamp aria-hidden="true" className={styles.actionGlyph} />
               ) : (
                 <IntakeHeart />
               )}
@@ -146,7 +145,7 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
             className={cn("intake-primary-next", styles.arrow)}
             aria-hidden="true"
           >
-            <ArrowRight strokeWidth={2.6} />
+            <ArrowRight className={styles.actionGlyph} />
           </span>
         </span>
       </button>
