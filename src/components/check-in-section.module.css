@@ -113,7 +113,7 @@
   --time-lock-open-rim: var(--color-violet-400);
   --time-lock-fixed-rim: var(--lock-color);
   --time-lock-size: calc(var(--section-action-size) * 0.9225);
-  --lock-clearance: 4.625px;
+  --lock-clearance: 5.8px;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-rows: auto 1fr;
   column-gap: var(--header-inset);

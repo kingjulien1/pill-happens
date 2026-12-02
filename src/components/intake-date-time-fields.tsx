@@ -12,7 +12,7 @@ import {
 } from "react";
 import {
   CalendarClock,
-  CalendarDays,
+  Paperclip,
   ClockCheck,
   Hourglass,
   KeyRound,
@@ -27,7 +27,6 @@ import {
   HoldCountdown,
   timeLockCaption,
 } from "./time-lock-countdown";
-import { TimeLockStopwatch } from "./time-lock-stopwatch";
 import { CheckInSection } from "./check-in-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +55,7 @@ const timeLockIcons = Object.entries({
 type IntakeTimingSectionProps = {
   headingId: string;
   trackingDay: string;
+  dayEntryCount: number;
   savedDay?: string;
   context: ReactNode;
   value: string;
@@ -86,6 +86,7 @@ const lockStatus = {
 function TimingField({
   id,
   type,
+  pinned,
   ...inputProps
 }: Omit<
   ComponentProps<typeof Input>,
@@ -93,6 +94,7 @@ function TimingField({
 > & {
   id: string;
   type: "date" | "time";
+  pinned: boolean;
 }) {
   return (
     <div className={styles.field} data-timing-field={type}>
@@ -101,8 +103,8 @@ function TimingField({
           {type === "date" ? "Date Taken" : "Time Taken"}
         </span>
         <span aria-hidden="true" className={styles.labelStatus}>
-          <span>Locked</span>
           <LockKeyhole className={styles.indicator} />
+          <span>{pinned ? "Locked" : "Unlocked"}</span>
         </span>
       </Label>
       <Input
@@ -126,6 +128,7 @@ function TimingField({
 export function IntakeTimingSection({
   headingId,
   trackingDay,
+  dayEntryCount,
   savedDay,
   context,
   value,
@@ -385,6 +388,7 @@ export function IntakeTimingSection({
           data-timing-pinned={showPinned}
         >
           <TimingField
+            pinned={showPinned}
             id={`${id}-date`}
             name="takenAtDate"
             type="date"
@@ -403,6 +407,7 @@ export function IntakeTimingSection({
             data-intake-date
           />
           <TimingField
+            pinned={showPinned}
             id={`${id}-time`}
             name="takenAtTime"
             type="time"
@@ -423,46 +428,21 @@ export function IntakeTimingSection({
             data-intake-clock
           />
         </div>
-        <aside
-          className={styles.guideGroup}
-          aria-labelledby={`${id}-guide-title`}
-        >
-          <p className={styles.guideNote}>
-            <CalendarClock strokeWidth={2.5} aria-hidden="true" />
+        <aside className={styles.guideGroup} aria-label="Timing notes">
+          <p className={styles.guideNote} id={`${id}-timing-help`}>
+            <Paperclip strokeWidth={2.5} aria-hidden="true" />
             <span>For doses taken together, pin the time once and log each medication separately.</span>
+            <span>Editing either field pins both until you tap Time Lock to return to now.</span>
           </p>
           <hr className={styles.guideDivider} />
-          <div className={styles.lockGuide} data-pinned={showPinned}>
-            <div className={styles.guideHeading}>
-              <TimeLockStopwatch />
-              <div>
-                <h4 id={`${id}-guide-title`}>
-                  How <span className="whitespace-nowrap">Time Lock</span> works
-                </h4>
-                <p className={styles.guideSubtitle}>One time for several entries.</p>
-              </div>
-              <LockKeyhole
-                className={styles.guideLock}
-                strokeWidth={2.5}
-                aria-hidden="true"
-              />
-            </div>
-            <p className={styles.guideHelp} id={`${id}-timing-help`}>
-              Hold for about 2⅓ seconds, or pull down to the stop. Release to
-              keep the selected date and time across intake dialogs. Editing
-              either field also locks both.
-            </p>
-            <p className={styles.guideHelp}>
-              Tap the locked button to return to the live clock. To pin the
-              current time instead, hold or pull again and release.
-            </p>
-          </div>
           <div className={styles.logDestination}>
-            <span><CalendarDays aria-hidden="true" /> Day log on save</span>
+            <span>{trackingDay ? `${dayEntryCount} ${dayEntryCount === 1 ? "entry" : "entries"} logged` : "Day log pending"}</span>
             {trackingDay ? (
-              <strong><time dateTime={trackingDay}>{formatDay(trackingDay, { weekday: "short", month: "short", year: "numeric" })}</time></strong>
+              <time aria-label={`Day log on save: ${formatDay(trackingDay)}`} dateTime={trackingDay}>
+                {formatDay(trackingDay, { weekday: "long", month: "short" })}
+              </time>
             ) : (
-              <strong>Choose a date and time</strong>
+              <span>Choose a date and time</span>
             )}
             {trackingDay && savedDay && trackingDay !== savedDay ? (
               <p>This edit moves the entry from {formatDay(savedDay, { weekday: "short", month: "short", year: "numeric" })}.</p>

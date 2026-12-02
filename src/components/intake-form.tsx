@@ -311,13 +311,17 @@ export function IntakeForm({
     route !== undefined,
   );
 
+  const dayEntries = useMemo(
+    () => belongsTo ? dayIntakes(data!, belongsTo) : [],
+    [data, belongsTo],
+  );
   const otherIntakes = useMemo(() => {
     if (!belongsTo || !medicationId) return { count: 0, totalMg: 0 };
     const saved = totalsForDay(data!, belongsTo).find(
       (total) => total.medicationId === medicationId,
     );
     const edited = intake
-      ? dayIntakes(data!, belongsTo).find(
+      ? dayEntries.find(
           (entry) =>
             entry.id === intake.id && entry.medicationId === medicationId,
         )
@@ -327,7 +331,7 @@ export function IntakeForm({
       count: (saved?.count ?? 0) - (edited ? 1 : 0),
       totalMg: Number((totalMg - (edited ? doseMg(edited) : 0)).toFixed(8)),
     };
-  }, [belongsTo, data, intake, medicationId]);
+  }, [belongsTo, data, dayEntries, intake, medicationId]);
   const includingDraftMg =
     calculatedDose === null
       ? null
@@ -789,6 +793,7 @@ export function IntakeForm({
         </CheckInSection>
         <div className={checkStyles.sectionDivider} role="separator" />
         <IntakeTimingSection
+          dayEntryCount={dayEntries.length}
           headingId={`${formId}-timing-heading`}
           trackingDay={belongsTo}
           savedDay={intake ? dayKey(intake.takenAt, timezone) : undefined}

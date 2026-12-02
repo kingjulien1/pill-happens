@@ -61,6 +61,7 @@ export function IntakeSectionContext({
   trackingDay: string;
   hasMedication: boolean;
 }) {
+  const showElapsedFirst = kind === "timing" && hasMedication && previous && takenAt;
   const Icon = kind === "medication" ? History : Clock3;
   let label: ReactNode;
   let value: ReactNode;
@@ -78,7 +79,7 @@ export function IntakeSectionContext({
         "Amount not set"
       );
     }
-  } else if (hasMedication && previous && takenAt) {
+  } else if (showElapsedFirst) {
     label = "Since prior log";
     const elapsed = formatIntakeGap(previous.takenAt, takenAt);
     value = <strong key={elapsed}>{elapsed}</strong>;
@@ -95,20 +96,20 @@ export function IntakeSectionContext({
       ? "This entry is saved to this tracking day. Days begin at 06:00 in your journal timezone."
       : undefined;
   }
+  const caption = (
+    <span className={styles.label}>
+      {!showElapsedFirst && <Icon strokeWidth={2.25} aria-hidden="true" />}
+      <span>{label}</span>
+    </span>
+  );
+  const reading = <span className={styles.value}>{value}</span>;
   return (
-    <span
-      className={styles.context}
-      data-intake-section-context={kind}
-      title={description}
-    >
-      <span className={styles.label}>
-        <Icon strokeWidth={2.25} aria-hidden="true" />
-        <span>{label}</span>
-      </span>
+    <span className={styles.context} data-intake-section-context={kind} title={description}>
+      {showElapsedFirst ? reading : caption}
       {value != null && (
         <>
           <span className={styles.divider} aria-hidden="true" />
-          <span className={styles.value}>{value}</span>
+          {showElapsedFirst ? caption : reading}
         </>
       )}
     </span>

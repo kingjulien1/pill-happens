@@ -24,7 +24,7 @@
 .fields {
   --control-height: 40px;
   --indicator-color: var(--input);
-  --indicator-size: 1.124em;
+  --indicator-size: 1.274em;
   container-type: inline-size;
   display: grid;
   min-width: 0;
@@ -43,7 +43,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-inline-end: 3px;
+  padding-inline-end: 10px;
   column-gap: 4px;
   white-space: nowrap;
 }
@@ -66,7 +66,7 @@
   line-height: 1.2;
 }
 /* When two complete label rows cannot fit, stack the fields as units. */
-@container (max-width: 16.5rem) {
+@container (max-width: 19rem) {
   .field {
     grid-column: 1 / -1;
   }
@@ -82,8 +82,8 @@
 .fields[data-timing-pinned="true"] .indicator path {
   stroke-dashoffset: 0;
 }
-.field input.input, .lockGuide::before {
-  background-color: color-mix(in srgb, var(--input) var(--guide-input-wash, 30%), transparent);
+.field input.input {
+  background-color: color-mix(in srgb, var(--input) 30%, transparent);
   --lock-tint: color-mix(
     in srgb,
     var(--lock-color) calc(19% * var(--intake-time-lock-progress)),
@@ -112,7 +112,7 @@
 
 .fields[data-timing-pinned="true"] {
   --indicator-color: var(--lock-color);
-  --indicator-size: 0.644em;
+  --indicator-size: .73em;
   --lock-strength: 37.5%;
   --lock-accent: var(--color-violet-300);
   --lock-edge: color-mix(
@@ -284,105 +284,28 @@
 .guideDivider {
   border: 0;
   border-top: 1px solid var(--border);
-  margin: clamp(18px, 4vw, 24px) 0 clamp(26px, 6vw, 36px);
-}
-.lockGuide::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: -1;
-  opacity: .67;
-}
-.lockGuide {
-  position: relative;
-  isolation: isolate;
-  --guide-input-wash: 20%;
-
-  --guide-edge: color-mix(in srgb, color-mix(in srgb, var(--guide-accent) 29%, var(--border)) 66.667%, transparent);
-  --guide-accent: var(--color-violet-400);
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 8px;
-  padding: 12px clamp(10px, 3vw, 15px);
-  border: 2.5px solid var(--guide-edge);
-  border-radius: var(--dialog-radius-control, 12px);
-  color: var(--foreground);
-}
-.guideHeading {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(8px, 2vw, 12px);
-  min-width: 0;
-}
-.guideLock {
-  width: 1.465rem;
-  height: 1.465rem;
-  align-self: start;
-  color: var(--guide-edge);
-  opacity: 1;
-}
-.guideHeading h4 {
-  margin: 0;
-  font-size: 0.954rem;
-  opacity: .978;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.guideSubtitle, .guideHelp {
-  font-size: .693rem;
-}
-.guideSubtitle {
-  margin: 3px 0 0;
-  color: var(--muted-foreground);
-  line-height: 1.35;
-  text-wrap: pretty;
-}
-.guideHelp {
-  margin: 0;
-  color: var(--muted-foreground);
-  opacity: .60;
-  line-height: 1.5;
+  margin: clamp(18px, 4vw, 24px) 0 clamp(30px, 7vw, 42px);
 }
 .logDestination {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: .35rem .75rem;
-  margin-top: clamp(22px, 5vw, 28px);
   padding-inline: .375rem;
-  font-size: .8rem;
+  color: color-mix(in srgb, var(--color-violet-200), var(--color-violet-300));
+  opacity: .61;
+  font-size: .7rem;
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
-.logDestination > span {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-}
-.logDestination svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  color: var(--color-violet-400);
-}
-.timingBody[data-pinned="true"] .logDestination svg { color: var(--lock-color); }
-.logDestination span, .logDestination p {
-  color: var(--muted-foreground);
-}
-.logDestination strong {
+.logDestination > :nth-child(2) {
   text-align: end;
-  color: var(--foreground);
-  font-weight: 650;
 }
 .logDestination p {
   grid-column: 1 / -1;
   margin: 0;
-  line-height: 1.45;
+  font-weight: 400;
 }
 .guideNote {
   display: grid;
@@ -429,28 +352,12 @@
   }
   .timingTicks,
   .guideNote,
-  .guideHelp,
-  .guideSubtitle,
-  .logDestination svg,
-  .labelStatus,
-  .guideLock,
-  .lockGuide {
+  .labelStatus {
     transition:
       color 800ms,
       opacity 240ms,
       border-color 260ms,
       background-color 280ms;
-  }
-  .lockGuide[data-pinned="true"] .guideLock {
-    animation: seat-lock 340ms ease-out;
-  }
-  @keyframes seat-lock {
-    28% {
-      transform: translateY(1px) rotate(-7deg) scale(0.94);
-    }
-    62% {
-      transform: rotate(3deg) scale(1.03);
-    }
   }
   /* The outgoing glyph clears the centre while the next springs into its place. */
   .glyph {
@@ -778,15 +685,8 @@
 }
 
 
-.timingBody[data-pinned="true"] :is(.field input.input, .lockGuide) {
+.timingBody[data-pinned="true"] .field input.input {
   color: var(--foreground);
-}
-.lockGuide[data-pinned="true"] {
-  --guide-accent: var(--lock-color);
-  border-color: color-mix(in srgb, var(--guide-edge) 66.667%, var(--color-orange-600));
-}
-.lockGuide[data-pinned="true"] :is(.guideLock, .guideSubtitle, .guideHelp) {
-  color: var(--timing-secondary);
 }
 .fields[data-timing-pinned="true"] .labelStatus > span {
   font-size: .914em;
