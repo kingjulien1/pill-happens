@@ -32,10 +32,12 @@ export type ReportSource = {
   image: () => Promise<File | null>;
 };
 type Phase =
-  "enter" | "scan" | "finish" | "exit" | "review" | "interrupted" | "error";
+  "enter" | "scan" | "complete" | "unfold" | "review" | "interrupted" | "error";
 const keys = Object.keys(reportLabels);
 const entryMs = 500;
 const expandMs = 580;
+const completionHoldMs = 150;
+const unfoldMs = 980;
 const arcStops = [
   { at: 0, color: "var(--color-indigo-400)" },
   { at: 0.42, color: "var(--color-violet-400)" },
@@ -70,19 +72,16 @@ function waveColor(progress: number) {
 
 function ReportPulse({
   delay = 0,
-  finale = false,
   onBirth,
 }: {
   delay?: number;
-  finale?: boolean;
   onBirth: (event: AnimationEvent<HTMLSpanElement>) => void;
 }) {
-  const spokes = finale ? 12 : 6;
+  const spokes = 6;
   return (
     <span
       aria-hidden="true"
       className={motion.emission}
-      data-finale={finale || undefined}
       style={{ "--pulse-delay": delay + "ms" } as CSSProperties}
     >
       <span
@@ -115,6 +114,55 @@ function ReportPulse({
         ))}
       </svg>
     </span>
+  );
+}
+
+// Each quarter of the dial straightens into the next part of the printed trace.
+// Matching cubic segments let WebKit and Chromium interpolate the same shape.
+const traceSegments = [
+  ["M16 80 C16 45 45 16 80 16", "M39 87 C45 87 49 87 54 87", "sky-300"],
+  ["M80 16 C115 16 144 45 144 80", "M54 87 C59 87 59 65 65 65", "indigo-400"],
+  [
+    "M144 80 C144 115 115 144 80 144",
+    "M65 65 C72 65 71 96 81 96",
+    "fuchsia-400",
+  ],
+  ["M80 144 C45 144 16 115 16 80", "M81 96 C91 96 90 76 101 76", "pink-400"],
+] as const;
+
+function ReportUnfold() {
+  return (
+    <svg
+      className={motion.print}
+      viewBox="0 0 160 160"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g className={motion.paper}>
+        <path d="M37 24 H98 L120 46 V135 H37 Q31 135 31 129 V30 Q31 24 37 24Z" />
+        <path className={motion.crease} d="M98 24 V42 Q98 46 102 46 H120" />
+      </g>
+      <g className={motion.printLines} fill="none" strokeLinecap="round">
+        <path d="M42 43h28 M42 51h15 M42 111h60 M42 119h38" />
+      </g>
+      <g className={motion.trace} fill="none" strokeLinecap="round">
+        {traceSegments.map(([arc, line, color]) => (
+          <path key={color} d={arc} stroke={`var(--color-${color})`}>
+            <animate
+              attributeName="d"
+              from={arc}
+              to={line}
+              dur="0.55s"
+              fill="freeze"
+              calcMode="spline"
+              keyTimes="0;1"
+              keySplines=".54 0 .12 1"
+            />
+          </path>
+        ))}
+      </g>
+      <path className={motion.inkCheck} pathLength="1" d="m99 57 4 4 9-10" />
+    </svg>
   );
 }
 
@@ -207,17 +255,15 @@ export function SleepReportReview({
         frame = requestAnimationFrame(paint);
         return;
       }
-      setPhase("finish");
-      timer = window.setTimeout(
-        () => {
-          setPhase("exit");
-          timer = window.setTimeout(
-            () => setPhase("review"),
-            reduced ? 0 : expandMs,
-          );
-        },
-        reduced ? 0 : 560,
-      );
+      setPhase("complete");
+      timer = window.setTimeout(() => {
+        if (reduced) {
+          setPhase("review");
+          return;
+        }
+        setPhase("unfold");
+        timer = window.setTimeout(() => setPhase("review"), unfoldMs);
+      }, completionHoldMs);
     };
     async function scan() {
       setPhase("scan");
@@ -342,6 +388,7 @@ export function SleepReportReview({
         style={
           {
             "--entry-time": entryMs + "ms",
+            "--unfold-time": unfoldMs + "ms",
             "--tip-color": arcTipColor(0),
           } as CSSProperties
         }
@@ -355,7 +402,7 @@ export function SleepReportReview({
           aria-valuemax={100}
           aria-valuenow={0}
         >
-          {phase !== "enter" &&
+          {(phase === "scan" || phase === "interrupted") &&
             [0, 1, 2].map((index) => (
               <ReportPulse
                 key={index}
@@ -363,9 +410,6 @@ export function SleepReportReview({
                 onBirth={launchPulse}
               />
             ))}
-          {(phase === "finish" || phase === "exit") && (
-            <ReportPulse finale onBirth={launchPulse} />
-          )}
           <svg
             className={motion.scene}
             viewBox="0 0 160 160"
@@ -414,9 +458,10 @@ export function SleepReportReview({
             <RefreshCw aria-hidden="true" strokeWidth={2.7} />
           </div>
         </div>
+        {phase === "unfold" && <ReportUnfold />}
       </div>
       <p role="status">
-        {phase === "finish" || phase === "exit"
+        {phase === "complete" || phase === "unfold"
           ? "Readings ready"
           : phase === "enter"
             ? "Opening report…"
