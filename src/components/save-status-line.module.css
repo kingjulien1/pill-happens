@@ -28,6 +28,8 @@
 .caption[data-tone="restored"] {
   color: color-mix(in srgb, var(--color-emerald-300), var(--color-emerald-400));
   opacity: 0.82;
+  font-size: 1.2em;
+  font-weight: 720;
 }
 .footerStatus .line {
   font-size: 12px;
@@ -44,4 +46,32 @@
 .text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.savedIcon {
+  flex: none;
+  width: var(--saved-draft-icon-size, 19.6875px);
+  height: var(--saved-draft-icon-size, 19.6875px);
+  overflow: visible;
+}
+.echo { opacity: 0; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .savedIcon { animation: stamp 7s ease-in-out infinite; }
+  .check { stroke-dasharray: 1; animation: retrace 7s ease-in-out infinite; }
+  .echo { animation: ripple 7s ease-out infinite; }
+}
+@keyframes stamp {
+  0%, 78%, 99%, 100% { transform: none; }
+  82% { transform: translateY(1px) scale(.93) rotate(-5deg); }
+  89% { transform: translateY(-.5px) scale(1.06) rotate(2deg); }
+  95% { transform: scale(.99); }
+}
+@keyframes retrace {
+  0%, 78%, 92%, 100% { stroke-dashoffset: 0; }
+  83% { stroke-dashoffset: 1; }
+}
+@keyframes ripple {
+  0%, 86%, 100% { opacity: 0; transform: none; }
+  89% { opacity: .46; transform: scale(1.06); }
+  98% { opacity: 0; transform: scale(1.38); }
 }

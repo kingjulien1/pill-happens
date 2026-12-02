@@ -947,6 +947,13 @@
   font-size: 10px;
   font-weight: 450;
 }
+.draftState[data-draft-status="saved"] {
+  --saved-draft-icon-size: 17.5px;
+  font-weight: 565;
+}
+.draftState[data-draft-status="saved"] > span {
+  font-size: 1.2em;
+}
 .saveStateIcon {
   width: 17px;
   height: 17px;

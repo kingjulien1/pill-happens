@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedDraftIcon } from "./save-status-line";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 
 import {
@@ -1213,12 +1214,13 @@ export function ReflectionDialog({
                 data-writing-device-state
                 role="status"
               >
+                {draftStatus === "saved" && <SavedDraftIcon />}
                 <span>{draftLabel(draftStatus)}</span>
-                <HardDrive
+                {draftStatus !== "saved" && <HardDrive
                   className={styles.deviceIcon}
                   strokeWidth={1.7}
                   aria-hidden="true"
-                />
+                />}
               </span>
             </div>
             <div
