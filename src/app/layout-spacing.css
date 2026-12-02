@@ -4,6 +4,7 @@
   --content-min-gap-secondary: 6.5px;
   --content-min-gap-tertiary: 5px;
   --content-min-gap: var(--content-min-gap-primary);
+  --restored-draft-glow: color-mix(in oklab, var(--color-emerald-200), var(--color-emerald-300));
 }
 
 /* The full clearance includes the gap already supplied by the surrounding form. */
@@ -19,10 +20,14 @@
 [data-draft-action-footer]:has(> [data-active-draft]) {
   --draft-save-height: 96px;
   --draft-halo: color-mix(in oklab, var(--color-teal-400) 66.667%, var(--color-emerald-400));
+  --draft-action-shadow: drop-shadow(0 2px 6px color-mix(in srgb, var(--draft-halo) 30%, transparent))
+                         drop-shadow(0 0 15px color-mix(in srgb, var(--draft-halo) 16%, transparent));
 }
-[data-draft-action-footer] > :is([data-dialog-primary-button], :has(> :is([data-intake-submit], [data-check-in-launch]))):has(+ [data-active-draft]) {
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--draft-halo) 30%, transparent))
-          drop-shadow(0 0 15px color-mix(in srgb, var(--draft-halo) 16%, transparent));
+:is([data-draft-action-footer], [data-sleep-report-review]):has(> [data-restored]) {
+  --draft-action-shadow: drop-shadow(0 0 4px color-mix(in srgb, var(--restored-draft-glow) 33%, transparent));
+}
+:is([data-draft-action-footer], [data-sleep-report-review]) > :is([data-dialog-primary-button], :has(> :is([data-intake-submit], [data-check-in-launch]))):has(+ [data-active-draft]) {
+  filter: var(--draft-action-shadow, none);
 }
 
 @media (min-width: 48rem) {

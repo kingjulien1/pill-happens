@@ -63,6 +63,24 @@
 }
 .footerStatus[data-active-draft] .savedIcon { grid-area: 1 / 2; }
 .footerStatus[data-active-draft] .text { grid-column: 1 / -1; }
+.footerStatus[data-restored] .text {
+  position: relative;
+  isolation: isolate;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--restored-draft-glow) 33%, transparent);
+}
+.footerStatus[data-restored] .text::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 50% 0 auto;
+  width: min(100%, 24ch);
+  height: 1px;
+  margin-inline: auto;
+  border-radius: 50%;
+  box-shadow: 0 0 76px 15px var(--restored-draft-glow);
+  opacity: .33;
+}
 .footerStatus .line {
   font-size: 12px;
   font-weight: 575;
