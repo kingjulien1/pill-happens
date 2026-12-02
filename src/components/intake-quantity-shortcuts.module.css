@@ -35,7 +35,7 @@
 .dose {
   white-space: nowrap;
   font-size: clamp(10px, 2.8vw, 13px);
-  font-weight: var(--intake-input-font-weight);
+  font-weight: 600;
   line-height: 1;
 }
 .dose[data-long] { font-size: 10px; }
