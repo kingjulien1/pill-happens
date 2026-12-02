@@ -379,7 +379,7 @@ button.tool {
   position: relative;
   height: var(--goal-meter-height, 5px);
   margin: 14px 2px 8px;
-  background: #453b5230;
+  background: var(--goal-meter-track, #453b5230);
   border-radius: 99px;
 }
 .fill {
@@ -401,7 +401,7 @@ button.tool {
   width: 2px;
   transform: translateX(-50%);
   border-radius: 2px;
-  background: #665374;
+  background: var(--goal-meter-notch, #665374);
   box-shadow: 0 0 0 1px #ffffff85;
 }
 

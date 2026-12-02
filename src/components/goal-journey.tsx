@@ -387,7 +387,7 @@ export function GoalJourney({
             }
             description={`Compare saved ${name} intakes with the maximum set for this tracking day.`}
           >
-            <div className={styles.checkpointInset}>{checkpoint}</div>
+            <div className={styles.checkpointBody}>{checkpoint}</div>
           </CheckInSection>
         </div>
       ) : (

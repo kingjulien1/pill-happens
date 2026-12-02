@@ -1,14 +1,10 @@
 import Link from "next/link";
-import { useMemo, type CSSProperties } from "react";
+import { useMemo } from "react";
 import { BookOpen, ChartNoAxesCombined, ArrowUpRight } from "lucide-react";
 import type { AppData, Medication } from "@/lib/domain";
 import { goalHistory, type DayGoalReading } from "@/lib/goal-progress";
 import { goalHref, goalPlanKey } from "@/lib/goal-target";
-import { colorContrast, mixAppColors } from "@/lib/app-theme";
-import {
-  intakeLaunchFace,
-  journalDashboardPaint,
-} from "@/lib/today-control-paint";
+import { journalDashboardPaint } from "@/lib/today-control-paint";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { GoalJourney } from "./goal-journey";
 import { IntakeHeart } from "./intake-heart";
@@ -41,23 +37,10 @@ export function GoalSubjectDetail({
       })),
     [data.goals, rows],
   );
-  const checkpointFace = mixAppColors(
-    intakeLaunchFace(data.medications),
-    "#160f1f",
-    0.67,
-  );
   return (
     <div
       className={`${theme.theme} ${styles.detail}`}
-      style={
-        {
-          ...journalDashboardPaint(data.medications),
-          "--checkpoint-ink":
-            colorContrast(checkpointFace, "#15101c") >= 4.5
-              ? "#15101c"
-              : "#ffffff",
-        } as CSSProperties
-      }
+      style={journalDashboardPaint(data.medications)}
     >
       <div role="separator" className={checkIn.sectionDivider} />
       {plans.map(({ key, history }) => (
