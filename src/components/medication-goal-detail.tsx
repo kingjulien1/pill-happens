@@ -3,6 +3,10 @@ import { useMemo } from "react";
 import { BookOpen, ChartNoAxesCombined, ArrowUpRight } from "lucide-react";
 import type { AppData, Medication } from "@/lib/domain";
 import { goalHistory, type DayGoalReading } from "@/lib/goal-progress";
+import { dayKey, doseMg } from "@/lib/domain";
+import { intakeDraftTimestamp, isIntakeFormDraft } from "@/lib/intake-form-draft";
+import { MAX_INTAKE_QUANTITY } from "@/lib/intake-quantity";
+import { useJournalWorkspace, useWorkspaceSnapshot } from "./journal-drafts";
 import { goalHref, goalPlanKey } from "@/lib/goal-target";
 import { journalDashboardPaint } from "@/lib/today-control-paint";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
@@ -27,6 +31,21 @@ export function GoalSubjectDetail({
   rows: DayGoalReading[];
   onNavigate: () => void;
 }) {
+  const { store } = useJournalWorkspace();
+  const drafts = useWorkspaceSnapshot(store, (snapshot) => snapshot.drafts);
+  const matchingDrafts = Object.entries(drafts).flatMap(([key, record]) => {
+    if (!medication || !key.startsWith("intake:") || key === "intake:timing" || !isIntakeFormDraft(record.value) || record.value.medicationId !== medication.id) return [];
+    try {
+      if (dayKey(intakeDraftTimestamp(record.value), data.settings.timezone) !== day) return [];
+      const quantity = Number(record.value.quantity);
+      const valid = record.value.quantity.trim() !== "" && Number.isFinite(quantity) && quantity > 0 && quantity <= MAX_INTAKE_QUANTITY;
+      const original = key.startsWith("intake:edit:") ? data.intakes.find((entry) => entry.id === key.slice("intake:edit:".length)) : undefined;
+      const previous = original && original.medicationId === medication.id && dayKey(original.takenAt, data.settings.timezone) === day ? original : undefined;
+      return [{ amount: valid ? doseMg({ quantity, strengthMg: medication.strengthMg }) : null, quantity: valid ? quantity : null, previous }];
+    } catch {
+      return [];
+    }
+  });
   const plans = useMemo(
     () =>
       rows.map(({ key }) => ({
@@ -51,6 +70,15 @@ export function GoalSubjectDetail({
           today={day}
           focusDay={day}
           history={history}
+          draftSummary={medication && matchingDrafts.length ? {
+            count: matchingDrafts.length,
+            adjustment: matchingDrafts.every((draft) => draft.amount !== null)
+              ? matchingDrafts.reduce((sum, draft) => sum + (draft.amount ?? 0) - (draft.previous ? doseMg(draft.previous) : 0), 0)
+              : null,
+            quantityAdjustment: matchingDrafts.every((draft) => draft.quantity !== null)
+              ? matchingDrafts.reduce((sum, draft) => sum + (draft.quantity ?? 0) - (draft.previous?.quantity ?? 0), 0)
+              : null,
+          } : undefined}
           medicationCard={
             medication && (
               <MedicationCard

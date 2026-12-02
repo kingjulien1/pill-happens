@@ -16,6 +16,7 @@ import {
   PencilLine,
   Sprout,
   Trash2,
+  FilePenLine,
 } from "lucide-react";
 
 import { MedicationIcon } from "./medication-icon";
@@ -73,6 +74,7 @@ export function GoalJourney({
   history,
   actions,
   medicationCard,
+  draftSummary,
   onNavigate,
 }: {
   data: AppData;
@@ -82,6 +84,7 @@ export function GoalJourney({
   history: Goal[];
   onNavigate?: () => void;
   medicationCard?: ReactNode;
+  draftSummary?: { count: number; adjustment: number | null; quantityAdjustment: number | null };
   actions?: {
     onAdd: (id?: string) => void;
     onEdit: (id: string) => void;
@@ -139,6 +142,7 @@ export function GoalJourney({
     : 0;
   const { amount: taken, count } = goalDayTotal(data, planKey, today);
   const limit = goalLimit(featured);
+  const draftAdjustment = unit === "intakes" ? draftSummary?.quantityAdjustment : draftSummary?.adjustment;
   const checkpoint = (
     <section
       className={styles.hero}
@@ -219,6 +223,12 @@ export function GoalJourney({
                   </>
                 )}
               </dd>
+              {medicationCard && draftSummary && (
+                <div className={styles.draftTotal}>
+                  <span>With draft{draftSummary.count === 1 ? "" : "s"}</span>
+                  <strong>{draftAdjustment == null ? "—" : formatDose((taken ?? 0) + draftAdjustment)} <small>{unitLabel(unit, (taken ?? 0) + (draftAdjustment ?? 0))}</small></strong>
+                </div>
+              )}
             </div>
           )}
           <div>
@@ -230,11 +240,16 @@ export function GoalJourney({
         </dl>
         {active && <GoalMeter amount={taken} limit={limit} />}
         <div className={styles.heroStatus}>
-          {active && <GoalBadge status={goalStatus(taken, limit)} />}
+          <div className={styles.checkpointBadges}>
+            {active && <GoalBadge status={goalStatus(taken, limit)} />}
+            {medicationCard && draftSummary && <span className={styles.draftBadge}><FilePenLine aria-hidden="true" /> Draft saved</span>}
+          </div>
           <span className={styles.pace}>
-            {featured.endsOn ? <CalendarDays /> : <InfinityIcon />}
-            {dated(featured.startsOn)}
-            {featured.endsOn ? " – " + dated(featured.endsOn) : " onward"}
+            {medicationCard ? (
+              <>{formatDay(featured.startsOn, { weekday: undefined, month: "long", year: undefined })}{featured.endsOn ? " – " + formatDay(featured.endsOn, { weekday: undefined, month: "long", year: undefined }) : " · Onward"}</>
+            ) : (
+              <>{featured.endsOn ? <CalendarDays /> : <InfinityIcon />}{dated(featured.startsOn)}{featured.endsOn ? " – " + dated(featured.endsOn) : " onward"}</>
+            )}
           </span>
         </div>
       </div>
@@ -246,7 +261,9 @@ export function GoalJourney({
                 <ListChecks aria-hidden="true" /> <b>{count}</b>{" "}
                 {count === 1 ? "log entry" : "log entries"}
               </span>
-              {taken !== null && count > 0 && (
+              {draftSummary ? (
+                <span><FilePenLine aria-hidden="true" /> <b>{draftSummary.count}</b> saved {draftSummary.count === 1 ? "draft" : "drafts"}</span>
+              ) : taken !== null && count > 0 && (
                 <span>
                   <Gauge aria-hidden="true" />{" "}
                   <b>{formatDose(taken / count)}</b>{" "}

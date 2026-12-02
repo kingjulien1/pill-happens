@@ -932,16 +932,25 @@
   grid-template-columns: minmax(0, 1fr) fit-content(45%);
 }
 .hero[data-medication-checkpoint] .heroNumbers {
-  margin-top: 12px;
-  padding-top: 9px;
+  margin-top: 16px;
+  padding-top: 19px;
 }
+.draftTotal { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; color: var(--mid); }
+.draftTotal > span { font-size: 10px; }
+.draftTotal strong { font-size: clamp(20px, 4vw, 26px); font-weight: 750; line-height: 1.1; color: color-mix(in srgb, var(--panel-ink) 70%, var(--mid)); }
+.draftTotal strong::before { content: "/"; margin-inline-end: 5px; color: var(--mid); }
+.draftTotal small { font-size: .45em; }
+.checkpointBadges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.draftBadge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 7px; color: #c4b5fd; background: #43366b; font-size: 10px; font-weight: 700; line-height: 1.4; }
+.draftBadge svg { width: 12px; height: 12px; stroke-width: 2.5; }
+.hero[data-medication-checkpoint] .pace { color: color-mix(in srgb, var(--panel-ink) 50%, var(--mid)); font-weight: 700; }
 .hero[data-medication-checkpoint] .heroNumbers dd { font-size: clamp(20px, 4vw, 26px); }
 .hero[data-medication-checkpoint] .heroNumbers dt { font-size: 11px; }
 .hero[data-medication-checkpoint] :is(.heroNumbers, .heroNumbers > div) {
   border-color: var(--line);
 }
 .hero[data-medication-checkpoint] .heroNumbers dd { color: var(--panel-ink); }
-.hero[data-medication-checkpoint] :is(.heroNumbers dt, .heroNumbers small, .pace) {
+.hero[data-medication-checkpoint] :is(.heroNumbers dt, .heroNumbers small) {
   color: var(--mid);
 }
 .checkpointStats, .checkpointStats span {
@@ -950,7 +959,7 @@
   flex-wrap: wrap;
   gap: 5px;
 }
-.checkpointStats { grid-column: 1 / -1; gap: 8px 18px; font-size: 12px; }
+.checkpointStats { grid-column: 1 / -1; justify-content: space-between; gap: 8px 18px; font-size: 12px; }
 .checkpointStats svg { width: 14px; height: 14px; color: var(--goal-sky); }
 
 .checkpointInset .chartPanel { border-width: 2.5px; }
