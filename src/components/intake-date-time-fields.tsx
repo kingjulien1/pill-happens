@@ -16,7 +16,6 @@ import {
   ClockCheck,
   Hourglass,
   KeyRound,
-  Layers2,
   LockKeyhole,
   Stamp,
   Timer,
@@ -429,7 +428,7 @@ export function IntakeTimingSection({
           aria-labelledby={`${id}-guide-title`}
         >
           <p className={styles.guideNote}>
-            <Layers2 aria-hidden="true" />
+            <CalendarClock strokeWidth={2.5} aria-hidden="true" />
             <span>For doses taken together, pin the time once and log each medication separately.</span>
           </p>
           <hr className={styles.guideDivider} />
@@ -457,22 +456,19 @@ export function IntakeTimingSection({
               Tap the locked button to return to the live clock. To pin the
               current time instead, hold or pull again and release.
             </p>
-            <div className={styles.logDestination}>
-              <CalendarDays aria-hidden="true" />
-              <div>
-                <span>Day log on save</span>
-                {trackingDay ? (
-                  <strong><time dateTime={trackingDay}>{formatDay(trackingDay, { weekday: "short", month: "short", year: "numeric" })}</time></strong>
-                ) : (
-                  <strong>Choose a date and time</strong>
-                )}
-                {trackingDay && savedDay && trackingDay !== savedDay ? (
-                  <p>This edit moves the entry from {formatDay(savedDay, { weekday: "short", month: "short", year: "numeric" })}.</p>
-                ) : trackingDay && trackingDay !== date ? (
-                  <p>{time} falls before 06:00, so this dose goes in the previous day’s log.</p>
-                ) : null}
-              </div>
-            </div>
+          </div>
+          <div className={styles.logDestination}>
+            <span><CalendarDays aria-hidden="true" /> Day log on save</span>
+            {trackingDay ? (
+              <strong><time dateTime={trackingDay}>{formatDay(trackingDay, { weekday: "short", month: "short", year: "numeric" })}</time></strong>
+            ) : (
+              <strong>Choose a date and time</strong>
+            )}
+            {trackingDay && savedDay && trackingDay !== savedDay ? (
+              <p>This edit moves the entry from {formatDay(savedDay, { weekday: "short", month: "short", year: "numeric" })}.</p>
+            ) : trackingDay && trackingDay !== date ? (
+              <p>{time} falls before 06:00, so this dose goes in the previous day’s log.</p>
+            ) : null}
           </div>
           <span
             className="sr-only"
