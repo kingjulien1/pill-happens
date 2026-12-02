@@ -2,7 +2,9 @@
   --panel: color-mix(in srgb, var(--color-violet-900) 14%, var(--color-mauve-950));
   --line: color-mix(in srgb, var(--color-violet-300) 24%, transparent);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+  overflow-wrap: anywhere;
   gap: 18px;
   padding-inline: 3px;
   text-align: start;

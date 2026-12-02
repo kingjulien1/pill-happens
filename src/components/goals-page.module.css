@@ -118,6 +118,7 @@
 
 .journey {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 .hero,
@@ -915,6 +916,9 @@
   color: var(--panel-ink);
 }
 .checkpointCard { padding: 5px; }
+.checkpointCard [data-intake-heading][data-has-indicators="true"] {
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+}
 .hero[data-medication-checkpoint] .heroNumbers {
   margin-top: 12px;
   padding-top: 9px;
