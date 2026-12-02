@@ -25,9 +25,10 @@ const actions = {
 
 export function useFooterGuide() {
   const button = useRef<HTMLButtonElement>(null);
+  const [handle] = useState(() => Popover.createHandle());
   const descriptionId = useId();
   const [state, setState] = useState<"open" | "closing" | null>(null);
-  return { button, descriptionId, state, setState };
+  return { button, handle, descriptionId, state, setState };
 }
 type Props = {
   action: Action;
@@ -79,7 +80,7 @@ export function FooterActionTile({
 
 export function FooterActionLink({
   action,
-  guide: { button: buttonRef, state, setState, descriptionId },
+  guide: { button: buttonRef, handle, state, setState, descriptionId },
   disabled,
   reviewing,
   onReview,
@@ -87,8 +88,16 @@ export function FooterActionLink({
   const { label, Icon, description, next } = actions[action];
   return (
     <Popover.Root
+      handle={handle}
       open={state === "open" && !disabled}
-      onOpenChange={(open) => setState(open ? "open" : "closing")}
+      onOpenChange={(open, details) => {
+        if (details.reason === "focus-out" && details.event instanceof FocusEvent &&
+            details.event.relatedTarget === buttonRef.current) {
+          details.cancel();
+          return;
+        }
+        setState(open ? "open" : "closing");
+      }}
       onOpenChangeComplete={(open) => {
         if (!open) setState((state) => (state === "closing" ? null : state));
       }}
@@ -113,6 +122,10 @@ export function FooterActionLink({
             className={styles.tip}
             data-tone={action}
             aria-label={`${label} help`}
+            initialFocus={action === "reset" ? () => {
+              buttonRef.current?.scrollIntoView({ block: "nearest" });
+              return buttonRef.current ?? false;
+            } : undefined}
             finalFocus={reviewing ? false : undefined}
           >
             <Popover.Title>

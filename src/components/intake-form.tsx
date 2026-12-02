@@ -53,7 +53,7 @@ import {
   medicationQuantityControls,
 } from "@/lib/medication-types";
 import { useJournal } from "@/components/journal-provider";
-import { DraftStatus, usePersistentDraft } from "@/components/journal-drafts";
+import { usePersistentDraft } from "@/components/journal-drafts";
 import {
   intakeDraftDisplayTime,
   intakeDraftTimestamp,
@@ -387,8 +387,7 @@ export function IntakeForm({
         .filter(Boolean)
         .join(" ")}
       keptDetail="Saved intakes and medication settings stay in your journal."
-      hasDraft={draftFeedback.hasDraft}
-      durable={draftFeedback.status === "saved"}
+      draft={draftFeedback}
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
       busy={busy || timingResetting}
       onReset={reset}
@@ -438,7 +437,6 @@ export function IntakeForm({
             render={<Link href="/medications" />}
             onClick={onSaved}
           />
-          <DraftStatus {...draftFeedback} />
           {footerActions}
         </div>
       </form>
@@ -978,7 +976,6 @@ export function IntakeForm({
             disabled={busy || timingResetting}
             pending={busy}
           />
-          <DraftStatus {...draftFeedback} />
           {footerActions}
         </div>
       </div>

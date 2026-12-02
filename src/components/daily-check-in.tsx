@@ -30,7 +30,6 @@ import { getCheckInCardProgress } from "@/lib/check-in-card-progress";
 import { intakeLaunchFace } from "@/lib/today-control-paint";
 import { useJournal } from "@/components/journal-provider";
 import {
-  DraftStatus,
   useJournalWorkspace,
   usePersistentDraft,
   useWorkspaceSnapshot,
@@ -836,26 +835,18 @@ function CheckInForm({
             disabled={locked}
             pending={locked}
           />
-          <DraftStatus
-            {...draft}
-            hasDraft={draft.hasDraft || Boolean(writing.draft)}
-            restored={
-              (draft.hasDraft && draft.restored) ||
-              Boolean(writing.draft && writing.draft === openingWritingDraft)
-            }
-            copy={{
-              idle: checkIn
-                ? "Saved to this day. Edit anytime."
-                : "Save to this day. Edit anytime.",
-            }}
-          />
           <DraftResetFooter
+            draft={{
+              ...draft,
+              hasDraft: draft.hasDraft || Boolean(writing.draft),
+              restored: (draft.hasDraft && draft.restored) ||
+                Boolean(writing.draft && writing.draft === openingWritingDraft),
+              copy: { idle: checkIn ? "Saved to this day. Edit anytime." : "Save to this day. Edit anytime." },
+            }}
             saveLabel="Save Check-In"
             subject={`${morning ? "Morning" : "Evening"} check-in · ${formatDay(day)}`}
             resetDetail={`${morning ? "Sleep readings and ratings" : "Feelings, ratings and reminders"} ${checkIn ? "return to their saved values" : "will be cleared"}. Unsaved writing on the shared daily page also returns to its last save.`}
             keptDetail="Your saved daily journal, recorded check-ins and intakes stay on this day."
-            hasDraft={draft.hasDraft || Boolean(writing.draft)}
-            durable={draft.status === "saved"}
             canReset={draft.hasDraft || Boolean(writing.draft)}
             busy={locked}
             prepareReset={reflectionSave.pauseAndDrain}

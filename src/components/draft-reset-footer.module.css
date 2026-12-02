@@ -62,6 +62,25 @@
 [data-guidance="open"] .glint {
   opacity: 0.95;
 }
+.shortcut {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, var(--color-emerald-400) 9%, transparent);
+  color: var(--color-emerald-300);
+  cursor: pointer;
+}
+.shortcut:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+[data-reset-tool][data-guidance="open"] .tile {
+  color: var(--color-orange-50);
+  border: 3px solid var(--color-orange-300);
+  background: color-mix(in srgb, var(--color-orange-900) 90%, transparent);
+  box-shadow: 0 0 0 2px var(--color-mauve-950),
+    0 0 0 6px var(--color-orange-400), 0 0 16px #ffb47d50;
+}
 .positioner {
   z-index: 80;
 }
@@ -163,20 +182,12 @@
   }
 }
 @keyframes whisk {
-  0%,
-  58%,
-  100% {
-    transform: none;
-  }
-  17% {
-    transform: translate(-2px, -1px) rotate(-19deg);
-  }
-  32% {
-    transform: translate(2px, 1px) rotate(16deg);
-  }
-  45% {
-    transform: rotate(-5deg);
-  }
+  0%, 62%, 100% { transform: none; }
+  12% { transform: translate(-2px, -1.5px) rotate(-17deg); }
+  23% { transform: translate(2px, 1px) rotate(13deg) scale(1.03, .94); }
+  32% { transform: translate(-1px, -.5px) rotate(-8deg); }
+  43% { transform: translate(1px, .75px) rotate(6deg) scale(1.02, .97); }
+  53% { transform: translateY(-.5px) rotate(-2deg); }
 }
 @keyframes ripple {
   0%,
