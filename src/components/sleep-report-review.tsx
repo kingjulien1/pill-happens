@@ -51,14 +51,18 @@ const intakeAccents = [
 ];
 
 // Project the moving tip onto the SVG's diagonal gradient in circle space.
-function waveColor(progress: number) {
+function arcTipColor(progress: number) {
   const angle = (progress * Math.PI) / 50;
   const position = (2 + Math.cos(angle) + Math.sin(angle)) / 4;
   const upper = arcStops.findIndex((stop) => stop.at >= position);
   const from = arcStops[upper - 1];
   const to = arcStops[upper];
   const weight = (100 * (position - from.at)) / (to.at - from.at);
-  const tip = `color-mix(in srgb, ${from.color}, ${to.color} ${weight}%)`;
+  return `color-mix(in srgb, ${from.color}, ${to.color} ${weight}%)`;
+}
+
+function waveColor(progress: number) {
+  const tip = arcTipColor(progress);
   const accent =
     intakeAccents[Math.floor(Math.random() * intakeAccents.length)];
   return `color-mix(in srgb, ${tip}, var(--color-${accent}))`;
@@ -176,7 +180,10 @@ export function SleepReportReview({
       velocity += (desired - velocity) * (1 - Math.exp(-7 * dt));
       shown = reduced ? target : Math.min(target, shown + velocity * dt);
       if (target - shown < 0.14) shown = target;
-      progress.current = shown;
+      if (shown !== progress.current) {
+        ring.current?.style.setProperty("--tip-color", arcTipColor(shown));
+        progress.current = shown;
+      }
       angle = (angle + (120 + velocity * 8) * dt) % 360;
       ring.current?.style.setProperty("--offset", String(100 - shown));
       ring.current?.style.setProperty("--filled", shown > 0 ? "1" : "0");
@@ -332,7 +339,12 @@ export function SleepReportReview({
       <div
         className={motion.dial}
         ref={ring}
-        style={{ "--entry-time": entryMs + "ms" } as CSSProperties}
+        style={
+          {
+            "--entry-time": entryMs + "ms",
+            "--tip-color": arcTipColor(0),
+          } as CSSProperties
+        }
       >
         <div
           className={motion.gauge}
@@ -367,6 +379,7 @@ export function SleepReportReview({
                 y1="0"
                 y2="1"
                 gradientUnits="objectBoundingBox"
+                colorInterpolation="sRGB"
               >
                 {arcStops.map((stop) => (
                   <stop key={stop.at} offset={stop.at} stopColor={stop.color} />
@@ -398,7 +411,7 @@ export function SleepReportReview({
             <small>%</small>
           </div>
           <div className={motion.hub}>
-            <RefreshCw aria-hidden="true" />
+            <RefreshCw aria-hidden="true" strokeWidth={2.7} />
           </div>
         </div>
       </div>

@@ -18,6 +18,7 @@
   inset: 0;
   --snap: cubic-bezier(0.18, 0.84, 0.27, 1.12);
   display: grid;
+  container-type: size;
   place-content: center;
   justify-items: center;
   gap: 20px;
@@ -27,9 +28,14 @@
   color: var(--muted-foreground);
   font-size: 0.8rem;
 }
+.stage[data-phase="scan"] p {
+  color: color-mix(in srgb, var(--color-violet-300) 47%, transparent);
+  font-weight: 525;
+}
 .dial {
   position: relative;
-  width: min(215px, 58vw, calc(var(--review-height) - 70px));
+  /* SVG diameter and stroke scale together at the midpoint of 1/6 and 1/5. */
+  width: min(calc(min(215px, 58vw) * 71 / 60), calc(100cqh - 48px));
   aspect-ratio: 1;
   isolation: isolate;
   --offset: 100;
@@ -118,31 +124,32 @@
   justify-content: center;
 }
 .hub {
-  color: var(--color-violet-300);
+  color: var(--tip-color);
 }
 .hub svg {
-  width: 26px;
-  height: 26px;
+  width: calc(26px * 8 / 9);
+  height: auto;
   transform: rotate(var(--angle, 0deg));
 }
 .value {
   gap: 3px;
   color: var(--foreground);
-  font-size: 2rem;
+  font-size: calc(2rem * 2 / 3);
   font-weight: 720;
   font-variant-numeric: tabular-nums;
   transform: translateY(-9px);
 }
 .value small {
   color: color-mix(in srgb, currentColor 50%, var(--color-fuchsia-400));
-  font-weight: 560;
-  font-size: 0.58em;
+  font-weight: 650;
+  font-size: calc(1.16rem * 7 / 8);
 }
 .stage[data-phase="enter"] .value {
   opacity: 0;
 }
 .stage:not([data-phase="enter"]) .hub {
-  transform: translateY(23px) scale(0.8);
+  /* Half the 64-unit radius in the 160-unit viewBox. */
+  transform: translateY(20%) scale(0.8);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sheet[data-slot="dialog-content"] {
