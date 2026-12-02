@@ -18,6 +18,7 @@ function percentLabel(share: number) {
 
 function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalReading; medication?: Medication; name: string }) {
   const { goal, amount, savedAmount, draftAmount } = reading;
+  const heading = goal.category ? reading.name + " goal" : "Goals after this save";
   const unit = goalUnit(goal);
   const limit = goalLimit(goal);
   const difference = Number((limit - amount).toFixed(8));
@@ -46,10 +47,12 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
   return (
     <div className={styles.row} data-projected-goal={reading.key}>
       <header className={styles.heading}>
-        <h3><Orbit aria-hidden="true" />{goal.category ? reading.name + " goal" : "Goals after this save"}</h3>
+        <h3><Orbit aria-hidden="true" /><span title={heading}>{heading}</span></h3>
         <span className={styles.subject}>
           <MedicationIcon small className={styles.medIcon} color={medication?.color} icon={medication?.icon} rotation={medication?.iconRotation} />
-          <b className={styles.name}>{name}</b>
+          <b className={styles.name} title={name}>{name}</b>
+        </span>
+        <span className={styles.figures}>
           <span aria-hidden="true">·</span>
           <span className={styles.total} aria-label={`Projected ${formatDose(amount)} of ${formatDose(limit)} ${unitLabel(unit, limit)}`}>
             <strong>{formatDose(amount)}</strong>/<strong>{formatDose(limit)}</strong> {unitLabel(unit, limit)}
@@ -149,10 +152,8 @@ export function IntakeGoalProjection({
         : "See how much this dose would add to each goal and how much room would remain for the day."}
     >
       <div className={styles.panel} data-intake-goal-projection>
-        <div className={styles.rim}>
-          <div className={styles.content}>
+        <div className={styles.content}>
             <GoalReadingList readings={readings} renderRow={(reading) => <ProjectionRow key={reading.key} reading={reading} medication={medication} name={name} />} />
-          </div>
         </div>
         {subjects.map((subject) => (
           <div key={subject} className={styles.rim}>

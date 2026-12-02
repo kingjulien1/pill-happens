@@ -40,8 +40,6 @@
 .content {
   min-width: 0;
   padding: 13.5px clamp(15px, 4.5vw, 22.5px);
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--color-mauve-950) 40.5%, transparent);
 }
 .rim > [data-day-goals] {
   margin: 0;
@@ -50,15 +48,21 @@
   padding: 8px 10px;
   background: color-mix(in srgb, var(--color-mauve-950) 82%, transparent);
 }
-.heading, .heading h3, .subject, .legend dt {
+.heading, .heading h3, .subject, .figures, .legend dt {
   display: flex;
   align-items: center;
 }
-.heading { justify-content: space-between; gap: 8px; }
-.heading h3 { margin: 0; gap: 6px; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.heading { gap: 6px; white-space: nowrap; }
+/* Share the remaining width evenly until the shorter label fits, then give
+   the longer label the rest. The numeric group always keeps its full width. */
+.heading h3, .subject { flex: 1 1 0; max-width: max-content; }
+.heading h3 { min-width: 20px; margin: 0; margin-inline-end: auto; gap: 6px; font-size: 13px; font-weight: 700; line-height: 1.4; }
 .heading h3 svg { flex: none; width: 14px; height: 14px; color: #c9bbec; }
-.subject { min-width: 0; gap: 5px; color: #e2dafa; font-size: 12px; }
-.name { min-width: 0; overflow-wrap: anywhere; font-weight: 620; }
+.subject, .figures { gap: 5px; color: #e2dafa; font-size: 12px; }
+.subject { min-width: 25px; }
+.figures { flex: none; }
+.heading h3 span, .name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.name { font-weight: 620; }
 .subject .medIcon { width: 20px; height: 20px; border-radius: 6px; }
 .medIcon > :first-child { width: 15px; height: 15px; }
 .medIcon svg[stroke-width="2"] { stroke-width: 2.667; }
