@@ -1160,7 +1160,7 @@ export function DeveloperGuidePage() {
                 exact values only: the total stays at the far left, while Benzo,
                 Opioid and Stimulant quantities form a right-aligned group. The
                 total uses the shared Tablets frame; categories use Brain, Skull
-                and BatteryCharging. All four retain full names and quantities
+                and Zap. All four retain full names and quantities
                 in accessible labels and titles. There are no visible labels,
                 headings or highlighted total cell. Two subtle gradient
                 separators divide the right-side pairs, with 8px clearance on
@@ -2051,7 +2051,7 @@ export function DeveloperGuidePage() {
                 Antidepressant uses orange-300 with yellow-600 HeartHandshake;
                 Antipsychotic keeps Brain in purple-700 on violet-300; Sleep Aid
                 keeps MoonStars in indigo-700 on indigo-300. Stimulant now uses
-                BatteryCharging in cyan-700 on cyan-300. Mood Stabilizer keeps
+                Zap in cyan-700 on cyan-300. Mood Stabilizer keeps
                 YinYang in lime-700 on lime-300; Pain Relief keeps Heartbeat in
                 pink-600 on pink-300. Hormone uses Venus in emerald-600 on
                 green-300, and Digestion keeps BowlFood in teal-700 on
@@ -2158,7 +2158,7 @@ export function DeveloperGuidePage() {
                 Native number spinners and date/time icons are hidden. Intake
                 context inputs and card notes are removed; saved historical
                 notes remain in storage and backups. Medication choices and the
-                closed value use the shared Brain, Skull and BatteryCharging
+                closed value use the shared Brain, Skull and Zap
                 indicators. The menus share 38px minimum rows with 11px text and
                 softened 23px colored icon tiles: 28% tile backgrounds in light
                 mode and 22% in dark mode. Benzo, Opioid and Stimulant markers

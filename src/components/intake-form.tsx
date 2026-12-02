@@ -760,7 +760,7 @@ export function IntakeForm({
                 onChange={setQuantity}
                 onStep={stepQuantity}
                 increment={increment}
-                route={route}
+                medicationColor={medication?.color}
                 form={medicationForm ?? "other"}
                 medicationIcon={medication?.icon}
                 medicationIconRotation={medication?.iconRotation}

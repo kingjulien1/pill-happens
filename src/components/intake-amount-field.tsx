@@ -2,12 +2,10 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import { MedicationIndicatorMark } from "./medication-indicator-mark";
-import { MedicationGlyph, MedicationTypeIcon } from "./medication-icon";
-import { getMedicationOutlineIcon } from "@/lib/medication-appearance";
-import { IntakeRouteIcon } from "./intake-route-icon";
+import { MedicationGlyph } from "./medication-icon";
+import { getMedicationColor } from "@/lib/medication-appearance";
 import type { MedicationCategory } from "@/lib/medication-categories";
 import type { MedicationType } from "@/lib/medication-types";
-import type { IntakeRoute } from "@/lib/intake-routes";
 import { ActionIcon } from "@/components/action-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +31,7 @@ export function IntakeAmountField({
   onStep,
   increment,
   unit,
-  route,
+  medicationColor,
   form,
   medicationIcon,
   medicationIconRotation = 0,
@@ -50,7 +48,7 @@ export function IntakeAmountField({
   onStep: (delta: number) => void;
   increment: number;
   unit: string;
-  route?: IntakeRoute;
+  medicationColor?: string;
   form: MedicationType;
   medicationIcon?: string;
   medicationIconRotation?: number;
@@ -66,7 +64,6 @@ export function IntakeAmountField({
   const composing = useRef(false);
   const parsed = parseIntakeQuantity(value);
   const shown = composition ?? value;
-  const outlineIcon = getMedicationOutlineIcon(medicationIcon);
   const commit = (raw: string) => {
     const limited = limitIntakeQuantityInput(raw);
     if (limited !== null) onChange(limited);
@@ -188,20 +185,15 @@ export function IntakeAmountField({
               }
             }}
           />
-          {!empty && (
-            <span className={styles.iconGroup}>
-              <IntakeRouteIcon
-                route={route}
-                className={styles.glyph}
-                strokeWidth={2.5}
-              />
-              <span role="img" aria-label={getMedicationType(form).label}>
-                <MedicationTypeIcon
-                  type={form}
-                  className={styles.glyph}
-                  strokeWidth={2.5}
-                />
-              </span>
+          {!empty && medicationIcon && (
+            <span
+              aria-hidden="true"
+              style={{
+                color: getMedicationColor(medicationColor).hex,
+                rotate: `${medicationIconRotation}deg`,
+              }}
+            >
+              <MedicationGlyph icon={medicationIcon} className="size-3.5" />
             </span>
           )}
         </span>
@@ -231,37 +223,19 @@ export function IntakeAmountField({
                 <span>mg</span>
               </span>
             </span>
-            <span className={`${styles.iconGroup} ${styles.medicationIcons}`}>
-              <span
-                role="img"
-                aria-label="Selected medication symbol"
-                data-intake-medication-outline={outlineIcon ?? form}
-                style={{ rotate: `${medicationIconRotation}deg` }}
-              >
-                {outlineIcon ? (
-                  <MedicationGlyph
-                    icon={outlineIcon}
-                    className={styles.glyph}
+            {categories.length > 0 && (
+              <span className={styles.medicationIcons}>
+                <span className={styles.separator} aria-hidden="true">·</span>
+                {categories.map((kind) => (
+                  <MedicationIndicatorMark
+                    key={kind}
+                    kind={kind}
+                    size={18}
+                    className={styles.categoryGlyph}
                   />
-                ) : (
-                  <MedicationTypeIcon
-                    type={form}
-                    className={styles.glyph}
-                    strokeWidth={2.5}
-                  />
-                )}
+                ))}
               </span>
-              {categories.map((kind) => (
-                <MedicationIndicatorMark
-                  key={kind}
-                  kind={kind}
-                  size={14}
-                  strokeWidth={2.5}
-                  outline
-                  className={styles.categoryGlyph}
-                />
-              ))}
-            </span>
+            )}
           </>
         )}
         {originalQuantityPreserved && (

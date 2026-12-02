@@ -1,5 +1,5 @@
 import type { SVGProps } from "react";
-import { BatteryCharging, Brain, Skull } from "lucide-react";
+import { Zap, Brain, Skull } from "lucide-react";
 import {
   getMedicationCategories,
   type MedicationCategoryMetadata,
@@ -15,7 +15,7 @@ export const MEDICATION_INDICATORS = {
   },
   opioid: { icon: Skull, label: "Opioid", accessibleLabel: "Opioid" },
   stimulant: {
-    icon: BatteryCharging,
+    icon: Zap,
     label: "Stimulant",
     accessibleLabel: "Stimulant",
   },

@@ -324,7 +324,7 @@ The repository is [kingjulien1/pill-happens](https://github.com/kingjulien1/pill
 | `src/lib/developer-guide.ts`                   | Shared source references, code recipes and developer-guide content.                     |
 | `src/components/guide-onboarding.tsx`          | First-visit acknowledgement and race-safe links to Today.                               |
 | `src/components/intake-medication-select.tsx`  | Enlarged intake medication options with metadata and native selection behavior.         |
-| `src/components/medication-indicator.tsx`      | Priority Brain / Skull / BatteryCharging glyphs and category lookup.                    |
+| `src/components/medication-indicator.tsx`      | Priority Brain / Skull / Zap glyphs and category lookup.                    |
 | `src/components/medication-indicator-mark.tsx` | Shared scaled Benzo, orange Opioid, cyan Stimulant and indigo pill-count tiles.         |
 | `src/components/medication-card-dose.tsx`      | Shared recorded/default quantity × strength and dose total.                             |
 | `src/components/accent-button.tsx`             | Reusable charcoal/Mint accent action and primitive API.                                 |

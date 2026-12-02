@@ -1,6 +1,5 @@
 .field {
   --amount-text: var(--color-violet-100, #ede9fe);
-  --medication-indicator-color: var(--amount-icon);
   color: var(--amount-text);
   font-size: var(--intake-input-font-size, var(--text-sm));
   font-weight: 450;
@@ -71,21 +70,13 @@
   gap: 6px;
   min-width: 0;
 }
-.iconGroup {
+.medicationIcons {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   max-width: 100%;
   gap: 4px;
-  color: var(--amount-icon);
-  line-height: 1;
-}
-.iconGroup > span {
-  display: inline-flex;
-}
-.medicationIcons {
-  gap: 6px;
 }
 .doseGroup {
   display: inline-flex;
@@ -166,25 +157,8 @@
   }
 }
 
-.glyph {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  color: var(--amount-icon);
-  stroke-width: 2.5;
-}
 .center .categoryGlyph[data-medication-indicator-framed] {
-  width: 14px;
-  height: 14px;
-  background: none;
-  color: var(--amount-icon);
-  border-radius: 0;
-}
-.center .categoryGlyph[data-medication-indicator-framed] > svg {
-  width: 100%;
-  height: 100%;
-  color: inherit;
-  stroke-width: 2.5;
+  border-radius: 50%;
 }
 .separator {
   margin-inline: 6px;
