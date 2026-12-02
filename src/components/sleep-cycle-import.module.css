@@ -351,3 +351,44 @@
   justify-content: center;
   gap: 6px;
 }
+
+.savedReport {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  margin: 13px 7px 21px;
+}
+.savedReport p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: color-mix(in srgb, var(--color-violet-300) 47%, transparent);
+  font-size: 11px;
+  font-weight: 525;
+  line-height: 1.55;
+}
+.savedReport p svg { flex: none; width: 1.43em; height: 1.43em; stroke-width: 2.8; }
+.pasteWithDraft {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.draftShortcut {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-indigo-400);
+  border-radius: 12px;
+  color: var(--color-violet-100);
+  background: var(--color-purple-950);
+  cursor: pointer;
+}
+.draftShortcut:focus-visible { outline: 2px solid var(--color-sky-300); outline-offset: 3px; }
+@media (max-width: 460px) {
+  .pasteWithDraft .actionFace { padding-inline: 8px; gap: 4px; }
+  .pasteWithDraft .actionContent { gap: 8px; }
+  .pasteWithDraft .actionCopy { display: flex; flex-wrap: wrap; }
+}

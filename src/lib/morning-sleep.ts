@@ -241,6 +241,22 @@ export function isMorningSleepDraft(
   );
 }
 
+export type SleepReportDraft = {
+  baseline: MorningSleepDraft;
+  values: MorningSleepDraft;
+};
+
+export function isSleepReportDraft(value: unknown): value is SleepReportDraft {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "baseline" in value &&
+    isMorningSleepDraft(value.baseline) &&
+    "values" in value &&
+    isMorningSleepDraft(value.values)
+  );
+}
+
 export function hasMorningSleepContent(draft: MorningSleepDraft) {
   return (
     MORNING_SLEEP_RATING_FIELDS.some((key) => draft[key] !== null) ||

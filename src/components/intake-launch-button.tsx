@@ -1,7 +1,13 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import { ArrowRight, LoaderCircle, Save } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpenCheck,
+  ListChecks,
+  LoaderCircle,
+  Save,
+} from "lucide-react";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
@@ -14,6 +20,13 @@ import styles from "./intake-launch-button.module.css";
 
 type IntakeButtonProps =
   | { action?: never; face: AppThemeHex; onClick: () => void }
+  | {
+      action: "report" | "resume-report";
+      face: AppThemeHex;
+      onClick: () => void;
+      disabled: boolean;
+      detail?: string;
+    }
   | {
       action: "create" | "edit";
       face: AppThemeHex;
@@ -29,33 +42,32 @@ type IntakeButtonProps =
       describedBy?: string;
     };
 
+const buttonCopy = {
+  log: ["Log Intake", "Pill me in"],
+  edit: ["Save Edits", "Update!"],
+  create: ["Save Intake", "Log it!"],
+  "check-in": ["Save Check-In", "Keep it!"],
+  report: ["Apply Readings", "Night filed"],
+  "resume-report": ["Resume review", ""],
+} as const;
+
 export function IntakeLaunchButton(props: IntakeButtonProps) {
   const ref = useVisibleMotion<HTMLDivElement>(true);
   const id = useId();
   const submit = "pending" in props;
   const pending = submit && props.pending;
-  const checkIn = props.action === "check-in";
+  const report = props.action === "report";
+  const resume = props.action === "resume-report";
+  const checkIn = props.action === "check-in" || report;
   const ink = checkIn ? undefined : intakeLaunchInk(props.face);
-  const label = pending
-    ? "Saving…"
-    : !submit
-      ? "Log Intake"
-      : props.action === "edit"
-        ? "Save Edits"
-        : checkIn
-          ? "Save Check-In"
-          : "Save Intake";
-  const aside = !submit
-    ? "Pill me in"
-    : props.action === "edit"
-      ? "Update!"
-      : checkIn
-        ? "Keep it!"
-        : "Log it!";
+  const action = props.action ?? "log";
+  const label = pending ? "Saving…" : buttonCopy[action][0];
+  const aside = resume ? props.detail : buttonCopy[action][1];
   return (
     <div
       className={styles.frame}
       ref={ref}
+      data-report-action={report ? "apply" : resume ? "resume" : undefined}
       data-check-in-theme={checkIn || undefined}
     >
       <CheckInCardBorder palette={checkIn ? "indigo-bloom" : "sky-indigo"} />
@@ -80,17 +92,18 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
               } as CSSProperties)
         }
         type={submit ? "submit" : "button"}
-        disabled={submit && props.disabled}
+        disabled={"disabled" in props && props.disabled}
+        data-sleep-apply={report || undefined}
         aria-busy={pending || undefined}
         onClick={submit ? undefined : props.onClick}
         aria-labelledby={id}
         aria-describedby={[
-          pending ? undefined : id + "-detail",
+          !pending && aside ? id + "-detail" : undefined,
           submit ? props.describedBy : undefined,
         ]
           .filter(Boolean)
           .join(" ")}
-        aria-haspopup={submit ? undefined : "dialog"}
+        aria-haspopup={submit || report ? undefined : "dialog"}
       >
         {checkIn && <span className={styles.checkInWash} aria-hidden="true" />}
         <span
@@ -107,6 +120,10 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
                   size={26}
                   className="motion-safe:animate-spin"
                 />
+              ) : report ? (
+                <ListChecks aria-hidden="true" size={26} strokeWidth={2.75} />
+              ) : resume ? (
+                <BookOpenCheck aria-hidden="true" size={19} strokeWidth={2.4} />
               ) : checkIn ? (
                 <Save aria-hidden="true" size={26} strokeWidth={2.75} />
               ) : (
@@ -114,7 +131,7 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
               )}
               <span id={id}>{label}</span>
             </span>
-            {!pending && (
+            {!pending && aside && (
               <>
                 <span className="intake-primary-dot" aria-hidden="true">
                   ·

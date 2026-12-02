@@ -12,6 +12,8 @@ import {
   ArrowUpRight,
   BookOpenText,
   FolderOpen,
+  FileClock,
+  CornerDownRight,
   Import,
   Paperclip,
   type LucideIcon,
@@ -24,7 +26,14 @@ import {
 import { Button } from "./ui/button";
 import { ResponsiveModal } from "./responsive-modal";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
-import { type MorningSleepDraft } from "@/lib/morning-sleep";
+import {
+  isSleepReportDraft,
+  type SleepReportDraft,
+  type MorningSleepDraft,
+} from "@/lib/morning-sleep";
+import type { AppThemeHex } from "@/lib/app-theme";
+import { usePersistentDraft } from "./journal-drafts";
+import { IntakeLaunchButton } from "./intake-launch-button";
 import styles from "./sleep-cycle-import.module.css";
 import reviewStyles from "./sleep-report-review.module.css";
 import dialogStyles from "./responsive-modal.module.css";
@@ -76,15 +85,25 @@ function ReportAction({
 }
 
 export function SleepCycleImport({
+  day,
+  face,
   value,
   onChange,
   disabled,
 }: {
+  day: string;
+  face: AppThemeHex;
   value: MorningSleepDraft;
   onChange: (next: MorningSleepDraft) => void;
   disabled: boolean;
 }) {
   const id = useId();
+  const report = usePersistentDraft<SleepReportDraft>(
+    `sleep-report:${day}`,
+    () => ({ values: value, baseline: value }),
+    isSleepReportDraft,
+  );
+  const saved = report.hasDraft ? report.value : undefined;
   const input = useRef<HTMLInputElement>(null);
   const section = useRef<HTMLElement>(null);
   const helpButton = useRef<HTMLButtonElement>(null);
@@ -106,6 +125,7 @@ export function SleepCycleImport({
     setAttempt((id) => id + 1);
     setSource(request);
   }, []);
+  const resume = () => open({ resume: true });
   const load = useCallback(
     (file: File) => open({ image: async () => file }),
     [open],
@@ -259,6 +279,35 @@ export function SleepCycleImport({
         </p>
       </div>
       <hr className={`${styles.separator} ${styles.headingDivider}`} />
+      {saved && (
+        <section
+          className={styles.savedReport}
+          aria-labelledby={id + "-draft-heading"}
+        >
+          <div className={styles.actionHeading}>
+            <h4 id={id + "-draft-heading"}>Unapplied report</h4>
+            <span>
+              {report.status === "saved" ? "On this device" : "This visit"}
+            </span>
+          </div>
+          <IntakeLaunchButton
+            action="resume-report"
+            face={face}
+            onClick={resume}
+            disabled={disabled || source !== null}
+            detail={
+              saved.values.lightsOut && saved.values.gotUp
+                ? `${saved.values.lightsOut} → ${saved.values.gotUp}`
+                : "Sleep Cycle"
+            }
+          />
+          <p>
+            <CornerDownRight aria-hidden="true" />
+            Pick up where you left off. Applying adds these readings to your
+            morning check-in. Importing another report replaces this draft.
+          </p>
+        </section>
+      )}
       <input
         ref={input}
         hidden
@@ -292,16 +341,31 @@ export function SleepCycleImport({
               <h4 id={`${id}-paste-heading`}>From your clipboard</h4>
               <span>Quickest way in</span>
             </div>
-            <ReportAction
-              icon={Import}
-              label="Paste Report"
-              aside="Peak Effort"
-              disabled={disabled || source !== null}
-              onClick={() => void pasteImage()}
-              aria-label="Paste Report: read a copied Sleep Cycle image"
-              aria-describedby={`${id}-paste-description`}
-              data-sleep-paste
-            />
+            <div className={saved ? styles.pasteWithDraft : undefined}>
+              {saved && (
+                <button
+                  className={styles.draftShortcut}
+                  type="button"
+                  onClick={resume}
+                  disabled={disabled || source !== null}
+                  aria-label="Reopen saved report draft"
+                  title="Reopen saved report draft"
+                  aria-haspopup="dialog"
+                >
+                  <FileClock aria-hidden="true" size={21} />
+                </button>
+              )}
+              <ReportAction
+                icon={Import}
+                label="Paste Report"
+                aside="Peak Effort"
+                disabled={disabled || source !== null}
+                onClick={() => void pasteImage()}
+                aria-label="Paste Report: read a copied Sleep Cycle image"
+                aria-describedby={`${id}-paste-description`}
+                data-sleep-paste
+              />
+            </div>
             <p id={`${id}-paste-description`} className={styles.actionDetail}>
               Choose <strong>Copy Image</strong> in Sleep Cycle’s share menu,
               then paste it here. No file hunting required.
@@ -366,12 +430,24 @@ export function SleepCycleImport({
             key={attempt}
             source={source}
             initial={value}
+            draft={saved}
+            storageStatus={report.status}
+            onDraft={report.setValue}
+            onClose={close}
             onPaste={() => pasteImage(true)}
             onFile={(file) => open({ retry: true, image: async () => file })}
             disabled={disabled}
-            onDiscard={close}
+            onDiscard={() => {
+              returnFocus.current =
+                section.current?.querySelector("[data-sleep-paste]") ?? null;
+              report.clearDraft();
+              close();
+            }}
             onApply={(values) => {
               onChange(values);
+              returnFocus.current =
+                section.current?.querySelector("[data-sleep-paste]") ?? null;
+              report.clearDraft();
               close();
               setMessage(
                 "Report applied to your draft. Save Check-In to keep it.",

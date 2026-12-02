@@ -166,7 +166,7 @@ export function safeDraftKey(key: unknown): key is string {
   )?.[1];
   if (edit) return idPattern.test(edit);
   const day =
-    /^(?:intake:new|checkin|journal):(\d{4}-\d{2}-\d{2})$/.exec(key)?.[1] ??
+    /^(?:intake:new|checkin|journal|sleep-report):(\d{4}-\d{2}-\d{2})$/.exec(key)?.[1] ??
     /^checkin:(\d{4}-\d{2}-\d{2}):morning$/.exec(key)?.[1];
   return Boolean(day && isValidDayKey(day));
 }

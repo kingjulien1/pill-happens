@@ -1264,6 +1264,7 @@ test("only known safe journal routes, anchor names, form keys, and non-destructi
     "intake:new:today",
     "intake:new:2026-10-31",
     "checkin:2026-10-31",
+    "sleep-report:2026-10-31",
     "preferences",
     "view:history",
     "view:medications",
@@ -1274,6 +1275,7 @@ test("only known safe journal routes, anchor names, form keys, and non-destructi
     "password",
     "intake:edit:../id",
     "checkin:2026-02-30",
+    "sleep-report:2026-02-30",
     "view:anything",
   ])
     assert.equal(safeDraftKey(key), false);

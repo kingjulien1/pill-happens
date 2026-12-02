@@ -2,24 +2,27 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
   type AnimationEvent,
   type CSSProperties,
 } from "react";
-import { MoonStar, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import { reportLabels } from "@/lib/sleep-cycle-report";
 import {
   parseMorningSleepDraft,
   withSleepStageTotals,
   type MorningSleepDraft,
+  type SleepReportDraft,
 } from "@/lib/morning-sleep";
 import { SleepScoreSummary } from "./sleep-score-summary";
 import { SleepReadingSections } from "./sleep-reading-sections";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
-import { IntakePrimaryButton } from "./intake-primary-button";
-import { SaveStatusLine } from "./save-status-line";
+import { IntakeLaunchButton } from "./intake-launch-button";
+import { DraftStatus } from "./journal-drafts";
+import type { DraftStorageStatus } from "@/lib/journal-drafts";
 import navigation from "./dialog-footer-navigation.module.css";
 import fields from "./morning-sleep-fields.module.css";
 import checkIn from "./daily-check-in.module.css";
@@ -27,10 +30,9 @@ import { SleepReportRecovery } from "./sleep-report-recovery";
 import styles from "./sleep-cycle-import.module.css";
 import motion from "./sleep-report-review.module.css";
 
-export type ReportSource = {
-  retry?: boolean;
-  image: () => Promise<File | null>;
-};
+export type ReportSource =
+  | { retry?: boolean; image: () => Promise<File | null> }
+  | { resume: true; retry?: never };
 type Phase =
   "enter" | "scan" | "complete" | "unfold" | "review" | "interrupted" | "error";
 const keys = Object.keys(reportLabels);
@@ -169,6 +171,10 @@ function ReportUnfold() {
 export function SleepReportReview({
   source,
   initial,
+  draft,
+  storageStatus,
+  onDraft,
+  onClose,
   disabled,
   onApply,
   onDiscard,
@@ -177,6 +183,10 @@ export function SleepReportReview({
 }: {
   source: ReportSource;
   initial: MorningSleepDraft;
+  draft: SleepReportDraft | undefined;
+  storageStatus: DraftStorageStatus;
+  onDraft: (draft: SleepReportDraft) => void;
+  onClose: () => void;
   disabled: boolean;
   onApply: (values: MorningSleepDraft) => void;
   onDiscard: () => void;
@@ -194,13 +204,21 @@ export function SleepReportReview({
   };
   const number = useRef<HTMLOutputElement>(null);
   const gauge = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>("enter");
+  const [phase, setPhase] = useState<Phase>(
+    "resume" in source ? "review" : "enter",
+  );
   const [error, setError] = useState("");
   const [opening] = useState(initial);
-  const [baseline, setBaseline] = useState(opening);
-  const [values, setValues] = useState(opening);
+  const baseline = draft?.baseline ?? opening;
+  const values = draft?.values ?? opening;
+  const saveConverted = useEffectEvent((converted: MorningSleepDraft) => {
+    onDraft({ baseline: converted, values: converted });
+  });
+  const edit = (values: MorningSleepDraft) => onDraft({ baseline, values });
 
   useEffect(() => {
+    if (!("image" in source)) return;
+    const { image } = source;
     const controller = new AbortController();
     const { signal } = controller;
     const reduced = window.matchMedia(
@@ -269,7 +287,7 @@ export function SleepReportReview({
       setPhase("scan");
       frame = requestAnimationFrame(paint);
       try {
-        const file = await source.image();
+        const file = await image();
         signal.throwIfAborted();
         if (!file) throw Error("No report image was selected.");
         const { readSleepCycleImage } =
@@ -285,8 +303,7 @@ export function SleepReportReview({
             "No readings found. Try the full portrait report from Sleep Cycle.",
           );
         const converted = withSleepStageTotals({ ...opening, ...result });
-        setBaseline(converted);
-        setValues(converted);
+        saveConverted(converted);
         target = 100;
         complete = true;
       } catch (reason) {
@@ -315,7 +332,7 @@ export function SleepReportReview({
         onPaste={onPaste}
         onFile={onFile}
         onManual={() => setPhase("review")}
-        onBack={onDiscard}
+        onBack={onClose}
       />
     );
   if (phase === "review") {
@@ -328,7 +345,7 @@ export function SleepReportReview({
         <SleepReadingSections
           id={gradient}
           value={values}
-          onChange={setValues}
+          onChange={edit}
           disabled={disabled}
         />
         <SleepScoreSummary compact value={values} disabled={disabled} />
@@ -338,23 +355,26 @@ export function SleepReportReview({
             {validation.error}
           </p>
         )}
-        <IntakePrimaryButton
-          type="button"
-          symbol={<MoonStar aria-hidden="true" />}
-          secondaryText="Night filed"
+        <IntakeLaunchButton
+          action="report"
+          face="#93c5fd"
           disabled={disabled || !!validation.error || !validation.value}
-          data-sleep-apply
           onClick={() => onApply(values)}
-        >
-          Apply Readings
-        </IntakePrimaryButton>
-        <SaveStatusLine text="Apply to your morning draft. Save Check-In to keep it." />
+        />
+        <DraftStatus
+          hasDraft={!!draft}
+          restored={"resume" in source}
+          status={storageStatus}
+          copy={{
+            idle: "Apply to your morning draft. Save Check-In to keep it.",
+          }}
+        />
         <DialogFooterNavigation>
           <div className="flex items-start gap-4">
             <button
               type="button"
               className={navigation.labeledControl}
-              onClick={() => setValues(baseline)}
+              onClick={() => edit(baseline)}
             >
               <span className={navigation.face}>
                 <RotateCcw />
@@ -374,8 +394,8 @@ export function SleepReportReview({
           </div>
         </DialogFooterNavigation>
         <p className={`${styles.hint} text-center`}>
-          Reset restores the opening readings. Discard returns to your morning
-          draft with its original values.
+          Reset edits restores the imported readings. Close to keep this review
+          for later, or discard it to leave your morning check-in as it is.
         </p>
       </div>
     );

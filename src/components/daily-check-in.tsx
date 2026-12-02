@@ -736,6 +736,8 @@ function CheckInForm({
 
       {morning ? (
         <MorningSleepFields
+          day={day}
+          face={intakeLaunchFace(data?.medications ?? [])}
           id={`${id}-morning`}
           value={morningSleep}
           onChange={(value) => setField("morningSleep", value)}

@@ -223,3 +223,26 @@
     outline-color: Highlight;
   }
 }
+
+.frame[data-report-action="apply"] {
+  --check-in-outer-color: var(--color-blue-500);
+}
+.frame[data-report-action="apply"] .button {
+  --check-in-base: var(--color-blue-200);
+  --launch-ink: var(--color-indigo-950);
+  --launch-secondary: var(--color-violet-900);
+}
+.frame[data-report-action="apply"] .checkInWash {
+  background: linear-gradient(115deg, var(--color-blue-500), var(--color-purple-500), var(--color-fuchsia-500));
+  opacity: .22;
+}
+.frame[data-report-action="resume"] {
+  border-radius: var(--intake-card-radius, 21px);
+  box-shadow: 0 0 12px 4px color-mix(in srgb, var(--color-fuchsia-300) 67%, transparent);
+}
+.frame[data-report-action="resume"] .button {
+  min-height: 52px;
+  padding: 10px 15px;
+  font-size: 13px;
+  --launch-wash: var(--color-pink-400);
+}
