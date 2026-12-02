@@ -25,6 +25,7 @@
 }
 
 .medicationSection {
+  --intake-value-weight: 625;
   --amount-surface: transparent;
   display: grid;
   gap: 16px;
@@ -388,7 +389,7 @@
 .inputTypography [data-slot="select-trigger"],
 .inputTypography [data-intake-medication-strength] {
   font-size: var(--intake-input-font-size);
-  font-weight: var(--intake-input-font-weight);
+  font-weight: var(--intake-value-weight);
 }
 @media (min-width: 768px) {
   .inputTypography {
