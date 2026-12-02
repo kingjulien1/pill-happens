@@ -434,19 +434,12 @@ export function IntakeTimingSection({
         >
           <div className={styles.lockGuide} data-pinned={pinned}>
             <div className={styles.guideHeading}>
-              <TimeLockStopwatch pinned={pinned} />
+              <TimeLockStopwatch />
               <div>
                 <h4 id={`${id}-guide-title`}>
                   How <span className="whitespace-nowrap">Time Lock</span> works
                 </h4>
-                <p
-                  key={String(pinned)}
-                  className={`${styles.guideSubtitle} ${styles.changingCopy}`}
-                >
-                  {pinned
-                    ? "Date and time pinned on this device."
-                    : "Reuse a date and time."}
-                </p>
+                <p className={styles.guideSubtitle}>One time for several entries.</p>
               </div>
               <LockKeyhole
                 className={styles.guideLock}
@@ -454,23 +447,19 @@ export function IntakeTimingSection({
                 aria-hidden="true"
               />
             </div>
-            <p
-              key={String(pinned)}
-              className={`${styles.guideHelp} ${styles.changingCopy}`}
-              id={`${id}-timing-help`}
-            >
-              {pinned
-                ? "Tap Time Lock to return to now. To pin the current time again, hold or pull down, then release. You can still edit either field."
-                : "Hold for about 2⅓ seconds, or pull the button down to its stop. Release to lock the date and time. Editing either field also locks both."}
+            <p className={styles.guideHelp} id={`${id}-timing-help`}>
+              Hold for about 2⅓ seconds, or pull down to the stop. Release to
+              keep the selected date and time across intake dialogs. Editing
+              either field also locks both.
+            </p>
+            <p className={styles.guideHelp}>
+              Tap the locked button to return to the live clock. To pin the
+              current time instead, hold or pull again and release.
             </p>
           </div>
           <p className={styles.guideNote}>
             <Layers2 aria-hidden="true" />
-            <span key={String(pinned)} className={styles.changingCopy}>
-              {pinned
-                ? "Only the timestamp carries over. Choose the medication, route, and amount for each intake you log at this time."
-                : "Logging doses taken together? Pin their shared time once, then save each medication as a separate intake."}
-            </span>
+            <span>Only the timestamp carries over. Log each medication and amount separately.</span>
           </p>
           <span
             className="sr-only"

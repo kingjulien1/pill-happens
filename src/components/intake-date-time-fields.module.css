@@ -96,10 +96,10 @@
   stroke-dashoffset: 0;
 }
 .field input.input, .lockGuide {
-  background-color: color-mix(in srgb, var(--input) 30%, transparent);
+  background-color: color-mix(in srgb, var(--input) var(--guide-input-wash, 30%), transparent);
   --lock-tint: color-mix(
     in srgb,
-    var(--timing-face) calc(100% * var(--intake-time-lock-progress)),
+    var(--timing-face) calc(var(--guide-lock-wash, 100%) * var(--intake-time-lock-progress)),
     transparent
   );
   background-image: linear-gradient(var(--lock-tint), var(--lock-tint));
@@ -297,13 +297,16 @@
   gap: clamp(22px, 5vw, 28px);
 }
 .lockGuide {
+  --guide-input-wash: 20%;
+  --guide-lock-wash: 66.667%;
+  --guide-edge: color-mix(in srgb, color-mix(in srgb, var(--guide-accent) 29%, var(--border)) 66.667%, transparent);
   --guide-accent: var(--color-violet-400);
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: 8px;
   padding: 12px clamp(10px, 3vw, 15px);
-  border: 1px solid color-mix(in srgb, var(--guide-accent) 29%, var(--border));
+  border: 2.5px solid var(--guide-edge);
   border-radius: var(--dialog-radius-control, 12px);
   color: var(--foreground);
 }
@@ -315,18 +318,16 @@
   min-width: 0;
 }
 .guideLock {
-  width: 1.171875rem;
-  height: 1.171875rem;
+  width: 1.465rem;
+  height: 1.465rem;
   align-self: start;
-  color: var(--primary);
-  opacity: 0.27;
-}
-.lockGuide[data-pinned="true"] .guideLock {
+  color: var(--guide-edge);
   opacity: 1;
 }
 .guideHeading h4 {
   margin: 0;
-  font-size: 0.976rem;
+  font-size: 0.954rem;
+  opacity: .978;
   font-weight: 650;
   letter-spacing: -0.015em;
   line-height: 1.2;
@@ -335,7 +336,7 @@
 .guideSubtitle {
   margin: 3px 0 0;
   color: var(--muted-foreground);
-  font-size: 0.78rem;
+  font-size: 0.976rem;
   line-height: 1.35;
   text-wrap: pretty;
 }
@@ -409,9 +410,6 @@
     62% {
       transform: rotate(3deg) scale(1.03);
     }
-  }
-  .guideHelp {
-    animation-delay: 45ms;
   }
   @keyframes settle-copy {
     from {

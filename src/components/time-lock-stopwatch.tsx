@@ -3,7 +3,7 @@
 import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./time-lock-stopwatch.module.css";
 
-export function TimeLockStopwatch({ pinned }: { pinned: boolean }) {
+export function TimeLockStopwatch() {
   const ref = useVisibleMotion<HTMLSpanElement>(true);
   return (
     <span ref={ref} className={styles.watch}>
@@ -16,7 +16,7 @@ export function TimeLockStopwatch({ pinned }: { pinned: boolean }) {
         aria-hidden="true"
         focusable="false"
       >
-        <g className={styles.case}>
+        <g>
           <g className={styles.crown}>
             <path d="M16 3.8v2.8" strokeWidth="1.8" />
             <path d="M13 2.5h6" strokeWidth="2.9" />
@@ -31,21 +31,18 @@ export function TimeLockStopwatch({ pinned }: { pinned: boolean }) {
               />
             ))}
           </g>
-          <circle className={styles.echo} cx="16" cy="18" r="8" />
-          {pinned && (
-            <path
-              className={styles.splitHand}
-              d="m16 18 4.1-4.1"
-              strokeWidth="1.9"
-            />
-          )}
+          <g transform="rotate(-45 16 18)">
+            <circle className={styles.lap} cx="16" cy="18" r="13.4"
+              pathLength="100" strokeWidth="1.25" />
+          </g>
+          <g className={styles.ticks} strokeWidth="1.3">
+            {[45, 80, 120, 245, 285].map(angle => (
+              <g key={angle} transform={`rotate(${angle} 16 18)`}>
+                <path d="M16 4.5v-2" />
+              </g>
+            ))}
+          </g>
           <g className={styles.rotor}>
-            <path
-              className={styles.trail}
-              d="M11.6 11.7a7.7 7.7 0 0 1 9.85.85"
-              pathLength="1"
-              strokeWidth="1.5"
-            />
             <path d="m14.6 19.4 5.8-5.8" strokeWidth="2.95" />
           </g>
           <circle
