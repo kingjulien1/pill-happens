@@ -487,10 +487,10 @@
   pointer-events: none;
   fill: none;
   stroke: var(--goal-rose);
-  stroke-width: 2;
-  stroke-dasharray: 4 3;
   stroke-linejoin: round;
 }
+.goalBaseline { stroke-width: 2px; stroke-opacity: .333; }
+.goalDashes { stroke-width: 3.333px; stroke-dasharray: 4 3; }
 .bars {
   display: grid;
 }
@@ -522,6 +522,7 @@
 }
 .legend {
   flex-wrap: wrap;
+  justify-content: space-around;
   gap: 5px 15px;
   font-size: 11px;
   color: var(--mid);
@@ -536,11 +537,12 @@
   background: #99d9ff;
 }
 .legend span:nth-child(2) i {
-  width: 13px;
-  height: 0;
+  width: 18px;
+  height: 3.333px;
   border-radius: 0;
-  border-top: 2px dashed var(--goal-rose);
-  background: none;
+  background:
+    repeating-linear-gradient(to right, var(--goal-rose) 0 4px, transparent 4px 7px),
+    linear-gradient(color-mix(in srgb, var(--goal-rose) 33.3%, transparent) 0 0) center / 100% 2px no-repeat;
 }
 .legend span:last-child i {
   height: 3px;
@@ -965,6 +967,9 @@
 .chartPanel[data-dialog-chart] {
   border: 0;
   padding: var(--section-content-inset, 1rem);
+}
+.chartPanel[data-dialog-chart] .plotWrap {
+  background: color-mix(in srgb, var(--checkin-section-edge) 42%, transparent);
 }
 .chartPanel[data-dialog-chart] .chartHead { gap: 8px; }
 .rangeLabel { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 11px; }

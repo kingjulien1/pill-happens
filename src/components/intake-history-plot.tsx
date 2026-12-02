@@ -37,6 +37,7 @@ export function IntakeHistoryPlot({
     ...days.map((d) => Math.max(d.total ?? 0, d.limit ?? 0)),
   );
   const ceiling = max || 1;
+  const goalLine = showGoals ? targetPath(days, ceiling) : "";
   function arrowKey(e: KeyboardEvent<HTMLButtonElement>, i: number) {
     const destination = {
       ArrowLeft: i - 1,
@@ -91,16 +92,14 @@ export function IntakeHistoryPlot({
             </button>
           ))}
         </div>
-        {showGoals && (
+        {goalLine && (
           <svg
             aria-hidden="true"
             viewBox={`0 0 ${days.length} 100`}
             preserveAspectRatio="none"
           >
-            <path
-              d={targetPath(days, ceiling)}
-              vectorEffect="non-scaling-stroke"
-            />
+            <path className={styles.goalBaseline} d={goalLine} vectorEffect="non-scaling-stroke" />
+            <path className={styles.goalDashes} d={goalLine} vectorEffect="non-scaling-stroke" />
           </svg>
         )}
       </div>
