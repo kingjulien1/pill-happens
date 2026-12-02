@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type CSSProperties,
+} from "react";
 import { MoonStar, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import { reportLabels } from "@/lib/sleep-cycle-report";
 import {
@@ -28,6 +35,34 @@ type Phase =
   "enter" | "scan" | "finish" | "exit" | "review" | "interrupted" | "error";
 const keys = Object.keys(reportLabels);
 const entryMs = 500;
+const expandMs = 580;
+const arcStops = [
+  { at: 0, color: "var(--color-indigo-400)" },
+  { at: 0.42, color: "var(--color-violet-400)" },
+  { at: 0.72, color: "var(--color-fuchsia-500)" },
+  { at: 1, color: "var(--color-pink-600)" },
+];
+const intakeAccents = [
+  "sky-500",
+  "sky-300",
+  "purple-200",
+  "blue-400",
+  "indigo-500",
+];
+
+// Project the moving tip onto the SVG's diagonal gradient in circle space.
+function waveColor(progress: number) {
+  const angle = (progress * Math.PI) / 50;
+  const position = (2 + Math.cos(angle) + Math.sin(angle)) / 4;
+  const upper = arcStops.findIndex((stop) => stop.at >= position);
+  const from = arcStops[upper - 1];
+  const to = arcStops[upper];
+  const weight = (100 * (position - from.at)) / (to.at - from.at);
+  const tip = `color-mix(in srgb, ${from.color}, ${to.color} ${weight}%)`;
+  const accent =
+    intakeAccents[Math.floor(Math.random() * intakeAccents.length)];
+  return `color-mix(in srgb, ${tip}, var(--color-${accent}))`;
+}
 
 export function SleepReportReview({
   source,
@@ -48,6 +83,10 @@ export function SleepReportReview({
 }) {
   const gradient = useId();
   const ring = useRef<HTMLDivElement>(null);
+  const progress = useRef(0);
+  const tintWave = (event: AnimationEvent<HTMLSpanElement>) => {
+    event.currentTarget.style.color = waveColor(progress.current);
+  };
   const number = useRef<HTMLOutputElement>(null);
   const gauge = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("enter");
@@ -84,6 +123,7 @@ export function SleepReportReview({
       velocity += (desired - velocity) * (1 - Math.exp(-7 * dt));
       shown = reduced ? target : Math.min(target, shown + velocity * dt);
       if (target - shown < 0.14) shown = target;
+      progress.current = shown;
       angle = (angle + (120 + velocity * 8) * dt) % 360;
       ring.current?.style.setProperty("--offset", String(100 - shown));
       ring.current?.style.setProperty("--filled", shown > 0 ? "1" : "0");
@@ -97,7 +137,10 @@ export function SleepReportReview({
       if (failure && time - firstScanFrame >= 850 && rounded > 0) {
         setError(failure);
         setPhase("interrupted");
-        timer = window.setTimeout(() => setPhase("error"), reduced ? 0 : 280);
+        timer = window.setTimeout(
+          () => setPhase("error"),
+          reduced ? 0 : expandMs,
+        );
         return;
       }
       if (!complete || shown < 100) {
@@ -110,7 +153,7 @@ export function SleepReportReview({
           setPhase("exit");
           timer = window.setTimeout(
             () => setPhase("review"),
-            reduced ? 0 : 550,
+            reduced ? 0 : expandMs,
           );
         },
         reduced ? 0 : 560,
@@ -247,6 +290,17 @@ export function SleepReportReview({
           aria-valuemax={100}
           aria-valuenow={0}
         >
+          {phase === "scan" &&
+            [0, 1, 2].map((index) => (
+              <span
+                key={index}
+                aria-hidden="true"
+                className={motion.wave}
+                style={{ animationDelay: index * 500 + "ms" }}
+                onAnimationStart={tintWave}
+                onAnimationIteration={tintWave}
+              />
+            ))}
           <svg
             className={motion.scene}
             viewBox="0 0 160 160"
@@ -261,10 +315,9 @@ export function SleepReportReview({
                 y2="1"
                 gradientUnits="objectBoundingBox"
               >
-                <stop stopColor="var(--color-indigo-400)" />
-                <stop offset=".42" stopColor="var(--color-violet-400)" />
-                <stop offset=".72" stopColor="var(--color-fuchsia-500)" />
-                <stop offset="1" stopColor="var(--color-pink-600)" />
+                {arcStops.map((stop) => (
+                  <stop key={stop.at} offset={stop.at} stopColor={stop.color} />
+                ))}
               </linearGradient>
             </defs>
             <circle className={motion.track} cx="80" cy="80" r="64" />

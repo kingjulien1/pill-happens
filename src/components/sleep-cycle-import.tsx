@@ -26,6 +26,7 @@ import { ResponsiveModal } from "./responsive-modal";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
 import { type MorningSleepDraft } from "@/lib/morning-sleep";
 import styles from "./sleep-cycle-import.module.css";
+import reviewStyles from "./sleep-report-review.module.css";
 import dialogStyles from "./responsive-modal.module.css";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { SleepCycleExportHelp } from "./sleep-cycle-export-help";
@@ -346,6 +347,7 @@ export function SleepCycleImport({
         onOpenChange={(next) => {
           if (!next) close();
         }}
+        surfaceClassName={reviewStyles.sheet}
         title="Review your sleep report"
         headerVariant="check-in"
         context={
