@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import amountStyles from "./intake-amount-field.module.css";
+import { labelTypography } from "./ui/label";
+import formStyles from "./intake-form.module.css";
 import { Button } from "./ui/button";
 import { doseMg, formatDose } from "@/lib/domain";
 import { formatQuantityShortcut } from "@/lib/intake-quantity";
@@ -30,6 +32,7 @@ export function IntakeQuantityShortcuts({
   disabled?: boolean;
   onSelect: (amount: number) => void;
 }) {
+  const headingId = useId();
   const pageKey = JSON.stringify([resetKey, amounts, increment]);
   const [position, setPosition] = useState({
     key: pageKey,
@@ -47,13 +50,9 @@ export function IntakeQuantityShortcuts({
   };
   return (
     <div className={styles.root} data-intake-quantity-shortcuts>
-      <div className={styles.caption}>
-        <span>Amounts</span>
-        <span>
-          {resetKey
-            ? "Pick in one tap. Past logs for this medication shape the choices."
-            : "Choose a medication to see its one-tap amounts."}
-        </span>
+      <div className={formStyles.amountHeading}>
+        <span id={headingId} className={labelTypography}>Dose presets</span>
+        <span className={labelTypography}>One-tap amounts</span>
       </div>
       <div className={amountStyles.field} data-disabled={disabled || undefined}>
         <Button
@@ -73,7 +72,7 @@ export function IntakeQuantityShortcuts({
         <div
           className={styles.options}
           role="group"
-          aria-label="Intake amounts"
+          aria-labelledby={headingId}
           data-direction={position.direction}
         >
           {page.amounts.map((amount) => {

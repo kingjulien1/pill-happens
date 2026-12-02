@@ -4,24 +4,6 @@
   gap: 7px;
   margin-top: 5px;
 }
-.caption {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding-inline: 3px;
-  color: var(--muted-foreground);
-  font-size: 10px;
-  line-height: 1.3;
-}
-.caption > :first-child {
-  font-weight: 550;
-}
-.caption > :last-child {
-  text-align: end;
-  text-wrap: pretty;
-  opacity: 0.65;
-  font-size: 9px;
-}
 .options {
   display: grid;
   grid-template-columns: repeat(5, minmax(min-content, 1fr));
