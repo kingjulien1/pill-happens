@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
+  CalendarRange,
 } from "lucide-react";
 import { formatDay, formatDose, shiftDayKey, type AppData } from "@/lib/domain";
 import {
@@ -159,12 +160,13 @@ export function GoalChart({
     <section
       id={plotId}
       className={styles.chartPanel}
+      data-dialog-chart={dialog || undefined}
       aria-labelledby={chartId}
       data-goal-chart
     >
       <header className={styles.chartHead}>
         {dialog ? (
-          <strong>Chart range</strong>
+          <strong className={styles.rangeLabel}><CalendarRange aria-hidden="true" /> Chart range</strong>
         ) : (
           <div className={styles.sectionHeading}>
             <CheckInSectionHeader
@@ -189,35 +191,37 @@ export function GoalChart({
                 setLength(n);
               }}
             >
-              {n}d
+              {dialog ? <><span>{n} days</span><small>{n / 7} {n === 7 ? "week" : "weeks"}</small></> : `${n}d`}
             </button>
           ))}
         </div>
       </header>
       <div className={styles.chartWindow}>
         <span>
-          {shortGoalDate(days[0].day)} –{" "}
+          {dialog ? formatDay(days[0].day, { weekday: undefined, month: "long", year: undefined }) : shortGoalDate(days[0].day)} –{" "}
           {formatDay(end, {
             weekday: undefined,
-            month: "short",
-            year: "numeric",
+            month: dialog ? "long" : "short",
+            year: dialog ? undefined : "numeric",
           })}
         </span>
         <div>
           <button
             type="button"
-            aria-label="Previous chart period"
+            aria-label={dialog ? `Previous ${length} days` : "Previous chart period"}
             disabled={!priorEnd || days[0].day <= first}
             onClick={() => priorEnd && moveEnd(priorEnd)}
           >
             <ChevronLeft />
+            {dialog && <span>{length} days</span>}
           </button>
           <button
             type="button"
-            aria-label="Next chart period"
+            aria-label={dialog ? `Next ${length} days` : "Next chart period"}
             disabled={end >= today}
             onClick={() => moveEnd(shiftDayKey(end, length))}
           >
+            {dialog && <span>{length} days</span>}
             <ChevronRight />
           </button>
         </div>
@@ -370,7 +374,7 @@ export function GoalChart({
         headingId={chartId}
         description="Select a bar to see that day’s entries and compare the logged total with the goal in effect that day."
       >
-        <div className={styles.checkpointInset}>{panel}</div>
+        {panel}
       </CheckInSection>
     </div>
   ) : (
