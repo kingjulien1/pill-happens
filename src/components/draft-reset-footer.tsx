@@ -1,8 +1,6 @@
 "use client";
 
 import { useContext, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { Popover } from "@base-ui/react/popover";
-import { BrushCleaning } from "lucide-react";
 import { DraftStatus } from "./journal-drafts";
 import type { Intake } from "@/lib/domain";
 import {
@@ -137,18 +135,7 @@ export function DraftResetFooter({
   }
   return (
     <>
-      <DraftStatus {...draft} action={hasDraft && durable && (
-        <Popover.Trigger
-          handle={resetGuide.handle}
-          type="button"
-          className={styles.shortcut}
-          disabled={resetProps.disabled}
-          aria-label="Show Reset Draft controls"
-          title="Show Reset Draft controls"
-        >
-          <BrushCleaning size={13} aria-hidden="true" />
-        </Popover.Trigger>
-      )} />
+      <DraftStatus {...draft} />
       <div className={styles.footer} data-draft-reset-footer>
         <DialogFooterNavigation>
           <div className={tools.tools} role="group" aria-label="Draft actions">

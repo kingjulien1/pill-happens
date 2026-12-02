@@ -28,8 +28,8 @@
 .caption[data-tone="restored"] {
   color: color-mix(in srgb, var(--color-emerald-300), var(--color-emerald-400));
   opacity: 0.82;
-  font-size: 1.2em;
-  font-weight: 720;
+  font-size: 1.02em;
+  font-weight: 635;
 }
 .footerStatus[data-active-draft] .line {
   width: min(100%, 21rem);
@@ -45,14 +45,21 @@
 .footerStatus[data-active-draft] .caption::after {
   content: "";
   grid-row: 1;
-  height: 1px;
-  opacity: .52;
-  background: linear-gradient(to right, transparent, currentColor);
+  height: 1.5px;
+  opacity: .73;
+  border-radius: 100%;
+  background: linear-gradient(var(--line-direction), transparent, currentColor 92%);
+  transform-origin: var(--line-anchor) center;
 }
-.footerStatus[data-active-draft] .caption::before { grid-column: 1; }
+.footerStatus[data-active-draft] .caption::before {
+  grid-column: 1;
+  --line-direction: to right;
+  --line-anchor: right;
+}
 .footerStatus[data-active-draft] .caption::after {
   grid-column: 3;
-  transform: scaleX(-1);
+  --line-direction: to left;
+  --line-anchor: left;
 }
 .footerStatus[data-active-draft] .savedIcon { grid-area: 1 / 2; }
 .footerStatus[data-active-draft] .text { grid-column: 1 / -1; }
@@ -75,28 +82,70 @@
 
 .savedIcon {
   flex: none;
-  width: var(--saved-draft-icon-size, 19.6875px);
-  height: var(--saved-draft-icon-size, 19.6875px);
+  width: var(--saved-draft-icon-size, 23.625px);
+  height: var(--saved-draft-icon-size, 23.625px);
   overflow: visible;
 }
-.echo { opacity: 0; transform-origin: center; }
+.rim, .check, .echo, .flares {
+  transform-box: view-box;
+  transform-origin: center;
+}
+.echo, .flares { opacity: 0; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .savedIcon { animation: stamp 7s ease-in-out infinite; }
-  .check { stroke-dasharray: 1; animation: retrace 7s ease-in-out infinite; }
-  .echo { animation: ripple 7s ease-out infinite; }
+  .savedIcon, .rim, .check, .echo, .flares,
+  .footerStatus[data-active-draft] .caption::before,
+  .footerStatus[data-active-draft] .caption::after {
+    animation-duration: 7s;
+    animation-timing-function: cubic-bezier(.36, 0, .22, 1);
+    animation-iteration-count: infinite;
+  }
+  .savedIcon { animation-name: seal-press; }
+  .rim { stroke-dasharray: 100 0; animation-name: wind-rim; }
+  .check { stroke-dasharray: 1; animation-name: sign-check; }
+  .echo { animation-name: seal-imprint; }
+  .flares { animation-name: release-flares; }
+  .footerStatus[data-active-draft] .caption::before,
+  .footerStatus[data-active-draft] .caption::after {
+    animation-name: line-recoil;
+  }
 }
-@keyframes stamp {
-  0%, 78%, 99%, 100% { transform: none; }
-  82% { transform: translateY(1px) scale(.93) rotate(-5deg); }
-  89% { transform: translateY(-.5px) scale(1.06) rotate(2deg); }
-  95% { transform: scale(.99); }
+
+/* The lines draw inward as the rim winds, then recoil on the check's downbeat. */
+@keyframes line-recoil {
+  0%, 10%, 46%, 100% { transform: none; opacity: .73; }
+  21% { transform: scale(.59, .8); opacity: .5; }
+  25% { transform: scale(.48, 1.6); opacity: .92; }
+  30% { transform: scale(1.035, 1.22); opacity: .98; }
+  34% { transform: scale(.91, .86); }
+  39% { transform: scale(1.012, 1.03); }
 }
-@keyframes retrace {
-  0%, 78%, 92%, 100% { stroke-dashoffset: 0; }
-  83% { stroke-dashoffset: 1; }
+@keyframes seal-press {
+  0%, 10%, 44%, 100% { transform: none; }
+  20% { transform: translateY(-1px) rotate(-12deg) scale(.92); }
+  25% { transform: translateY(1px) rotate(-4deg) scale(1.08, .83); }
+  30% { transform: translateY(-1px) rotate(4deg) scale(.97, 1.1); }
+  36% { transform: rotate(-1deg) scale(1.02, .98); }
 }
-@keyframes ripple {
-  0%, 86%, 100% { opacity: 0; transform: none; }
-  89% { opacity: .46; transform: scale(1.06); }
-  98% { opacity: 0; transform: scale(1.38); }
+@keyframes wind-rim {
+  0%, 10%, 35%, 100% { stroke-dasharray: 100 0; transform: rotate(0); }
+  20% { stroke-dasharray: 35 15; transform: rotate(-52deg); }
+  28% { stroke-dasharray: 46 4; transform: rotate(11deg); }
+}
+@keyframes sign-check {
+  0%, 11%, 34%, 100% { stroke-dashoffset: 0; transform: none; }
+  21%, 24% { stroke-dashoffset: 1; transform: scale(.84); }
+  30% { stroke-dashoffset: 0; transform: scale(1.13); }
+}
+@keyframes seal-imprint {
+  0%, 24%, 43%, 100% { opacity: 0; }
+  24% { transform: scale(.85); }
+  28% { opacity: .8; }
+  43% { transform: scale(1.5); }
+}
+@keyframes release-flares {
+  0%, 25%, 39%, 100% { opacity: 0; }
+  25% { transform: scale(.74) rotate(-12deg); }
+  29% { opacity: .94; }
+  39% { transform: scale(1.23) rotate(6deg); }
 }

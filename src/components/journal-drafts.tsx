@@ -456,14 +456,12 @@ export function DraftStatus({
   status,
   restored = false,
   onReset,
-  action,
   copy,
 }: {
   hasDraft: boolean;
   status: DraftStorageStatus;
   restored?: boolean;
   onReset?: () => void;
-  action?: ReactNode;
   copy?: { idle?: string; saved?: string; restored?: string };
 }) {
   const durable = status === "saved";
@@ -486,19 +484,18 @@ export function DraftStatus({
       data-restored={restoredDraft ? "" : undefined}
     >
       <SaveStatusLine text={text} tone={durable ? draftTone : "warning"} />
-      {action ??
-        (hasDraft && onReset && (
-          <Button
-            variant="ghost"
-            size="sm"
-            type="button"
-            data-dialog-corner="compact"
-            className="shrink-0 rounded px-1 py-0.5 text-foreground/70 underline-offset-2 focus-visible:underline h-auto min-h-0 text-[10px] font-normal"
-            onClick={onReset}
-          >
-            Reset Draft
-          </Button>
-        ))}
+      {hasDraft && onReset && (
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          data-dialog-corner="compact"
+          className="shrink-0 rounded px-1 py-0.5 text-foreground/70 underline-offset-2 focus-visible:underline h-auto min-h-0 text-[10px] font-normal"
+          onClick={onReset}
+        >
+          Reset Draft
+        </Button>
+      )}
     </div>
   );
 }
