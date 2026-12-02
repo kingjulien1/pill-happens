@@ -64,6 +64,56 @@ function waveColor(progress: number) {
   return `color-mix(in srgb, ${tip}, var(--color-${accent}))`;
 }
 
+function ReportPulse({
+  delay = 0,
+  finale = false,
+  onBirth,
+}: {
+  delay?: number;
+  finale?: boolean;
+  onBirth: (event: AnimationEvent<HTMLSpanElement>) => void;
+}) {
+  const spokes = finale ? 12 : 6;
+  return (
+    <span
+      aria-hidden="true"
+      className={motion.emission}
+      data-finale={finale || undefined}
+      style={{ "--pulse-delay": delay + "ms" } as CSSProperties}
+    >
+      <span
+        className={motion.wave}
+        onAnimationStart={onBirth}
+        onAnimationIteration={onBirth}
+      />
+      <svg
+        className={motion.sparks}
+        viewBox="-80 -80 160 160"
+        focusable="false"
+      >
+        {Array.from({ length: spokes }, (_, i) => (
+          <g key={i} transform={`rotate(${(i * 360) / spokes})`}>
+            <g
+              className={motion.flight}
+              style={{ "--drift": i % 2 ? "-4px" : "4px" } as CSSProperties}
+            >
+              <path className={motion.trail} d="M0 5 Q-1 1 0 -3" />
+              {i % 2 === 0 ? (
+                <path
+                  className={motion.glint}
+                  d="M0 -3 Q.5 -.5 2.5 0 Q.5 .5 0 3 Q-.5 .5 -2.5 0 Q-.5 -.5 0 -3Z"
+                />
+              ) : (
+                <circle className={motion.glint} r="1.25" />
+              )}
+            </g>
+          </g>
+        ))}
+      </svg>
+    </span>
+  );
+}
+
 export function SleepReportReview({
   source,
   initial,
@@ -84,8 +134,11 @@ export function SleepReportReview({
   const gradient = useId();
   const ring = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
-  const tintWave = (event: AnimationEvent<HTMLSpanElement>) => {
-    event.currentTarget.style.color = waveColor(progress.current);
+  const launchPulse = (event: AnimationEvent<HTMLSpanElement>) => {
+    const emission = event.currentTarget.parentElement;
+    if (!emission) return;
+    emission.style.color = waveColor(progress.current);
+    emission.style.setProperty("--bearing", progress.current * 3.6 + "deg");
   };
   const number = useRef<HTMLOutputElement>(null);
   const gauge = useRef<HTMLDivElement>(null);
@@ -290,17 +343,17 @@ export function SleepReportReview({
           aria-valuemax={100}
           aria-valuenow={0}
         >
-          {phase === "scan" &&
+          {phase !== "enter" &&
             [0, 1, 2].map((index) => (
-              <span
+              <ReportPulse
                 key={index}
-                aria-hidden="true"
-                className={motion.wave}
-                style={{ animationDelay: index * 500 + "ms" }}
-                onAnimationStart={tintWave}
-                onAnimationIteration={tintWave}
+                delay={index * 500}
+                onBirth={launchPulse}
               />
             ))}
+          {(phase === "finish" || phase === "exit") && (
+            <ReportPulse finale onBirth={launchPulse} />
+          )}
           <svg
             className={motion.scene}
             viewBox="0 0 160 160"
@@ -347,19 +400,6 @@ export function SleepReportReview({
           <div className={motion.hub}>
             <RefreshCw aria-hidden="true" />
           </div>
-        </div>
-        <div className={motion.burst} aria-hidden="true">
-          {Array.from({ length: 14 }, (_, i) => (
-            <i
-              key={i}
-              style={
-                {
-                  "--ray": (i * 360) / 14 + "deg",
-                  "--delay": (i % 3) * 30 + "ms",
-                } as CSSProperties
-              }
-            />
-          ))}
         </div>
       </div>
       <p role="status">
