@@ -166,7 +166,8 @@
   .sheet:has(.reveal, [data-sleep-import-error]) [data-modal-header] {
     animation: reveal 340ms ease-out both;
   }
-  /* One clock per emission keeps the rim, streaks and cooling sparks together. */
+  /* The rim, glow and sparks all start on the same emission beat. */
+  .emission::before,
   .wave,
   .flight,
   .glint,
@@ -179,6 +180,19 @@
   .wave {
     animation-name: ripple;
     animation-timing-function: cubic-bezier(0.29, 0.64, 0.59, 0.95);
+  }
+  .emission::before {
+    content: "";
+    position: absolute;
+    inset: 10%;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, currentColor 55%, white);
+    box-shadow:
+      0 0 10px 4px color-mix(in srgb, currentColor 80%, white),
+      0 0 26px 8px color-mix(in srgb, currentColor 68%, transparent),
+      inset 0 0 12px 3px currentColor;
+    animation-name: launchGlow;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
   }
   .flight {
     animation-name: lift;
@@ -201,7 +215,8 @@
   .stage:not([data-phase="scan"]) .emission:not([data-finale]) {
     opacity: 0;
   }
-  .stage:not([data-phase="scan"]) .emission:not([data-finale]) * {
+  .stage:not([data-phase="scan"]) .emission:not([data-finale]) *,
+  .stage:not([data-phase="scan"]) .emission:not([data-finale])::before {
     animation-play-state: paused;
   }
   .gauge {
@@ -224,6 +239,29 @@
   }
   .reveal {
     animation: reveal 340ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
+  }
+}
+@keyframes launchGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.91);
+  }
+  8% {
+    opacity: 0.98;
+    transform: scale(1.015);
+  }
+  13% {
+    opacity: 0.95;
+    transform: scale(1.035);
+  }
+  21% {
+    opacity: 0.58;
+    transform: scale(1.055);
+  }
+  33%,
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
   }
 }
 @keyframes ripple {
