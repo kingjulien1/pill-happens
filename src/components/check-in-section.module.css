@@ -111,7 +111,7 @@
 }
 .header:has([data-intake-time-reset]) {
   --time-lock-open-rim: var(--color-violet-400);
-  --time-lock-fixed-rim: var(--color-indigo-400);
+  --time-lock-fixed-rim: var(--lock-color);
   --time-lock-size: calc(var(--section-action-size) * 0.9225);
   --lock-clearance: 4.625px;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -305,4 +305,39 @@
   --foreground: var(--color-mauve-50);
   --muted-foreground: var(--color-mauve-300);
   color: var(--foreground);
+}
+
+.section:has([data-intake-time-reset]) {
+  --lock-color: color-mix(in oklab, color-mix(in oklab, var(--color-amber-400), var(--color-orange-500)) 66.667%, var(--color-red-600));
+  --locked-mix-2: color-mix(in oklab, var(--color-orange-300) 58.333%, var(--color-red-400));
+  --timing-face: color-mix(in oklab, var(--lock-color) 30%, var(--color-red-950));
+  --timing-secondary: var(--color-amber-100);
+  --lock-pulse-period: 3.6s;
+}
+.frame:has(> [data-pinned="true"]) {
+  --wash: color-mix(in srgb, var(--lock-color) 11%, transparent);
+  --section-content-bg: linear-gradient(118deg,
+    color-mix(in oklab, var(--wash) 80%, var(--color-amber-400) 2.2%),
+    var(--wash) 34%,
+    color-mix(in oklab, var(--wash) 80%, var(--color-orange-600) 2.2%) 67%,
+    color-mix(in oklab, var(--wash) 80%, var(--color-red-500) 2.2%));
+}
+.frame:has(> [data-pinned="true"])::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -10.375px;
+  border-radius: calc(var(--dialog-radius-surface) + 10.375px);
+  color: var(--locked-mix-2);
+  box-shadow: 0 0 8px 1px currentColor;
+  opacity: .37;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame:has(> [data-pinned="true"])::after {
+    animation: pulse-lock-edge var(--lock-pulse-period) ease-in-out infinite;
+  }
+}
+@keyframes pulse-lock-edge {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .37; }
 }

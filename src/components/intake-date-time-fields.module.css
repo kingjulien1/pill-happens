@@ -99,7 +99,7 @@
   background-color: color-mix(in srgb, var(--input) var(--guide-input-wash, 30%), transparent);
   --lock-tint: color-mix(
     in srgb,
-    var(--timing-face) calc(var(--guide-lock-wash, 100%) * var(--intake-time-lock-progress)),
+    var(--lock-color) calc(19% * var(--intake-time-lock-progress)),
     transparent
   );
   background-image: linear-gradient(var(--lock-tint), var(--lock-tint));
@@ -124,9 +124,9 @@
 }
 
 .fields[data-timing-pinned="true"] {
-  --indicator-color: var(--color-violet-300);
-  --indicator-opacity: 1;
-  --indicator-size: 0.814em;
+  --indicator-color: var(--lock-color);
+  --indicator-opacity: .8;
+  --indicator-size: 0.724em;
   --lock-strength: 37.5%;
   --lock-accent: var(--color-violet-300);
   --lock-edge: color-mix(
@@ -142,10 +142,10 @@
 }
 .fields[data-timing-pinned="true"] .field input.input {
   --ring: var(--lock-focus);
-  border-color: var(--lock-edge);
+  border-color: color-mix(in srgb, var(--lock-edge) 66.667%, var(--color-orange-600));
 }
 .fields[data-timing-pinned="true"] .field input.input:focus {
-  border-color: var(--ring);
+  border-color: color-mix(in srgb, var(--ring) 66.667%, var(--color-orange-600));
 }
 .timingBody[data-timing-phase="resetting"] input.input {
   color: var(--foreground);
@@ -298,7 +298,7 @@
 }
 .lockGuide {
   --guide-input-wash: 20%;
-  --guide-lock-wash: 66.667%;
+
   --guide-edge: color-mix(in srgb, color-mix(in srgb, var(--guide-accent) 29%, var(--border)) 66.667%, transparent);
   --guide-accent: var(--color-violet-400);
   container-type: inline-size;
@@ -616,8 +616,8 @@
     stroke: currentColor;
   }
   34% {
-    fill: var(--color-purple-200);
-    stroke: var(--color-purple-200);
+    fill: var(--color-amber-200);
+    stroke: var(--color-amber-200);
   }
 }
 @keyframes flip-glass {
@@ -726,10 +726,10 @@
 }
 .timingTicks[data-pinned="true"],
 .timingBody[data-pinned="true"] .guideNote {
-  color: var(--color-violet-300);
+  color: var(--locked-mix-2);
 }
 .lockControl[aria-pressed="true"]:focus-visible {
-  outline-color: var(--color-purple-200);
+  outline-color: var(--color-amber-200);
 }
 
 @keyframes lift-shackle {
@@ -748,14 +748,38 @@
 
 
 .timingBody[data-pinned="true"] :is(.field input.input, .lockGuide) {
-  color: color-mix(in srgb, var(--foreground), var(--timing-ink) calc(100% * var(--intake-time-lock-progress)));
+  color: var(--foreground);
 }
 .lockGuide[data-pinned="true"] {
-  --guide-accent: var(--timing-secondary);
+  --guide-accent: var(--lock-color);
+  border-color: color-mix(in srgb, var(--guide-edge) 66.667%, var(--color-orange-600));
 }
 .lockGuide[data-pinned="true"] :is(.guideLock, .guideSubtitle, .guideHelp) {
   color: var(--timing-secondary);
 }
 .timingBody[data-timing-phase="resetting"] .lockGuide :is(.guideLock, .guideSubtitle, .guideHelp) {
   color: inherit;
+}
+
+.fields[data-timing-pinned="true"] .labelStatus > span {
+  font-size: .914em;
+  font-weight: 700;
+}
+.lockControl[aria-pressed="true"]:not([data-state="resetting"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: 0 0 7px 1px var(--locked-mix-2);
+  opacity: .37;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lockControl[aria-pressed="true"]:not([data-state="resetting"])::before {
+    animation: pulse-lock-button calc(var(--lock-pulse-period) / 2) ease-in-out infinite;
+  }
+}
+@keyframes pulse-lock-button {
+  0%, 100% { opacity: .14; }
+  50% { opacity: .37; }
 }
