@@ -6,7 +6,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
   gap: 18px;
-  padding-inline: 3px;
   text-align: start;
 }
 .detail > [role="separator"] { margin-block: calc((5 * var(--spacing) + var(--form-row-gap, 20px)) * .4) calc(var(--form-row-gap, 20px) * .4); }

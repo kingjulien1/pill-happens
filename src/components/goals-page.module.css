@@ -904,7 +904,7 @@
 
 .checkpointSection {
   --checkin-section-edge: color-mix(in srgb, var(--intake-section-pigment) var(--intake-section-edge-opacity), transparent);
-  margin: 0 10.375px 14px;
+  margin-block: 0 14px;
 }
 .checkpointSection .checkpointInset { padding: 5px; }
 .checkpointBody {
