@@ -70,6 +70,7 @@ export function GoalSubjectDetail({
           today={day}
           focusDay={day}
           history={history}
+          intakeDrafts={drafts}
           draftSummary={medication && matchingDrafts.length ? {
             count: matchingDrafts.length,
             adjustment: matchingDrafts.every((draft) => draft.amount !== null)

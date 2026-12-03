@@ -1,0 +1,9 @@
+.stage {
+  position: relative;
+  inset: auto;
+  min-height: 225px;
+  padding: 18px 0;
+  gap: 12px;
+  overflow: hidden;
+}
+.stage > div { width: 140px; }

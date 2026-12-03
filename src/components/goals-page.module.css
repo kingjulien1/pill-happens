@@ -1017,26 +1017,34 @@
 .detailRule { width: 100%; margin: 8px 0 22px; border: 0; border-top: 1px solid var(--line); }
 .selectedDay {
   padding: clamp(12px, 3vw, 18px); border: 4px solid var(--goal-secondary);
-  border-radius: 16px; background: var(--goal-face); color: var(--goal-ink);
+  border-radius: 16px; background: #160f1f; color: var(--panel-ink);
 }
 .selectedDay header, .selectedDay header strong, .selectedDay header a {
   display: flex; align-items: center; gap: 6px;
 }
 .selectedDay header { justify-content: space-between; gap: 12px; }
-.selectedDay header small { display: block; font-size: 11px; margin-bottom: 4px; }
-.selectedDay header a { min-height: 36px; font-size: 12px; font-weight: 650; color: var(--goal-secondary); }
+.selectedDay header > div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.selectedDay header strong { white-space: nowrap; }
+.selectedDay header small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--mid); }
+.selectedDay header a { flex-shrink: 0; min-height: 36px; font-size: 12px; font-weight: 650; color: var(--goal-secondary); }
 .dayReadout { position: relative; margin-top: 12px; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); padding-top: 12px; }
-.dayLoading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 650; }
+.dayValues[hidden] { display: none; }
 .dayValues dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
 .dayValues dt, .dayValues p { font-size: 11px; }
 .dayValues dd { font-weight: 700; font-size: 15px; margin: 3px 0 0; overflow-wrap: anywhere; }
 .dayValues p { margin: 12px 0 0; }
+.dayComparisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.dayComparisons > div { display: grid; gap: 4px; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--color-indigo-300) 12%, transparent); }
+.dayComparisons span, .dayComparisons small { font-size: 11px; color: var(--mid); }
+.dayAction { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--goal-sky); font-size: 12px; font-weight: 650; }
+.dayGoal { margin-top: 14px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--color-fuchsia-400) 14%, transparent); }
+.dayGoal p { margin: 5px 0; }
+.dayGoal small { color: var(--mid); }
+.dayEntries { margin-top: 16px; display: grid; gap: 8px; font-size: 12px; }
+.dayEntries > div { display: flex; justify-content: space-between; gap: 12px; color: var(--mid); }
+.dayEntries b { color: var(--panel-ink); white-space: nowrap; }
+.dayEntryNote { display: block; margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) {
-  .selectedDay[data-phase="opening"] .dayReadout::before {
-    content: ""; position: absolute; inset: -2px 0 auto; height: 3px; border-radius: 9px;
-    background: var(--goal-secondary); transform-origin: left; animation: dayTrace 1.05s ease-in-out both;
-  }
   .selectedDay[data-phase="revealing"] .dayValues { animation: dayReveal 1.1s cubic-bezier(.18,.75,.22,1) both; }
 }
-@keyframes dayTrace { from { transform: scaleX(.02); } to { transform: scaleX(1); } }
 @keyframes dayReveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }

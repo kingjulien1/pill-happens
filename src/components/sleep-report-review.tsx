@@ -72,7 +72,7 @@ function waveColor(progress: number) {
   return `color-mix(in srgb, ${tip}, var(--color-${accent}))`;
 }
 
-function ReportPulse({
+export function ReportPulse({
   delay = 0,
   onBirth,
 }: {
@@ -132,7 +132,7 @@ const traceSegments = [
   ["M80 144 C45 144 16 115 16 80", "M81 96 C91 96 90 76 101 76", "pink-400"],
 ] as const;
 
-function ReportUnfold() {
+export function ReportUnfold() {
   return (
     <svg
       className={motion.print}

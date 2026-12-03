@@ -75,6 +75,7 @@ export function GoalJourney({
   actions,
   medicationCard,
   draftSummary,
+  intakeDrafts,
   onNavigate,
 }: {
   data: AppData;
@@ -85,6 +86,7 @@ export function GoalJourney({
   onNavigate?: () => void;
   medicationCard?: ReactNode;
   draftSummary?: { count: number; adjustment: number | null; quantityAdjustment: number | null };
+  intakeDrafts?: Record<string, { value: unknown }>;
   actions?: {
     onAdd: (id?: string) => void;
     onEdit: (id: string) => void;
@@ -419,6 +421,8 @@ export function GoalJourney({
         first={first}
         plotId={plotId}
         dialog={Boolean(medicationCard)}
+        draftSummary={draftSummary}
+        intakeDrafts={intakeDrafts}
         onNavigate={onNavigate}
         onEndChange={setChartEnd}
       />

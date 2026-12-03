@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { IntakeHistoryPlot } from "./intake-history-plot";
+import { GoalDayLoading } from "./goal-day-loading";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -11,7 +12,10 @@ import {
   CalendarDays,
   CalendarRange,
 } from "lucide-react";
-import { formatDay, formatDose, shiftDayKey, type AppData } from "@/lib/domain";
+import { dayKey, dayIntakes, doseMg, formatDay, formatDose, shiftDayKey, type AppData, type Medication } from "@/lib/domain";
+import { getMedicationCategories } from "@/lib/medication-categories";
+import { intakeDraftTimestamp, isIntakeFormDraft } from "@/lib/intake-form-draft";
+import { MAX_INTAKE_QUANTITY } from "@/lib/intake-quantity";
 import {
   type GoalChartDay,
   goalLabels,
@@ -19,6 +23,7 @@ import {
   goalWindow,
   goalWindowStats,
   shortGoalDate,
+  seriesSubject,
 } from "@/lib/goal-progress";
 import { unitLabel, type GoalUnit } from "@/lib/goal-target";
 import { CheckInSection, CheckInSectionHeader } from "./check-in-section";
@@ -29,22 +34,19 @@ function SelectedDay({
   unit,
   animate,
   onNavigate,
+  comparisons,
+  draftAdjustment,
+  entries,
 }: {
   day: GoalChartDay;
   unit: GoalUnit;
   animate: boolean;
   onNavigate?: () => void;
+  comparisons: { label: string; average: number | null; recorded: number; projected: number | null | undefined }[];
+  draftAdjustment?: number | null;
+  entries: { id: string; name: string; time: string; amount: string; route?: string; note: string }[];
 }) {
   const [phase, setPhase] = useState(animate ? "opening" : "ready");
-  useEffect(() => {
-    if (!animate) return;
-    const enter = setTimeout(() => setPhase("revealing"), 1050);
-    const finish = setTimeout(() => setPhase("ready"), 2150);
-    return () => {
-      clearTimeout(enter);
-      clearTimeout(finish);
-    };
-  }, [animate]);
   const amount = (n: number | null) =>
     n === null ? "—" : formatDose(n) + " " + unitLabel(unit, n);
   const difference =
@@ -57,10 +59,11 @@ function SelectedDay({
     >
       <header>
         <div>
-          <small>Selected tracking day</small>
           <strong>
-            <CalendarDays size={16} /> {shortGoalDate(day.day)}
+            <CalendarDays size={16} /> {formatDay(day.day, { weekday: undefined, month: "long", year: undefined })}
           </strong>
+          <span aria-hidden="true">·</span>
+          <small>Selected tracking day</small>
         </div>
         <Link href={`/history/${day.day}`} onNavigate={onNavigate}>
           Day log <ArrowUpRight size={14} />
@@ -68,13 +71,11 @@ function SelectedDay({
       </header>
       <div className={styles.dayReadout} aria-busy={phase === "opening"}>
         {phase === "opening" && (
-          <span className={styles.dayLoading} role="status">
-            Preparing day summary…
-          </span>
+          <GoalDayLoading onComplete={() => setPhase("revealing")} />
         )}
         <div
           className={styles.dayValues}
-          style={{ visibility: phase === "opening" ? "hidden" : undefined }}
+          hidden={phase === "opening"}
         >
           <dl>
             {[
@@ -99,6 +100,29 @@ function SelectedDay({
                     (difference > 0 ? " above" : " below") +
                     " the daily maximum."}
           </p>
+          {draftAdjustment !== undefined && (
+            <p>With saved draft · {draftAdjustment === null ? "Amount incomplete" : amount((day.total ?? 0) + draftAdjustment)}</p>
+          )}
+          <div className={styles.dayGoal}>
+            <strong>Against the goal</strong>
+            <p>{day.limit === null ? "No goal was set for this day." : day.total === null ? "No intake logged yet." : difference === 0 ? "At the daily maximum." : `${amount(Math.abs(difference ?? 0))} ${(difference ?? 0) > 0 ? "above" : "below"} the daily maximum.`}</p>
+            {draftAdjustment != null && day.limit !== null && <small>With draft · {amount((day.total ?? 0) + draftAdjustment)} / {amount(day.limit)}</small>}
+          </div>
+          <div className={styles.dayComparisons}>
+            {comparisons.map(({ label, average, recorded, projected }) => (
+              <div key={label}>
+                <span>{label}</span>
+                <strong>{average === null ? "—" : amount(Number(average.toFixed(2)))}</strong>
+                {projected !== undefined && <small>With drafts · {projected === null ? "Incomplete" : amount(Number(projected.toFixed(2)))}</small>}
+                <small>{recorded} logged {recorded === 1 ? "day" : "days"} · daily average</small>
+              </div>
+            ))}
+          </div>
+          {entries.length > 0 && <div className={styles.dayEntries}><strong>Recorded entries</strong>{entries.map((entry) => <div key={entry.id}><span>{entry.time} · {entry.name}{entry.route && entry.route !== "unspecified" && <small> · {entry.route}</small>}{entry.note && <small className={styles.dayEntryNote}>{entry.note}</small>}</span><b>{entry.amount}</b></div>)}</div>}
+          <p>These averages include recorded days through this tracking day. Open the day log to review or correct its entries.</p>
+          <Link className={styles.dayAction} href={`/history/${day.day}`} onNavigate={onNavigate}>
+            Review day log <ArrowUpRight size={14} />
+          </Link>
         </div>
       </div>
     </section>
@@ -116,6 +140,8 @@ export function GoalChart({
   onNavigate,
   plotId,
   dialog = false,
+  draftSummary,
+  intakeDrafts,
 }: {
   data: AppData;
   planKey: string;
@@ -126,6 +152,8 @@ export function GoalChart({
   onNavigate?: () => void;
   plotId?: string;
   dialog?: boolean;
+  draftSummary?: { count: number; adjustment: number | null; quantityAdjustment: number | null };
+  intakeDrafts?: Record<string, { value: unknown }>;
   onEndChange: (day: string) => void;
 }) {
   const [length, setLength] = useState(14);
@@ -149,6 +177,55 @@ export function GoalChart({
       ? stats.average - preceding.average
       : null;
   const selected = days.find((d) => d.day === picked) ?? days[days.length - 1];
+  const subject = seriesSubject(planKey);
+  const belongs = (med: Medication | undefined) => !!med && (subject === med.id || (subject.startsWith("class:") && getMedicationCategories(med).some((category) => `class:${category}` === subject)));
+  const draftByDay = new Map<string, { adjustment: number; countAdjustment: number; incomplete: boolean }>();
+  for (const [key, record] of Object.entries(intakeDrafts ?? {})) {
+    if (!key.startsWith("intake:") || key === "intake:timing" || !isIntakeFormDraft(record.value)) continue;
+    const draft = record.value;
+    const medication = data.medications.find((item) => item.id === draft.medicationId);
+    const original = key.startsWith("intake:edit:") ? data.intakes.find((item) => item.id === key.slice("intake:edit:".length)) : undefined;
+    const previousMed = original && data.medications.find((item) => item.id === original.medicationId);
+    if (!belongs(medication) && !belongs(previousMed)) continue;
+    try {
+      const newDay = dayKey(intakeDraftTimestamp(draft), data.settings.timezone);
+      const oldDay = original ? dayKey(original.takenAt, data.settings.timezone) : null;
+      const quantity = Number(draft.quantity);
+      const valid = draft.quantity.trim() !== "" && Number.isFinite(quantity) && quantity > 0 && quantity <= MAX_INTAKE_QUANTITY;
+      if (!valid || !medication) {
+        if (belongs(medication) || belongs(previousMed)) draftByDay.set(newDay, { adjustment: draftByDay.get(newDay)?.adjustment ?? 0, countAdjustment: draftByDay.get(newDay)?.countAdjustment ?? 0, incomplete: true });
+        continue;
+      }
+      const update = (day: string, value: number, count: number) => {
+        const existing = draftByDay.get(day);
+        draftByDay.set(day, { adjustment: (existing?.adjustment ?? 0) + value, countAdjustment: (existing?.countAdjustment ?? 0) + count, incomplete: existing?.incomplete ?? false });
+      };
+      if (original && oldDay && belongs(previousMed)) update(oldDay, -(unit === "intakes" ? original.quantity : doseMg(original)), -1);
+      if (belongs(medication)) update(newDay, unit === "intakes" ? quantity : doseMg({ quantity, strengthMg: medication.strengthMg }), 1);
+    } catch { /* An incomplete date cannot be assigned to a tracking day. */ }
+  }
+  const selectedDraft = draftByDay.get(selected.day);
+  const entries = dayIntakes(data, selected.day).filter((entry) => belongs(data.medications.find((medication) => medication.id === entry.medicationId))).map((entry) => ({
+    id: entry.id,
+    name: data.medications.find((medication) => medication.id === entry.medicationId)?.name ?? entry.medicationName,
+    time: new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: data.settings.timezone }).format(new Date(entry.takenAt)),
+    amount: `${formatDose(unit === "intakes" ? entry.quantity : doseMg(entry))} ${unitLabel(unit, unit === "intakes" ? entry.quantity : doseMg(entry))}`,
+    route: entry.route,
+    note: entry.note,
+  }));
+  const comparisons = [7, 30].map((span) => {
+    const window = goalWindow(data, planKey, selected.day, span);
+    const recorded = window.filter((item) => item.total !== null);
+    const hasDraft = window.some((item) => draftByDay.has(item.day));
+    const incomplete = window.some((item) => draftByDay.get(item.day)?.incomplete);
+    const projectedDays = window.filter((item) => item.count + (draftByDay.get(item.day)?.countAdjustment ?? 0) > 0);
+    return {
+      label: span === 7 ? "Last 7 days" : "Last 30 days",
+      recorded: recorded.length,
+      average: recorded.length ? recorded.reduce((sum, item) => sum + (item.total ?? 0), 0) / recorded.length : null,
+      projected: !hasDraft ? undefined : incomplete || !projectedDays.length ? null : projectedDays.reduce((sum, item) => sum + (item.total ?? 0) + (draftByDay.get(item.day)?.adjustment ?? 0), 0) / projectedDays.length,
+    };
+  });
   const noChartData = !days.some((d) => d.total !== null || d.limit !== null);
   function moveEnd(next: string) {
     const date = next > today ? today : next;
@@ -260,6 +337,9 @@ export function GoalChart({
             unit={unit}
             animate={animatedDay === selected.day}
             onNavigate={onNavigate}
+            comparisons={comparisons}
+            draftAdjustment={selectedDraft ? (selectedDraft.incomplete ? null : selectedDraft.adjustment) : selected.day === today && draftSummary ? (unit === "intakes" ? draftSummary.quantityAdjustment : draftSummary.adjustment) : undefined}
+            entries={entries}
           />
           <hr className={styles.detailRule} />
         </>
