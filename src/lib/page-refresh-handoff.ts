@@ -3,20 +3,11 @@ import {
   BRAND_REFRESH_MARKER_TTL,
 } from "./brand-refresh";
 
-export type PageRefreshPhase = "idle" | "reloading" | "restoring" | "fading";
+export type PageRefreshPhase = "idle" | "reloading" | "restoring";
 
 const PHASE_ATTRIBUTE = "data-page-refresh-active";
 const CHANGE_EVENT = "pill:page-refresh-change";
 const BRIDGE_NAME = "__pillPageRefresh";
-/** One cross-document clock gives the stationary brand sequence time to resolve. */
-export const PAGE_REFRESH_SEQUENCE = Object.freeze({
-  threshold: 1_200,
-  settle: 960,
-  loading: 2_160,
-  minimumVisible: 3_000,
-  exit: 600,
-  outgoingHold: 1_500,
-});
 const configuration = {
   marker: BRAND_REFRESH_MARKER,
   ttl: BRAND_REFRESH_MARKER_TTL,
@@ -25,10 +16,6 @@ const configuration = {
   attribute: PHASE_ATTRIBUTE,
   event: CHANGE_EVENT,
   deadline: 23_000,
-  minimumVisible: PAGE_REFRESH_SEQUENCE.minimumVisible,
-  fade: PAGE_REFRESH_SEQUENCE.exit,
-  spinPeriod: 1_400,
-  tabletPeriod: 4_800,
   viewportLimit: 10_000_000,
 };
 
@@ -36,23 +23,20 @@ const configuration = {
  * Runs in the document head, before the incoming body can paint. Keep this raw
  * program self-contained: serializing a compiled function could introduce
  * minifier helpers or references to a module closure that does not exist here.
- * Only a route, timestamp, viewport and cosmetic phase cross the reload.
+ * Only a route, timestamp and viewport cross the reload.
  */
 export const PAGE_REFRESH_BOOT_SCRIPT = `
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   var config = ${JSON.stringify(configuration).replace(/</g, "\\u003c")};
   var root = document.documentElement;
-  if (!root || (window[config.bridge] && window[config.bridge].version === 1)) return;
-  var finishTimer = 0;
-  var fadeTimer = 0;
+  if (!root || (window[config.bridge] && window[config.bridge].version === 2)) return;
   var deadlineTimer = 0;
   var restorePoint = null;
-  var startedAt = 0;
 
   function phase() {
     var value = root.getAttribute(config.attribute);
-    return value === "reloading" || value === "restoring" || value === "fading" ? value : "idle";
+    return value === "reloading" || value === "restoring" ? value : "idle";
   }
   function notify(previous) {
     if (phase() !== previous) window.dispatchEvent(new window.Event(config.event));
@@ -123,49 +107,20 @@ export const PAGE_REFRESH_BOOT_SCRIPT = `
       } catch (_) {}
     }
   }
-  function clearTimers() {
-    window.clearTimeout(finishTimer);
-    window.clearTimeout(fadeTimer);
-    window.clearTimeout(deadlineTimer);
-    finishTimer = 0;
-    fadeTimer = 0;
-    deadlineTimer = 0;
-  }
-  function clearPaint() {
-    root.removeAttribute(config.attribute);
-    root.removeAttribute("data-page-refresh-request");
-    root.style.removeProperty("--page-refresh-elapsed");
-    root.style.removeProperty("--page-refresh-spin-delay");
-    root.style.removeProperty("--page-refresh-tablet-delay");
-    root.style.removeProperty("--page-refresh-visibility");
-  }
-  function syncVisibility() {
-    if (phase() === "idle") return;
-    root.style.setProperty("--page-refresh-visibility", document.hidden ? "paused" : "running");
-  }
-  function cancel() {
+  function finish() {
     var previous = phase();
-    clearTimers();
+    window.clearTimeout(deadlineTimer);
     clearMarkers();
-    clearPaint();
+    root.removeAttribute(config.attribute);
     restorePoint = null;
-    startedAt = 0;
     notify(previous);
   }
-  function activate(nextPhase, value, now) {
+  function activate(nextPhase, value) {
     var previous = phase();
-    clearTimers();
+    window.clearTimeout(deadlineTimer);
     restorePoint = nextPhase === "restoring" ? value.viewport || null : null;
-    startedAt = value.at;
-    var elapsed = Math.max(0, now - value.at);
-    // Finite phases and ambient loops share the original clock across documents.
-    root.style.setProperty("--page-refresh-elapsed", String(-elapsed) + "ms");
-    root.style.setProperty("--page-refresh-spin-delay", String(-(elapsed % config.spinPeriod)) + "ms");
-    root.style.setProperty("--page-refresh-tablet-delay", String(-(elapsed % config.tabletPeriod)) + "ms");
-    root.setAttribute("data-page-refresh-request", String(value.at));
     root.setAttribute(config.attribute, nextPhase);
-    syncVisibility();
-    deadlineTimer = window.setTimeout(cancel, config.deadline);
+    deadlineTimer = window.setTimeout(finish, config.deadline);
     notify(previous);
   }
   function begin() {
@@ -179,7 +134,7 @@ export const PAGE_REFRESH_BOOT_SCRIPT = `
       };
     }
     storeMarker(value);
-    activate("reloading", value, now);
+    activate("reloading", value);
     return true;
   }
   function restoreScroll() {
@@ -192,61 +147,26 @@ export const PAGE_REFRESH_BOOT_SCRIPT = `
       try { window.scrollTo(point.x, point.y); } catch (_) {}
     }
   }
-  function reducedMotion() {
-    try {
-      return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    } catch (_) {}
-    return false;
-  }
-  function fade() {
-    finishTimer = 0;
-    if (phase() === "idle" || phase() === "fading") return;
-    if (reducedMotion()) {
-      cancel();
-      return;
-    }
-    var previous = phase();
-    root.setAttribute(config.attribute, "fading");
-    fadeTimer = window.setTimeout(cancel, config.fade);
-    notify(previous);
-  }
-  function finish() {
-    restorePoint = null;
-    clearMarkers();
-    if (phase() === "idle") return;
-    if (reducedMotion()) {
-      cancel();
-      return;
-    }
-    if (phase() === "fading" || finishTimer) return;
-    var elapsed = Math.max(0, Date.now() - startedAt);
-    var remaining = Math.max(0, config.minimumVisible - elapsed);
-    // Keep the existing deadline armed through both the entrance hold and exit.
-    if (remaining > 0) finishTimer = window.setTimeout(fade, remaining);
-    else fade();
-  }
-  window[config.bridge] = { version: 1, begin: begin, finish: finish, cancel: cancel, restoreScroll: restoreScroll };
+  window[config.bridge] = { version: 2, begin: begin, finish: finish, restoreScroll: restoreScroll };
   window.addEventListener("pageshow", function (event) {
-    if (event.persisted) cancel();
+    if (event.persisted) finish();
   });
-  document.addEventListener("visibilitychange", syncVisibility);
 
   var now = Date.now();
   var saved = isLogin() ? null : storedMarker(now);
   if (saved) {
     storeMarker(saved);
-    activate("restoring", saved, now);
+    activate("restoring", saved);
   } else {
-    cancel();
+    finish();
   }
 })();
 `;
 
 type PageRefreshBridge = {
-  version: 1;
+  version: 2;
   begin: () => boolean;
   finish: () => void;
-  cancel: () => void;
   restoreScroll: () => void;
 };
 
@@ -255,10 +175,9 @@ function bridge(): PageRefreshBridge | null {
   const value = (window as unknown as Record<string, unknown>)[BRIDGE_NAME];
   if (!value || typeof value !== "object") return null;
   const candidate = value as Partial<PageRefreshBridge>;
-  return candidate.version === 1 &&
+  return candidate.version === 2 &&
     typeof candidate.begin === "function" &&
     typeof candidate.finish === "function" &&
-    typeof candidate.cancel === "function" &&
     typeof candidate.restoreScroll === "function"
     ? (candidate as PageRefreshBridge)
     : null;
@@ -267,12 +186,10 @@ function bridge(): PageRefreshBridge | null {
 export function getPageRefreshPhase(): PageRefreshPhase {
   if (typeof document === "undefined") return "idle";
   const value = document.documentElement.getAttribute(PHASE_ATTRIBUTE);
-  return value === "reloading" || value === "restoring" || value === "fading"
-    ? value
-    : "idle";
+  return value === "reloading" || value === "restoring" ? value : "idle";
 }
 
-/** Hydration adopts the pre-painted curtain through the external store. */
+/** The client adopts the saved refresh marker after hydration. */
 export function getServerPageRefreshPhase(): PageRefreshPhase {
   return "idle";
 }
@@ -295,8 +212,4 @@ export function finishPageRefresh() {
 /** Restore only an intentional reload's captured viewport, never a cold link. */
 export function restorePageRefreshScroll() {
   bridge()?.restoreScroll();
-}
-
-export function cancelPageRefresh() {
-  bridge()?.cancel();
 }

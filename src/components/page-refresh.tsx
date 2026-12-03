@@ -49,13 +49,16 @@ import {
   getServerPageRefreshPhase,
   restorePageRefreshScroll,
   subscribePageRefresh,
-  PAGE_REFRESH_SEQUENCE,
 } from "@/lib/page-refresh-handoff";
 
 import { notifyPageEntryReadiness } from "@/lib/page-entry-readiness";
 import { Button } from "@/components/ui/button";
 
-type PageRefreshContext = { refreshPage: () => void; unavailable: boolean };
+type PageRefreshContext = {
+  refreshPage: () => void;
+  unavailable: boolean;
+  reloading: boolean;
+};
 const Context = createContext<PageRefreshContext | null>(null);
 
 export function PageRefreshProvider({
@@ -75,25 +78,10 @@ export function PageRefreshProvider({
     notifyPageEntryReadiness();
   }, [entryReady]);
 
-  const requested = useRef(false);
-  const firstFrame = useRef(0);
-  const secondFrame = useRef(0);
-  const reloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (phase !== "idle") return;
-    requested.current = false;
-    cancelAnimationFrame(firstFrame.current);
-    cancelAnimationFrame(secondFrame.current);
-    firstFrame.current = secondFrame.current = 0;
-    if (reloadTimer.current !== null) clearTimeout(reloadTimer.current);
-    reloadTimer.current = null;
-  }, [phase]);
-
   useEffect(() => {
     if (phase !== "restoring" || (!error && !(data && ready))) return;
     // The draft workspace has its own two-frame scroll/focus restoration.
-    // Leave it mounted and let those commits finish under the same opaque cover.
+    // Let the page mount and the workspace finish before restoring the viewport.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         restorePageRefreshScroll();
@@ -103,47 +91,19 @@ export function PageRefreshProvider({
     return () => cancelAnimationFrame(frame);
   }, [data, error, phase, ready]);
 
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(firstFrame.current);
-      cancelAnimationFrame(secondFrame.current);
-      if (reloadTimer.current) clearTimeout(reloadTimer.current);
-    },
-    [],
-  );
-
   const refreshPage = useCallback(() => {
-    if (busy || phase !== "idle" || requested.current) return;
-    requested.current = true;
-    if (!beginPageRefresh()) {
-      // A browser that blocks the early cosmetic script can still reload.
-      if (getPageRefreshPhase() === "idle") window.location.reload();
-      return;
-    }
-    // Paint the charge and burst before replacing the document. This time counts
-    // toward the same minimum visibility window; page entrances remain gated.
-    firstFrame.current = requestAnimationFrame(() => {
-      secondFrame.current = requestAnimationFrame(() => {
-        const hold = window.matchMedia("(prefers-reduced-motion: reduce)")
-          .matches
-          ? 0
-          : PAGE_REFRESH_SEQUENCE.outgoingHold;
-        reloadTimer.current = setTimeout(() => {
-          reloadTimer.current = null;
-          if (getPageRefreshPhase() === "reloading") window.location.reload();
-        }, hold);
-      });
-    });
-  }, [busy, phase]);
+    if (busy || getPageRefreshPhase() !== "idle") return;
+    beginPageRefresh();
+    window.location.reload();
+  }, [busy]);
 
   const unavailable = busy || phase !== "idle";
-  const restoringContent = Boolean(data && ready);
+  const reloading = phase === "reloading";
   return (
-    <Context.Provider value={{ refreshPage, unavailable }}>
+    <Context.Provider value={{ refreshPage, unavailable, reloading }}>
       <div
         data-page-refresh-content
         data-page-entry-ready={entryReady}
-        inert={phase === "reloading" || (phase !== "idle" && !restoringContent)}
         aria-busy={phase !== "idle" || undefined}
       >
         {children}
@@ -649,6 +609,11 @@ export function CompactRefreshBrand() {
 
   const releasePull = (committed: BrandPullAction | "home") => {
     if (unavailable || pendingRelease.current) return;
+    if (committed === "refresh") {
+      settlePull();
+      refreshPage();
+      return;
+    }
     const pending = {
       action: committed,
       path,
@@ -661,8 +626,7 @@ export function CompactRefreshBrand() {
       pendingRelease.current = null;
       setReleasing(false);
       settlePull();
-      if (committed === "refresh") refreshPage();
-      else if (committed === "medications") goToMedications();
+      if (committed === "medications") goToMedications();
       else playBurst("home");
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

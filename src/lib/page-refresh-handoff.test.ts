@@ -7,9 +7,7 @@ import {
 } from "./brand-refresh";
 import {
   PAGE_REFRESH_BOOT_SCRIPT,
-  PAGE_REFRESH_SEQUENCE,
   beginPageRefresh,
-  cancelPageRefresh,
   finishPageRefresh,
   getPageRefreshPhase,
   getServerPageRefreshPhase,
@@ -21,16 +19,12 @@ import { getPageEntryReadiness } from "./page-entry-readiness";
 const ATTRIBUTE = "data-page-refresh-active";
 const HISTORY_KEY = "__pillPageRefresh";
 const CHANGE_EVENT = "pill:page-refresh-change";
-const SPIN_DELAY = "--page-refresh-spin-delay";
-const TABLET_DELAY = "--page-refresh-tablet-delay";
-const ELAPSED = "--page-refresh-elapsed";
 const bootProgram = new Script(PAGE_REFRESH_BOOT_SCRIPT);
 
 type BootBridge = {
   version: number;
   begin: () => boolean;
   finish: () => void;
-  cancel: () => void;
   restoreScroll: () => void;
 };
 
@@ -44,8 +38,6 @@ function browser({
   state = { __NA: true, tree: ["", { children: ["history"] }] } as unknown,
   storageDenied = false,
   historyDenied = false,
-  reducedMotion = false,
-  hidden = false,
   viewport,
   objectScrollThrows = false,
   scrollThrows = false,
@@ -58,16 +50,11 @@ function browser({
   state?: unknown;
   storageDenied?: boolean;
   historyDenied?: boolean;
-  reducedMotion?: boolean;
-  hidden?: boolean;
   viewport?: { x: unknown; y: unknown };
   objectScrollThrows?: boolean;
   scrollThrows?: boolean;
 } = {}) {
   let clockNow = now;
-  let wallClockOffset = 0;
-  let reduced = reducedMotion;
-  let hiddenDocument = hidden;
   let currentState = state;
   let timerSequence = 0;
   const timers = new Map<number, { at: number; callback: () => void }>();
@@ -81,15 +68,6 @@ function browser({
   const phaseEvents: string[] = [];
   const scrollCalls: unknown[][] = [];
   const document = {
-    get hidden() {
-      return hiddenDocument;
-    },
-    addEventListener(name: string, listener: (event: Event) => void) {
-      const group = listeners.get(name) ?? new Set();
-      group.add(listener);
-      listeners.set(name, group);
-    },
-    // Model a ready provider: only the actual curtain may block entry animations.
     querySelector: () => ({
       getAttribute: (name: string) =>
         name === "data-page-entry-ready" ? "true" : null,
@@ -155,7 +133,6 @@ function browser({
     clearTimeout(id: number) {
       timers.delete(id);
     },
-    matchMedia: () => ({ matches: reduced }),
     scrollTo(...args: unknown[]) {
       scrollCalls.push(args);
       if (scrollThrows || (objectScrollThrows && typeof args[0] === "object"))
@@ -169,7 +146,7 @@ function browser({
     document,
     Date: class extends Date {
       static now() {
-        return clockNow + wallClockOffset;
+        return clockNow;
       }
     },
   });
@@ -192,16 +169,6 @@ function browser({
   return {
     run,
     advance,
-    shiftClock(milliseconds: number) {
-      wallClockOffset += milliseconds;
-    },
-    setReducedMotion(value: boolean) {
-      reduced = value;
-    },
-    setHidden(value: boolean) {
-      hiddenDocument = value;
-      window.dispatchEvent(new Event("visibilitychange"));
-    },
     window,
     document,
     attributes,
@@ -229,12 +196,9 @@ const marker = (at: number, path = "/history?view=all") =>
   JSON.stringify({ at, path });
 const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
 
-test("a valid handoff covers the incoming document synchronously before body paint", () => {
+test("a valid handoff marks the incoming document before body paint", () => {
   const page = browser({ session: marker(998_100) });
   assert.equal(page.phase, "restoring");
-  assert.equal(page.styles.get(SPIN_DELAY), "-500ms");
-  assert.equal(page.styles.get(TABLET_DELAY), "-1900ms");
-  assert.equal(page.styles.get(ELAPSED), "-1900ms");
   assert.deepEqual(page.phaseEvents, ["restoring"]);
   assert.equal(
     page.timers.size,
@@ -257,7 +221,6 @@ test("the newest valid source wins while mismatched or malformed sources are ign
       },
     });
     assert.equal(page.phase, "restoring");
-    assert.equal(page.styles.get(SPIN_DELAY), "-500ms");
     assert.equal(
       JSON.parse(page.storage.get(BRAND_REFRESH_MARKER)!).at,
       999_500,
@@ -267,10 +230,10 @@ test("the newest valid source wins while mismatched or malformed sources are ign
     session: marker(999_900),
     state: { [HISTORY_KEY]: { at: 999_000, path: "/history?view=all" } },
   });
-  assert.equal(page.styles.get(SPIN_DELAY), "-100ms");
+  assert.equal(JSON.parse(page.storage.get(BRAND_REFRESH_MARKER)!).at, 999_900);
 });
 
-test("expired, future, unrelated and malformed markers never activate a curtain", () => {
+test("expired, future, unrelated and malformed markers never activate a refresh", () => {
   const now = 1_000_000;
   const values = [
     marker(now - BRAND_REFRESH_MARKER_TTL),
@@ -326,21 +289,17 @@ test("blocked session storage restores from history without erasing Next state o
     },
   });
   assert.equal(page.phase, "restoring");
-  assert.equal(page.styles.get(SPIN_DELAY), "-400ms");
-  page.bridge.cancel();
+  page.bridge.finish();
   assert.deepEqual(plain(page.state), nextState);
   assert.equal(page.window.location.hash, "#logged-intakes");
   assert.ok(page.historyWrites.every(({ url }) => url === undefined));
 });
 
-test("begin writes one cosmetic marker to both stores, synchronously shows and rejects duplicates", () => {
+test("begin writes the refresh marker to both stores and rejects duplicate reloads", () => {
   const page = browser();
   assert.equal(page.phase, "idle");
   assert.equal(page.bridge.begin(), true);
   assert.equal(page.phase, "reloading");
-  assert.equal(page.styles.get(SPIN_DELAY), "0ms");
-  assert.equal(page.styles.get(TABLET_DELAY), "0ms");
-  assert.equal(page.styles.get(ELAPSED), "0ms");
   assert.deepEqual(JSON.parse(page.storage.get(BRAND_REFRESH_MARKER)!), {
     at: 1_000_000,
     path: "/history?view=all",
@@ -359,7 +318,7 @@ test("begin writes one cosmetic marker to both stores, synchronously shows and r
   assert.deepEqual(page.phaseEvents, ["reloading"]);
 });
 
-test("a new document adopts history fallback and preserves elapsed animation phase", () => {
+test("a new document adopts the refresh marker from history", () => {
   const outgoing = browser({ storageDenied: true });
   assert.equal(outgoing.bridge.begin(), true);
   const incoming = browser({
@@ -368,9 +327,6 @@ test("a new document adopts history fallback and preserves elapsed animation pha
     state: outgoing.state,
   });
   assert.equal(incoming.phase, "restoring");
-  assert.equal(incoming.styles.get(SPIN_DELAY), "-300ms");
-  assert.equal(incoming.styles.get(TABLET_DELAY), "-1700ms");
-  assert.equal(incoming.styles.get(ELAPSED), "-1700ms");
   assert.equal(incoming.window.location.hash, "#logged-intakes");
 });
 
@@ -464,7 +420,7 @@ test("invalid captured coordinates are omitted without preventing refresh", () =
   }
 });
 
-test("malformed stored viewports do not spoil a valid curtain or trigger a scroll override", () => {
+test("malformed stored viewports do not spoil a valid refresh or trigger a scroll override", () => {
   for (const point of [
     null,
     [],
@@ -531,13 +487,13 @@ test("scroll restoration uses a numeric fallback if options are unsupported and 
   assert.equal(unavailable.scrollCalls.length, 2);
 });
 
-test("finish, cancel and deadline discard an unused viewport as well as its marker", () => {
+test("finish and deadline discard an unused viewport as well as its marker", () => {
   const saved = JSON.stringify({
     at: 999_500,
     path: "/history?view=all",
     viewport: { x: 0, y: 600 },
   });
-  for (const release of ["finish", "cancel", "deadline"] as const) {
+  for (const release of ["finish", "deadline"] as const) {
     const page = browser({ session: saved });
     if (release === "deadline") page.advance(23_000);
     else page.bridge[release]();
@@ -552,209 +508,16 @@ test("finish, cancel and deadline discard an unused viewport as well as its mark
   }
 });
 
-test("fast finish preserves the original 3000ms entrance and charged loop, then exits once for 600ms", () => {
-  const page = browser({ session: marker(999_400) });
-  page.attributes.set("data-unrelated", "keep");
-  page.styles.set("--unrelated", "keep");
-  page.bridge.finish();
-  assert.equal(page.phase, "restoring");
-  assert.equal(page.storage.has(BRAND_REFRESH_MARKER), false);
-  assert.equal(Object.hasOwn(page.state as object, HISTORY_KEY), false);
-  assert.equal(page.styles.get(SPIN_DELAY), "-600ms");
-  assert.equal(page.styles.get(ELAPSED), "-600ms");
-  assert.equal(page.timers.size, 2, "entrance hold keeps the deadline alive");
-  page.advance(100);
-  page.bridge.finish();
-  page.advance(2299);
-  assert.equal(page.phase, "restoring", "finish does not restart the entrance");
-  page.advance(1);
-  assert.equal(page.phase, "fading");
-  assert.equal(page.timers.size, 2, "exit keeps the same deadline alive");
-  page.advance(100);
-  page.bridge.finish();
-  page.advance(499);
-  assert.equal(
-    page.phase,
-    "fading",
-    "duplicate finish must not reset the fade timer",
-  );
-  page.advance(1);
-  assert.equal(page.phase, "idle");
-  assert.equal(page.styles.has(SPIN_DELAY), false);
-  assert.equal(page.styles.has(TABLET_DELAY), false);
-  assert.equal(page.styles.has(ELAPSED), false);
-  assert.equal(page.attributes.get("data-unrelated"), "keep");
-  assert.equal(page.styles.get("--unrelated"), "keep");
-  assert.equal(page.storage.get("unrelated-draft"), "keep this value");
-  assert.deepEqual(page.phaseEvents, ["restoring", "fading", "idle"]);
-  assert.equal(page.timers.size, 0);
-});
-
-test("a fast cross-document handoff counts the outgoing entrance instead of restarting it", () => {
-  const outgoing = browser();
-  outgoing.bridge.begin();
-  outgoing.advance(PAGE_REFRESH_SEQUENCE.outgoingHold);
-  const incoming = browser({
-    now: 1_001_550,
-    session: outgoing.storage.get(BRAND_REFRESH_MARKER),
-    state: outgoing.state,
-  });
-  assert.equal(incoming.styles.get(ELAPSED), "-1550ms");
-  incoming.advance(50);
-  incoming.bridge.finish();
-  incoming.advance(1399);
-  assert.equal(incoming.phase, "restoring");
-  incoming.advance(1);
-  assert.equal(incoming.phase, "fading");
-  incoming.advance(599);
-  assert.equal(incoming.phase, "fading");
-  incoming.advance(1);
-  assert.equal(incoming.phase, "idle");
-});
-
-test("slow loads keep raw full elapsed phase and add only the 600ms exit", () => {
-  for (const elapsed of [3000, 3001, 4800, 29_750, 59_999]) {
+test("the normal loading state ends immediately when the journal is ready", () => {
+  for (const elapsed of [0, 100, 1_500, 7_000]) {
     const page = browser({ session: marker(1_000_000 - elapsed) });
-    assert.equal(page.styles.get(ELAPSED), `-${elapsed}ms`);
     page.bridge.finish();
-    assert.equal(page.phase, "fading", `elapsed ${elapsed}ms`);
-    page.advance(599);
-    assert.equal(page.phase, "fading");
-    page.advance(1);
+    page.bridge.finish();
     assert.equal(page.phase, "idle");
-    assert.equal(page.styles.size, 0);
-  }
-});
-
-test("reduced motion finishes directly without an entrance hold or fade task", () => {
-  const page = browser({ reducedMotion: true, session: marker(999_500) });
-  page.bridge.finish();
-  assert.equal(page.phase, "idle");
-  assert.equal(page.timers.size, 0);
-  assert.deepEqual(page.phaseEvents, ["restoring", "idle"]);
-});
-
-test("hidden documents pause only decorative motion while the original hold and safety clocks keep running", () => {
-  const idle = browser();
-  idle.setHidden(true);
-  assert.equal(idle.phase, "idle");
-  assert.equal(idle.styles.size, 0);
-  assert.equal(idle.timers.size, 0);
-
-  const page = browser({ hidden: true, session: marker(999_400) });
-  assert.equal(page.styles.get("--page-refresh-visibility"), "paused");
-  const elapsed = page.styles.get(ELAPSED);
-  const deadline = [...page.timers.values()][0];
-  const writes = page.historyWrites.length;
-  page.advance(100);
-  page.setHidden(false);
-  assert.equal(page.styles.get("--page-refresh-visibility"), "running");
-  page.setHidden(true);
-  assert.equal(page.styles.get("--page-refresh-visibility"), "paused");
-  assert.equal(
-    page.styles.get(ELAPSED),
-    elapsed,
-    "visibility never restarts arrival or loops",
-  );
-  assert.equal(page.historyWrites.length, writes);
-  assert.deepEqual(page.phaseEvents, ["restoring"]);
-  assert.ok([...page.timers.values()].includes(deadline));
-  page.bridge.finish();
-  page.advance(2299);
-  assert.equal(page.phase, "restoring");
-  page.advance(1);
-  assert.equal(page.phase, "fading");
-  page.advance(599);
-  assert.equal(page.phase, "fading");
-  page.advance(1);
-  assert.equal(page.phase, "idle", "hidden animation cannot trap the curtain");
-  assert.equal(page.styles.size, 0);
-  assert.equal(page.timers.size, 0);
-  page.setHidden(false);
-  assert.equal(page.styles.size, 0);
-  assert.equal(page.timers.size, 0);
-});
-
-test("reduced motion can skip an already pending entrance or remaining exit", () => {
-  for (const when of ["entrance callback", "repeat finish", "during exit"]) {
-    const page = browser({ session: marker(999_500) });
-    page.bridge.finish();
-    if (when === "during exit") page.advance(2500);
-    page.setReducedMotion(true);
-    if (when === "entrance callback") page.advance(2500);
-    else page.bridge.finish();
-    assert.equal(page.phase, "idle", when);
+    assert.deepEqual(page.phaseEvents, ["restoring", "idle"]);
     assert.equal(page.timers.size, 0);
-    assert.equal(page.styles.size, 0);
-    page.advance(30_000);
-    assert.equal(page.phase, "idle");
+    assert.equal(page.storage.get("unrelated-draft"), "keep this value");
   }
-});
-
-test("the original deadline survives finish during entrance holding and exit", () => {
-  for (const holding of [false, true]) {
-    const page = browser({ session: marker(999_500) });
-    const deadline = [...page.timers.values()][0];
-    page.advance(22_900);
-    if (holding) page.shiftClock(-23_400);
-    page.bridge.finish();
-    assert.equal(page.phase, holding ? "restoring" : "fading");
-    assert.ok([...page.timers.values()].includes(deadline));
-    page.advance(99);
-    assert.notEqual(page.phase, "idle");
-    page.advance(1);
-    assert.equal(page.phase, "idle");
-    assert.equal(page.timers.size, 0);
-    assert.equal(page.styles.size, 0);
-    page.advance(2000);
-    assert.equal(page.phase, "idle", "no late entrance may reactivate a cover");
-  }
-});
-
-test("clock corrections cannot restart a long arrival or make a finish hold unbounded", () => {
-  for (const offset of [-3_600_000, 3_600_000]) {
-    const page = browser({ session: marker(999_500) });
-    page.shiftClock(offset);
-    page.bridge.finish();
-    assert.equal(page.phase, offset < 0 ? "restoring" : "fading");
-    if (offset < 0) page.advance(3000);
-    assert.equal(page.phase, "fading");
-    page.advance(600);
-    assert.equal(page.phase, "idle");
-  }
-});
-
-test("cancelling a pending entrance or exit cannot interfere with a later refresh", () => {
-  for (const stage of ["entrance", "exit"]) {
-    const page = browser({ session: marker(999_500) });
-    page.bridge.finish();
-    page.advance(stage === "entrance" ? 100 : 2600);
-    page.bridge.cancel();
-    assert.equal(page.timers.size, 0);
-    assert.equal(page.bridge.begin(), true);
-    assert.equal(page.styles.get(ELAPSED), "0ms");
-    page.bridge.finish();
-    page.advance(2999);
-    assert.equal(page.phase, "reloading");
-    page.advance(1);
-    assert.equal(page.phase, "fading");
-    page.advance(600);
-    assert.equal(page.phase, "idle");
-    assert.equal(page.timers.size, 0);
-  }
-});
-
-test("a refresh with unavailable storage still follows its in-memory entrance and exit clock", () => {
-  const page = browser({ storageDenied: true, historyDenied: true });
-  page.bridge.begin();
-  page.advance(100);
-  page.bridge.finish();
-  page.advance(2899);
-  assert.equal(page.phase, "reloading");
-  page.advance(1);
-  assert.equal(page.phase, "fading");
-  page.advance(600);
-  assert.equal(page.phase, "idle");
 });
 
 test("a React-independent 23-second deadline releases even an unhydrated incoming document", () => {
@@ -769,35 +532,18 @@ test("a React-independent 23-second deadline releases even an unhydrated incomin
   assert.deepEqual(page.phaseEvents, ["restoring", "idle"]);
 });
 
-test("cancel and persisted pageshow remove stale covers and pending timers", () => {
-  for (const stage of ["restoring", "holding", "fading"]) {
-    const page = browser({ session: marker(999_500) });
-    if (stage !== "restoring") page.bridge.finish();
-    if (stage === "fading") page.advance(2500);
-    const event = new Event("pageshow");
-    Object.defineProperty(event, "persisted", { value: true });
-    page.window.dispatchEvent(event);
-    assert.equal(page.phase, "idle");
-    assert.equal(page.timers.size, 0);
-    assert.equal(page.styles.size, 0);
-    assert.equal(page.storage.has(BRAND_REFRESH_MARKER), false);
-    page.advance(30_000);
-    assert.equal(page.phase, "idle");
-    assert.equal(
-      page.bridge.begin(),
-      true,
-      "a stale cover must not disable later refreshes",
-    );
-  }
-  const page = browser({ session: marker(999_500) });
+test("returning from the back-forward cache releases a pending reload", () => {
+  const page = browser();
+  page.bridge.begin();
   page.window.dispatchEvent(new Event("pageshow"));
-  assert.equal(
-    page.phase,
-    "restoring",
-    "ordinary pageshow is not a BFCache return",
-  );
-  page.bridge.cancel();
+  assert.equal(page.phase, "reloading");
+  const restored = new Event("pageshow");
+  Object.defineProperty(restored, "persisted", { value: true });
+  page.window.dispatchEvent(restored);
   assert.equal(page.phase, "idle");
+  assert.equal(page.timers.size, 0);
+  assert.equal(page.storage.has(BRAND_REFRESH_MARKER), false);
+  assert.equal(page.bridge.begin(), true);
 });
 
 test("missing storage and history never throw or prevent an outgoing refresh", () => {
@@ -805,7 +551,7 @@ test("missing storage and history never throw or prevent an outgoing refresh", (
   assert.equal(page.phase, "idle");
   assert.equal(page.bridge.begin(), true);
   assert.equal(page.phase, "reloading");
-  assert.doesNotThrow(() => page.bridge.cancel());
+  assert.doesNotThrow(() => page.bridge.finish());
   assert.equal(page.phase, "idle");
 });
 
@@ -819,12 +565,11 @@ test("running the boot script twice does not reset its phase, timers or event li
   assert.deepEqual(page.phaseEvents, ["restoring"]);
 });
 
-test("client helpers are SSR-safe and subscribe to the same prepaint bridge", () => {
+test("client helpers are SSR-safe and subscribe to the same refresh bridge", () => {
   assert.equal(getPageRefreshPhase(), "idle");
   assert.equal(getServerPageRefreshPhase(), "idle");
   assert.equal(beginPageRefresh(), false);
   assert.doesNotThrow(finishPageRefresh);
-  assert.doesNotThrow(cancelPageRefresh);
   assert.doesNotThrow(restorePageRefreshScroll);
   assert.doesNotThrow(() => subscribePageRefresh(() => {})());
 
@@ -848,22 +593,13 @@ test("client helpers are SSR-safe and subscribe to the same prepaint bridge", ()
     assert.equal(getPageRefreshPhase(), "reloading");
     assert.equal(getPageEntryReadiness(), false);
     finishPageRefresh();
-    assert.equal(getPageRefreshPhase(), "reloading");
-    page.advance(2999);
-    assert.equal(getPageEntryReadiness(), false);
-    page.advance(1);
-    assert.equal(getPageRefreshPhase(), "fading");
-    assert.equal(getPageEntryReadiness(), false);
-    page.advance(599);
-    assert.equal(getPageEntryReadiness(), false);
-    page.advance(1);
     assert.equal(getPageRefreshPhase(), "idle");
     assert.equal(getPageEntryReadiness(), true);
-    assert.equal(notifications, 3);
+    assert.equal(notifications, 2);
     unsubscribe();
     beginPageRefresh();
-    cancelPageRefresh();
-    assert.equal(notifications, 3);
+    finishPageRefresh();
+    assert.equal(notifications, 2);
     assert.equal(getServerPageRefreshPhase(), "idle");
   } finally {
     globals.forEach((key, index) => {

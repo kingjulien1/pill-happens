@@ -58,7 +58,7 @@ function browser() {
     setReady(ready: boolean) {
       scopeAttributes?.set(READY_ATTRIBUTE, String(ready));
     },
-    setPhase(phase: "idle" | "reloading" | "restoring" | "fading") {
+    setPhase(phase: "idle" | "reloading" | "restoring") {
       if (phase === "idle") rootAttributes.delete(PHASE_ATTRIBUTE);
       else rootAttributes.set(PHASE_ATTRIBUTE, phase);
     },
@@ -129,7 +129,7 @@ test("every active curtain phase overrides a stale ready provider attribute", ()
   const page = browser();
   page.setReady(true);
   page.run(() => {
-    for (const phase of ["reloading", "restoring", "fading"] as const) {
+    for (const phase of ["reloading", "restoring"] as const) {
       page.setPhase(phase);
       assert.equal(getPageEntryReadiness(), false, phase);
     }
@@ -148,14 +148,12 @@ test("refresh events cannot release entries before the readiness DOM commit", ()
     });
     try {
       page.refreshEvent();
-      page.setPhase("fading");
-      page.refreshEvent();
       page.setPhase("idle");
       page.refreshEvent();
-      assert.deepEqual(observed, [false, false, false]);
+      assert.deepEqual(observed, [false, false]);
       page.setReady(true);
       notifyPageEntryReadiness();
-      assert.deepEqual(observed, [false, false, false, true]);
+      assert.deepEqual(observed, [false, false, true]);
     } finally {
       unsubscribe();
     }

@@ -10,7 +10,7 @@ import { useEffect, useRef, type SyntheticEvent } from "react";
 import { ActionIcon } from "@/components/action-icon";
 import { useJournal } from "@/components/journal-provider";
 import { Button } from "@/components/ui/button";
-import { CompactRefreshBrand } from "@/components/page-refresh";
+import { CompactRefreshBrand, usePageRefresh } from "@/components/page-refresh";
 import { HeaderNavigation } from "@/components/header-navigation";
 import { HEADER_CONTROL_PAINT } from "@/lib/header-control-paint";
 import { useJournalWorkspace } from "@/components/journal-drafts";
@@ -53,6 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const today =
     path === "/" && data && now ? dayKey(now, data.settings.timezone) : null;
   const { ready } = useJournalWorkspace();
+  const { reloading } = usePageRefresh();
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const settle = () => {
@@ -104,6 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header
         key={path === "/" ? "today" : "shared"}
         ref={topbar}
+        inert={reloading}
         className={
           guidePage
             ? `${topbarStyles.header} ${topbarStyles.guideHeader} ${controlStyles.context}`
@@ -163,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-hidden="true"
       />
       <main id="main" className="flex min-w-0 flex-1 flex-col">
-        {error && (
+        {error && !reloading && (
           <div
             role="alert"
             className={
@@ -187,26 +189,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Button>
           </div>
         )}
-        {!data && !error && (
+        {(reloading || (!data && !error) || (data && !ready)) && (
           <div
             role="status"
             className="canvas-copy flex min-h-64 flex-1 items-center justify-center gap-2 text-sm"
           >
-            <ActionIcon name="loading" className="animate-spin" />
-            Opening your space…
-          </div>
-        )}
-        {data && !ready && (
-          <div
-            role="status"
-            className="canvas-copy flex min-h-64 flex-1 items-center justify-center gap-2 text-sm"
-          >
-            <ActionIcon name="loading" className="animate-spin" />
-            Restoring your last screen…
+            <ActionIcon name="loading" className="motion-safe:animate-spin" />
+            {data && !ready && !reloading
+              ? "Restoring your last screen…"
+              : "Opening your space…"}
           </div>
         )}
         {data && ready && (
           <CardEntrySequence
+            hidden={reloading}
             key={path}
             className={`min-w-0 flex-1 ${intakePage ? "" : "page-enter"} ${path === "/" ? "flex flex-col" : ""}`}
           >

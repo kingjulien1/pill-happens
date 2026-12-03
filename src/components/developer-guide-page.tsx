@@ -660,8 +660,8 @@ export function DeveloperGuidePage() {
                 rather than becoming a second application theme.
               </p>
               <p>
-                getAppCanvasCss supplies generated CSS, the prepaint head,
-                loading curtain and offline page from one mode registry. A
+                getAppCanvasCss supplies generated CSS, the prepaint head
+                and offline page from one mode registry. A
                 no-JavaScript OS fallback paints before hydration; the resolved
                 appearance flag then owns the same declarations. Browser
                 theme-color metadata follows the selected mode, including a
@@ -1443,8 +1443,7 @@ export function DeveloperGuidePage() {
                 </ExternalLink>
                 . Leaving restores rate 1 without seeking, replacing or
                 restarting the animations. An exact name allowlist excludes
-                topbar entrance effects; the menu logo and refresh curtain are
-                outside the header mark’s scope.
+                topbar entrance effects; the menu logo is outside the header mark’s scope.
               </p>
               <p>
                 Hover never owns play/pause state. Reduced motion, hidden tabs,
@@ -1474,10 +1473,8 @@ export function DeveloperGuidePage() {
               <p>
                 Visibility, reduced-motion, offscreen and refresh-unavailable
                 state pause or settle the header loop. Cleanup disconnects
-                observation and listeners. The critical refresh curtain has its
-                own compact tablet duet, separate from the header and menu brand
-                loops. Its existing phase handoff remains attached to committed
-                downward pulls and their guarded full-document reload. Pressing
+                observation and listeners. A committed downward pull reloads the
+                current page through the regular journal loader. Pressing
                 the branding button opens Today instead; the navigation menu has
                 no separate refresh action.
               </p>
@@ -1549,8 +1546,7 @@ export function DeveloperGuidePage() {
                 surface behind the pills and its solid base in their scores.
                 Shared getBrandThemeStyle() aliases continue to color the other
                 branding contexts, including their glow, corona, sheen and
-                animated accents. The loading curtain has its own scoped Violet
-                spark palette. Opacity, geometry and every existing animation
+                animated accents. Opacity, geometry and every existing animation
                 curve remain unchanged. The finite crossing burst stays
                 throttled against threshold jitter.
               </p>
@@ -1658,123 +1654,16 @@ export function DeveloperGuidePage() {
                 resolved preference exists. This covers generated theme tokens,
                 CSS Modules and Tailwind dark variants without copying palettes
                 across files. Preserve non-theme media constraints, selector
-                specificity and the inline refresh screen’s matching pre-paint
-                theme rules. The generated theme registry remains the single
-                source of palette values.
+                specificity and pre-paint theme rules. The generated theme
+                registry remains the single source of palette values.
               </p>
               <p>
-                Refresh presentation is server-rendered once at the document
-                root. Critical head styles and a pre-paint handoff script cover
-                the page before external styles or React arrive. The new scene
-                translates the branding pull into a stationary 2.5× stage: its
-                46px internal world paints a 115px shared header face, then
-                settles into the same 1.25× charged pose at 143.75px. RefreshCw
-                starts with 57.5px artwork; the face’s 1.25× spring and nested
-                1.14× icon scale compound to 81.9375px in the charged pose. The
-                core keeps its three-rim setup and mode-aware header palette.
-                Dark Mode retains the 87%-alpha Fuchsia900 foundation, 31% cup
-                surface and brighter Purple-mixed glyph. Light Mode uses pale
-                Rose glass with deeper raspberry artwork and soft reflected
-                light. Critical declarations are generated from the same frozen
-                paint object, with literal fallbacks for every Tailwind and
-                palette color before app CSS arrives. The cup surface stays on
-                its own clipped layer; plain base and score colors remain valid
-                in SVG strokes and color-mix. The full-screen backdrop instead
-                shares the application’s violet Iridescence fallback beneath
-                Pink300 at 21% and Purple900 at 69% in Dark Mode, and the
-                luminous paper glaze in Light Mode. Header and loading artwork
-                share the same paint under system and explicit Appearance
-                preferences; external styles do not replace it with the old
-                Purple action face. Local artwork glow and particles retain
-                their own choreography without changing the root field’s clock.
-              </p>
-              <p>
-                A loading-only veil reaches 79% opacity outside a circular focus
-                opening. The inner 128px radius is completely clear;
-                intermediate 12%, 40% and 68% alpha stops feather toward an
-                outer radius of <code>clamp(168px, 49vmin, 460px)</code>. Dark
-                Mode uses Mauve900 and Light Mode uses pale Rose/Lilac paper,
-                preserving the core’s breathing room while larger screens retain
-                a broader soft transition. A second, faint Violet300 8% /
-                Pink300 4.5% reflected halo breathes between 68% and full layer
-                opacity over 8.8 seconds, beginning on the existing loop clock.
-                Reduced motion settles it and retains the mode-aware veil.
-              </p>
-              <p>
-                Shared focus coordinates align the veil, existing aura and
-                scene: 50% / 44% normally, 50% / 39% on short screens, and 27% /
-                42% in short landscape. The veil is a separate passive layer
-                below all foreground artwork, copy and links, including the
-                charged face and particles. Direct radial alpha gradients work
-                in critical CSS before app styles arrive, without mask or
-                backdrop-filter support. The shade is present immediately;
-                neither its paint nor its decorative halo changes the original
-                loading, release, scroll or handoff clock.
-              </p>
-              <p>
-                The refresh symbol begins at zero size in the center and grows
-                while spinning rapidly clockwise: 540 degrees in the first
-                300ms, then a 250ms brake from 1800 to 1200 degrees per second.
-                The remainder of the 1200ms arrival holds that moderate speed
-                without resetting its angle. The button’s analytically sampled
-                spring, including its 3.4 icon-scale cap, now overshoots and
-                rebounds in place. Three layered waves, eight rays, 18 particles
-                in four shape variants and inner pops use the branding burst’s
-                geometry and timing at the larger scale. This finite threshold
-                response happens once per intentional refresh. The visible title
-                remains the compact 13px/450 “Loading. Allegedly...” line above
-                two quieter lines. The first footer line, “Your journal, your
-                pace, your way.”, now uses 450 weight and 20% ink, half its
-                previous 40% muted visibility. The second footer line and two
-                random destination links retain their existing 40% ink
-                treatment. Decorative artwork is hidden from assistive
-                technology, while a single polite status describes the load; the
-                links remain available for navigation.
-              </p>
-              <p>
-                At 2160ms, after the 960ms threshold settling interval, a fast
-                clockwise rotor takes over: three turns in 1800ms with a smooth
-                ±6% speed variation that joins seamlessly at each loop boundary.
-                It never reverses direction. The fading conic ribbon,
-                counter-turning split arcs, travelling bead, charged edge,
-                moving glow and small scale changes retain the branding
-                animation’s character. Independent wrappers own entry, ambient
-                rotation and the 600ms release so completion does not reset the
-                current icon angle. Release uses the familiar compression,
-                expansion and rebound; the glyph shrinks away, orbit light fades
-                and particles draw inward before the page is revealed. Header
-                and menu branding retain their own gesture controller, sizes and
-                loops. Reduced motion shows a static mark, removes burst
-                decoration and skips the remaining minimum hold and animated
-                exit once data is ready.
-              </p>
-              <p>
-                Session storage and a history-entry fallback carry only the
-                exact route, original start time and bounded viewport,
-                preserving framework history and URL fragments. A full negative
-                elapsed-time delay, rather than a phase reduced to one loop’s
-                period, resumes every finite entrance and differently timed loop
-                across documents. The client adopts that same curtain through an
-                external store; it never mounts a second scene or restarts the
-                introduction. A 1500ms outbound hold lets the threshold burst
-                begin before navigation; it counts toward that same original
-                clock. Completion waits for data, workspace readiness and two
-                committed frames, then restores the controlled refresh’s
-                viewport. A fast response waits only for the unspent part of the
-                original 3000ms visibility window, which includes the entrance,
-                threshold response, a short charged loop and time spent before
-                navigation; a slower response proceeds directly to the 600ms
-                departure. Repeated completion calls do not restart either
-                timer. The existing 23-second boot watchdog stays armed through
-                the hold and exit, releasing the cover if loading or hydration
-                fails. Expired markers, unrelated routes and ordinary deep links
-                never start it. Reduced motion completes immediately. A
-                boot-level visibility listener pauses decorative animation in
-                hidden documents; the wall-clock hold, exit and watchdog
-                continue, so backgrounding cannot leave a stuck cover.
-                Visibility changes do not rewrite the elapsed marker or restart
-                choreography. Refresh remains separate from saving records and
-                activating app updates.
+                Pulling the brand button down reloads the current page. The
+                journal shell shows its regular opening and restoration
+                indicators. Session storage and the browser history entry
+                preserve the route and scroll position across the reload. Once
+                the journal and draft workspace are ready, the app restores the
+                viewport. A safety timeout clears an interrupted refresh.
               </p>
               <p>
                 Page entrances share a visibility boundary with that loading
@@ -1783,8 +1672,8 @@ export function DeveloperGuidePage() {
                 only for ready journal data and workspace, or a terminal error,
                 while the real refresh phase is idle. A layout-commit
                 notification and direct phase check prevent a stale React
-                readiness value from starting motion during the 600ms curtain
-                departure. Header adoption, generic cards, the mixed log
+                readiness value from starting motion during scroll
+                restoration. Header adoption, generic cards, the mixed log
                 scheduler, Today’s action and the streak spotlight wait before
                 reserving starts or consuming entrance timers and history
                 markers. A CSS play-state gate also holds finite entrances,
@@ -3275,7 +3164,7 @@ export function DeveloperGuidePage() {
                 intake or timezone change still reaches Today or the correct
                 dated daily log. A collapsed target group opens through its
                 existing controller. Arrival waits for data/workspace readiness,
-                the refresh curtain, group movement and stable card geometry,
+                scroll restoration, group movement and stable card geometry,
                 then focuses, centers above the mobile dock and briefly
                 highlights the actual card. Reduced motion uses immediate
                 scrolling. Unrelated restored editors close while keeping their

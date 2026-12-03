@@ -7,11 +7,9 @@ import {
   AppearanceToaster,
 } from "@/components/appearance-provider";
 import { APP_CANVAS_BY_MODE } from "@/lib/app-theme";
-import {
-  PageRefreshHead,
-  PageRefreshScreen,
-} from "@/components/page-refresh-screen";
+import { PAGE_REFRESH_BOOT_SCRIPT } from "@/lib/page-refresh-handoff";
 import "./globals.css";
+import "./brand-mark.css";
 import "./layout-spacing.css";
 import "./menu-surfaces.css";
 import "./choice-menus.css";
@@ -65,10 +63,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <AppearanceHead />
-        <PageRefreshHead />
+        <script
+          data-page-refresh-boot
+          dangerouslySetInnerHTML={{ __html: PAGE_REFRESH_BOOT_SCRIPT }}
+        />
       </head>
       <body>
-        <PageRefreshScreen />
         <AppearanceProvider>
           <PwaProvider>
             <JournalBackground />

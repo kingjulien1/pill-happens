@@ -5,7 +5,6 @@ import {
   HEADER_CONTROL_DARK_CSS,
   HEADER_CONTROL_PAINT_CSS,
 } from "@/lib/header-control-paint";
-import { PAGE_REFRESH_BOOT_SCRIPT } from "@/lib/page-refresh-handoff";
 import {
   LOADING_SCREEN_COPY,
   LOADING_SCREEN_LINKS,
@@ -1028,114 +1027,12 @@ html[data-page-refresh-active="fading"] .page-refresh-copy { animation: refresh-
       scale(0.2) rotate(var(--particle-turn));
   }
 }
-.brand-mark {
-  --tablet-loop: 4.8s;
-  position: relative;
-  display: block;
-  overflow: visible;
-  color: var(--brand-ink, var(--foreground));
-}
-.brand-tablet-orbit {
-  position: absolute;
-  inset: 0;
-  transform: rotate(35deg);
-  animation: tablet-orbit var(--tablet-loop) linear infinite;
-}
-.brand-tablet-carrier {
-  position: absolute;
-  top: 25%;
-  left: 25%;
-  width: 50%;
-  height: 50%;
-  animation-duration: var(--tablet-loop);
-  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-  animation-iteration-count: infinite;
-}
-.brand-tablet-carrier--first {
-  transform: translateX(-56.25%);
-  animation-name: tablet-approach-first;
-}
-.brand-tablet-carrier--second {
-  transform: translateX(56.25%);
-  animation-name: tablet-approach-second;
-}
-.brand-tablet {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-box: border-box;
-  transform-origin: center;
-  animation-duration: var(--tablet-loop);
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-.brand-tablet--first {
-  transform: rotate(-70deg);
-  animation-name: tablet-spin-first;
-}
-.brand-tablet--second {
-  transform: rotate(-35deg);
-  animation-name: tablet-spin-second;
-}
-@keyframes tablet-orbit {
-  from {
-    transform: rotate(35deg);
-  }
-  to {
-    transform: rotate(395deg);
-  }
-}
-/* Near contact at quarter turns; the visible circle gap stays at 0.125px. */
-@keyframes tablet-approach-first {
-  0%,
-  50%,
-  100% {
-    transform: translateX(-56.25%);
-  }
-  25%,
-  75% {
-    transform: translateX(-39.583333%);
-  }
-}
-@keyframes tablet-approach-second {
-  0%,
-  50%,
-  100% {
-    transform: translateX(56.25%);
-  }
-  25%,
-  75% {
-    transform: translateX(39.583333%);
-  }
-}
-/* Orbit adds one turn: these local spins produce equal +2/-2 absolute turns. */
-@keyframes tablet-spin-first {
-  from {
-    transform: rotate(-70deg);
-  }
-  to {
-    transform: rotate(290deg);
-  }
-}
-@keyframes tablet-spin-second {
-  from {
-    transform: rotate(-35deg);
-  }
-  to {
-    transform: rotate(-1115deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .page-refresh-veil::after { animation: none !important; opacity: .68; }
   .page-refresh-screen,
   .page-refresh-screen *,
   .page-refresh-screen *::before,
-  .page-refresh-screen *::after,
-  .brand-tablet-orbit,
-  .brand-tablet-carrier,
-  .brand-tablet { animation: none !important; }
+  .page-refresh-screen *::after { animation: none !important; }
   .page-refresh-arrival { opacity: 1; transform: scale(1); }
   .page-refresh-threshold { transform: scale(1.25); }
   .page-refresh-glyph-intro { transform: none; }
@@ -1156,10 +1053,6 @@ export function PageRefreshHead() {
       <style
         data-page-refresh-critical
         dangerouslySetInnerHTML={{ __html: PAGE_REFRESH_CRITICAL_CSS }}
-      />
-      <script
-        data-page-refresh-boot
-        dangerouslySetInnerHTML={{ __html: PAGE_REFRESH_BOOT_SCRIPT }}
       />
       <script
         data-page-refresh-ornaments
