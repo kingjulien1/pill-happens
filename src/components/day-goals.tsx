@@ -16,6 +16,7 @@ import {
   Layers2,
   Pill,
   SlidersHorizontal,
+  Target,
 } from "lucide-react";
 import {
   dayIntakes,
@@ -43,6 +44,7 @@ import { getMedicationOutlineIcon } from "@/lib/medication-appearance";
 import { MedicationGlyph } from "./medication-icon";
 import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalOrbit } from "./goal-orbit";
+import { CheckInTrigger } from "./check-in-trigger";
 import { GoalMeter } from "./goal-meter";
 export { GoalMeter } from "./goal-meter";
 import { GoalSubjectDetail } from "./medication-goal-detail";
@@ -402,7 +404,17 @@ export function DayGoals({
   if (!renderInDock && !onNavigateAway && !rows.length) return null;
   const header = target ? subjectGoalHeader(rows) : undefined;
   const paint = journalDashboardPaint(data.medications);
-  const trigger = (
+  const summary = goalDaySummary(rows).label || "View goals";
+  const trigger = renderInDock ? (
+    <CheckInTrigger
+      id={id}
+      icon={Target}
+      label="Open Goal Check-In"
+      summary={summary}
+      open={open}
+      onOpen={() => setOpen(true)}
+    />
+  ) : (
     <DayGoalTrigger
       id={id}
       paint={paint}
@@ -414,7 +426,7 @@ export function DayGoals({
             : <MedicationGlyph icon={getMedicationOutlineIcon(target.medication?.icon)} className="size-[1.225em]" />}
           <span>{target.name}</span>
         </span>
-      ) : goalDaySummary(rows).label || "View goals"}
+      ) : summary}
       open={open}
       onOpen={() => setOpen(true)}
     />

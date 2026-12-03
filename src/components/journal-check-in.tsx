@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, BookOpenText, Download, FileUp, NotebookPen, Sparkles } from "lucide-react";
 import { CheckInSection } from "./check-in-section";
+import { CheckInTrigger } from "./check-in-trigger";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
 import { SecondaryIntakeButton } from "./secondary-intake-button";
@@ -76,9 +77,15 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
     } catch (error) { setImportError(error instanceof Error ? error.message : "The file could not be read."); }
   };
   return <>
-    <button ref={trigger} type="button" className={styles.trigger} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
-      <BookOpenText aria-hidden="true" /><strong>Open Journal Check-In</strong><span>{stats.words ? `${stats.words} words today` : "Your page awaits"}</span><ArrowUpRight aria-hidden="true" />
-    </button>
+    <CheckInTrigger
+      ref={trigger}
+      className={styles.triggerSpacing}
+      icon={BookOpenText}
+      label="Open Journal Check-In"
+      summary={stats.words ? `${stats.words} words today` : "Your page awaits"}
+      open={open}
+      onOpen={() => setOpen(true)}
+    />
     <ResponsiveModal open={open} onOpenChange={setOpen} returnFocus={() => trigger.current} headerVariant="intake" title={<span className={styles.title}><NotebookPen aria-hidden="true" /> Journal Check-In</span>} context={<JournalDialogSubheading title={formatDay(day, { weekday: "long", month: undefined, day: undefined })} detail={formatDay(day, { weekday: undefined, month: "long" })} />} description="Your words, your pace. Pick up today’s page, revisit a moment, or see how your writing has grown." >
       <div className={styles.body}>
         <CheckInSection caption="Today’s page" context="One day, one journal" description="Start wherever you are. Your writing saves as you go, independently of your check-ins.">

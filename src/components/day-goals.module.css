@@ -73,29 +73,6 @@
   border-color: #9996ce89;
 }
 .exitWake { opacity: 0; }
-[data-intake-entry-part="footer"] .trigger {
-  margin: 0;
-  background: color-mix(in srgb, var(--color-pink-400) 11%, transparent);
-}
-[data-intake-entry-part="footer"] .trigger .orbitBadge {
-  margin-inline: 4px 8px;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-}
-[data-intake-entry-part="footer"] .trigger .orbitBadge svg {
-  width: 23px;
-  height: 23px;
-  scale: none;
-}
-[data-intake-entry-part="footer"] .trigger .exitMark {
-  background: color-mix(in srgb, var(--goal-face) 14%, transparent);
-  /* The 26px badge gains one third of its width across both edges. */
-  box-shadow: 0 0 0 4.333px color-mix(
-    in srgb, var(--intake-section-pigment) var(--intake-section-edge-opacity), transparent
-  );
-}
 .subject {
   --medication-indicator-mark-size: 1.225em;
   display: inline-flex;
@@ -152,9 +129,6 @@
   }
   .trigger[data-active="true"] .exitFrame {
     animation: frameRecoil 5.8s ease-in-out 1s infinite;
-  }
-  [data-intake-entry-part="footer"] .trigger .orbitBadge .target {
-    animation: none;
   }
   .trigger[data-active="true"] .exitArrow {
     animation: arrowLift 5.8s cubic-bezier(0.4, 0.04, 0.2, 1) 1s infinite;

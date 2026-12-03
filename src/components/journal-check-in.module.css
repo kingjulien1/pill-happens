@@ -1,14 +1,4 @@
-.trigger {
-  display:flex; align-items:center; gap:10px; width:100%; min-width:0;
-  margin:8px 0 16px; padding:9px 12px; border:1px solid #a5b4fc66; border-radius:13px;
-  color:var(--canvas-foreground, var(--foreground)); background:linear-gradient(110deg,#312e8160,#581c8730,#0369a140);
-  text-align:left; cursor:pointer; backdrop-filter:blur(16px);
-}
-.trigger > svg { width:21px; height:21px; flex:none; color:#bae6fd; }
-.trigger > svg:last-child { width:16px; height:16px; }
-.trigger strong { font-size:12px; white-space:nowrap; }
-.trigger > span { margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; opacity:.72; }
-.trigger:focus-visible, .trigger:hover { border-color:#bae6fd; }
+.triggerSpacing { margin:8px 0 16px; }
 .title { display:flex; align-items:center; gap:.45em; }
 .title svg { color:#a5c9ff; width:1.1em; height:1.1em; }
 .body { display:grid; min-width:0; gap:30px; padding-top:28px; border-top:1px solid #c4b5fd44; --section-content-bg: #131022; }
