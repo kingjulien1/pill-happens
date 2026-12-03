@@ -6,6 +6,7 @@ import { ArrowUpRight, BookOpenText, Download, FileUp, NotebookPen, Sparkles } f
 import { CheckInSection } from "./check-in-section";
 import { CheckInTrigger } from "./check-in-trigger";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
+import { JournalWritingActivity } from "./journal-writing-activity";
 import { ResponsiveModal } from "./responsive-modal";
 import { SecondaryIntakeButton } from "./secondary-intake-button";
 import { intakeLaunchFace } from "@/lib/today-control-paint";
@@ -15,7 +16,7 @@ import { useReflectionSave } from "./use-reflection-save";
 import { useJournal } from "./journal-provider";
 import { dailyJournalPages, DAILY_JOURNAL_MAX_LENGTH } from "@/lib/daily-journal";
 import { reflectionStats } from "@/lib/reflection-writing";
-import { formatDay, shiftDayKey, type AppData } from "@/lib/domain";
+import { formatDay, type AppData } from "@/lib/domain";
 import styles from "./journal-check-in.module.css";
 
 type Suggestion = { markdown: string; summary: string; source: string };
@@ -38,14 +39,9 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
   const writing = useDailyWriting(day, data.dailyCheckIns);
   const save = useReflectionSave({ day, period: "morning", note: writing.note, checkIn: writing.page, baseUpdatedAt: writing.baseUpdatedAt, acknowledge: writing.acknowledge, disabled: busy });
   const stats = useMemo(() => reflectionStats(writing.note), [writing.note]);
-  const pages = useMemo(() => [...dailyJournalPages(data.dailyCheckIns).entries()].sort(([a], [b]) => b.localeCompare(a)), [data.dailyCheckIns]);
-  const recent = pages.filter(([key]) => key !== day && key <= day).slice(0, 4);
-  const week = Array.from({ length: 7 }, (_, index) => {
-    const key = shiftDayKey(day, index - 6);
-    const note = key === day ? writing.note : pages.find(([date]) => date === key)?.[1].note ?? "";
-    return { day: key, words: reflectionStats(note).words };
-  });
-  const maxWords = Math.max(1, ...week.map((item) => item.words));
+  const pages = useMemo(() => dailyJournalPages(data.dailyCheckIns), [data.dailyCheckIns]);
+  const recent = useMemo(() => [...pages].filter(([key]) => key < day)
+    .sort(([a], [b]) => b.localeCompare(a)).slice(0, 4), [pages, day]);
   const changeWriting = (next: boolean) => {
     setWritingOpen(next);
     if (next) { openedNote.current = writing.note; return; }
@@ -99,9 +95,7 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
         <CheckInSection caption="A little polish" context="Your words first" description="After you close the editor, a suggested edit and short summary can help you review your writing. Your original stays in place until you apply it.">
           <div className={styles.panel} aria-live="polite"><div className={styles.pageHead}><span><Sparkles aria-hidden="true" /> Writing review</span><small>{reviewing ? "Preparing" : suggestion ? "Ready" : "Optional"}</small></div><p>{suggestion?.summary || reviewStatus || "Write or change today’s page to prepare a suggestion when you close the editor."}</p>{suggestion && <><details><summary>Read suggested version</summary><pre className={styles.suggestion}>{suggestion.markdown}</pre></details><div className={styles.actions}><button type="button" disabled={writing.note !== suggestion.source} onClick={() => { writing.setNote(suggestion.markdown); setSuggestion(null); setReviewStatus("Suggestion added to your page. Your changes save as you write."); }}>Apply suggestion</button><button type="button" onClick={() => { setSuggestion(null); setReviewStatus("Original kept."); }}>Keep original</button></div>{writing.note !== suggestion.source && <p className={styles.muted}>Your page changed after this suggestion was prepared. Close the editor again to review the latest version.</p>}</>}</div>
         </CheckInSection>
-        <CheckInSection caption="Writing in motion" context="Last seven days" description="A small view of the words you recorded, including today’s current draft.">
-          <div className={styles.panel}><div className={styles.metrics}><div><strong>{pages.length + (!writing.page && stats.words ? 1 : 0)}</strong><span>pages</span></div><div><strong>{week.filter((item) => item.words).length}/7</strong><span>days written</span></div><div><strong>{stats.words}</strong><span>today’s words</span></div></div><div className={styles.chart} aria-label="Words written over the last seven days">{week.map((item) => <div key={item.day} title={`${formatDay(item.day)}: ${item.words} words`}><span style={{ height: `${Math.max(4, item.words / maxWords * 100)}%` }} /><small>{formatDay(item.day, { weekday: "short", month: undefined, day: undefined })}</small></div>)}</div></div>
-        </CheckInSection>
+        <JournalWritingActivity day={day} pages={pages} today={stats} />
         <CheckInSection caption="Recent pages" context="In your own words" detail={<Link href="/journal" onClick={() => setOpen(false)}>All journals ↗</Link>} description="Return to an earlier day whenever you need it.">
           <div className={styles.panel}>{recent.length ? recent.map(([date, page]) => <Link className={styles.entry} href={`/journal/${date}`} key={date} onClick={() => setOpen(false)}><span><strong>{formatDay(date, { weekday: undefined, month: "short" })}</strong><small>{reflectionStats(page.note).excerpt || "Journal entry"}</small></span><ArrowUpRight aria-hidden="true" /></Link>) : <p className={styles.muted}>Your earlier pages will appear here as you write.</p>}</div>
         </CheckInSection>

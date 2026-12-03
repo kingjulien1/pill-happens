@@ -16,10 +16,86 @@
 .metrics div { padding:10px; border-radius:11px; background:#6366f124; display:grid; gap:4px; }
 .metrics strong { font-size:20px; color:#bae6fd; font-variant-numeric:tabular-nums; }
 .metrics span { font-size:10px; color:#ddd6fe; }
-.chart { display:flex; align-items:end; gap:8px; height:95px; margin-top:17px; }
-.chart > div { display:flex; flex:1; min-width:0; height:100%; flex-direction:column; justify-content:end; align-items:center; gap:5px; }
-.chart > div span { width:100%; max-width:32px; min-height:3px; border-radius:6px 6px 2px 2px; background:linear-gradient(#7dd3fc,#818cf8); }
-.chart small { color:#c4b5fd; font-size:9px; }
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 7px;
+  min-width: 0;
+  padding: 0;
+  margin: 20px 0 0;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.chartHeading, .chartDates, .chartScale {
+  display: flex;
+  justify-content: space-between;
+  color: #c4b5fd;
+  font-size: 10px;
+}
+.chartHeading { grid-column: 1 / -1; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.chartHeading strong { color: #e0e7ff; font-size: 12px; }
+.chartScale { flex-direction: column; align-items: end; }
+.plot {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  height: 110px;
+  border-block: 1px solid #a5b4fc40;
+  background: linear-gradient(transparent calc(50% - .5px), #a5b4fc24 50%, transparent calc(50% + .5px));
+}
+.barSlot {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  padding-inline: clamp(.5px, .15vw, 2px);
+  align-items: end;
+  cursor: pointer;
+  border-radius: 3px 3px 0 0;
+}
+.barSlot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.barSlot:has(:checked) { background: #c4b5fd28; }
+.barSlot:has(:focus-visible) { outline: 2px solid #f5d0fe; outline-offset: 1px; z-index: 1; }
+.bar {
+  width: 100%;
+  min-height: 1px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(#7dd3fc, #818cf8);
+  pointer-events: none;
+}
+.barSlot :checked + .bar { background: linear-gradient(#f5d0fe, #a78bfa); }
+.bar[data-empty] { min-height: 0; border-bottom: 1px solid #a5b4fc7a; }
+.chartDates { grid-column: 2; }
+.dayDetail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #a5b4fc48;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #4338ca26, #0ea5e911);
+}
+.dayCopy { display: grid; gap: 3px; min-width: 0; }
+.dayCopy strong { color: #e0e7ff; font-size: 13px; }
+.dayCopy span { color: #bae6fd; font-size: 11px; font-variant-numeric: tabular-nums; }
+.dayExcerpt { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.dayNav { display: flex; gap: 4px; }
+.dayNav button {
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border: 1px solid #a5b4fc55; border-radius: 9px;
+  background: #6366f121; color: #e0e7ff; cursor: pointer;
+}
+.dayNav button:disabled { opacity: .35; cursor: default; }
+.dayNav svg { width: 17px; height: 17px; }
 .entry { display:flex; align-items:center; gap:12px; padding:10px 0; color:inherit; text-decoration:none; }
 .entry + .entry { border-top:1px solid #a5b4fc2e; }
 .entry span { display:grid; min-width:0; gap:3px; flex:1; }
@@ -32,7 +108,9 @@
 .panel summary { color:#bae6fd; font-size:12px; cursor:pointer; }.import { border-top:1px solid #a5b4fc44; margin-top:14px; }
 @media (prefers-reduced-motion:no-preference) {
   .title svg { animation:journal-spark 4s ease-in-out infinite; }
-  .chart span { animation:journal-bar .7s cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom; }
+  .bar:not([data-empty]) { animation:journal-bar .4s ease-out both; transform-origin:bottom; }
+  .dayExcerpt { animation:journal-detail .22s ease-out both; }
 }
 @keyframes journal-spark { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-7deg) translateY(-2px); } }
 @keyframes journal-bar { from { transform:scaleY(.15); opacity:.2; } to { transform:scaleY(1); opacity:1; } }
+@keyframes journal-detail { from { transform:translateY(4px); opacity:.35; } to { transform:translateY(0); opacity:1; } }
