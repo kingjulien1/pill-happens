@@ -146,10 +146,6 @@
   font-size: 14px;
   font-weight: 650;
 }
-.dialog[data-reflection-reader] .returnButton[data-dialog-primary-button] {
-  margin-block-start: 0;
-  font-size: 16px;
-}
 @media (max-width: 767px) {
   .dialog[data-reflection-reader] {
     --check-in-title-size: 22px;

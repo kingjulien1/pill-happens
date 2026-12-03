@@ -19,7 +19,9 @@ import {
   type FormEvent,
   type Ref,
 } from "react";
-import { DialogPrimaryButton } from "@/components/dialog-primary-button";
+import { Flag } from "lucide-react";
+import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
+import { intakeLaunchFace } from "@/lib/today-control-paint";
 import {
   correctedIssueField,
   DialogErrorPanel,
@@ -679,6 +681,7 @@ export function MedicationForm({
       >
         <MedicationActionButton
           intent="save"
+          face={intakeLaunchFace(data?.medications ?? [])}
           type="submit"
           pending={busy}
           data-medication-submit
@@ -1309,14 +1312,15 @@ export function GoalForm({
       )}
 
       <div className={dialogButtonStyles.formFooter} data-draft-action-footer>
-        <DialogPrimaryButton
+        <SecondaryIntakeButton
+          icon={<Flag />}
+          face={intakeLaunchFace(data?.medications ?? [])}
           type="submit"
           disabled={busy}
           pending={busy}
-          className="w-full"
         >
           {busy ? "Saving…" : editingGoal ? "Save Changes" : "Save Goal"}
-        </DialogPrimaryButton>
+        </SecondaryIntakeButton>
         <DraftStatus {...draft} onReset={busy ? undefined : reset} />
       </div>
     </form>

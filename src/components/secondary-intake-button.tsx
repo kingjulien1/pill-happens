@@ -1,0 +1,89 @@
+"use client";
+
+import {
+  useId,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { Button } from "@base-ui/react/button";
+import { ArrowRight, LoaderCircle } from "lucide-react";
+import { mixAppColors, type AppThemeHex } from "@/lib/app-theme";
+import { intakeLaunchFace, intakeLaunchInk } from "@/lib/today-control-paint";
+import { cn } from "@/lib/utils";
+import styles from "./secondary-intake-button.module.css";
+
+type SecondaryIntakeButtonProps = ComponentProps<typeof Button> & {
+  face?: AppThemeHex;
+  icon: ReactNode;
+  detail?: string;
+  pending?: boolean;
+};
+
+const defaultFace = intakeLaunchFace([]);
+
+export function SecondaryIntakeButton({
+  children,
+  icon,
+  detail,
+  face = defaultFace,
+  pending = false,
+  disabled,
+  className,
+  style,
+  type = "button",
+  "aria-describedby": describedBy,
+  "aria-busy": busy,
+  ...props
+}: SecondaryIntakeButtonProps) {
+  const id = useId();
+  const surface = mixAppColors(face, "#312843", 0.84);
+  const { secondary: ink } = intakeLaunchInk(surface);
+  const paint = {
+    "--secondary-face": surface,
+    "--secondary-ink": ink,
+  } as CSSProperties;
+  const showDetail = !!detail && !pending;
+
+  return (
+    <Button
+      {...props}
+      type={type}
+      disabled={disabled || pending}
+      aria-busy={pending || busy}
+      aria-labelledby={
+        props["aria-labelledby"] ?? (props["aria-label"] ? undefined : id)
+      }
+      aria-describedby={
+        [showDetail && id + "-detail", describedBy].filter(Boolean).join(" ") ||
+        undefined
+      }
+      data-dialog-primary-button
+      className={
+        typeof className === "function"
+          ? (state) => cn(styles.button, className(state))
+          : cn(styles.button, className)
+      }
+      style={
+        typeof style === "function"
+          ? (state) => ({ ...paint, ...style(state) })
+          : { ...paint, ...style }
+      }
+    >
+      <span className={styles.copy}>
+        <span className={styles.glyph} aria-hidden="true">
+          {pending ? <LoaderCircle className={styles.spinner} /> : icon}
+        </span>
+        <span className={styles.label} id={id}>
+          {children}
+        </span>
+        {showDetail && (
+          <span className={styles.detail} id={id + "-detail"}>
+            {detail}
+          </span>
+        )}
+      </span>
+      <ArrowRight className={styles.arrow} aria-hidden="true" />
+    </Button>
+  );
+}

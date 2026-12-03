@@ -19,7 +19,7 @@ import {
 } from "./dialog-error-panel";
 import Link from "next/link";
 import { intakeLaunchFace } from "@/lib/today-control-paint";
-import { IntakeLaunchButton } from "@/components/intake-launch-button";
+import { IntakeSaveButton } from "@/components/intake-launch-button";
 import { IntakeMedicationSelect } from "@/components/intake-medication-select";
 import { MedicationPreview } from "./notification-change-preview";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
@@ -41,7 +41,7 @@ import { IntakeAmountField } from "@/components/intake-amount-field";
 import { IntakeTimingSection } from "@/components/intake-date-time-fields";
 import { reminderDraftKey } from "@/lib/intake-reminders";
 import { useIntakeTiming } from "@/components/use-intake-timing";
-import { MedicationActionButton } from "@/components/medication-action-button";
+import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { toast } from "@/components/ui/journal-toast";
 import {
   intakeNotificationSnapshot,
@@ -434,13 +434,18 @@ export function IntakeForm({
           data-intake-rim-fade
           data-draft-action-footer
         >
-          <MedicationActionButton
-            intent="add"
-            navigation
+          <SecondaryIntakeButton
             nativeButton={false}
+            role="link"
+            onKeyDown={(event) => { if (event.key === " ") event.preventBaseUIHandler(); }}
+            onKeyUp={(event) => { if (event.key === " ") event.preventBaseUIHandler(); }}
             render={<Link href="/medications" />}
+            icon={<PillBottle />}
+            detail="Set up"
             onClick={onSaved}
-          />
+          >
+            Add Medication
+          </SecondaryIntakeButton>
           {footerActions}
         </div>
       </form>
@@ -974,7 +979,7 @@ export function IntakeForm({
           data-intake-rim-fade={intake ? undefined : ""}
           data-draft-action-footer
         >
-          <IntakeLaunchButton
+          <IntakeSaveButton
             action={intake ? "edit" : "create"}
             face={launchFace}
             describedBy={previewHintId}

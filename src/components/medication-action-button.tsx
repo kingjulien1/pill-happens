@@ -1,30 +1,35 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, PillBottle } from "lucide-react";
 import { ActionIcon } from "@/components/action-icon";
 import { TodayActionButton } from "@/components/today-action-button";
 import {
   getIntakeActionThemeStyle,
   INTAKE_ACTION_GEOMETRY,
 } from "@/lib/action-button-system";
-import { DialogPrimaryButton } from "@/components/dialog-primary-button";
+import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** Matching library and form actions, with a clear direction on either end. */
-export function MedicationActionButton({
-  intent,
-  pending = false,
-  className,
-  disabled,
-  style,
-  ...props
-}: Omit<ComponentProps<typeof Button>, "children"> & {
-  intent: "add" | "save";
-  pending?: boolean;
-}) {
-  if (intent === "add") {
+type MedicationActionProps =
+  | ({ intent: "add" } & Omit<ComponentProps<typeof Button>, "children">)
+  | ({ intent: "save" } & Omit<
+      ComponentProps<typeof SecondaryIntakeButton>,
+      "children" | "icon"
+    >);
+
+export function MedicationActionButton(action: MedicationActionProps) {
+  if (action.intent === "add") {
+    const {
+      intent,
+      pending = false,
+      className,
+      disabled,
+      style,
+      ...props
+    } = action;
     const geometry = {
       ...getIntakeActionThemeStyle(),
       height: INTAKE_ACTION_GEOMETRY.height,
@@ -48,7 +53,7 @@ export function MedicationActionButton({
             ? (state) => ({ ...geometry, ...style(state) })
             : { ...geometry, ...style }
         }
-        data-medication-add-action
+        data-medication-add-action={intent === "add"}
       >
         <span className="intake-primary-row">
           <span className="intake-primary-copy">
@@ -85,15 +90,14 @@ export function MedicationActionButton({
     );
   }
 
+  const { intent, ...props } = action;
   return (
-    <DialogPrimaryButton
+    <SecondaryIntakeButton
       {...props}
-      disabled={disabled || pending}
-      pending={pending}
-      style={style}
-      className={cn("w-full max-w-full rounded-2xl", className)}
+      icon={<PillBottle />}
+      data-medication-action={intent}
     >
-      {pending ? "Saving…" : "Save Medication"}
-    </DialogPrimaryButton>
+      {props.pending ? "Saving…" : "Save Medication"}
+    </SecondaryIntakeButton>
   );
 }

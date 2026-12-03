@@ -6,6 +6,8 @@ import { ArrowUpRight, BookOpenText, Download, FileUp, NotebookPen, Sparkles } f
 import { CheckInSection } from "./check-in-section";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
+import { SecondaryIntakeButton } from "./secondary-intake-button";
+import { intakeLaunchFace } from "@/lib/today-control-paint";
 import { ReflectionDialog } from "./reflection-dialog";
 import { useDailyWriting } from "./use-daily-writing";
 import { useReflectionSave } from "./use-reflection-save";
@@ -83,7 +85,7 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
           <div className={styles.panel}>
             <div className={styles.pageHead}><span><Sparkles aria-hidden="true" /> {stats.words ? "Your opening lines" : "A place to begin"}</span><small>{stats.words} words · {stats.paragraphs} paragraphs</small></div>
             <p className={styles.excerpt}>{suggestion?.source === writing.note ? suggestion.summary : stats.excerpt || "What is one small thing you want to remember about today?"}</p>
-            <ReflectionDialog launcherRef={writingTrigger} id={`${id}-writing`} value={writing.note} onChange={writing.setNote} disabled={busy} day={day} period="morning" open={writingOpen} onOpenChange={changeWriting} savedAt={writing.page?.updatedAt} saving={save.controls} stats={stats} launcher={<button ref={writingTrigger} type="button" className={styles.primary}><NotebookPen aria-hidden="true" /> {stats.words ? "Keep Writing" : "Start Writing"}<ArrowUpRight aria-hidden="true" /></button>} />
+            <ReflectionDialog launcherRef={writingTrigger} id={`${id}-writing`} value={writing.note} onChange={writing.setNote} disabled={busy} day={day} period="morning" open={writingOpen} onOpenChange={changeWriting} savedAt={writing.page?.updatedAt} saving={save.controls} stats={stats} launcher={<SecondaryIntakeButton ref={writingTrigger} face={intakeLaunchFace(data.medications)} icon={<NotebookPen />}>{stats.words ? "Keep Writing" : "Start Writing"}</SecondaryIntakeButton>} />
             <p className={styles.muted}>{save.controls.message}</p>
           </div>
         </CheckInSection>

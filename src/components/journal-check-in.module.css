@@ -21,8 +21,6 @@
 .pageHead svg { width:18px; color:#a5d8ff; }
 .pageHead small { font-size:11px; color:#c4b5fd; text-align:right; }
 .excerpt { margin:14px 0; border-left:2px solid #818cf8; padding-left:11px; overflow-wrap:anywhere; }
-.primary { display:flex; width:100%; align-items:center; justify-content:center; gap:10px; border-radius:14px; padding:14px; background:linear-gradient(110deg,#c7d2fe,#bae6fd,#e9d5ff); color:#211b38; font-weight:700; border:3px solid #818cf8; cursor:pointer; }
-.primary svg { width:19px; } .primary svg:last-child { margin-left:auto; }
 .muted { color:#c4b5fd !important; opacity:.72; font-size:11px !important; }
 .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .metrics div { padding:10px; border-radius:11px; background:#6366f124; display:grid; gap:4px; }
@@ -45,8 +43,6 @@
 @media (prefers-reduced-motion:no-preference) {
   .title svg { animation:journal-spark 4s ease-in-out infinite; }
   .chart span { animation:journal-bar .7s cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom; }
-  .primary { transition:transform .2s ease, box-shadow .2s ease; }
-  .primary:hover { transform:translateY(-2px); box-shadow:0 6px 20px #818cf855; }
 }
 @keyframes journal-spark { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-7deg) translateY(-2px); } }
 @keyframes journal-bar { from { transform:scaleY(.15); opacity:.2; } to { transform:scaleY(1); opacity:1; } }

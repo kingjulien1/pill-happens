@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ActionIcon } from "@/components/action-icon";
 import { ResponsiveModal } from "@/components/responsive-modal";
 import { Button } from "@/components/ui/button";
+import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { DialogPrimaryButton } from "@/components/dialog-primary-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -367,26 +368,17 @@ export function LoginForm() {
               />
             )}
             <div className="flex flex-col gap-2">
-              <DialogPrimaryButton
+              <SecondaryIntakeButton
                 type="submit"
                 disabled={busy}
                 pending={pending === "create"}
                 data-create-journal
-                leadingIcon={
-                  <ActionIcon
-                    name={pending === "create" ? "loading" : "confetti"}
-                    weight="bold"
-                    className={
-                      pending === "create" ? "animate-spin" : undefined
-                    }
-                  />
-                }
-                className="w-full"
+                icon={<ActionIcon name="confetti" weight="bold" />}
               >
                 {pending === "create"
                   ? "Creating your journal…"
                   : "Create Journal"}
-              </DialogPrimaryButton>
+              </SecondaryIntakeButton>
               <Button
                 type="button"
                 variant="ghost"

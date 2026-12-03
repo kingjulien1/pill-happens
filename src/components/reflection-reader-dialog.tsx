@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ReflectionMarkdown } from "@/components/reflection-markdown";
-import { DialogPrimaryButton } from "@/components/dialog-primary-button";
+import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { JournalDialogSubheading } from "@/components/journal-dialog-subheading";
 import { reflectionStats } from "@/lib/reflection-writing";
 import { formatDay } from "@/lib/domain";
@@ -129,14 +129,13 @@ export function ReflectionReaderDialog({
               {stats.readingMinutes ? `~${stats.readingMinutes}` : "0"} min read
             </span>
           </div>
-          <DialogPrimaryButton
+          <SecondaryIntakeButton
             type="button"
-            className={styles.returnButton}
             onClick={() => onOpenChange(false)}
-            leadingIcon={<Check strokeWidth={2.5} aria-hidden="true" />}
+            icon={<Check />}
           >
             Done Reading
-          </DialogPrimaryButton>
+          </SecondaryIntakeButton>
           <DialogFooterNavigation />
         </footer>
       </DialogContent>

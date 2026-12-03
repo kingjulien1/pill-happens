@@ -26,7 +26,7 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FlaskConical, Pill, X } from "lucide-react";
 import { ActionIcon, type ActionIconName } from "@/components/action-icon";
-import { DialogPrimaryButton } from "@/components/dialog-primary-button";
+import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import dialogButtonStyles from "./dialog-primary-button.module.css";
 import { sameDraftRevision } from "@/lib/journal-drafts";
 import { toast } from "@/components/ui/journal-toast";
@@ -1302,14 +1302,15 @@ function JournalPreferencesForm({ onSaved }: { onSaved: () => void }) {
       </div>
 
       <div className={dialogButtonStyles.formFooter} data-draft-action-footer>
-        <DialogPrimaryButton
-          className="w-full"
+        <SecondaryIntakeButton
+          icon={<ActionIcon name="settings" />}
+          face={intakeLaunchFace(data?.medications ?? [])}
           type="submit"
           disabled={busy}
           pending={busy}
         >
           {busy ? "Saving preferences…" : "Save preferences"}
-        </DialogPrimaryButton>
+        </SecondaryIntakeButton>
         <DraftStatus
           hasDraft={draft.hasDraft}
           status={draft.status}
