@@ -82,7 +82,16 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
       open={open}
       onOpen={() => setOpen(true)}
     />
-    <ResponsiveModal open={open} onOpenChange={setOpen} returnFocus={() => trigger.current} headerVariant="intake" title={<span className={styles.title}><NotebookPen aria-hidden="true" /> Journal Check-In</span>} context={<JournalDialogSubheading title={formatDay(day, { weekday: "long", month: undefined, day: undefined })} detail={formatDay(day, { weekday: undefined, month: "long" })} />} description="Your words, your pace. Pick up today’s page, revisit a moment, or see how your writing has grown." >
+    <ResponsiveModal
+      open={open}
+      onOpenChange={setOpen}
+      returnFocus={() => trigger.current}
+      headerVariant="intake"
+      surfaceClassName={styles.journalSurface}
+      title={<span className={styles.title}><NotebookPen aria-hidden="true" /> Journal Check-In</span>}
+      context={<JournalDialogSubheading title={formatDay(day, { weekday: "long", month: undefined, day: undefined })} detail={formatDay(day, { weekday: undefined, month: "long" })} />}
+      description="Your words, your pace. Pick up today’s page, revisit a moment, or see how your writing has grown."
+    >
       <div className={styles.body}>
         <CheckInSection caption="Today’s page" context="One day, one journal" description="Start wherever you are. Your writing saves as you go, independently of your check-ins.">
           <div className={styles.panel}>
