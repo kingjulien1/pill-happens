@@ -38,10 +38,7 @@ import type { WorkspaceSnapshot } from "@/lib/journal-drafts";
 import { shallowEqual } from "@/lib/external-store-selector";
 import { ResponsiveModal } from "@/components/responsive-modal";
 import { DraftResetFooter } from "./draft-reset-footer";
-import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowUpRight, LibraryBig } from "lucide-react";
-import { rememberJournalDestination } from "@/components/journal-drafts";
 import { CheckInSection } from "./check-in-section";
 import { DailyMoodIndicators } from "./daily-mood-icon";
 import { DayGoals } from "./day-goals";
@@ -101,11 +98,6 @@ import styles from "./daily-check-in.module.css";
 const DailyMoodPicker = dynamic(() =>
   import("@/components/daily-mood-picker").then(
     (module) => module.DailyMoodPicker,
-  ),
-);
-const DailyReflectionEditor = dynamic(() =>
-  import("@/components/daily-reflection-editor").then(
-    (module) => module.DailyReflectionEditor,
   ),
 );
 const MorningSleepFields = dynamic(() =>
@@ -448,10 +440,8 @@ function CheckInForm({
     isCheckInDraft,
   );
   const writing = useDailyWriting(day, data?.dailyCheckIns);
-  const [openingWritingDraft] = useState(writing.draft);
   const { note } = writing;
-  const journalHref = writing.page ? `/journal/${day}` : "/journal";
-  const { moods, energy, stress, helped, writingOpen = false } = draft.value;
+  const { moods, energy, stress, helped } = draft.value;
   // An older device draft may predate effort ratings already saved on the record.
   const mentalEffort =
     draft.value.mentalEffort === undefined
@@ -504,14 +494,12 @@ function CheckInForm({
         dailyWriting: true,
         note: "",
       });
-      store.clearDraft(writing.key);
       setIssue(null);
     } finally {
       reflectionSave.resume();
     }
   };
   const hasContent =
-    note.trim() ||
     moods.length ||
     energy !== null ||
     stress !== null ||
@@ -693,47 +681,6 @@ function CheckInForm({
       aria-busy={locked}
       data-check-in-form={period}
     >
-      <CheckInSection
-        caption="Daily Journal"
-        headingId={`${id}-journal-heading`}
-        context={morning ? "First light" : "After hours"}
-        description={
-          morning
-            ? "What do you want to remember once the day gets loud? Leave a line here. Your evening check-in opens this same page."
-            : "What looked different by the end of the day? This is the same page you had this morning, with room for a change of heart."
-        }
-        detail={
-          <Link
-            href={journalHref}
-            className="inline-flex items-center gap-1.5"
-            onNavigate={() => {
-              onSaved?.();
-              rememberJournalDestination(journalHref);
-            }}
-          >
-            <LibraryBig size={14} aria-hidden="true" />
-            {writing.page ? "Saved page" : "All journals"}
-            <ArrowUpRight size={12} className="opacity-60" aria-hidden="true" />
-          </Link>
-        }
-      >
-        <DailyReflectionEditor
-          id={`${id}-note`}
-          value={note}
-          onChange={writing.setNote}
-          day={day}
-          period={period}
-          open={writingOpen}
-          onOpenChange={(value) => setField("writingOpen", value)}
-          draftStatus={
-            draft.hasDraft || writing.draft ? draft.status : undefined
-          }
-          saving={reflectionSave.controls}
-          savedAt={writing.page?.updatedAt}
-          disabled={locked}
-        />
-      </CheckInSection>
-
       {morning ? (
         <MorningSleepFields
           day={day}
@@ -793,8 +740,8 @@ function CheckInForm({
           title="One detail is enough"
           message={
             morning
-              ? "Add a few words, a sleep rating, or one detail before saving."
-              : "Add writing, a mood, or another detail before saving."
+              ? "Add a sleep rating or another detail before saving."
+              : "Add a feeling, rating, or another detail before saving."
           }
           jump={
             morning
@@ -807,10 +754,6 @@ function CheckInForm({
                   selector: '[data-mood-library] input[type="search"]',
                 }
           }
-          action={{
-            label: "Write a note",
-            onClick: () => setField("writingOpen", true),
-          }}
         />
       )}
       {sleepError && (
@@ -840,16 +783,15 @@ function CheckInForm({
           <DraftResetFooter
             draft={{
               ...draft,
-              hasDraft: draft.hasDraft || Boolean(writing.draft),
-              restored: (draft.hasDraft && draft.restored) ||
-                Boolean(writing.draft && writing.draft === openingWritingDraft),
+              hasDraft: draft.hasDraft,
+              restored: draft.hasDraft && draft.restored,
               copy: { idle: checkIn ? "Saved to this day. Edit anytime." : "Save to this day. Edit anytime." },
             }}
             saveLabel="Save Check-In"
             subject={`${morning ? "Morning" : "Evening"} check-in · ${formatDay(day)}`}
-            resetDetail={`${morning ? "Sleep readings and ratings" : "Feelings, ratings and reminders"} ${checkIn ? "return to their saved values" : "will be cleared"}. Unsaved writing on the shared daily page also returns to its last save.`}
+            resetDetail={`${morning ? "Sleep readings and ratings" : "Feelings, ratings and reminders"} ${checkIn ? "return to their saved values" : "will be cleared"}. Your daily journal is kept separately.`}
             keptDetail="Your saved daily journal, recorded check-ins and intakes stay on this day."
-            canReset={draft.hasDraft || Boolean(writing.draft)}
+            canReset={draft.hasDraft}
             busy={locked}
             prepareReset={reflectionSave.pauseAndDrain}
             onReviewChange={setReviewingReset}
