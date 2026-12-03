@@ -21,6 +21,7 @@
   inset: -10.375px;
   border-radius: calc(var(--dialog-radius-surface) + 10.375px);
   pointer-events: none;
+  opacity: var(--subsection-glow-opacity, 1);
   --subsection-glow: color-mix(
     in srgb,
     color-mix(in srgb, var(--color-violet-600), var(--color-purple-700)) 66.667%,
@@ -36,8 +37,8 @@
   .glow { animation: subsection-glow 3.4s ease-in-out infinite; }
 }
 @keyframes subsection-glow {
-  0%, 100% { opacity: .68; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: calc(.68 * var(--subsection-glow-opacity, 1)); }
+  50% { opacity: var(--subsection-glow-opacity, 1); }
 }
 .customHeader {
   min-width: 0;
