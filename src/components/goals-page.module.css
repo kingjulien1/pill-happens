@@ -926,6 +926,20 @@
   border-radius: var(--entry-card-radius);
   background: #160f1f;
 }
+.hero[data-medication-checkpoint] > span[aria-hidden="true"] {
+  --rim-stops:
+    color-mix(in srgb, var(--color-sky-500) 50%, var(--intake-section-pigment)) 0%,
+    color-mix(in srgb, var(--color-sky-300) 50%, var(--intake-section-pigment)) 17%,
+    color-mix(in srgb, var(--color-sky-100) 50%, var(--intake-section-pigment)) 25%,
+    color-mix(in srgb, var(--color-purple-200) 50%, var(--intake-section-pigment)) 26% 27%,
+    color-mix(in srgb, var(--color-blue-100) 50%, var(--intake-section-pigment)) 28%,
+    color-mix(in srgb, var(--color-blue-400) 50%, var(--intake-section-pigment)) 43%,
+    color-mix(in srgb, var(--color-blue-600) 50%, var(--intake-section-pigment)) 57%,
+    color-mix(in srgb, var(--color-indigo-500) 50%, var(--intake-section-pigment)) 75%,
+    color-mix(in srgb, var(--color-indigo-400) 50%, var(--intake-section-pigment)) 88%,
+    color-mix(in srgb, var(--color-sky-500) 50%, var(--intake-section-pigment)) 100%;
+  opacity: .31;
+}
 .hero[data-medication-checkpoint] .heroFace {
   padding: 8px 10px 12px;
   border-radius: calc(var(--entry-card-radius) - 4px);
