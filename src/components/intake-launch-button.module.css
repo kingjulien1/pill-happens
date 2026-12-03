@@ -90,6 +90,14 @@
 .copy :global(.intake-primary-aside) {
   opacity: 1;
 }
+.frame[data-heart-action] .copy :global(.intake-primary-label) {
+  color: var(--launch-secondary);
+  font-size: calc(1em * 8 / 9);
+  font-weight: 780;
+}
+.frame[data-heart-action] .copy :global(.intake-primary-aside) {
+  font-size: calc(.86em * 7 / 8);
+}
 .copy :global(.intake-primary-dot) {
   opacity: 0.55;
 }
@@ -106,7 +114,10 @@
   width: calc(var(--launch-heart-size) * 0.71);
   height: auto;
 }
-
+.frame[data-heart-action] .arrow svg {
+  width: calc(var(--launch-heart-size) * .8);
+  stroke-width: 3.08;
+}
 .frame .button[data-dark-face] {
   --launch-ink: white;
   --launch-wash: var(--color-indigo-950, #1e1a4d);
@@ -123,6 +134,18 @@
   .copy::before {
     animation-play-state: var(--launch-motion);
   }
+  .frame[data-heart-action] .arrow svg {
+    animation: arrow-heartbeat calc(var(--launch-beat) * 2) cubic-bezier(.22, .71, .28, 1) infinite;
+    animation-play-state: var(--launch-motion);
+  }
+}
+
+@keyframes arrow-heartbeat {
+  0%, 57%, 100% { transform: none; }
+  61% { transform: translateX(-1px) scale(.93); }
+  65% { transform: translateX(3px) scale(1.09); }
+  69% { transform: translateX(-1.3px) scale(.97); }
+  74% { transform: none; }
 }
 
 @keyframes fill-label {
@@ -151,15 +174,6 @@
   36%,
   45% {
     transform: translateX(2px);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .arrow svg {
-    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .button:hover .arrow svg {
-    transform: translateX(2.45px);
   }
 }
 

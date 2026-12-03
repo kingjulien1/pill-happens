@@ -79,25 +79,25 @@
 
 /* The check-in form supplies the same day/night palette as its timeline card. */
 :global([data-journal-card]) .action[data-journal-write] {
-  --control-face-paint: var(--check-in-surface);
-  --control-ink: var(--check-in-ink);
-  --control-secondary: var(--check-in-key);
-  --control-face-edge: color-mix(in srgb, var(--check-in-copper) 47%, transparent);
-  --control-edge: var(--check-in-copper);
+  --control-face-paint: var(--goal-face);
+  --control-ink: var(--goal-secondary);
+  --control-secondary: var(--goal-secondary);
+  --control-face-edge: color-mix(in srgb, var(--color-indigo-600) 47%, transparent);
+  --control-edge: var(--color-blue-500);
   --action-face-inset: 4px;
   --action-inner-line: 2px;
   --action-outer-line: 1px;
   --action-surround: linear-gradient(
     118deg,
-    var(--check-in-copper),
-    var(--check-in-rim-glint) 17%,
-    var(--check-in-copper) 40%,
-    color-mix(in srgb, var(--check-in-copper) 82%, var(--color-orange-600)) 83%,
-    var(--check-in-copper)
+    var(--color-sky-500),
+    var(--color-sky-200) 17%,
+    var(--color-blue-400) 40%,
+    color-mix(in srgb, var(--color-indigo-500) 78%, var(--color-fuchsia-400)) 83%,
+    var(--color-sky-500)
   );
-  --action-reduced-surround: var(--check-in-copper);
-  --action-focus-ring: var(--check-in-rim-glint);
-  --action-focus-base: var(--color-amber-950);
+  --action-reduced-surround: var(--color-blue-500);
+  --action-focus-ring: var(--color-pink-300);
+  --action-focus-base: var(--color-indigo-950);
 }
 
 /* Intake and check-in submissions use the dialog’s inset satin face. */

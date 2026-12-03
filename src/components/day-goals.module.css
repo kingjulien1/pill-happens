@@ -23,6 +23,7 @@
   font-size: 12px;
   font-weight: 650;
 }
+.projectionArrow { flex: none; width: 18px; height: 18px; stroke-width: 2.5; }
 .summary {
   margin-inline-start: auto;
   text-align: end;

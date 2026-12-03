@@ -10,7 +10,7 @@ import {
   type MorningSleepDraft,
 } from "@/lib/morning-sleep";
 import { SleepScoreRing } from "./sleep-score-ring";
-import { CheckInSection } from "./check-in-section";
+import { DialogSubsection } from "./check-in-section";
 import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./sleep-score-summary.module.css";
 
@@ -89,6 +89,7 @@ export function SleepScoreSummary({
   });
   const score = reportNumber(value.reportScore, 100);
   const regularity = reportNumber(value.regularity, 100);
+  const awake = reportNumber(value.awakeMinutes, 1440);
   const snoring = reportNumber(value.snoringMinutes, 1440);
   const coughing = reportNumber(value.coughingRate, Infinity, true);
   const overnightTiming = [
@@ -96,7 +97,7 @@ export function SleepScoreSummary({
       label: "Time to fall asleep",
       minutes: reportNumber(value.fallAsleepMinutes, 1440),
     },
-    { label: "Time awake", minutes: reportNumber(value.awakeMinutes, 1440) },
+    { label: "Total asleep", minutes: total },
   ];
   const felt = nightFeelingPercent(value);
   const timeShare =
@@ -118,15 +119,15 @@ export function SleepScoreSummary({
   );
   const stageMotion = useVisibleMotion(hasStageBreakdown && !disabled);
   return (
-    <CheckInSection
+    <DialogSubsection
       recap
       caption="The Night, In Numbers"
-      context={compact ? undefined : "Sleep Cycle"}
-      detail={compact ? undefined : "Night recap"}
+      context={compact ? "Report preview" : "Sleep Cycle"}
+      detail={compact ? "Before applying" : "Night recap"}
       headingId={`${id}-heading`}
       description={
         compact
-          ? undefined
+          ? "Check the score and recorded sleep stages before applying these readings."
           : "Your Sleep Cycle report supplies the score. The stages and bedtimes above show how much of the night you spent asleep."
       }
     >
@@ -154,7 +155,7 @@ export function SleepScoreSummary({
         </dl>
         <div className={styles.overview}>
           <div className={styles.ringSlot}>
-            <SleepScoreRing id={id} score={score} disabled={disabled} />
+            <SleepScoreRing id={id} score={score} disabled={disabled} reportTheme={compact} />
           </div>
           {!compact && (
             <>
@@ -203,17 +204,9 @@ export function SleepScoreSummary({
                 <p className={styles.groupLabel}>Sleep totals</p>
                 <dl className={styles.stats}>
                   <SleepMetric
-                    label="Total asleep"
-                    value={duration(total)}
-                    detail={
-                      total === null
-                        ? "Add sleep stages above"
-                        : recordedStages.length > 0
-                          ? recordedStages
-                              .map((stage) => stage.label)
-                              .join(" + ")
-                          : "Saved sleep duration"
-                    }
+                    label="Time awake"
+                    value={awake === null ? null : duration(awake)}
+                    detail={awake === null ? "Add awake time above" : "From your sleep report"}
                   />
                   <SleepMetric
                     label="Time in bed"
@@ -345,6 +338,6 @@ export function SleepScoreSummary({
           </footer>
         )}
       </section>
-    </CheckInSection>
+    </DialogSubsection>
   );
 }

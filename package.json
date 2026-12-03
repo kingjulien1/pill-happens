@@ -20,8 +20,8 @@
     "theme:generate": "node --import tsx scripts/generate-app-theme.ts",
     "theme:check": "node --import tsx scripts/generate-app-theme.ts --check",
     "secrets": "node scripts/generate-secrets.mjs",
-    "predev": "node scripts/prepare-sleep-ocr.mjs",
-    "prebuild": "node scripts/prepare-sleep-ocr.mjs"
+    "predev": "node scripts/prepare-public-assets.mjs",
+    "prebuild": "node scripts/prepare-public-assets.mjs --production"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

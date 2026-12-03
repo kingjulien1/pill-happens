@@ -1,10 +1,10 @@
 .editor {
   --cue-accent: color-mix(
     in srgb,
-    var(--color-amber-300) 72%,
+    var(--color-sky-300) 72%,
     var(--foreground)
   );
-  --journal-line: color-mix(in srgb, var(--check-in-copper) 24%, transparent);
+  --journal-line: color-mix(in srgb, var(--color-blue-300) 24%, transparent);
   container: journal-doorway / inline-size;
   display: grid;
   min-width: 0;
@@ -141,8 +141,8 @@ blockquote.passage {
   height: 35px;
   place-items: center;
   color: var(--cue-accent);
-  background: color-mix(in srgb, var(--check-in-copper) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--check-in-copper) 48%, transparent);
+  background: color-mix(in srgb, var(--color-blue-400) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-indigo-300) 48%, transparent);
   border-radius: 11px;
   box-shadow: inset 0 1px color-mix(in srgb, var(--cue-accent) 13%, transparent);
   transition:
@@ -174,7 +174,7 @@ blockquote.passage {
 }
 @media (hover: hover) and (pointer: fine) {
   .tool:hover:enabled .toolIcon {
-    background: color-mix(in srgb, var(--check-in-copper) 22%, transparent);
+    background: color-mix(in srgb, var(--color-blue-400) 22%, transparent);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -199,7 +199,7 @@ blockquote.passage {
   .editor {
     --cue-accent: color-mix(
       in srgb,
-      var(--color-amber-400) 38%,
+      var(--color-blue-500) 38%,
       var(--foreground)
     );
   }

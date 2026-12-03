@@ -299,10 +299,25 @@
   padding-inline: clamp(4px, 1.5vw, 10px);
   color: color-mix(in srgb, var(--stamp-ink) 67%, var(--foreground));
 }
+.savePreviewHint:not(:has(.hintLead)) {
+  color: var(--input);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.savePreviewHint:not(:has(.hintLead)) .saveCaption {
+  color: inherit;
+  opacity: 1;
+}
 .savePreviewHint .receiptStamp {
   width: 2.5em;
   height: 2.5em;
   margin-block-end: 8px;
+}
+.savePreviewHint:not(:has(.hintLead)) .receiptStamp {
+  width: 1.45em;
+  height: 1.45em;
+  stroke-width: 2.5;
 }
 @media (prefers-reduced-motion: no-preference) {
   .savePreviewHint .receiptStamp {

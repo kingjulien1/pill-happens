@@ -53,6 +53,7 @@ import {
   type MedicationColor,
 } from "@/lib/medication-appearance";
 import { FinalLookHeading } from "./final-look-heading";
+import { DialogSubsection } from "./check-in-section";
 import styles from "./medication-appearance-fields.module.css";
 import { Button } from "@/components/ui/button";
 
@@ -354,23 +355,16 @@ export function MedicationAppearanceFields({
 
   return (
     <>
+      <DialogSubsection
+        caption="Appearance"
+        headingId={`${id}-appearance-title`}
+        description={<span id={`${id}-appearance-description`}>Make it easy to spot. Choose a familiar symbol and color.</span>}
+      >
       <section
-        aria-label="Medication appearance"
-        className={`medication-appearance w-full min-w-0 space-y-5 ${styles.appearance}`}
+        aria-labelledby={`${id}-appearance-title`}
+        className={`medication-appearance w-full min-w-0 ${styles.appearance}`}
         data-medication-appearance
       >
-        <header className="space-y-1.5">
-          <h3 id={`${id}-appearance-title`} className="text-[13px] font-[550]">
-            Appearance
-          </h3>
-          <p
-            id={`${id}-appearance-description`}
-            className="text-[11px] leading-relaxed text-muted-foreground"
-          >
-            Make it easy to spot. Choose a familiar symbol and color.
-          </p>
-        </header>
-
         <div className="space-y-4">
           <section
             aria-label="Medication symbol"
@@ -676,6 +670,7 @@ export function MedicationAppearanceFields({
           </fieldset>
         </div>
       </section>
+      </DialogSubsection>
 
       <section
         aria-labelledby={`${id}-preview-title`}

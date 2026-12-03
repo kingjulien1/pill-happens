@@ -32,7 +32,7 @@ import { MedicationCategoryIcon } from "./medication-category-icon";
 import { GoalChart } from "./goal-chart";
 import { GoalBadge } from "./goal-progress";
 import { GoalMeter } from "./goal-meter";
-import { CheckInSection, CheckInSectionHeader } from "./check-in-section";
+import { DialogSubsection, DialogSubsectionHeader } from "./check-in-section";
 import { CheckInCardBorder } from "./check-in-card-border";
 import { useVisibleMotion } from "./use-visible-motion";
 
@@ -310,10 +310,10 @@ export function GoalJourney({
     </section>
   );
   const longerView = (
-    <section className={styles.trend} aria-label="Long-term intake trend">
+    <section className={styles.trend} data-dialog-trend={medicationCard ? "" : undefined} aria-label="Long-term intake trend">
       {!medicationCard && (
         <header className={styles.sectionHeading}>
-          <CheckInSectionHeader
+          <DialogSubsectionHeader
             caption={
               <>
                 <Sprout /> Longer view
@@ -388,7 +388,7 @@ export function GoalJourney({
     <div className={styles.journey}>
       {medicationCard ? (
         <div className={styles.checkpointSection}>
-          <CheckInSection
+          <DialogSubsection
             caption="Daily checkpoint"
             context={unit === "mg" ? "Logged dose" : "Quantity taken"}
             detail={
@@ -409,7 +409,7 @@ export function GoalJourney({
             description={`Compare saved ${name} intakes with the maximum set for this tracking day.`}
           >
             <div className={styles.checkpointBody}>{checkpoint}</div>
-          </CheckInSection>
+          </DialogSubsection>
         </div>
       ) : (
         checkpoint
@@ -431,26 +431,28 @@ export function GoalJourney({
       {medicationCard ? (
         <>
           <div className={styles.checkpointSection}>
-            <CheckInSection
+            <DialogSubsection
               caption="Longer view"
               context="Daily averages"
-              detail={unit + " per logged day"}
+              detail={
+                <span className={styles.trendHeadingDetail}>
+                  {unit} per logged day
+                  <button
+                    className={styles.methodButton}
+                    type="button"
+                    aria-label="How averages are calculated"
+                    aria-expanded={showMethod}
+                    onClick={() => setShowMethod(!showMethod)}
+                  >
+                    <Info size={16} />
+                  </button>
+                </span>
+              }
               headingId={id + "-trend"}
               description="Compare your earliest and most recent logged days under this goal."
-              action={
-                <button
-                  className={styles.methodButton}
-                  type="button"
-                  aria-label="How averages are calculated"
-                  aria-expanded={showMethod}
-                  onClick={() => setShowMethod(!showMethod)}
-                >
-                  <Info size={16} />
-                </button>
-              }
             >
-              <div className={styles.checkpointInset}>{longerView}</div>
-            </CheckInSection>
+              {longerView}
+            </DialogSubsection>
           </div>
           <hr className={styles.detailRule} />
         </>
@@ -460,7 +462,7 @@ export function GoalJourney({
       {actions && (
         <section className={styles.steps}>
           <header className={styles.sectionHeading}>
-            <CheckInSectionHeader
+            <DialogSubsectionHeader
               caption={
                 <>
                   <Footprints /> Checkpoints

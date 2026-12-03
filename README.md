@@ -337,7 +337,7 @@ The repository is [kingjulien1/pill-happens](https://github.com/kingjulien1/pill
 | `scripts/generate-app-theme.ts`                | Generate/check application and offline theme styles.                                    |
 | `scripts/generate-app-icons.ts`                | Generate/check the canonical app SVG and installed PNG artwork.                         |
 | `src/app/globals.css`                          | Shared visual styles, fixed canvas host, and component animation.                       |
-| `public/offline.html`, `public/sw.js`          | Theme-aware public offline shell and versioned installation cache.                      |
+| `public/offline.html`, `scripts/service-worker.js` | Public offline shell and the worker served at `/sw.js`. Production builds stamp the worker with the release ID so installed apps can offer the update. |
 
 The app starts with an empty journal. It includes no demo medication, suggested doses, medication equivalence calculations, automated reductions, or reminders to take medication.
 

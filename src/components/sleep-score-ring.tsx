@@ -6,7 +6,7 @@ import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./sleep-score-ring.module.css";
 
 const ARC = "M55.653283 184.346717 A91 91 0 1 1 184.346717 184.346717";
-function RingStar({ score }: { score: number }) {
+function RingStar({ score, reportTheme }: { score: number; reportTheme: boolean }) {
   // Reuse one glyph. Choose its next origin on the filled arc while it is invisible.
   function placeStar(event: AnimationEvent<SVGSVGElement>) {
     if (event.target !== event.currentTarget) return;
@@ -25,7 +25,7 @@ function RingStar({ score }: { score: number }) {
     style.setProperty("--turn", `${turn}deg`);
     style.setProperty(
       "--starlight",
-      Math.random() < 0.04 ? "#fde68a" : "#fef3c7",
+      reportTheme ? (Math.random() < 0.5 ? "#c4b5fd" : "#f0abfc") : Math.random() < 0.04 ? "#fde68a" : "#fef3c7",
     );
   }
   return (
@@ -49,10 +49,12 @@ export function SleepScoreRing({
   id,
   score,
   disabled,
+  reportTheme = false,
 }: {
   id: string;
   score: number | null;
   disabled: boolean;
+  reportTheme?: boolean;
 }) {
   const positive = score !== null && score > 0;
   const dial = useVisibleMotion(positive && !disabled);
@@ -65,6 +67,7 @@ export function SleepScoreRing({
       data-score-known={score !== null}
       data-score-positive={positive}
       data-score={score ?? undefined}
+      data-report-theme={reportTheme || undefined}
       style={{ "--score-offset": 100 - (score ?? 0) } as CSSProperties}
     >
       <span className={styles.aura} aria-hidden="true" />
@@ -152,7 +155,7 @@ export function SleepScoreRing({
           />
         </g>
       </svg>
-      {positive && <RingStar key={score} score={score} />}
+      {positive && <RingStar key={score} score={score} reportTheme={reportTheme} />}
       <div className={styles.copy}>
         <span className={styles.scoreLabel}>Sleep Score</span>
         <div className={styles.number}>

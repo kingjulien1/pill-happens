@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import styles from "./check-in-section.module.css";
 
-type CheckInSectionHeaderProps = {
-  caption: ReactNode;
+type DialogSubsectionHeaderProps = {
+  caption?: ReactNode;
   context?: ReactNode;
   contextSeparator?: ReactNode;
   detail?: ReactNode;
@@ -11,7 +11,7 @@ type CheckInSectionHeaderProps = {
   description?: ReactNode;
 };
 
-export function CheckInSectionHeader({
+export function DialogSubsectionHeader({
   caption,
   context,
   contextSeparator = "/",
@@ -19,7 +19,7 @@ export function CheckInSectionHeader({
   action,
   headingId,
   description,
-}: CheckInSectionHeaderProps) {
+}: DialogSubsectionHeaderProps) {
   return (
     <div className={styles.header} data-has-action={action ? "" : undefined}>
       <div className={styles.caption}>
@@ -46,15 +46,31 @@ export function CheckInSectionHeader({
   );
 }
 
-export function CheckInSection({
+export function DialogSubsection({
   children,
   recap = false,
+  customHeader,
   ...header
-}: CheckInSectionHeaderProps & { children: ReactNode; recap?: boolean }) {
+}: DialogSubsectionHeaderProps & {
+  children: ReactNode;
+  recap?: boolean;
+  customHeader?: ReactNode;
+}) {
   return (
     <div className={styles.section} data-recap={recap || undefined}>
-      <CheckInSectionHeader {...header} />
-      <div className={styles.frame}>{children}</div>
+      {customHeader !== undefined ? (
+        <div className={styles.customHeader}>{customHeader}</div>
+      ) : (
+        <DialogSubsectionHeader {...header} />
+      )}
+      <div className={styles.frame}>
+        {children}
+        <span className={styles.glow} aria-hidden="true" />
+      </div>
     </div>
   );
 }
+
+// Existing callers share the same implementation while migrating their names.
+export const CheckInSection = DialogSubsection;
+export const CheckInSectionHeader = DialogSubsectionHeader;

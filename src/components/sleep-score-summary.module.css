@@ -1,4 +1,5 @@
 .section {
+  --section-content-bg: var(--color-mauve-950, #0c090c);
   --recap-line: color-mix(
     in srgb,
     var(--color-violet-300, #c4b5fd) 17%,
@@ -451,6 +452,19 @@
   }
 }
 
+.section[data-compact] {
+  --stage-light: var(--color-indigo-400);
+  --stage-dream: var(--color-violet-400);
+  --stage-deep: var(--color-fuchsia-500);
+  --recap-line: color-mix(in srgb, var(--color-violet-400) 17%, transparent);
+  --section-content-bg:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-indigo-400) 23%, transparent),
+      transparent
+    ),
+    var(--color-mauve-950, #0c090c);
+}
 .section[data-compact] .overview {
   display: block;
   margin-bottom: 12px;

@@ -31,12 +31,13 @@ import {
   type SleepReportDraft,
   type MorningSleepDraft,
 } from "@/lib/morning-sleep";
-import type { AppThemeHex } from "@/lib/app-theme";
-import { usePersistentDraft } from "./journal-drafts";
+import { mixAppColors, type AppThemeHex } from "@/lib/app-theme";
 import { IntakeLaunchButton } from "./intake-launch-button";
+import { usePersistentDraft } from "./journal-drafts";
 import styles from "./sleep-cycle-import.module.css";
 import reviewStyles from "./sleep-report-review.module.css";
 import dialogStyles from "./responsive-modal.module.css";
+import { DialogSubsection } from "./check-in-section";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { SleepCycleExportHelp } from "./sleep-cycle-export-help";
 import { usePendingSleepImage } from "./use-pending-sleep-image";
@@ -240,172 +241,189 @@ export function SleepCycleImport({
       }}
     >
       <hr className={styles.separator} />
-      <div className={styles.heading}>
-        <div>
-          <div className={styles.headingRow}>
-            <h3 id={`${id}-heading`} className={dialogStyles.title}>
-              Let the Report Talk.
-            </h3>
-            <Button
-              ref={helpButton}
-              type="button"
-              variant="ghost"
-              size="icon"
-              className={styles.headingHelp}
-              onClick={() => setExportHelpOpen(true)}
-              aria-label="How to import a Sleep Cycle report"
-              aria-haspopup="dialog"
-              aria-expanded={exportHelpOpen}
-              title="How to export the right report image"
-              data-sleep-export-help
-            >
-              <BookOpenText size={19} strokeWidth={2.2} aria-hidden="true" />
-            </Button>
-          </div>
-          <div className={dialogStyles.context}>
-            <JournalDialogSubheading
-              title="Rest, Allegedly"
-              detail="Resurrection Pending"
-            />
-          </div>
-        </div>
-        <p
-          className={`${dialogStyles.description} text-balance md:text-wrap`}
-          data-sleep-import-description
-        >
-          One night, one complete image. Paste the report straight from Sleep
-          Cycle or choose a saved copy. Check the readings, then apply them to
-          this draft—the graph can testify, but you get the final word.
-        </p>
-      </div>
-      <hr className={`${styles.separator} ${styles.headingDivider}`} />
-      {saved && (
-        <section
-          className={styles.savedReport}
-          aria-labelledby={id + "-draft-heading"}
-        >
-          <div className={styles.actionHeading}>
-            <h4 id={id + "-draft-heading"}>Unapplied report</h4>
-            <span>
-              {report.status === "saved" ? "On this device" : "This visit"}
-            </span>
-          </div>
-          <IntakeLaunchButton
-            action="resume-report"
-            face={face}
-            onClick={resume}
-            disabled={disabled || source !== null}
-            detail={
-              saved.values.lightsOut && saved.values.gotUp
-                ? `${saved.values.lightsOut} → ${saved.values.gotUp}`
-                : "Sleep Cycle"
-            }
-          />
-          <p>
-            <CornerDownRight aria-hidden="true" />
-            Pick up where you left off. Applying adds these readings to your
-            morning check-in. Importing another report replaces this draft.
-          </p>
-        </section>
-      )}
-      <input
-        ref={input}
-        hidden
-        type="file"
-        accept="image/*"
-        aria-label="Choose a saved Sleep Cycle report image"
-        data-sleep-report-file
-        disabled={disabled}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (picker.current) {
-            picker.current(file ?? null);
-            picker.current = null;
-            if (!file) close();
-          } else if (file) load(file);
-        }}
-      />
-      <div className={styles.actionPanel}>
-        <div
-          className={styles.importActions}
-          role="group"
-          aria-label="Bring in a Sleep Cycle report"
-        >
-          <section
-            className={styles.actionSection}
-            data-sleep-import-method="paste"
-            aria-labelledby={`${id}-paste-heading`}
-          >
-            <div className={styles.actionHeading}>
-              <h4 id={`${id}-paste-heading`}>From your clipboard</h4>
-              <span>Quickest way in</span>
-            </div>
-            <div className={saved ? styles.pasteWithDraft : undefined}>
-              {saved && (
-                <button
-                  className={styles.draftShortcut}
+      <DialogSubsection
+        customHeader={
+          <div className={styles.heading}>
+            <div>
+              <div className={styles.headingRow}>
+                <h3 id={`${id}-heading`} className={dialogStyles.title}>
+                  Let the Report Talk.
+                </h3>
+                <Button
+                  ref={helpButton}
                   type="button"
-                  onClick={resume}
-                  disabled={disabled || source !== null}
-                  aria-label="Reopen saved report draft"
-                  title="Reopen saved report draft"
+                  variant="ghost"
+                  size="icon"
+                  className={styles.headingHelp}
+                  onClick={() => setExportHelpOpen(true)}
+                  aria-label="How to import a Sleep Cycle report"
                   aria-haspopup="dialog"
+                  aria-expanded={exportHelpOpen}
+                  title="How to export the right report image"
+                  data-sleep-export-help
                 >
-                  <FileClock aria-hidden="true" size={21} />
-                </button>
-              )}
-              <ReportAction
-                icon={Import}
-                label="Paste Report"
-                aside="Peak Effort"
-                disabled={disabled || source !== null}
-                onClick={() => void pasteImage()}
-                aria-label="Paste Report: read a copied Sleep Cycle image"
-                aria-describedby={`${id}-paste-description`}
-                data-sleep-paste
-              />
+                  <BookOpenText
+                    size={19}
+                    strokeWidth={2.2}
+                    aria-hidden="true"
+                  />
+                </Button>
+              </div>
+              <div className={dialogStyles.context}>
+                <JournalDialogSubheading
+                  title="Rest, Allegedly"
+                  detail="Resurrection Pending"
+                />
+              </div>
             </div>
-            <p id={`${id}-paste-description`} className={styles.actionDetail}>
-              Choose <strong>Copy Image</strong> in Sleep Cycle’s share menu,
-              then paste it here. No file hunting required.
+            <p
+              className={`${dialogStyles.description} text-balance md:text-wrap`}
+              data-sleep-import-description
+            >
+              One night, one complete image. Paste the report straight from
+              Sleep Cycle or choose a saved copy. Check the readings, then apply
+              them to this draft—the graph can testify, but you get the final
+              word.
             </p>
-          </section>
-          <div className={styles.actionTransition}>
-            <FolderOpen size={12} aria-hidden="true" />
-            <span>Already saved it?</span>
           </div>
-          <section
-            className={styles.actionSection}
-            data-sleep-import-method="file"
-            aria-labelledby={`${id}-choose-heading`}
-          >
-            <div className={styles.actionHeading}>
-              <h4 id={`${id}-choose-heading`}>From Photos or Files</h4>
-              <span>Same report, saved</span>
+        }
+      >
+        <div className={styles.subsectionContent}>
+          {saved && (
+            <section
+              className={styles.savedReport}
+              aria-labelledby={id + "-draft-heading"}
+            >
+              <div className={styles.actionHeading}>
+                <h4 id={id + "-draft-heading"}>Unapplied report</h4>
+                <span>
+                  {report.status === "saved" ? "On this device" : "This visit"}
+                </span>
+              </div>
+              <IntakeLaunchButton
+                action="resume-report"
+                face={mixAppColors(face, "#a5a4fa", 0.35)}
+                onClick={resume}
+                disabled={disabled || source !== null}
+                detail={
+                  saved.values.lightsOut && saved.values.gotUp
+                    ? `${saved.values.lightsOut} → ${saved.values.gotUp}`
+                    : "Sleep Cycle"
+                }
+              />
+              <p>
+                <CornerDownRight aria-hidden="true" />
+                Pick up where you left off. Applying adds these readings to your
+                morning check-in. Importing another report replaces this draft.
+              </p>
+            </section>
+          )}
+          <input
+            ref={input}
+            hidden
+            type="file"
+            accept="image/*"
+            aria-label="Choose a saved Sleep Cycle report image"
+            data-sleep-report-file
+            disabled={disabled}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (picker.current) {
+                picker.current(file ?? null);
+                picker.current = null;
+                if (!file) close();
+              } else if (file) load(file);
+            }}
+          />
+          <div className={styles.actionPanel}>
+            <div
+              className={styles.importActions}
+              role="group"
+              aria-label="Bring in a Sleep Cycle report"
+            >
+              <section
+                className={styles.actionSection}
+                data-sleep-import-method="paste"
+                aria-labelledby={`${id}-paste-heading`}
+              >
+                <div className={styles.actionHeading}>
+                  <h4 id={`${id}-paste-heading`}>From your clipboard</h4>
+                  <span>Quickest way in</span>
+                </div>
+                <div className={saved ? styles.pasteWithDraft : undefined}>
+                  {saved && (
+                    <button
+                      className={styles.draftShortcut}
+                      type="button"
+                      onClick={resume}
+                      disabled={disabled || source !== null}
+                      aria-label="Reopen saved report draft"
+                      title="Reopen saved report draft"
+                      aria-haspopup="dialog"
+                    >
+                      <FileClock aria-hidden="true" size={21} />
+                    </button>
+                  )}
+                  <ReportAction
+                    icon={Import}
+                    label="Paste Report"
+                    aside="Peak Effort"
+                    disabled={disabled || source !== null}
+                    onClick={() => void pasteImage()}
+                    aria-label="Paste Report: read a copied Sleep Cycle image"
+                    aria-describedby={`${id}-paste-description`}
+                    data-sleep-paste
+                  />
+                </div>
+                <p
+                  id={`${id}-paste-description`}
+                  className={styles.actionDetail}
+                >
+                  Choose <strong>Copy Image</strong> in Sleep Cycle’s share
+                  menu, then paste it here. No file hunting required.
+                </p>
+              </section>
+              <div className={styles.actionTransition}>
+                <FolderOpen size={12} aria-hidden="true" />
+                <span>Already saved it?</span>
+              </div>
+              <section
+                className={styles.actionSection}
+                data-sleep-import-method="file"
+                aria-labelledby={`${id}-choose-heading`}
+              >
+                <div className={styles.actionHeading}>
+                  <h4 id={`${id}-choose-heading`}>From Photos or Files</h4>
+                  <span>Same report, saved</span>
+                </div>
+                <ReportAction
+                  icon={Paperclip}
+                  label="Bring Receipts"
+                  aside="Snooze Snitch"
+                  disabled={disabled || source !== null}
+                  onClick={chooseFile}
+                  aria-label="Bring Receipts: choose a saved report image"
+                  aria-describedby={`${id}-choose-description`}
+                  data-sleep-choose
+                />
+                <p
+                  id={`${id}-choose-description`}
+                  className={styles.actionDetail}
+                >
+                  Choose the full portrait report you saved. Keep the score,
+                  graph and all the tiles in the picture.
+                </p>
+              </section>
             </div>
-            <ReportAction
-              icon={Paperclip}
-              label="Bring Receipts"
-              aside="Snooze Snitch"
-              disabled={disabled || source !== null}
-              onClick={chooseFile}
-              aria-label="Bring Receipts: choose a saved report image"
-              aria-describedby={`${id}-choose-description`}
-              data-sleep-choose
-            />
-            <p id={`${id}-choose-description`} className={styles.actionDetail}>
-              Choose the full portrait report you saved. Keep the score, graph
-              and all the tiles in the picture.
+          </div>
+          {message && (
+            <p role="status" className={styles.status}>
+              {message}
             </p>
-          </section>
+          )}
         </div>
-      </div>
-      {message && (
-        <p role="status" className={styles.status}>
-          {message}
-        </p>
-      )}
+      </DialogSubsection>
       <ResponsiveModal
         open={source !== null}
         onOpenChange={(next) => {

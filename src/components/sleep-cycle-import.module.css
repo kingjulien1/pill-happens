@@ -50,8 +50,11 @@
   height: 19px;
   color: var(--foreground);
 }
-.headingDivider {
-  margin: 7px 0 8px;
+.subsectionContent {
+  display: grid;
+  min-width: 0;
+  gap: 15px;
+  padding: 16px;
 }
 .actionPanel {
   display: grid;
@@ -370,12 +373,18 @@
 }
 .savedReport p svg { flex: none; width: 1.43em; height: 1.43em; stroke-width: 2.8; }
 .pasteWithDraft {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
+  position: relative;
+  min-width: 0;
+}
+.pasteWithDraft .actionFace {
+  padding-inline-start: 62px;
 }
 .draftShortcut {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 11px;
+  top: 50%;
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
   width: 44px;
@@ -388,7 +397,7 @@
 }
 .draftShortcut:focus-visible { outline: 2px solid var(--color-sky-300); outline-offset: 3px; }
 @media (max-width: 460px) {
-  .pasteWithDraft .actionFace { padding-inline: 8px; gap: 4px; }
+  .pasteWithDraft .actionFace { padding-inline: 59px 8px; gap: 4px; }
   .pasteWithDraft .actionContent { gap: 8px; }
   .pasteWithDraft .actionCopy { display: flex; flex-wrap: wrap; }
 }

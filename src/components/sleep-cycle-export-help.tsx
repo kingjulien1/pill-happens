@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
+import { DialogSubsection } from "./check-in-section";
 import { SquareArrowDownExit } from "./square-arrow-down-exit-icon";
 import { Button } from "./ui/button";
 import styles from "./sleep-cycle-export-help.module.css";
@@ -49,17 +50,12 @@ export function SleepCycleExportHelp({
       returnFocus={returnFocus}
     >
       <div className={styles.guide} data-sleep-export-guide>
-        <section
-          className={styles.report}
-          aria-labelledby={`${id}-report-title`}
+        <DialogSubsection
+          headingId={`${id}-report-title`}
+          caption={<><FileImage aria-hidden="true" /> The right receipt</>}
+          detail="Full portrait image"
         >
-          <div className={styles.sectionHeading}>
-            <h3 id={`${id}-report-title`}>
-              <FileImage size={17} aria-hidden="true" />
-              The right receipt
-            </h3>
-            <span>Full portrait image</span>
-          </div>
+        <section className={styles.report} aria-labelledby={`${id}-report-title`}>
           <ul className={styles.checklist}>
             {reportParts.map(([label, detail]) => (
               <li key={label}>
@@ -72,6 +68,7 @@ export function SleepCycleExportHelp({
             ))}
           </ul>
         </section>
+        </DialogSubsection>
 
         <ol className={styles.steps} aria-label="Export a Sleep Cycle report">
           <li>
@@ -127,14 +124,11 @@ export function SleepCycleExportHelp({
           </li>
         </ol>
 
-        <section
-          className={styles.review}
-          aria-labelledby={`${id}-review-title`}
+        <DialogSubsection
+          headingId={`${id}-review-title`}
+          caption={<><ListChecks aria-hidden="true" /> Check the night. Then the numbers.</>}
         >
-          <h3 id={`${id}-review-title`}>
-            <ListChecks size={17} aria-hidden="true" />
-            Check the night. Then the numbers.
-          </h3>
+        <section className={styles.review} aria-labelledby={`${id}-review-title`}>
           <p>
             You’ll see the readings before anything changes. Only the values you
             approve replace matching draft fields; everything else stays as
@@ -146,6 +140,7 @@ export function SleepCycleExportHelp({
             use <strong>Bring Receipts</strong> instead.
           </p>
         </section>
+        </DialogSubsection>
 
         <footer className={styles.footer}>
           <p className={styles.local}>

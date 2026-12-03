@@ -295,6 +295,7 @@ function DayGoalTrigger({
   paint,
   summary,
   targeted,
+  projection,
   open,
   onOpen,
 }: {
@@ -302,6 +303,7 @@ function DayGoalTrigger({
   paint: CSSProperties;
   summary: ReactNode;
   targeted: boolean;
+  projection: boolean;
   open: boolean;
   onOpen: () => void;
 }) {
@@ -312,14 +314,14 @@ function DayGoalTrigger({
       ref={trigger}
       type="button"
       className={styles.surface + " " + styles.trigger}
-      style={paint}
+      style={projection ? { ...paint, background: "var(--goal-face)", color: "var(--goal-secondary)" } : paint}
       data-day-goals
       data-targeted={targeted || undefined}
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={onOpen}
     >
-      <GoalOrbit viewport={false} />
+      {projection ? <ArrowUpRight className={styles.projectionArrow} aria-hidden="true" /> : <GoalOrbit viewport={false} />}
       <strong>Open Goal Check-In</strong>
       <span className={styles.summary}>
         {typeof summary === "string" ? summary
@@ -379,12 +381,14 @@ export function DayGoals({
   day,
   onNavigateAway,
   subject,
+  projection = false,
   renderInDock,
 }: {
   data: AppData;
   day: string;
   onNavigateAway?: () => void;
   subject?: string;
+  projection?: boolean;
   renderInDock?: (trigger: ReactNode) => ReactNode;
 }) {
   const rows = useMemo(() => {
@@ -403,6 +407,7 @@ export function DayGoals({
       id={id}
       paint={paint}
       targeted={Boolean(target)}
+      projection={projection}
       summary={target ? (
         <span className={styles.subject}>
           {target.goal.category ? <MedicationCategoryIcon category={target.goal.category} />

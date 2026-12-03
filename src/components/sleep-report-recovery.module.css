@@ -1,8 +1,51 @@
+.group {
+  --recovery-mark-stroke: color-mix(in srgb, var(--color-pink-800), var(--color-rose-800));
+  --recovery-mark-fill: color-mix(in srgb, var(--color-pink-500), var(--color-rose-500));
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.draftMessage {
+  width: 100%;
+  --save-status-parent-gap: 0px;
+}
+.draftMessage > [data-active-draft] { margin-block-start: 10px; }
+.robotStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+.robotStage::before {
+  content: "";
+  position: absolute;
+  inset: -25px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, color-mix(in srgb, var(--color-pink-500), var(--color-rose-500)) 30%, transparent), transparent 70%);
+}
+.robot {
+  width: 64px;
+  height: 64px;
+  color: var(--recovery-mark-stroke);
+  overflow: visible;
+}
+.robotEyes, .laughingEyes, .antenna, .robotX { transform-box: view-box; }
+.laughingEyes, .radioWaves { opacity: 0; }
+.robotFill {
+  fill: var(--recovery-mark-fill);
+  fill-opacity: .67;
+  stroke: none;
+}
 .panel {
+  position: relative;
+  width: 100%;
   container-type: inline-size;
   --signal: var(--color-violet-300);
-  padding: clamp(18px, 5vw, 30px);
-  border: 1px solid color-mix(in srgb, var(--signal) 32%, transparent);
+  padding: calc(clamp(18px, 5vw, 30px) - 4px);
+  border: 5px solid color-mix(in srgb, var(--signal) 32%, transparent);
   border-radius: var(--dialog-radius-surface, 18px);
   color: var(--foreground);
   background:
@@ -18,11 +61,24 @@
     ),
     color-mix(in srgb, var(--color-indigo-500) 12%, var(--card));
 }
+.warning {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: calc(35px * 5 / 6);
+  height: calc(35px * 5 / 6);
+  color: var(--recovery-mark-stroke);
+  pointer-events: none;
+}
+.warning path:first-child {
+  fill: color-mix(in srgb, var(--recovery-mark-fill) 67%, transparent);
+}
 .header {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: clamp(16px, 4vw, 24px);
+  padding-inline-end: 30px;
 }
 .panel h3,
 .panel h4,
@@ -31,11 +87,17 @@
 }
 .panel h3 {
   font-size: 1rem;
+  font-weight: 600;
   line-height: 1.3;
 }
 .panel h4 {
   font-size: 0.86rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
 }
+.panel h4 svg { flex: none; width: 1em; height: 1em; }
 .panel p {
   margin-top: 0.55rem;
   font-size: 0.78rem;
@@ -120,6 +182,18 @@
   opacity: 0.5;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .robotStage { animation: robot-arrival 850ms cubic-bezier(.16, .86, .22, 1.13) both; }
+  .robotShell { stroke-dasharray: 100; animation: robot-outline 850ms cubic-bezier(.2, .7, .2, 1) both; }
+  .robotFill { animation: robot-fill 850ms ease-out both; }
+  .robotStage::before { animation: robot-glow-arrival 600ms ease-out 1350ms both; }
+  .robot { animation: robot-sway 2s ease-in-out 850ms infinite; }
+  .robotEyes { animation: robot-eyes 2s ease-in-out 850ms infinite; }
+  .laughingEyes { animation: robot-laugh 2s ease-in-out 850ms infinite; }
+  .robotX { transform-origin: 21.8px 16.4px; animation: robot-x 2s ease-in-out 850ms infinite; }
+  .antenna { transform-origin: 12px 4px; animation: robot-antenna 2s ease-in-out 850ms infinite; }
+  .radioWaves { animation: radio-visible 2s ease-in-out 850ms infinite; }
+  .radioInner, .radioOuter { stroke-dasharray: 8; stroke-dashoffset: 8; animation: radio-wave 2s ease-out 850ms infinite; }
+  .radioOuter { animation-delay: 950ms; }
   .panel {
     animation: unfold 430ms cubic-bezier(0.16, 0.84, 0.22, 1) both;
   }
@@ -138,6 +212,54 @@
   .actions button:is(:hover, :focus-visible) svg {
     transform: translateY(-2px);
   }
+}
+@keyframes robot-arrival {
+  0% { opacity: 0; transform: translateY(16px) rotate(-13deg) scale(.5); }
+  55% { opacity: 1; transform: translateY(-4px) rotate(4deg) scale(1.13); }
+  76% { transform: translateY(2px) rotate(-1deg) scale(.97); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes robot-outline { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .78; } 100% { fill-opacity: .67; } }
+@keyframes robot-glow-arrival { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes robot-sway {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes robot-eyes {
+  0%, 16%, 70%, 100% { opacity: 1; }
+  24%, 58% { opacity: 0; }
+}
+@keyframes robot-laugh {
+  0%, 16%, 70%, 100% { opacity: 0; }
+  24%, 58% { opacity: 1; }
+}
+@keyframes robot-x {
+  0%, 12%, 82%, 100% { transform: translate(0, 0) scale(1); }
+  24% { transform: translate(1px, 1px) scale(1.8); }
+  29% { transform: translate(2px, 1.6px) scale(2); }
+  34% { transform: translate(.3px, .4px) scale(1.95); }
+  39% { transform: translate(1.7px, 1.7px) scale(2); }
+  44% { transform: translate(.4px, .3px) scale(1.95); }
+  49% { transform: translate(1.4px, 1.4px) scale(2); }
+  65% { transform: translate(.5px, .5px) scale(1.1); }
+}
+@keyframes robot-antenna {
+  0%, 8%, 100% { transform: scaleX(1) rotate(0); }
+  19% { transform: scaleX(0) rotate(0); }
+  31% { transform: scaleX(-1) rotate(0); }
+  40%, 68% { transform: scaleX(-1) rotate(-22.5deg); }
+  78% { transform: scaleX(-1) rotate(0); }
+  89% { transform: scaleX(0) rotate(0); }
+}
+@keyframes radio-visible {
+  0%, 35%, 75%, 100% { opacity: 0; }
+  44%, 64% { opacity: 1; }
+}
+@keyframes radio-wave {
+  0%, 36% { stroke-dashoffset: 8; }
+  55%, 68% { stroke-dashoffset: 0; }
+  78%, 100% { stroke-dashoffset: -8; }
 }
 @keyframes unfold {
   from {

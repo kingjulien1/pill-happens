@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckInSection } from "./check-in-section";
+import { DialogSubsection } from "./check-in-section";
 import styles from "./evening-reflection-panel.module.css";
 
 export function EveningReflectionPanel({
@@ -20,7 +20,7 @@ export function EveningReflectionPanel({
   children: ReactNode;
 }) {
   return (
-    <CheckInSection
+    <DialogSubsection
       caption={
         <>
           {icon}
@@ -41,6 +41,6 @@ export function EveningReflectionPanel({
       >
         {children}
       </section>
-    </CheckInSection>
+    </DialogSubsection>
   );
 }

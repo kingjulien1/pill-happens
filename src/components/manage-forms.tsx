@@ -22,6 +22,7 @@ import {
 import { Flag } from "lucide-react";
 import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { intakeLaunchFace } from "@/lib/today-control-paint";
+import { DialogSubsection } from "@/components/check-in-section";
 import {
   correctedIssueField,
   DialogErrorPanel,
@@ -977,8 +978,9 @@ export function GoalForm({
       </div>
 
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+        <DialogSubsection caption="What are you tracking?">
         <fieldset disabled={fixed} className="space-y-2">
-          <legend className="mb-2 text-sm font-semibold">
+          <legend className="sr-only">
             What are you tracking?
           </legend>
           <div className="grid grid-cols-2 gap-2">
@@ -1006,6 +1008,7 @@ export function GoalForm({
             ))}
           </div>
         </fieldset>
+        </DialogSubsection>
         {classGoal ? (
           <div className="space-y-2">
             <Label htmlFor={`${id}-medication`}>Medication class</Label>
@@ -1164,8 +1167,9 @@ export function GoalForm({
             </Select>
           </div>
         )}
+        <DialogSubsection caption="Measure progress in">
         <fieldset disabled={fixed} className="space-y-2">
-          <legend className="mb-2 text-sm font-semibold">
+          <legend className="sr-only">
             Measure progress in
           </legend>
           <div className="grid grid-cols-2 gap-2">
@@ -1196,6 +1200,7 @@ export function GoalForm({
                 : "Adds the recorded dose from every intake of this medication."}
           </p>
         </fieldset>
+        </DialogSubsection>
 
         <div className="space-y-2">
           <Label htmlFor={`${id}-limit`}>Daily maximum ({unit})</Label>
@@ -1215,8 +1220,9 @@ export function GoalForm({
           />
         </div>
 
+        <DialogSubsection caption="Choose your pace">
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm font-semibold">
+          <legend className="sr-only">
             Choose your pace
           </legend>
           <div className="grid grid-cols-2 gap-2">
@@ -1235,6 +1241,7 @@ export function GoalForm({
             ))}
           </div>
         </fieldset>
+        </DialogSubsection>
         <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor={`${id}-start`}>Starts On</Label>

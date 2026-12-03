@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import manifest from "../app/manifest";
 
 const source = readFileSync(
-  new URL("../../public/sw.js", import.meta.url),
+  new URL("../../scripts/service-worker.js", import.meta.url),
   "utf8",
 );
 const origin = "https://journal.example";

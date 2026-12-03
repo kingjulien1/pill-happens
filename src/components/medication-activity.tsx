@@ -32,7 +32,7 @@ import {
   medicationActivityWindow,
 } from "@/lib/medication-activity";
 import { shortGoalDate } from "@/lib/goal-progress";
-import { CheckInSectionHeader } from "./check-in-section";
+import { DialogSubsectionHeader } from "./check-in-section";
 import { IntakeHistoryPlot } from "./intake-history-plot";
 import { MedicationCategoryIcon } from "./medication-category-icon";
 import dashboard from "./goals-page.module.css";
@@ -111,7 +111,7 @@ export function MedicationActivity({
     >
       <header className={dashboard.chartHead}>
         <div className={dashboard.sectionHeading}>
-          <CheckInSectionHeader
+          <DialogSubsectionHeader
             headingId={heading}
             caption={
               <>

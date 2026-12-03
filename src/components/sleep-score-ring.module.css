@@ -11,6 +11,18 @@
   justify-self: center;
   container-type: inline-size;
 }
+.dial[data-report-theme] {
+  --score-pink: var(--color-indigo-400);
+  --score-orchid: var(--color-violet-400);
+  --score-violet: var(--color-fuchsia-500);
+  --score-iris: var(--color-pink-600);
+}
+.dial[data-report-theme] .aura {
+  background:
+    radial-gradient(ellipse at 24% 62%, color-mix(in srgb, var(--color-indigo-400) 36%, transparent), transparent 58%),
+    radial-gradient(ellipse at 75% 28%, color-mix(in srgb, var(--color-violet-400) 41%, transparent), transparent 60%),
+    radial-gradient(ellipse at 45% 30%, color-mix(in srgb, var(--color-fuchsia-500) 22%, transparent), transparent 62%);
+}
 .aura {
   position: absolute;
   inset: 4% 1% 8%;

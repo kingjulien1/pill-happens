@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckInSection } from "./check-in-section";
+import { DialogSubsection } from "./check-in-section";
 import { Input } from "@/components/ui/input";
 import { CheckInRating } from "@/components/check-in-rating";
 import { Label } from "@/components/ui/label";
@@ -197,7 +197,7 @@ export function SleepReadingSections({
 
   return (
     <>
-      <CheckInSection
+      <DialogSubsection
         caption="Where the Night Went"
         detail="Hours & minutes"
         description="Enter whichever stages your report includes. Each recorded stage adds to your sleep total. Leave an unread stage blank or enter 0 if the report shows zero."
@@ -227,8 +227,8 @@ export function SleepReadingSections({
             10 h 30 min target. It stops at zero if you’ve already reached it.
           </p>
         </section>
-      </CheckInSection>
-      <CheckInSection
+      </DialogSubsection>
+      <DialogSubsection
         caption="Bed to Daylight"
         context="Tracker readings"
         detail="Local · 24h"
@@ -300,8 +300,8 @@ export function SleepReadingSections({
             {duration("awakeMinutes", "Awake")}
           </div>
         </section>
-      </CheckInSection>
-      <CheckInSection
+      </DialogSubsection>
+      <DialogSubsection
         caption="How the Night Felt"
         detail="Your own read"
         description="Rate what you remember and how rested you feel now. Follow each slider’s end labels: a higher sleepiness score means sleepier, not better rested."
@@ -329,7 +329,7 @@ export function SleepReadingSections({
             ))}
           </div>
         </section>
-      </CheckInSection>
+      </DialogSubsection>
     </>
   );
 }

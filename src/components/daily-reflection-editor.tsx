@@ -25,6 +25,7 @@ import {
 import type { ReflectionSaveControls } from "@/components/use-reflection-save";
 import { ActionIcon } from "./action-icon";
 import { getIntakeActionThemeStyle } from "@/lib/action-button-system";
+import { journalDashboardPaint } from "@/lib/today-control-paint";
 import { TodayActionButton } from "@/components/today-action-button";
 
 import { useJournal } from "@/components/journal-provider";
@@ -154,6 +155,7 @@ export function DailyReflectionEditor({
   const refreshReset = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(false);
   const {
+    data,
     refresh,
     error: journalError,
     busy,
@@ -265,6 +267,7 @@ export function DailyReflectionEditor({
   return (
     <section
       className={styles.editor}
+      style={journalDashboardPaint(data?.medications ?? [])}
       aria-label="Daily journal writing"
       data-journal-card
       data-journal-period={period}

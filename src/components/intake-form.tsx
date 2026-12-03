@@ -88,7 +88,7 @@ import {
   formatQuantityShortcut,
 } from "@/lib/intake-quantity";
 
-import { CheckInSection, CheckInSectionHeader } from "./check-in-section";
+import { DialogSubsection, DialogSubsectionHeader } from "./check-in-section";
 import checkStyles from "./daily-check-in.module.css";
 import styles from "./intake-form.module.css";
 
@@ -416,7 +416,7 @@ export function IntakeForm({
         data-intake-form="new"
         className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing} ${styles.closingSurface} ${styles.emptySurface}`}
       >
-        <CheckInSectionHeader
+        <DialogSubsectionHeader
           caption="Medication"
           context="Set up"
           headingId={`${formId}-medication-heading`}
@@ -658,7 +658,7 @@ export function IntakeForm({
         disabled={busy}
         className="flex min-w-0 flex-col gap-[var(--form-row-gap)]"
       >
-        <CheckInSection
+        <DialogSubsection
           caption="Medication"
           headingId={`${formId}-medication-heading`}
           context="Dose & route"
@@ -795,7 +795,7 @@ export function IntakeForm({
               />
             </div>
           </div>
-        </CheckInSection>
+        </DialogSubsection>
         <div className={checkStyles.sectionDivider} role="separator" />
         <IntakeTimingSection
           dayEntryCount={dayEntries.length}
@@ -841,7 +841,7 @@ export function IntakeForm({
           className={`${checkStyles.sectionDivider} ${styles.previewDivider}`}
           role="separator"
         />
-        <CheckInSection
+        <DialogSubsection
           recap
           caption="Dose Receipt"
           context={intake ? "Revision" : "New entry"}
@@ -947,7 +947,7 @@ export function IntakeForm({
               </span>
             </p>
           </div>
-        </CheckInSection>
+        </DialogSubsection>
         {data && previewGoals.length > 0 && (
           <>
             <div className={`${checkStyles.sectionDivider} ${styles.goalsDivider}`} role="separator" />

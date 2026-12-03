@@ -983,48 +983,64 @@
 .checkpointStats svg { width: 14px; height: 14px; color: var(--goal-sky); }
 
 .chartPanel[data-dialog-chart] {
+  --history-surface: color-mix(in srgb, var(--checkin-section-edge) 42%, transparent);
   border: 0;
   padding: var(--section-content-inset, 1rem);
 }
 .chartPanel[data-dialog-chart] .plotWrap {
-  background: color-mix(in srgb, var(--checkin-section-edge) 42%, transparent);
+  padding: 8.4px 6.6px 4.8px;
+  background: var(--history-surface);
 }
 .chartPanel[data-dialog-chart] .chartHead { gap: 8px; }
-.rangeLabel { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 11px; }
-.rangeLabel svg { width: 15px; height: 15px; color: var(--goal-sky); }
+.rangeLabel { flex: none; color: var(--foreground); font-size: 13px; font-weight: 640; }
 .chartPanel[data-dialog-chart] .ranges {
-  flex: 1 1 190px;
+  flex: none;
   min-width: 0;
-  justify-content: stretch;
+  margin-inline-start: auto;
+}
+.chartPanel[data-dialog-chart] :is(.ranges, .chartWindow > div) {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--color-purple-400) 24%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-purple-400), var(--color-purple-500)) 12%, transparent);
+  color: var(--foreground);
 }
 .chartPanel[data-dialog-chart] .ranges button {
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  min-height: 31px;
-  padding: 3px 4px;
-  font-size: 10px;
+  min-width: 32px;
+  min-height: 28px;
+  padding: 3px 5px;
+  color: var(--foreground);
+  font-size: 12px;
   white-space: nowrap;
 }
-.chartPanel[data-dialog-chart] .ranges small {
-  display: block;
-  font-size: 9px;
-  font-weight: 500;
-  opacity: .7;
+.chartPanel[data-dialog-chart] .ranges button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--color-purple-400) 28%, transparent);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-purple-300) 40%, transparent);
 }
 .chartPanel[data-dialog-chart] .chartWindow { gap: 8px; }
 .chartPanel[data-dialog-chart] .chartWindow > span { flex: 1 1 135px; min-width: 0; }
 .chartPanel[data-dialog-chart] .chartWindow > div { margin-inline-start: auto; }
 .chartPanel[data-dialog-chart] .chartWindow button {
-  gap: 2px;
-  padding-inline: 5px;
-  background: color-mix(in srgb, var(--color-purple-600) 14%, var(--foreground));
-  color: var(--color-purple-950);
-  font-size: 10px;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 2px;
+  border: 0;
+  background: color-mix(in srgb, var(--color-purple-400) 22%, transparent);
+  color: var(--foreground);
 }
-.chartPanel[data-dialog-chart] .chartWindow button svg { width: 13px; height: 13px; }
-.checkpointInset .trend { border-width: 4px; }
+.chartPanel[data-dialog-chart] .chartWindow button svg { width: 18px; height: 18px; stroke-width: 3; }
+.chartPanel[data-dialog-chart] .chartWindow button:disabled { opacity: .4; cursor: default; }
+.windowStep { padding-inline: 5px; color: var(--foreground); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.trend[data-dialog-trend] { border: 0; box-shadow: none; padding: var(--section-content-inset, 1rem); }
+.trendHeadingDetail { display: inline-flex; align-items: center; gap: 7px; }
+.trendHeadingDetail .methodButton { position: relative; width: 22px; height: 22px; border-radius: 6px; }
+.trendHeadingDetail .methodButton::after { content: ""; position: absolute; inset: -8px; }
+.trend[data-dialog-trend] .samples > div { background: color-mix(in srgb, var(--color-blue-300) 10%, transparent); }
+.trend[data-dialog-trend] .samples > div:last-child { background: color-mix(in srgb, var(--color-fuchsia-300) 9%, transparent); }
 .chartPanel[data-dialog-chart] .dataDetails summary { width: 100%; }
 .dataDetails summary small { float: right; color: var(--quiet); font-weight: 500; }
 .methodButton {
@@ -1034,8 +1050,14 @@
 .methodButton[aria-expanded="true"] { color: var(--goal-pink); }
 .detailRule { width: 100%; margin: 8px 0 22px; border: 0; border-top: 1px solid var(--line); }
 .selectedDay {
-  padding: clamp(12px, 3vw, 18px); border: 4px solid var(--goal-secondary);
-  border-radius: 16px; background: #160f1f; color: var(--panel-ink);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: min(100%, 320px);
+  padding: clamp(7.2px, 1.8vw, 10.8px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--history-surface);
+  color: var(--panel-ink);
 }
 .selectedDay header, .selectedDay header strong, .selectedDay header a {
   display: flex; align-items: center; gap: 6px;
@@ -1043,21 +1065,25 @@
 .selectedDay header { justify-content: space-between; gap: 12px; }
 .selectedDay header > div { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .selectedDay header strong { white-space: nowrap; }
-.selectedDay header small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--mid); }
-.selectedDay header a { flex-shrink: 0; min-height: 36px; font-size: 12px; font-weight: 650; color: var(--goal-secondary); }
+.selectedDay header small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 10px; color: var(--mid); }
+.selectedDay header a { flex-shrink: 0; min-height: 36px; font-size: 12px; font-weight: 650; color: var(--foreground); }
 .dayReadout { position: relative; margin-top: 12px; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); padding-top: 12px; }
 .dayValues[hidden] { display: none; }
 .dayValues dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
 .dayValues dt, .dayValues p { font-size: 11px; }
 .dayValues dd { font-weight: 700; font-size: 15px; margin: 3px 0 0; overflow-wrap: anywhere; }
 .dayValues p { margin: 12px 0 0; }
-.dayComparisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.dayComparisons > div { display: grid; gap: 4px; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--color-indigo-300) 12%, transparent); }
-.dayComparisons span, .dayComparisons small { font-size: 11px; color: var(--mid); }
+.dayComparisonHeading { display: block; margin-top: 18px; font-size: 12px; color: var(--foreground); }
+.dayComparisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.dayComparisons > div { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 11px; border-radius: 10px; background: color-mix(in srgb, var(--color-blue-300) 10%, transparent); }
+.dayComparisons > div:last-child { background: color-mix(in srgb, var(--color-fuchsia-300) 9%, transparent); }
+.dayComparisons span, .dayComparisons small { font-size: 10px; color: var(--mid); }
+.dayComparisons strong { color: #d6e7ff; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.dayComparisons > div:last-child strong { color: var(--goal-pink); }
+.dayComparisonTrack { display: block; height: 4px; border-radius: 5px; overflow: hidden; background: #ded3eb21; }
+.dayComparisonTrack i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--goal-indigo), var(--goal-sky)); }
+.dayComparisons > div:last-child .dayComparisonTrack i { background: linear-gradient(90deg, #bc85b8, var(--goal-pink)); }
 .dayAction { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--goal-sky); font-size: 12px; font-weight: 650; }
-.dayGoal { margin-top: 14px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--color-fuchsia-400) 14%, transparent); }
-.dayGoal p { margin: 5px 0; }
-.dayGoal small { color: var(--mid); }
 .dayEntries { margin-top: 16px; display: grid; gap: 8px; font-size: 12px; }
 .dayEntries > div { display: flex; justify-content: space-between; gap: 12px; color: var(--mid); }
 .dayEntries b { color: var(--panel-ink); white-space: nowrap; }

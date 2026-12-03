@@ -27,7 +27,7 @@ import {
   HoldCountdown,
   timeLockCaption,
 } from "./time-lock-countdown";
-import { CheckInSection } from "./check-in-section";
+import { DialogSubsection } from "./check-in-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -293,7 +293,7 @@ export function IntakeTimingSection({
             : "idle"
       ];
   return (
-    <CheckInSection
+    <DialogSubsection
       caption="Timing"
       headingId={headingId}
       context={context}
@@ -460,6 +460,6 @@ export function IntakeTimingSection({
           </span>
         </aside>
       </div>
-    </CheckInSection>
+    </DialogSubsection>
   );
 }

@@ -9,8 +9,6 @@ import {
   ChartNoAxesColumn,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
-  CalendarRange,
 } from "lucide-react";
 import { dayKey, dayIntakes, doseMg, formatDay, formatDose, shiftDayKey, type AppData, type Medication } from "@/lib/domain";
 import { getMedicationCategories } from "@/lib/medication-categories";
@@ -26,7 +24,7 @@ import {
   seriesSubject,
 } from "@/lib/goal-progress";
 import { unitLabel, type GoalUnit } from "@/lib/goal-target";
-import { CheckInSection, CheckInSectionHeader } from "./check-in-section";
+import { DialogSubsection, DialogSubsectionHeader } from "./check-in-section";
 import styles from "./goals-page.module.css";
 
 function SelectedDay({
@@ -51,6 +49,7 @@ function SelectedDay({
     n === null ? "—" : formatDose(n) + " " + unitLabel(unit, n);
   const difference =
     day.limit !== null && day.total !== null ? day.total - day.limit : null;
+  const comparisonMax = Math.max(0, ...comparisons.map((item) => item.average ?? 0));
   return (
     <section
       className={styles.selectedDay}
@@ -60,7 +59,7 @@ function SelectedDay({
       <header>
         <div>
           <strong>
-            <CalendarDays size={16} /> {formatDay(day.day, { weekday: undefined, month: "long", year: undefined })}
+            {formatDay(day.day, { weekday: undefined, month: "long", year: undefined })}
           </strong>
           <span aria-hidden="true">·</span>
           <small>Selected tracking day</small>
@@ -103,18 +102,15 @@ function SelectedDay({
           {draftAdjustment !== undefined && (
             <p>With saved draft · {draftAdjustment === null ? "Amount incomplete" : amount((day.total ?? 0) + draftAdjustment)}</p>
           )}
-          <div className={styles.dayGoal}>
-            <strong>Against the goal</strong>
-            <p>{day.limit === null ? "No goal was set for this day." : day.total === null ? "No intake logged yet." : difference === 0 ? "At the daily maximum." : `${amount(Math.abs(difference ?? 0))} ${(difference ?? 0) > 0 ? "above" : "below"} the daily maximum.`}</p>
-            {draftAdjustment != null && day.limit !== null && <small>With draft · {amount((day.total ?? 0) + draftAdjustment)} / {amount(day.limit)}</small>}
-          </div>
+          <strong className={styles.dayComparisonHeading}>Recent daily averages</strong>
           <div className={styles.dayComparisons}>
             {comparisons.map(({ label, average, recorded, projected }) => (
               <div key={label}>
                 <span>{label}</span>
                 <strong>{average === null ? "—" : amount(Number(average.toFixed(2)))}</strong>
+                <i className={styles.dayComparisonTrack} aria-hidden="true"><i style={{ width: `${comparisonMax > 0 && average !== null ? (average / comparisonMax) * 100 : 0}%` }} /></i>
+                <small>{recorded} logged {recorded === 1 ? "day" : "days"}</small>
                 {projected !== undefined && <small>With drafts · {projected === null ? "Incomplete" : amount(Number(projected.toFixed(2)))}</small>}
-                <small>{recorded} logged {recorded === 1 ? "day" : "days"} · daily average</small>
               </div>
             ))}
           </div>
@@ -243,10 +239,10 @@ export function GoalChart({
     >
       <header className={styles.chartHead}>
         {dialog ? (
-          <strong className={styles.rangeLabel}><CalendarRange aria-hidden="true" /> Chart range</strong>
+          <strong className={styles.rangeLabel}>Chart Range</strong>
         ) : (
           <div className={styles.sectionHeading}>
-            <CheckInSectionHeader
+            <DialogSubsectionHeader
               caption={
                 <>
                   <ChartNoAxesColumn /> Intake history
@@ -268,7 +264,7 @@ export function GoalChart({
                 setLength(n);
               }}
             >
-              {dialog ? <><span>{n} days</span><small>{n / 7} {n === 7 ? "week" : "weeks"}</small></> : `${n}d`}
+              {n}d
             </button>
           ))}
         </div>
@@ -290,15 +286,14 @@ export function GoalChart({
             onClick={() => priorEnd && moveEnd(priorEnd)}
           >
             <ChevronLeft />
-            {dialog && <span>{length} days</span>}
           </button>
+          {dialog && <span className={styles.windowStep}>{length} days</span>}
           <button
             type="button"
             aria-label={dialog ? `Next ${length} days` : "Next chart period"}
             disabled={end >= today}
             onClick={() => moveEnd(shiftDayKey(end, length))}
           >
-            {dialog && <span>{length} days</span>}
             <ChevronRight />
           </button>
         </div>
@@ -447,7 +442,7 @@ export function GoalChart({
   );
   return dialog ? (
     <div className={styles.checkpointSection}>
-      <CheckInSection
+      <DialogSubsection
         caption="Intake history"
         context="Daily totals"
         detail={length + "-day window"}
@@ -455,7 +450,7 @@ export function GoalChart({
         description="Select a bar to see that day’s entries and compare the logged total with the goal in effect that day."
       >
         {panel}
-      </CheckInSection>
+      </DialogSubsection>
     </div>
   ) : (
     panel

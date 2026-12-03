@@ -451,6 +451,14 @@ export function usePersistentDraft<T>(
   };
 }
 
+export function DraftStatusDisplay({ text, tone = "saved", status }: { text: string; tone?: "normal" | "saved" | "restored" | "warning"; status?: DraftStorageStatus }) {
+  return (
+    <div className={statusStyles.footerStatus} data-draft-status={status} data-active-draft={tone === "saved" || tone === "restored" ? "" : undefined} data-restored={tone === "restored" ? "" : undefined}>
+      <SaveStatusLine text={text} tone={tone} />
+    </div>
+  );
+}
+
 export function DraftStatus({
   hasDraft,
   status,
@@ -476,6 +484,7 @@ export function DraftStatus({
       : restored
         ? (copy?.restored ?? "Restored draft on this device.")
         : (copy?.saved ?? "Draft saved on this device.");
+  if (!onReset) return <DraftStatusDisplay text={text} status={status} tone={durable ? draftTone : "warning"} />;
   return (
     <div
       className={statusStyles.footerStatus}

@@ -8,6 +8,7 @@
 }
 
 .appearance {
+  --section-content-bg: var(--muted);
   --appearance-edge: color-mix(in srgb, var(--foreground) 12%, transparent);
   padding: 18px 12px 10px;
   border-radius: var(--dialog-radius-surface);

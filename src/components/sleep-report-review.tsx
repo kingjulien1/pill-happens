@@ -349,7 +349,7 @@ export function SleepReportReview({
           disabled={disabled}
         />
         <SleepScoreSummary compact value={values} disabled={disabled} />
-        <hr className={checkIn.sectionDivider} />
+        <hr className={`${checkIn.sectionDivider} ${motion.applyDivider}`} />
         {validation.error && (
           <p role="alert" className={styles.hint}>
             {validation.error}

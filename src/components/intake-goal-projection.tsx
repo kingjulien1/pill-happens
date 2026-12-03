@@ -1,6 +1,6 @@
 import { ChartPie, Orbit } from "lucide-react";
 import { MedicationIcon } from "./medication-icon";
-import { CheckInSection } from "./check-in-section";
+import { DialogSubsection } from "./check-in-section";
 import { DayGoals } from "./day-goals";
 import { formatDose, type AppData, type Medication } from "@/lib/domain";
 import { seriesSubject, shortGoalDate, type ProjectedGoalReading } from "@/lib/goal-progress";
@@ -110,7 +110,7 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
         })}
       </dl>
       <p className={styles.stat}>
-        <ChartPie size={12} aria-hidden="true" />
+        <ChartPie strokeWidth={2.5} aria-hidden="true" />
         <span>
           {limit > 0
             ? `This intake accounts for ${percentLabel(draftAmount / limit)} of your daily goal.`
@@ -143,7 +143,7 @@ export function IntakeGoalProjection({
     ? [seriesSubject(medicationGoal.key)]
     : [...new Set(readings.map((row) => seriesSubject(row.key)))];
   return (
-    <CheckInSection
+    <DialogSubsection
       caption="Daily goals"
       context="Save preview"
       detail={shortGoalDate(day)}
@@ -158,10 +158,11 @@ export function IntakeGoalProjection({
             <ProjectionRow key={reading.key} reading={reading} medication={medication} name={name} />
           )}
         />
+        <hr className={styles.triggerDivider} />
         {subjects.map((subject) => (
-          <DayGoals key={subject} data={data} day={day} subject={subject} onNavigateAway={onNavigateAway} />
+          <DayGoals key={subject} data={data} day={day} subject={subject} projection onNavigateAway={onNavigateAway} />
         ))}
       </div>
-    </CheckInSection>
+    </DialogSubsection>
   );
 }

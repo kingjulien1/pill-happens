@@ -1,4 +1,18 @@
-import { copyFile, mkdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+
+// Installed clients discover updates by comparing the bytes served at /sw.js.
+const release =
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  (process.argv.includes("--production") ? randomUUID() : "development");
+const worker = await readFile(
+  new URL("./service-worker.js", import.meta.url),
+  "utf8",
+);
+await writeFile(
+  "public/sw.js",
+  worker.replace('"__APP_RELEASE__"', () => JSON.stringify(release)),
+);
 
 const destination = "public/sleep-ocr";
 await mkdir(destination, { recursive: true });

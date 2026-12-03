@@ -23,36 +23,14 @@
   font-weight: 600;
 }
 .report {
+  --section-content-bg: color-mix(in srgb, var(--color-violet-400) 7%, transparent);
   padding: 15px;
-  border: 1px solid;
-  border-color: color-mix(in srgb, var(--color-violet-300) 23%, transparent);
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--color-violet-400) 7%, transparent);
-}
-.sectionHeading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid;
-  border-bottom-color: color-mix(in srgb, var(--foreground) 10%, transparent);
-}
-.sectionHeading h3,
-.review h3 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.sectionHeading > span {
-  font-size: 9px;
 }
 .checklist {
   display: grid;
   gap: 11px;
   list-style: none;
-  margin: 13px 0 0;
+  margin: 0;
   padding: 0;
 }
 .checklist li {
@@ -129,17 +107,7 @@
 .review {
   display: grid;
   gap: 10px;
-  padding-block: 18px;
-  border-block: 1px solid;
-  border-block-color: color-mix(
-    in srgb,
-    var(--color-violet-300) 17%,
-    transparent
-  );
-}
-.review h3 svg {
-  flex: none;
-  color: var(--color-pink-200);
+  padding: 15px;
 }
 .review .recovery {
   font-size: 11px;

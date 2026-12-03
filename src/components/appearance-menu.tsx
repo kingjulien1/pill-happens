@@ -5,6 +5,7 @@ import { Check, Monitor, MoonStar, Sun } from "lucide-react";
 import { useAppearance } from "./appearance-provider";
 import { SaveStatusLine } from "./save-status-line";
 import { ResponsiveModal } from "./responsive-modal";
+import { DialogSubsection } from "./check-in-section";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { APP_FOUNDATION } from "@/lib/app-theme";
 import styles from "./appearance-menu.module.css";
@@ -81,8 +82,9 @@ export function AppearanceDialog({
             {preference === "system" ? "Device setting" : "Your choice"}
           </span>
         </div>
+        <DialogSubsection caption="Color mode">
         <fieldset className={styles.choices}>
-          <legend>Color mode</legend>
+          <legend className="sr-only">Color mode</legend>
           {options.map(({ value, label, description, Icon, swatches }) => (
             <label
               key={value}
@@ -113,6 +115,7 @@ export function AppearanceDialog({
             </label>
           ))}
         </fieldset>
+        </DialogSubsection>
         <footer className={styles.footer}>
           <SaveStatusLine
             text={persisted ? "Saved on this device" : "This visit only"}
