@@ -10,7 +10,9 @@ import {
 } from "react";
 import {
   ArrowUpRight,
+  BookOpenCheck,
   BookOpenText,
+  ChevronRight,
   FolderOpen,
   FileClock,
   CornerDownRight,
@@ -31,8 +33,6 @@ import {
   type SleepReportDraft,
   type MorningSleepDraft,
 } from "@/lib/morning-sleep";
-import { mixAppColors, type AppThemeHex } from "@/lib/app-theme";
-import { IntakeLaunchButton } from "./intake-launch-button";
 import { usePersistentDraft } from "./journal-drafts";
 import styles from "./sleep-cycle-import.module.css";
 import reviewStyles from "./sleep-report-review.module.css";
@@ -87,13 +87,11 @@ function ReportAction({
 
 export function SleepCycleImport({
   day,
-  face,
   value,
   onChange,
   disabled,
 }: {
   day: string;
-  face: AppThemeHex;
   value: MorningSleepDraft;
   onChange: (next: MorningSleepDraft) => void;
   disabled: boolean;
@@ -289,35 +287,6 @@ export function SleepCycleImport({
         }
       >
         <div className={styles.subsectionContent}>
-          {saved && (
-            <section
-              className={styles.savedReport}
-              aria-labelledby={id + "-draft-heading"}
-            >
-              <div className={styles.actionHeading}>
-                <h4 id={id + "-draft-heading"}>Unapplied report</h4>
-                <span>
-                  {report.status === "saved" ? "On this device" : "This visit"}
-                </span>
-              </div>
-              <IntakeLaunchButton
-                action="resume-report"
-                face={mixAppColors(face, "#a5a4fa", 0.35)}
-                onClick={resume}
-                disabled={disabled || source !== null}
-                detail={
-                  saved.values.lightsOut && saved.values.gotUp
-                    ? `${saved.values.lightsOut} → ${saved.values.gotUp}`
-                    : "Sleep Cycle"
-                }
-              />
-              <p>
-                <CornerDownRight aria-hidden="true" />
-                Pick up where you left off. Applying adds these readings to your
-                morning check-in. Importing another report replaces this draft.
-              </p>
-            </section>
-          )}
           <input
             ref={input}
             hidden
@@ -384,6 +353,43 @@ export function SleepCycleImport({
                   menu, then paste it here. No file hunting required.
                 </p>
               </section>
+              {saved && (
+                <section
+                  className={styles.savedReport}
+                  aria-labelledby={`${id}-draft-heading`}
+                >
+                  <div className={styles.actionHeading}>
+                    <h4 id={`${id}-draft-heading`}>Report</h4>
+                    <span>
+                      {report.status === "saved" ? "On this device" : "This visit"}
+                    </span>
+                  </div>
+                  <button
+                    className={styles.resumeButton}
+                    type="button"
+                    onClick={resume}
+                    disabled={disabled || source !== null}
+                    aria-haspopup="dialog"
+                    aria-describedby={`${id}-resume-description`}
+                  >
+                    <BookOpenCheck aria-hidden="true" />
+                    <span className={styles.resumeCopy}>
+                      <strong>Resume review</strong>
+                      <span>
+                        {saved.values.lightsOut && saved.values.gotUp
+                          ? `${saved.values.lightsOut} → ${saved.values.gotUp}`
+                          : "Sleep Cycle"}
+                      </span>
+                    </span>
+                    <ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                  <p id={`${id}-resume-description`}>
+                    <CornerDownRight aria-hidden="true" />
+                    Pick up where you left off. Applying adds these readings to
+                    your morning check-in. Importing another report replaces this draft.
+                  </p>
+                </section>
+              )}
               <div className={styles.actionTransition}>
                 <FolderOpen size={12} aria-hidden="true" />
                 <span>Already saved it?</span>

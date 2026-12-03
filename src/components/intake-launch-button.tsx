@@ -3,7 +3,6 @@
 import { useId, type CSSProperties } from "react";
 import {
   ArrowRight,
-  BookOpenCheck,
   ListChecks,
   HeartPulse,
   Stamp,
@@ -22,11 +21,10 @@ import styles from "./intake-launch-button.module.css";
 type IntakeButtonProps =
   | { action?: never; face: AppThemeHex; onClick: () => void }
   | {
-      action: "report" | "resume-report";
+      action: "report";
       face: AppThemeHex;
       onClick: () => void;
       disabled: boolean;
-      detail?: string;
     }
   | {
       action: "create" | "edit";
@@ -49,7 +47,6 @@ const buttonCopy = {
   create: ["Save Intake", "Log it!"],
   "check-in": ["Save Check-In", "Seal it"],
   report: ["Apply Readings", "Night filed"],
-  "resume-report": ["Resume review", ""],
 } as const;
 
 const dialogIcons = {
@@ -57,7 +54,6 @@ const dialogIcons = {
   create: HeartPulse,
   "check-in": Stamp,
   report: ListChecks,
-  "resume-report": BookOpenCheck,
 } as const;
 
 export function IntakeLaunchButton(props: IntakeButtonProps) {
@@ -65,7 +61,6 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
 
   const submit = "pending" in props;
   const pending = submit && props.pending;
-  const resume = props.action === "resume-report";
   const report = props.action === "report";
   const checkIn = props.action === "check-in";
   const Icon = dialogIcons[props.action];
@@ -76,11 +71,10 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
       type={submit ? "submit" : "button"}
       face={props.face}
       icon={<Icon />}
-      detail={resume ? props.detail : detail}
+      detail={detail}
       disabled={props.disabled}
       pending={pending}
       onClick={submit ? undefined : props.onClick}
-      aria-haspopup={resume ? "dialog" : undefined}
       aria-describedby={submit ? props.describedBy : undefined}
       data-intake-submit={(submit && !checkIn) || undefined}
       data-check-in-launch={checkIn || report || undefined}
