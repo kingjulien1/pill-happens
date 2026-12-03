@@ -1,68 +1,29 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode, Ref } from "react";
+import { BRAND_LOBES, BRAND_VIEW_BOX } from "@/lib/brand-artwork";
 import { cn } from "@/lib/utils";
 import { getBrandThemeStyle } from "@/lib/action-button-system";
 
 export function BrandMark({
   className,
-  choreography = false,
   ref,
 }: {
   className?: string;
-  choreography?: boolean;
   ref?: Ref<HTMLSpanElement>;
 }) {
   return (
     <span
       ref={ref}
       aria-hidden="true"
-      style={getBrandThemeStyle()}
       data-brand-mark
-      data-brand-choreography={choreography || undefined}
       className={cn("brand-mark size-6 shrink-0", className)}
     >
-      <span className="brand-tablet-orbit">
-        <span className="brand-tablet-carrier brand-tablet-carrier--first">
-          {choreography ? (
-            <span className="brand-tablet-flight" data-brand-tablet="first">
-              <TabletIcon className="brand-tablet--first" />
-            </span>
-          ) : (
-            <TabletIcon className="brand-tablet--first" />
-          )}
-        </span>
-        <span className="brand-tablet-carrier brand-tablet-carrier--second">
-          {choreography ? (
-            <span className="brand-tablet-flight" data-brand-tablet="second">
-              <TabletIcon className="brand-tablet--second" />
-            </span>
-          ) : (
-            <TabletIcon className="brand-tablet--second" />
-          )}
-        </span>
-      </span>
+      <svg viewBox={BRAND_VIEW_BOX} className="brand-knot" focusable="false">
+        {BRAND_LOBES.map(({ corner, ink, path }) => (
+          <path key={corner} fill={ink} d={path} />
+        ))}
+      </svg>
     </span>
-  );
-}
-
-function TabletIcon({ className }: { className: string }) {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      className={cn("brand-tablet", className)}
-    >
-      <circle cx="8" cy="8" r="5.25" />
-      <path d="M2.75 8h10.5" />
-    </svg>
   );
 }
 

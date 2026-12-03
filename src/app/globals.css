@@ -2374,12 +2374,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     rotate(calc(var(--brand-pull-icon-turn, -260deg) * 0.18));
   transform-origin: center;
 }
-.brand-mark .brand-tablet circle {
-  fill: var(--brand-copy);
-}
-.brand-mark .brand-tablet path {
-  stroke: var(--brand-surface);
-}
 .brand-lockup {
   --brand-base: var(--brand-surface);
   --brand-fill-start: var(--brand-surface);
@@ -2814,28 +2808,11 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 }
 .header-refresh-button > .brand-mark {
   /* Match the menu's 36/48 artwork ratio at two thirds of its animation speed. */
-  --tablet-loop: 7.2s;
+  --brand-loop: 7.2s;
   z-index: 1;
   width: 34.5px;
   height: 34.5px;
   pointer-events: none;
-}
-.header-refresh-button .brand-tablet circle {
-  fill: var(--brand-copy);
-}
-.header-refresh-button .brand-tablet path {
-  stroke: var(--brand-surface);
-}
-.brand-tablet-flight {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: center;
-}
-.header-refresh-button
-  [data-brand-paused="true"]
-  :is(.brand-tablet-orbit, .brand-tablet-carrier, .brand-tablet) {
-  animation-play-state: paused;
 }
 .header-refresh-button.header-icon-button:disabled {
   cursor: default;
@@ -2913,16 +2890,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 [data-page-topbar] [data-brand-refresh] {
   --brand-copy: var(--header-control-ink);
   --brand-surface: var(--header-control-cup-base);
-}
-[data-page-topbar] [data-brand-refresh] > .brand-mark {
-  color: var(--header-button-pigment);
-}
-[data-page-topbar] [data-brand-refresh] .brand-tablet circle {
-  fill: var(--header-button-pigment);
-  stroke: var(--header-button-pigment);
-}
-[data-page-topbar] [data-brand-refresh] .brand-tablet path {
-  stroke: var(--header-control-cup-base);
 }
 .brand-menu {
   position: relative;

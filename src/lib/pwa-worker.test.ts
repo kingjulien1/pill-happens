@@ -253,7 +253,9 @@ test("the install manifest has stable scope, standalone mode, and correctly size
     ),
     ["/icons/app/apple-touch-icon.png", 180] as const,
   ]) {
-    const png = readFileSync(new URL(`../../public${src}`, import.meta.url));
+    const png = readFileSync(
+      new URL(`../../public${new URL(src, origin).pathname}`, import.meta.url),
+    );
     assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a");
     assert.equal(png.readUInt32BE(16), size);
     assert.equal(png.readUInt32BE(20), size);

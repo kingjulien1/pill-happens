@@ -267,7 +267,7 @@ npm run icons:app
 npm run icons:app:check
 ```
 
-The theme check detects stale application and offline CSS. Five theme tests cover palette and role integrity, readable text/surface pairings, the literal background ramp, generated styles, and stable mixtures/alpha exports. The app-icon check separately verifies the generated installation artwork. These commands do not recolor the medication catalog or flat-color medication artwork.
+The theme check detects stale application and offline CSS. Five theme tests cover palette and role integrity, readable text/surface pairings, the literal background ramp, generated styles, and stable mixtures/alpha exports. The app-icon check verifies the standalone logo, favicon, offline artwork and installation icons against the four paths in `src/lib/brand-artwork.ts`. These commands do not recolor the medication catalog or flat-color medication artwork.
 
 ### GitHub And Contributions
 

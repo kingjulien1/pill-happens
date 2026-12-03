@@ -55,24 +55,24 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     icons: [
       {
-        src: "/icons/app/icon-192.png",
+        src: "/icons/app/icon-192.png?v=knot",
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/app/icon-512.png",
+        src: "/icons/app/icon-512.png?v=knot",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/app/icon-maskable-512.png",
+        src: "/icons/app/icon-maskable-512.png?v=knot",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
       },
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/icon.svg?v=knot", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],
   };
 }

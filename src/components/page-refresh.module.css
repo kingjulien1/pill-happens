@@ -272,15 +272,6 @@
       backwards;
     animation-play-state: var(--page-entry-play-state, running);
   }
-  [data-today-topbar] .pills :global(.brand-tablet-orbit) {
-    animation: none;
-    animation-play-state: var(--page-entry-play-state, running);
-  }
-  [data-today-topbar]
-    .pills[data-brand-paused="true"]
-    :global(.brand-tablet-orbit) {
-    animation-play-state: paused;
-  }
   [data-today-topbar]
     [data-topbar-entry]:not([data-topbar-settled])
     .burst[data-kind="arrival"] {

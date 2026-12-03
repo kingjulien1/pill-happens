@@ -160,18 +160,6 @@
   height: 32.4px;
   color: var(--navigation-icon-ink);
 }
-.navigationLogo :global(.brand-tablet) {
-  width: 100%;
-  height: 100%;
-  color: var(--navigation-icon-ink);
-  stroke: var(--navigation-icon-ink);
-}
-.navigationLogo :global(.brand-tablet) circle {
-  fill: var(--navigation-icon-ink);
-}
-.navigationLogo :global(.brand-tablet) path {
-  stroke: var(--navigation-icon-surface);
-}
 .mastheadCopy {
   min-width: 0;
 }

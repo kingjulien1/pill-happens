@@ -5,13 +5,6 @@ import {
   createBrandHoverMotion,
 } from "./brand-hover-motion";
 
-const loopNames = [
-  "tablet-orbit",
-  "tablet-approach-first",
-  "tablet-approach-second",
-  "tablet-spin-first",
-  "tablet-spin-second",
-];
 function animation(animationName: string) {
   const calls: number[] = [];
   return {
@@ -37,16 +30,16 @@ function animation(animationName: string) {
   };
 }
 
-test("only the five tablet loops receive the exact one-eighteenth speed boost", () => {
-  const loops = loopNames.map(animation);
+test("only the logo loop receives the exact one-eighteenth speed boost", () => {
+  const loops = [animation("brand-knot-breathe")];
   const unrelated = [
     animation("topbar-glyph-arrive"),
     animation("topbar-control-arrive"),
     animation("page-refresh-tablet-first"),
-    animation("tablet-orbit-extra"),
+    animation("brand-knot-breathe-extra"),
     {
       calls: [],
-      updatePlaybackRate: () => assert.fail("Not a CSS tablet loop"),
+      updatePlaybackRate: () => assert.fail("Not the logo loop"),
     },
   ];
   const source = {
@@ -71,7 +64,7 @@ test("only the five tablet loops receive the exact one-eighteenth speed boost", 
 });
 
 test("leave replaces a pending boost even when the exposed playback rate still says one", () => {
-  const loop = animation("tablet-orbit");
+  const loop = animation("brand-knot-breathe");
   const motion = createBrandHoverMotion({ getAnimations: () => [loop] });
   motion.update(true);
   motion.update(true);
@@ -84,7 +77,7 @@ test("leave replaces a pending boost even when the exposed playback rate still s
 });
 
 test("cleanup restores the last requested rate once and ignores later hover events", () => {
-  const loop = animation("tablet-spin-second");
+  const loop = animation("brand-knot-breathe");
   const motion = createBrandHoverMotion({ getAnimations: () => [loop] });
   motion.update(true);
   motion.dispose();
@@ -95,8 +88,8 @@ test("cleanup restores the last requested rate once and ignores later hover even
 });
 
 test("late and recreated loops adopt the current hover while removed loops return to normal", () => {
-  const first = animation("tablet-approach-first");
-  const replacement = animation("tablet-approach-first");
+  const first = animation("brand-knot-breathe");
+  const replacement = animation("brand-knot-breathe");
   let current = [first];
   const motion = createBrandHoverMotion({ getAnimations: () => current });
   motion.update(true);
@@ -120,8 +113,8 @@ test("reduced-motion absence and missing animation APIs retain the CSS fallback"
       motion.dispose();
     });
   }
-  const unsupported = { animationName: "tablet-orbit" };
-  const healthy = animation("tablet-spin-first");
+  const unsupported = { animationName: "brand-knot-breathe" };
+  const healthy = animation("brand-knot-breathe");
   const motion = createBrandHoverMotion({
     getAnimations: () => [unsupported, healthy],
   });
@@ -131,9 +124,9 @@ test("reduced-motion absence and missing animation APIs retain the CSS fallback"
 });
 
 test("inspection and individual update failures do not strand other pending boosts", () => {
-  const healthy = animation("tablet-orbit");
+  const healthy = animation("brand-knot-breathe");
   const broken = {
-    animationName: "tablet-spin-first",
+    animationName: "brand-knot-breathe",
     updatePlaybackRate() {
       throw new Error("Detached");
     },

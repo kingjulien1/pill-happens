@@ -1,13 +1,5 @@
 export const BRAND_HOVER_PLAYBACK_RATE = 19 / 18;
 
-const tabletLoops = new Set([
-  "tablet-orbit",
-  "tablet-approach-first",
-  "tablet-approach-second",
-  "tablet-spin-first",
-  "tablet-spin-second",
-]);
-
 type BrandAnimation = {
   animationName?: unknown;
   updatePlaybackRate?: (rate: number) => void;
@@ -48,9 +40,7 @@ export function createBrandHoverMotion(source: BrandAnimationSource) {
       }
       const loops = new Set(
         animations.filter(
-          (animation) =>
-            typeof animation.animationName === "string" &&
-            tabletLoops.has(animation.animationName),
+          (animation) => animation.animationName === "brand-knot-breathe",
         ),
       );
       for (const animation of requested.keys()) {

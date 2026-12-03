@@ -1385,8 +1385,7 @@ export function DeveloperGuidePage() {
                 main action and critical loader keep their own paint. The
                 underlying HEADER_CONTROL_PAINT still aliases
                 TODAY_CONTROL_PAINT and supplies literal light/dark pigments
-                before hydration. Tablet score lines and pull feedback use the
-                opaque composite of 67% Mauve900 and 33% Pink950 to match their
+                before hydration. Pull feedback uses the opaque composite of 67% Mauve900 and 33% Pink950 to match their
                 button face. Keyboard focus retains its offset ring and dark
                 backing; disabled states retain native semantics. Hit areas,
                 gesture thresholds and animation ownership are unchanged.
@@ -1409,34 +1408,22 @@ export function DeveloperGuidePage() {
                 into a small counter-turn before settling. The resting geometry
                 is visible without JavaScript. Natural wrapper completion
                 latches the resting state; hydration also settles wrappers with
-                no remaining own animation, without counting their nested tablet
-                loops. Pointer/focus, popup opening, pull gestures, hidden tabs
+                no remaining own animation, without counting the nested logo
+                animation. Pointer/focus, popup opening, pull gestures, hidden tabs
                 and reduced motion settle it too. This keeps decorative motion
                 from shifting an active control or menu. The branding gestures’
-                transforms and tablet loops stay on their existing inner owners.
+                transforms and logo motion stay on their existing inner owners.
               </p>
               <p>
-                Header tablet circles use the new opaque mixed ink for fill and
-                stroke; their scores use the solid coffee-tile base rather than
-                its layered background value. These scoped rules account for
-                BrandMark’s inline palette, so its nested artwork cannot retain
-                the old Pink by accident. The navigation glyph follows the same
-                mixed foreground. The menu masthead uses its destination tiles’
-                surface and ink, while sign-in branding keeps its own palette.
-                The loading core shares the page controls’ new face and rims.
-                The page header mark stays 34.5px in its 46px control. The panel
-                masthead’s separate 32.4px/43.2px pair keeps the same
-                three-quarter ratio. Orbit, approach and spin still share the
-                same base keyframes. A 7.2-second header cycle runs at
-                two-thirds of the menu’s 4.8-second speed, with unchanged
-                endpoint geometry.
+                The header, navigation, sign-in and recovery pages share the
+                four interlocking shapes of the app logo. The lavender and pink
+                lobes move together so their central opening stays legible at
+                small sizes. The header uses a 7.2-second cycle and the menu
+                uses a 4.8-second cycle.
               </p>
               <p>
-                Fine-pointer hover adds exactly 1/18 to the header tablet speed:
-                playback rate 19/18, or about 5.56% faster. The authored 7.2s
-                duration stays fixed; the effective cycle becomes 7.2 × 18/19 =
-                6.821052632s. The existing five orbit, approach and spin
-                animations use <code>updatePlaybackRate()</code> to keep their
+                Fine-pointer hover increases the header logo’s playback rate to
+                19/18. The loop uses <code>updatePlaybackRate()</code> to keep its
                 current pose, following the{" "}
                 <ExternalLink href="https://www.w3.org/TR/web-animations-1/#speed-control">
                   Web Animations speed-control model
@@ -1513,9 +1500,8 @@ export function DeveloperGuidePage() {
                 recovery marks keep their separate paint, sizes, labels and
                 native link/button behavior. The 46px page button retains its
                 shared face and opaque Violet border throughout rest, pulling,
-                readiness and release. No colored wash covers the pills. The
-                pills turn through 540 degrees while shrinking across a 1–88px
-                visual exchange. RefreshCcw appears across 56–112px and grows
+                readiness and release. The logo turns through 540 degrees while
+                shrinking across a 1–88px visual exchange. RefreshCcw appears across 56–112px and grows
                 with pull progress. Both directions use that same 23px icon with
                 a 2.65 stroke, including the ready state. A separate 160ms
                 exchange follower is capped at 112/340 physical progress before
@@ -2627,9 +2613,8 @@ export function DeveloperGuidePage() {
                 recorded-intake rail explicitly suppresses fills and applies a
                 2.5px primary-ink stroke. Other saved appearances retain their
                 own settings. The earlier circular svg:tablet-single remains
-                selectable with its stored ID and aliases unchanged. Branding
-                and the Pills count marker retain the original two-tablet
-                symbol.
+                selectable with its stored ID and aliases unchanged. The Pills
+                count marker retains the two-tablet symbol.
               </p>
               <p>
                 Swallowed entries store the <code>oral</code> route. Today, Past
