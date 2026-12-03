@@ -70,7 +70,7 @@
 .titleRow {
   display: grid;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 10px;
   margin-block-end: 8px;
@@ -1140,7 +1140,7 @@
   }
   .dialog[data-short-viewport="true"] .header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px;
     padding: calc(10px * 7 / 12) 18px 10px;
@@ -1150,7 +1150,7 @@
   }
   .dialog[data-short-viewport="true"]
     .titleRow
-    > :global([data-dialog-corner="control"]) {
+    > :global([data-dialog-corner-close]) {
     grid-area: 1 / 2;
   }
   .dialog[data-short-viewport="true"] .title {

@@ -5,15 +5,12 @@
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 8px 12px;
-  margin-block-start: -8px;
-  margin-inline-end: -8px;
+  align-items: center;
+  gap: 8px 10px;
 }
 
 .headingCopy {
   min-width: 0;
-  padding-block-start: 8px;
 }
 
 .title {
@@ -28,7 +25,8 @@
 }
 
 .context {
-  margin: 4px 0 0;
+  grid-column: 1 / -1;
+  margin: 0;
   color: var(--muted-foreground);
   font-size: 12px;
   font-weight: 450;
@@ -46,21 +44,6 @@
   text-align: left;
 }
 
-.medicationHeader {
-  align-items: center;
-  column-gap: 8px;
-  margin-block-start: 0;
-}
-
-.medicationHeader .headingCopy {
-  padding-block-start: 0;
-}
-
-.medicationActions {
-  /* Reset and Archive are grouped at 2px; Close gets its own breathing room. */
-  gap: 8px;
-}
-
 .drawerHeader {
   padding-block-start: calc(20px * 7 / 12);
 }
@@ -73,14 +56,6 @@
 
 .dialog {
   padding-block-start: calc(28px * 7 / 12);
-}
-
-.medicationDrawerHeader {
-  padding-block-start: calc(3.958333px * 7 / 12);
-}
-
-.medicationDialog {
-  padding-block-start: calc(15.041667px * 7 / 12);
 }
 
 @media (min-width: 768px) {
@@ -126,8 +101,7 @@
   content: "";
   position: absolute;
   grid-column: 1 / -1;
-  inset-inline: calc(-1 * var(--dialog-scroll-gutter))
-    calc(8px - var(--dialog-scroll-gutter));
+  inset-inline: calc(-1 * var(--dialog-scroll-gutter));
   pointer-events: none;
   z-index: -1;
   top: -48px;

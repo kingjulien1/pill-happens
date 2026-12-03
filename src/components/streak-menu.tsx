@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { DialogCornerClose } from "./dialog-corner-close";
 import { Popover } from "@base-ui/react/popover";
 import { ActionIcon } from "@/components/action-icon";
 import { useJournal } from "@/components/journal-provider";
@@ -76,14 +77,9 @@ function StreakPopover() {
               />
             )}
             <Popover.Close
-              render={<Button variant="ghost" size="icon" type="button" />}
+              render={<DialogCornerClose className={styles.close} />}
               aria-label="Close streak details"
-              className={styles.close}
-            >
-              <span>
-                <ActionIcon name="close" className="size-3.5" />
-              </span>
-            </Popover.Close>
+            />
             <Link
               href={spotlight?.href ?? "/streaks"}
               scroll={false}

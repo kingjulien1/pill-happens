@@ -3,7 +3,7 @@
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 
 import { useMemo, useRef, type RefObject } from "react";
-import { Check, PencilLine, X } from "lucide-react";
+import { Check, PencilLine } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -16,6 +16,7 @@ import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { JournalDialogSubheading } from "@/components/journal-dialog-subheading";
 import { reflectionStats } from "@/lib/reflection-writing";
 import { formatDay } from "@/lib/domain";
+import { DialogCornerClose } from "./dialog-corner-close";
 import closeStyles from "./dialog-close.module.css";
 import styles from "./reflection-reader-dialog.module.css";
 import { Button } from "@/components/ui/button";
@@ -85,20 +86,11 @@ export function ReflectionReaderDialog({
               </Button>
             )}
             <DialogClose
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  type="button"
-                  className={`${closeStyles.control} ${styles.control}`}
-                />
-              }
+              render={<DialogCornerClose />}
               aria-label="Close reading view"
               title="Close reading view"
               data-reader-close
-            >
-              <X aria-hidden="true" strokeWidth={2.2} />
-            </DialogClose>
+            />
           </div>
           <p className={styles.date}>
             <JournalDialogSubheading

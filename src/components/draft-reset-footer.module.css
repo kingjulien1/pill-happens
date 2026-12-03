@@ -75,7 +75,8 @@
 .tip {
   position: relative;
   width: min(225px, calc(100vw - 24px));
-  padding: 12px 32px 12px 14px;
+  padding: 12px 14px;
+  --foreground: #fff3e8;
   border: 1px solid #d99b6e;
   border-radius: 14px;
   background: #35232d;
@@ -106,15 +107,11 @@
   line-height: 1.5;
   color: #ebd3c8;
 }
-.tipClose {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 32px;
-  height: 32px;
+.tipHeading {
   display: grid;
-  place-items: center;
-  cursor: pointer;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
 }
 .reviewLink {
   display: inline-flex;

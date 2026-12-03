@@ -47,9 +47,6 @@
   line-height: 1.5;
   text-align: start;
 }
-.sheet [data-modal-close] {
-  color: var(--accent);
-}
 .sheet[data-medication-confirmation="reset"] [data-slot="dialog-header"] {
   gap: 9px;
 }

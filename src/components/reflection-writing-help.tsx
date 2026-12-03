@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, type RefObject } from "react";
-import { X } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -9,9 +8,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import closeStyles from "./dialog-close.module.css";
+import { DialogCornerClose } from "./dialog-corner-close";
 import styles from "./reflection-writing-help.module.css";
-import { Button } from "@/components/ui/button";
 
 const examples = [
   ["Heading", "## A small win"],
@@ -49,29 +47,17 @@ export function ReflectionWritingHelp({
         data-writing-help
       >
         <header className={styles.header}>
-          <div className={styles.heading}>
-            <DialogTitle ref={heading} tabIndex={-1} className={styles.title}>
-              A little writing help
-            </DialogTitle>
-            <DialogDescription className={styles.description}>
-              Tiny marks, a little more expression.
-            </DialogDescription>
-          </div>
+          <DialogTitle ref={heading} tabIndex={-1} className={styles.title}>
+            A little writing help
+          </DialogTitle>
           <DialogClose
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                type="button"
-                className={`${closeStyles.control} ${styles.close}`}
-                data-dialog-corner="control"
-              />
-            }
+            render={<DialogCornerClose />}
             aria-label="Close writing help"
             title="Close writing help"
-          >
-            <X aria-hidden="true" strokeWidth={2.2} />
-          </DialogClose>
+          />
+          <DialogDescription className={styles.description}>
+            Tiny marks, a little more expression.
+          </DialogDescription>
         </header>
 
         <div className={styles.body} data-writing-help-scroll>

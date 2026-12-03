@@ -9,7 +9,7 @@ import {
   type RefObject,
   type ReactNode,
 } from "react";
-import { ActionIcon } from "@/components/action-icon";
+import { DialogCornerClose } from "./dialog-corner-close";
 import {
   Dialog,
   DialogClose,
@@ -26,7 +26,6 @@ import {
   DrawerDescription,
   DrawerClose,
 } from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useDialogScrollMemory } from "@/components/use-dialog-scroll-memory";
 import type { PublicDialogScrollKey } from "@/lib/dialog-scroll-memory";
@@ -123,45 +122,21 @@ export function ResponsiveModal({
       className={cn(
         styles.headingRow,
         journalHeader && styles.checkInHeader,
-        medicationHeader && styles.medicationHeader,
       )}
       data-modal-header
     >
-      <div className={styles.headingCopy}>
-        {titleNode}
-        {context && !medicationHeader && !journalHeader && (
-          <p className={styles.context}>{context}</p>
-        )}
-      </div>
-      <div
-        className={cn(
-          closeStyles.actions,
-          medicationHeader && styles.medicationActions,
-        )}
-      >
+      <div className={styles.headingCopy}>{titleNode}</div>
+      <div className={closeStyles.actions}>
         {headerActions}
         {closeNode}
       </div>
-      {context && journalHeader && (
+      {context && !medicationHeader && (
         <p className={cn(styles.context, styles.fullContext)}>{context}</p>
       )}
       {descriptionNode}
     </div>
   );
-  const closeButton = (
-    <Button
-      variant="ghost"
-      size="icon"
-      rim={false}
-      className={cn(
-        closeStyles.control,
-        medicationHeader && closeStyles.medicationControl,
-      )}
-      data-dialog-corner={medicationHeader ? "medication" : "control"}
-      data-modal-close
-      aria-label="Close"
-    />
-  );
+  const closeButton = <DialogCornerClose data-modal-close />;
   if (desktop)
     return (
       <Dialog
@@ -184,7 +159,6 @@ export function ResponsiveModal({
             styles.surface,
             journalHeader && styles.checkInSurface,
             intakeHeader && styles.intakeSurface,
-            medicationHeader && styles.medicationDialog,
             surfaceClassName,
           )}
         >
@@ -196,13 +170,7 @@ export function ResponsiveModal({
               <DialogTitle tabIndex={-1} className={styles.title}>
                 {title}
               </DialogTitle>,
-              <DialogClose render={closeButton}>
-                <ActionIcon
-                  name="close"
-                  weight="regular"
-                  className="size-[18px]"
-                />
-              </DialogClose>,
+              <DialogClose render={closeButton} />,
               <DialogDescription className={styles.description}>
                 {description}
               </DialogDescription>,
@@ -255,21 +223,14 @@ export function ResponsiveModal({
             className={cn(
               "px-0 pb-4 text-left!",
               styles.drawerHeader,
-              medicationHeader &&
-                cn("pb-3 min-[360px]:pb-5", styles.medicationDrawerHeader),
+              medicationHeader && "pb-3 min-[360px]:pb-5",
             )}
           >
             {headerContent(
               <DrawerTitle tabIndex={-1} className={styles.title}>
                 {title}
               </DrawerTitle>,
-              <DrawerClose render={closeButton}>
-                <ActionIcon
-                  name="close"
-                  weight="regular"
-                  className="size-[18px]"
-                />
-              </DrawerClose>,
+              <DrawerClose render={closeButton} />,
               <DrawerDescription className={styles.description}>
                 {description}
               </DrawerDescription>,

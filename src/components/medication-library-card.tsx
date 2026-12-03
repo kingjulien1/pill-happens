@@ -2,6 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { DialogCornerClose } from "./dialog-corner-close";
 import { Popover } from "@base-ui/react/popover";
 import {
   ArrowUpRight,
@@ -11,7 +12,6 @@ import {
   ListRestart,
   PencilLine,
   Repeat2,
-  X,
 } from "lucide-react";
 import { MedicationCard } from "@/components/medication-card";
 import { MedicationCardDose } from "@/components/medication-card-dose";
@@ -192,11 +192,9 @@ export function MedicationLibraryCard({
                   {benched ? "Benched" : "In rotation"}
                 </span>
                 <Popover.Close
-                  className={styles.close}
+                  render={<DialogCornerClose />}
                   aria-label="Close quick actions"
-                >
-                  <X />
-                </Popover.Close>
+                />
               </div>
               <Popover.Title className={styles.name}>
                 {medication.name}

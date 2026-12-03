@@ -46,7 +46,6 @@ import {
   Quote,
   Strikethrough,
   Sparkle,
-  X,
 } from "lucide-react";
 import {
   Dialog,
@@ -57,7 +56,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import closeStyles from "./dialog-close.module.css";
+import { DialogCornerClose } from "./dialog-corner-close";
 import { useDialogScrollMemory } from "@/components/use-dialog-scroll-memory";
 import type { ReflectionSaveControls } from "@/components/use-reflection-save";
 import { Textarea } from "@/components/ui/textarea";
@@ -781,19 +780,8 @@ export function ReflectionDialog({
               </p>
               <DialogClose
                 disabled={finishing}
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    className={closeStyles.control}
-                    data-dialog-corner="control"
-                    aria-label="Close writing space"
-                  />
-                }
-              >
-                <X strokeWidth={2.2} aria-hidden="true" />
-              </DialogClose>
+                render={<DialogCornerClose aria-label="Close writing space" />}
+              />
             </div>
             <DialogTitle
               ref={title}

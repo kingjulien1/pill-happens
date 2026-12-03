@@ -10,7 +10,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
-import { ActionIcon } from "@/components/action-icon";
+import { DialogCornerClose } from "../dialog-corner-close";
 import closeStyles from "../dialog-close.module.css";
 import surfaceStyles from "../dialog-surface.module.css";
 import { useDialogOpeningFocus } from "@/components/use-dialog-opening-focus";
@@ -93,18 +93,8 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className={cn(closeStyles.control, closeStyles.defaultPosition)}
-                size="icon"
-                data-dialog-corner="control"
-              />
-            }
-          >
-            <ActionIcon name="close" weight="regular" className="size-[18px]" />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
+            render={<DialogCornerClose className={closeStyles.defaultPosition} />}
+          />
         )}
       </DialogPrimitive.Popup>
     </DialogPortal>

@@ -24,7 +24,6 @@ import {
   CloudDownload,
   BugPlay,
   Braces,
-  X,
 } from "lucide-react";
 import { ActionIcon } from "@/components/action-icon";
 import { AppearanceDialog } from "@/components/appearance-menu";
@@ -40,6 +39,7 @@ import { cn } from "@/lib/utils";
 import { getBrandThemeStyle } from "@/lib/action-button-system";
 import styles from "./navigation-panel.module.css";
 import menuStyles from "./header-menus.module.css";
+import { DialogCornerClose } from "./dialog-corner-close";
 import closeStyles from "./dialog-close.module.css";
 import controlStyles from "./today-controls.module.css";
 import { Button } from "@/components/ui/button";
@@ -334,27 +334,21 @@ function NavigationContents({
           )}
           {mobile ? (
             <DrawerClose
-              render={<Button variant="ghost" size="icon" type="button" />}
+              render={<DialogCornerClose />}
               aria-label="Close navigation"
               title="Close navigation"
-              className={closeStyles.control}
               data-navigation-close
-            >
-              <X aria-hidden="true" strokeWidth={2.1} />
-            </DrawerClose>
+            />
           ) : (
             <Menu.Item
-              render={<Button variant="ghost" size="icon" type="button" />}
+              render={<DialogCornerClose />}
               nativeButton
               closeOnClick
               label="Close navigation"
               aria-label="Close navigation"
               title="Close navigation"
-              className={closeStyles.control}
               data-navigation-close
-            >
-              <X aria-hidden="true" strokeWidth={2.1} />
-            </Menu.Item>
+            />
           )}
         </div>
       </div>

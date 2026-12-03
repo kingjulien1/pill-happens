@@ -61,7 +61,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 21px 19px 15px 23px;
+  padding: 21px 23px 15px;
 }
 .wordmark {
   display: flex;

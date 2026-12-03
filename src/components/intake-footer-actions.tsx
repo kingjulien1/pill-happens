@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { DialogCornerClose } from "./dialog-corner-close";
 import { Popover } from "@base-ui/react/popover";
-import { ArrowRight, BrushCleaning, Shredder, Sparkles, X } from "lucide-react";
+import { ArrowRight, BrushCleaning, Shredder, Sparkles } from "lucide-react";
 import tools from "./intake-footer-actions.module.css";
 import navigation from "./dialog-footer-navigation.module.css";
 import styles from "./draft-reset-footer.module.css";
@@ -128,16 +129,15 @@ export function FooterActionLink({
             } : undefined}
             finalFocus={reviewing ? false : undefined}
           >
-            <Popover.Title>
-              <Icon size={16} aria-hidden="true" /> {label}
-            </Popover.Title>
-            <Popover.Close
-              type="button"
-              className={styles.tipClose}
-              aria-label={`Close ${action} help`}
-            >
-              <X size={14} />
-            </Popover.Close>
+            <div className={styles.tipHeading}>
+              <Popover.Title>
+                <Icon size={16} aria-hidden="true" /> {label}
+              </Popover.Title>
+              <Popover.Close
+                render={<DialogCornerClose />}
+                aria-label={`Close ${action} help`}
+              />
+            </div>
             <Popover.Description id={descriptionId}>
               {description}
             </Popover.Description>

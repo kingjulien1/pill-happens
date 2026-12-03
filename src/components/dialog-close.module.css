@@ -36,29 +36,72 @@
   width: 18px;
   height: 18px;
 }
+.cornerClose {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  justify-self: end;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--color-violet-300) 22%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-violet-400) 11%, transparent);
+  color: var(--foreground);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+/* Extend the touch target to 44px without enlarging the painted face. */
+.cornerClose::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+}
+
+.cornerClose:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .cornerClose:is(:hover, [data-highlighted]):not(:disabled) {
+    background: color-mix(in srgb, var(--color-violet-400) 20%, transparent);
+  }
+}
+.cornerClose:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-violet-400) 27%, transparent);
+}
+.cornerClose:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cornerClose { transition: none; }
+}
+
 .headingRow {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--content-min-gap-primary, 8px);
-  margin-block-start: -8px;
-  margin-inline-end: -8px;
+  align-items: center;
+  column-gap: 10px;
 }
-.headingRow > :first-child {
-  min-width: 0;
-  padding-block-start: 8px;
-}
-.defaultPosition {
+.cornerClose.defaultPosition {
   position: absolute;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+}
+.withDefaultClose[data-slot] {
+  padding-block-start: 16px;
 }
 .withDefaultClose :global([data-slot="dialog-title"]) {
   display: flex;
-  min-height: 28px;
+  min-height: 38px;
   align-items: center;
-  padding-inline-end: 44px;
+  padding-inline-end: 48px;
 }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .control:hover:not(:disabled) {
@@ -76,7 +119,7 @@
   flex: none;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 8px;
 }
 
 /* The top controls' 46px / 23px geometry, scaled by 17/24 (29 1/6% less). */

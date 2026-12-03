@@ -23,14 +23,10 @@
   grid-template-columns: minmax(0, 1fr) auto;
   flex: none;
   align-items: center;
-  gap: 10px;
-  padding: calc(18px * 7 / 12) 16px 18px 22px;
+  gap: 3px 10px;
+  padding: 16px 22px 18px;
   border-bottom: 1px solid
     color-mix(in srgb, var(--foreground) 11%, transparent);
-}
-
-.heading {
-  min-width: 0;
 }
 
 .title {
@@ -43,14 +39,11 @@
 }
 
 .description {
-  margin: 3px 0 0;
+  grid-column: 1 / -1;
+  margin: 0;
   color: var(--muted-foreground);
   font-size: 12px;
   line-height: 1.5;
-}
-
-.close {
-  cursor: pointer;
 }
 
 .body {
@@ -145,8 +138,8 @@
   }
 
   .header {
-    gap: 8px;
-    padding: calc(14px * 7 / 12) 10px 14px 16px;
+    gap: 3px 10px;
+    padding: 14px 16px;
   }
 
   .title {

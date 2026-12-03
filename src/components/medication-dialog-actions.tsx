@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { DialogCornerClose } from "./dialog-corner-close";
 import closeStyles from "./dialog-close.module.css";
 import styles from "./medication-dialog-actions.module.css";
 
@@ -194,15 +195,21 @@ export function MedicationDialogActions({
           aria-busy={pending || undefined}
         >
           <DialogHeader>
-            <DialogTitle className={styles.title}>
-              {reset ? (
-                <ReviewTitle action="reset" />
-              ) : archived ? (
-                "Return to Rotation?"
-              ) : (
-                "Bench This Medication?"
-              )}
-            </DialogTitle>
+            <div className={closeStyles.headingRow}>
+              <DialogTitle className={styles.title}>
+                {reset ? (
+                  <ReviewTitle action="reset" />
+                ) : archived ? (
+                  "Return to Rotation?"
+                ) : (
+                  "Bench This Medication?"
+                )}
+              </DialogTitle>
+              <DialogClose
+                disabled={pending}
+                render={<DialogCornerClose aria-label="Close medication confirmation" />}
+              />
+            </div>
             <DialogDescription className={styles.description}>
               {reset ? (
                 "Discard the edits waiting in this draft."
