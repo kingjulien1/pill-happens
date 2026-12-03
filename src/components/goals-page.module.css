@@ -907,6 +907,10 @@
   margin-block: 0 14px;
 }
 .checkpointSection .checkpointInset { padding: 5px; }
+.checkpointHeadingDetail { display: inline-flex; align-items: center; gap: 8px; }
+.checkpointHeadingDetail a { position: relative; display: inline-flex; align-items: center; justify-content: center; color: var(--goal-sky); }
+.checkpointHeadingDetail a::after { content: ""; position: absolute; inset: -10px; }
+.checkpointHeadingDetail a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 .checkpointBody {
   /* Let the outboard card rim meet the shared subsection frame on mobile too. */
   --section-content-inset: 0px;

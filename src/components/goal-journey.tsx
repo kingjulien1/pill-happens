@@ -391,19 +391,21 @@ export function GoalJourney({
           <CheckInSection
             caption="Daily checkpoint"
             context={unit === "mg" ? "Logged dose" : "Quantity taken"}
-            detail={shortGoalDate(today)}
-            headingId={id}
-            action={
-              subjectHref && (
-                <Link
-                  href={subjectHref}
-                  onNavigate={onNavigate}
-                  aria-label={`Open ${name} medication details`}
-                >
-                  <ArrowUpRight size={16} />
-                </Link>
-              )
+            detail={
+              <span className={styles.checkpointHeadingDetail}>
+                {shortGoalDate(today)}
+                {subjectHref && (
+                  <Link
+                    href={subjectHref}
+                    onNavigate={onNavigate}
+                    aria-label={`Open ${name} medication details`}
+                  >
+                    <ArrowUpRight size={16} />
+                  </Link>
+                )}
+              </span>
             }
+            headingId={id}
             description={`Compare saved ${name} intakes with the maximum set for this tracking day.`}
           >
             <div className={styles.checkpointBody}>{checkpoint}</div>
