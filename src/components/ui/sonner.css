@@ -3567,3 +3567,20 @@
     transition: none;
   }
 }
+
+/* Only the visible slice takes up stack space. The next card follows each
+   recoil, overshoot and settling bounce in native flow. */
+.journal-recall-slot[data-recall-phase] {
+  position: relative;
+  height: 0;
+  clip-path: inset(0 -14px -1px);
+  pointer-events: none;
+}
+.journal-recall-slot[data-recall-phase] > .journal-notification {
+  position: absolute;
+  inset: auto 0 0;
+}
+.journal-toaster.journal-toaster-scroll > [data-sonner-toast][data-notification-recalling] {
+  opacity: 1;
+  pointer-events: none;
+}

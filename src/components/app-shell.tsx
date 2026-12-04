@@ -11,6 +11,7 @@ import { ActionIcon } from "@/components/action-icon";
 import { useJournal } from "@/components/journal-provider";
 import { Button } from "@/components/ui/button";
 import { CompactRefreshBrand, usePageRefresh } from "@/components/page-refresh";
+import { NotificationRecallTrigger } from "@/components/ui/notification-recall-trigger";
 import { HeaderNavigation } from "@/components/header-navigation";
 import { HEADER_CONTROL_PAINT } from "@/lib/header-control-paint";
 import { useJournalWorkspace } from "@/components/journal-drafts";
@@ -118,6 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         onFocusCapture={settleTopbarControl}
         onAnimationEndCapture={finishTopbarControl}
       >
+        <NotificationRecallTrigger />
         <div className={topbarStyles.leftControls} data-header-left-controls>
           <div className={topbarStyles.control} data-topbar-entry="0">
             <CompactRefreshBrand />

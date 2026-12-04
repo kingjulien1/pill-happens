@@ -363,7 +363,9 @@ export function createJournalNotificationStore<T = NotificationJsonObject>(
   return {
     key,
     read() {
-      return result(refresh());
+      const error = refresh();
+      const stale = generation !== undefined && generation !== base.generation;
+      return result(error ?? (stale ? "stale-generation" : undefined));
     },
     upsert(record: PersistedJournalNotification<T>) {
       try {

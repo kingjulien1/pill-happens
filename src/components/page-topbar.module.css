@@ -1,5 +1,6 @@
 /* About 40% larger than the former 33px controls, including their artwork. */
 .header {
+  position: relative;
   display: grid;
   width: 100%;
   height: 46px;
@@ -301,4 +302,38 @@
   .separator {
     margin-block: 20px;
   }
+}
+
+/* The center extends up into the top padding so a second pull is reachable
+   above an already visible notification. Both header controls keep clearance. */
+.recall {
+  position: absolute;
+  z-index: 1;
+  inset-block: calc(-1 * max(25px, env(safe-area-inset-top))) -14px;
+  inset-inline: max(66px, 18%);
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.recall[data-available="false"] {
+  pointer-events: none;
+}
+.recall[data-available="true"] {
+  cursor: grab;
+}
+.recall:active {
+  cursor: grabbing;
+}
+.recall > span {
+  display: none;
+}
+.recall:focus-visible > span {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: 12px;
 }

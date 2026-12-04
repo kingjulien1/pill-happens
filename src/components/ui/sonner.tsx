@@ -212,16 +212,13 @@ function focusNotificationFront(region: HTMLDivElement | null) {
   const active = document.activeElement;
   if (!(active instanceof HTMLElement) || !region?.contains(active)) return;
   const current = active.closest<HTMLElement>("[data-sonner-toast]");
-  if (
-    !current ||
-    (current.dataset.front === "true" &&
-      current.dataset.removed !== "true" &&
-      current.dataset.notificationRetired !== "true")
-  )
-    return;
-  const front = region.querySelector<HTMLElement>(
-    '[data-sonner-toast]:not([data-removed="true"]):not([data-notification-retired="true"])',
-  );
+  if (!current) return;
+  const front = [
+    ...region.querySelectorAll<HTMLElement>(
+      '[data-sonner-toast]:not([data-removed="true"], [data-notification-retired="true"], [data-notification-recalling])',
+    ),
+  ].sort((a, b) => Number(a.style.order) - Number(b.style.order))[0];
+  if (front === current) return;
   const target = front?.querySelector<HTMLElement>(
     ".journal-notification-summary, button:not(:disabled), a[href]",
   );

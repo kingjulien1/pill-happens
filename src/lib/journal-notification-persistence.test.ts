@@ -161,7 +161,9 @@ test("clear fences old generations even after a stale tab reads the new namespac
   stale.read();
   first.clear(1_000);
   const cleared = values.get(first.key);
-  assert.deepEqual(stale.read().records, []);
+  const afterClear = stale.read();
+  assert.deepEqual(afterClear.records, []);
+  assert.equal(afterClear.error, "stale-generation");
   assert.equal(
     stale.upsert({ ...record("old"), updatedAt: 1_100 }).error,
     "stale-generation",
@@ -282,6 +284,7 @@ test("byte-budget failure never truncates records or overwrites the previous sav
 
 test("unavailable SSR storage stays in memory; blocked reads and writes are reported without throwing", () => {
   const local = createJournalNotificationStore("ssr", { storage: null });
+  assert.equal(local.read().status, "memory");
   assert.equal(local.upsert(record("memory")).status, "memory");
   assert.equal(local.read().records.length, 1);
   local.remove("memory");

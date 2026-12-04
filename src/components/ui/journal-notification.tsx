@@ -469,7 +469,11 @@ export function JournalNotification({
       // from the observer batch can resume the monotonic countdown.
       if (!entered && outer?.dataset.mounted === "true")
         entered = Number(getComputedStyle(outer).opacity) >= 0.999;
-      readyToRead = fullyVisible && entered && !document.hidden;
+      readyToRead =
+        fullyVisible &&
+        entered &&
+        !document.hidden &&
+        !outer?.hasAttribute("data-notification-recalling");
       flag("fullyVisible", fullyVisible);
       flag("readingVisible", readyToRead);
       setPause(
@@ -488,6 +492,7 @@ export function JournalNotification({
       observer.observe(outer, {
         attributes: true,
         attributeFilter: [
+          "data-notification-recalling",
           "data-front",
           "data-expanded",
           "data-mounted",

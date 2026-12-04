@@ -3,6 +3,7 @@
 import { isValidElement, type ReactNode } from "react";
 import { NOTIFICATION_CHECKPOINT_INTERVAL } from "@/lib/notification-scheduling";
 import {
+  NOTIFICATION_MAX_ACTIVE,
   notificationAdmissions,
   prepareNotificationStackChange,
   publishNotificationQueue,
@@ -11,6 +12,7 @@ import {
   subscribeNotificationSlotRelease,
 } from "@/lib/notification-admission";
 
+import { createNotificationRecallMotion } from "./notification-recall-motion";
 import { recordNotificationContent } from "@/lib/record-notification-content";
 import { updateCompensanNotification } from "@/lib/compensan-appearance";
 import { updateTramalNotification } from "@/lib/tramal-appearance";
@@ -67,6 +69,10 @@ type Binding = {
 type LiveNotice = {
   id: NotificationId;
   hostId?: string;
+  stackOrder?: number;
+  recall?: ReturnType<typeof createNotificationRecallMotion>;
+  skipHistory?: boolean;
+  undoPending?: boolean;
   kind: JournalToastKind;
   heading: ReactNode;
   body: ReactNode;
@@ -86,6 +92,117 @@ type LiveNotice = {
 const exits = new NotificationExitRegistry();
 const live = new Map<NotificationId, LiveNotice>();
 let active: Binding | null = null;
+// Only completed, visible dismissals from this visit can be pulled back.
+type DismissedNotice = { notice: LiveNotice; predecessor?: LiveNotice };
+let dismissed: DismissedNotice[] = [];
+let nextStackOrder = 0;
+function takeFrontOrder() {
+  // Leave two slots after each new front card for the recalled pair.
+  nextStackOrder -= 3;
+  return nextStackOrder;
+}
+const recallListeners = new Set<() => void>();
+export const hasDismissedNotification = () => dismissed.length > 0;
+export function subscribeDismissedNotifications(listener: () => void) {
+  recallListeners.add(listener);
+  return () => {
+    recallListeners.delete(listener);
+  };
+}
+function setDismissed(history: DismissedNotice[]) {
+  dismissed = history;
+  recallListeners.forEach((listener) => listener());
+}
+function dropDismissed(id: NotificationId) {
+  if (dismissed.some(({ notice }) => notice.id === id))
+    setDismissed(dismissed.filter(({ notice }) => notice.id !== id));
+}
+function rememberDismissal(entry: LiveNotice, reason: NotificationExitReason) {
+  if (
+    (reason !== "dismiss" && reason !== "timeout") ||
+    entry.skipHistory ||
+    entry.undoPending ||
+    !entry.dismissible ||
+    entry.binding !== active
+  )
+    return;
+  setDismissed(
+    [
+      { notice: entry },
+      ...dismissed.filter(({ notice }) => notice.id !== entry.id),
+    ].slice(0, 2),
+  );
+}
+
+export function beginNotificationRecall() {
+  const item = dismissed[0];
+  if (
+    !item ||
+    item.notice.binding !== active ||
+    live.has(item.notice.id) ||
+    live.size + retiringNotificationCount() >= NOTIFICATION_MAX_ACTIVE
+  )
+    return null;
+  const previous = item.notice;
+  const motion = createNotificationRecallMotion();
+  const receipt = previous.options.undo?.receipt;
+  const entry: LiveNotice = {
+    ...previous,
+    hostId: undefined,
+    version: -1,
+    removed: false,
+    lastSaved: 0,
+    lastElapsed: undefined,
+    descriptor: undefined,
+    createdAt: issueTime(),
+    options: {
+      ...previous.options,
+      undo:
+        receipt && Date.parse(receipt.expiresAt) <= Date.now()
+          ? undefined
+          : previous.options.undo,
+    },
+    clock: holdUnseen(new NotificationClock(previous.duration)),
+    recall: motion,
+    skipHistory: true,
+    stackOrder:
+      item.predecessor &&
+      live.get(item.predecessor.id) === item.predecessor &&
+      item.predecessor.stackOrder !== undefined
+        ? item.predecessor.stackOrder + 1
+        : takeFrontOrder(),
+  };
+  live.set(entry.id, entry);
+  scheduleAdmissions();
+  const cancel = () => {
+    motion.withdraw(() => {
+      if (live.get(entry.id) === entry) detach(entry);
+    });
+  };
+  return {
+    pull: motion.pull,
+    cancel,
+    launch() {
+      if (
+        live.get(entry.id) !== entry ||
+        entry.removed ||
+        !dismissed.includes(item)
+      ) {
+        cancel();
+        return false;
+      }
+      entry.skipHistory = false;
+      entry.descriptor = describe(entry);
+      const rest = dismissed.filter((candidate) => candidate !== item);
+      if (rest[0]) rest[0].predecessor = entry;
+      setDismissed(rest);
+      checkpoint(entry, true);
+      motion.launch();
+      return true;
+    },
+  };
+}
+
 let lastIssued = 0;
 const issueTime = () => (lastIssued = Math.max(Date.now(), lastIssued + 1));
 let admissionScheduled = false;
@@ -244,7 +361,10 @@ function checkpoint(entry: LiveNotice, force = false) {
     const binding = entry.binding;
     for (const notice of live.values())
       if (notice.binding === binding) detach(notice);
-    if (active === binding) active = null;
+    if (active === binding) {
+      setDismissed([]);
+      active = null;
+    }
   } else if (
     result.status !== "error" &&
     !result.records.some(
@@ -346,6 +466,7 @@ function show(entry: LiveNotice) {
   };
   const finish = (reason: NotificationExitReason) => {
     if (!current() || !exits.finish(id, version)) return;
+    rememberDismissal(entry, reason);
     forget(entry);
     live.delete(id);
     retireHost(entry, true);
@@ -358,68 +479,79 @@ function show(entry: LiveNotice) {
     }
     if (reason === "action") afterActionExit?.();
   };
-  sonnerToast.custom(
-    () => (
-      <JournalNotification
-        key={version}
-        id={id}
-        nativeHostId={hostId}
-        kind={kind}
-        heading={heading}
-        message={body}
-        details={details}
-        undo={undo}
-        variant={variant}
-        icon={nativeOptions.icon}
-        duration={duration}
-        readingClock={entry.clock}
-        onCheckpoint={() => checkpoint(entry)}
-        onUndoPending={(pending) => {
-          if (!entry.descriptor || !current()) return;
-          // Never replay a command whose confirmation was interrupted by a reload.
-          entry.descriptor = {
-            ...entry.descriptor,
-            undo: pending ? undefined : describe(entry)?.undo,
-          };
-          entry.descriptor = JSON.parse(
-            JSON.stringify(entry.descriptor),
-          ) as PersistedNotificationDescriptor;
-          entry.createdAt = issueTime();
-          checkpoint(entry, true);
-        }}
-        dismissible={dismissible}
-        action={nativeOptions.action}
-        cancel={nativeOptions.cancel}
-        actionButtonStyle={nativeOptions.actionButtonStyle}
-        cancelButtonStyle={nativeOptions.cancelButtonStyle}
-        registerExit={(exit, cancelExit) =>
-          exits.attach(id, version, exit, cancelExit)
-        }
-        onRequestDismiss={(reason) => requestExit(entry, reason)}
-        onExitComplete={finish}
-        isCurrent={current}
-        onDetachedUndoFailure={(error) => {
-          if (entry.binding !== active) return;
-          notify(
-            "error",
-            error instanceof Error
-              ? error.message
-              : "That undo could not be confirmed.",
-            {
-              heading: "Undo unsuccessful",
-              details: {
-                paragraphs: [
-                  "The original notice closed before this undo could be confirmed. Review your journal before trying again.",
-                ],
-                facts: [{ label: "Original change", value: heading }],
-              },
+  const card = (
+    <JournalNotification
+      key={version}
+      id={id}
+      nativeHostId={hostId}
+      kind={kind}
+      heading={heading}
+      message={body}
+      details={details}
+      undo={undo}
+      variant={variant}
+      icon={nativeOptions.icon}
+      duration={duration}
+      readingClock={entry.clock}
+      onCheckpoint={() => checkpoint(entry)}
+      onUndoPending={(pending) => {
+        entry.undoPending = pending;
+        if (!entry.descriptor || !current()) return;
+        // Never replay a command whose confirmation was interrupted by a reload.
+        entry.descriptor = {
+          ...entry.descriptor,
+          undo: pending ? undefined : describe(entry)?.undo,
+        };
+        entry.descriptor = JSON.parse(
+          JSON.stringify(entry.descriptor),
+        ) as PersistedNotificationDescriptor;
+        entry.createdAt = issueTime();
+        checkpoint(entry, true);
+      }}
+      dismissible={dismissible}
+      action={nativeOptions.action}
+      cancel={nativeOptions.cancel}
+      actionButtonStyle={nativeOptions.actionButtonStyle}
+      cancelButtonStyle={nativeOptions.cancelButtonStyle}
+      registerExit={(exit, cancelExit) =>
+        exits.attach(id, version, exit, cancelExit)
+      }
+      onRequestDismiss={(reason) => requestExit(entry, reason)}
+      onExitComplete={finish}
+      isCurrent={current}
+      onDetachedUndoFailure={(error) => {
+        if (entry.binding !== active) return;
+        notify(
+          "error",
+          error instanceof Error
+            ? error.message
+            : "That undo could not be confirmed.",
+          {
+            heading: "Undo unsuccessful",
+            details: {
+              paragraphs: [
+                "The original notice closed before this undo could be confirmed. Review your journal before trying again.",
+              ],
+              facts: [{ label: "Original change", value: heading }],
             },
-          );
-        }}
-      />
-    ),
+          },
+        );
+      }}
+    />
+  );
+  entry.stackOrder ??= takeFrontOrder();
+  sonnerToast.custom(
+    () =>
+      entry.recall ? (
+        <div className="journal-recall-slot" ref={entry.recall.attach}>
+          {card}
+        </div>
+      ) : (
+        card
+      ),
     {
       ...nativeOptions,
+      style: { ...nativeOptions.style, order: entry.stackOrder },
       id: hostId,
       duration: Infinity,
       dismissible,
@@ -431,6 +563,7 @@ function show(entry: LiveNotice) {
       onAutoClose: undefined,
       onDismiss: (nativeRecord) => {
         if (!current() || !exits.finish(id, version)) return;
+        rememberDismissal(entry, "dismiss");
         forget(entry);
         live.delete(id);
         retireHost(entry, false);
@@ -478,6 +611,7 @@ function notify(
     options.journalScope !== active?.scope
   )
     return id;
+  dropDismissed(id);
   const previous = live.get(id);
   const retainedHost =
     previous && !previous.removed ? previous.hostId : undefined;
@@ -492,6 +626,7 @@ function notify(
   const entry: LiveNotice = {
     id,
     hostId: retainedHost,
+    stackOrder: previous?.stackOrder,
     kind,
     heading: options.heading ?? defaultHeadings[kind],
     body: typeof description === "function" ? description() : description,
@@ -516,6 +651,7 @@ function notify(
 }
 
 function hideBinding(binding: Binding) {
+  setDismissed([]);
   for (const entry of live.values()) {
     if (entry.binding !== binding) continue;
     checkpoint(entry, true);
@@ -543,6 +679,7 @@ export function bindJournalNotifications(
       { validateDescriptor: isPersistedNotificationDescriptor },
     ),
   };
+  setDismissed([]);
   active = binding;
   const restore = (record: SavedNotice) => {
     const descriptor = updateTramalNotification(
@@ -603,13 +740,31 @@ export function bindJournalNotifications(
     binding.store.flush();
   };
   const storageChanged = (event: StorageEvent) => {
-    if (event.key !== binding.store.key && event.key !== null) return;
+    if (
+      active !== binding ||
+      (event.key !== binding.store.key && event.key !== null)
+    )
+      return;
     // Closed cards from another tab must never be resurrected by this tab's
     // next checkpoint. Synchronize generations before any further writes.
-    const saved = binding.store.read().records;
+    const snapshot = binding.store.read();
+    const saved = snapshot.records;
+    // A cleared journal or a newer generation in another tab invalidates local recall.
+    if (!event.newValue || snapshot.error === "stale-generation")
+      setDismissed([]);
+    else for (const record of saved) dropDismissed(record.id);
     const records = new Map(saved.map((record) => [record.id, record]));
     for (const entry of live.values()) {
-      if (entry.binding !== binding || !entry.descriptor) continue;
+      if (entry.binding !== binding) continue;
+      if (
+        entry.recall &&
+        entry.skipHistory &&
+        !dismissed.some(({ notice }) => notice.id === entry.id)
+      ) {
+        detach(entry);
+        continue;
+      }
+      if (!entry.descriptor) continue;
       const record = records.get(entry.id);
       if (!record || record.createdAt !== entry.createdAt) {
         entry.removed = true;
@@ -657,10 +812,16 @@ const ofKind =
     notify(kind, message, options);
 function dismiss(id?: NotificationId) {
   if (id !== undefined) {
+    dropDismissed(id);
     const entry = live.get(id);
+    if (entry) entry.skipHistory = true;
     return entry && requestExit(entry) ? id : sonnerToast.dismiss(id);
   }
-  for (const entry of [...live.values()]) requestExit(entry);
+  setDismissed([]);
+  for (const entry of [...live.values()]) {
+    entry.skipHistory = true;
+    requestExit(entry);
+  }
   const managedHosts = new Set([...live.values()].map((entry) => entry.hostId));
   for (const entry of sonnerToast.getToasts())
     if (!managedHosts.has(String(entry.id))) sonnerToast.dismiss(entry.id);
