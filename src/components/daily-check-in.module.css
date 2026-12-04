@@ -1,5 +1,4 @@
-.section,
-.form {
+.section {
   --check-in-dark-neutral: #392341;
   --check-in-shadow: var(--check-in-dark-neutral);
   --check-in-shadow-weight: 35%;
@@ -17,20 +16,13 @@
     );
 }
 
-.form {
-  --check-in-copper: #dd925e;
-  --check-in-wash: #ffb35230;
-  --check-in-start: #70382a;
-  --check-in-middle: #4d293c;
-  --check-in-ink: var(--color-orange-50, #fff7ed);
-  --check-in-key: var(--color-orange-200, #ffd6a7);
-  --check-in-rim-glint: #fff1bf;
-}
-
 .section {
   width: 100%;
   min-width: 0;
   margin: 0;
+}
+.section,
+.checkInDialog {
   /* Match the original stops' perceptual lightness in the new hues. */
   --check-in-start: #2f4a77;
   --check-in-middle: #393052;
@@ -395,8 +387,7 @@
 }
 
 @media (prefers-color-scheme: light) {
-  .section,
-  .form {
+  .section {
     --check-in-shadow: #f2d7d3;
     --check-in-ink: #392135;
     --check-in-surface: linear-gradient(
@@ -416,51 +407,67 @@
     --check-in-key: #734079;
     --check-in-outer-color: #a272b5;
   }
-  .form {
-    --check-in-copper: #bc7443;
-    --check-in-start: #ffdcaa;
-    --check-in-middle: #fff1dd;
-    --check-in-key: #86401c;
-  }
 }
 
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    .shinyTitle {
-      display: inline-block;
-      background-image: linear-gradient(
-        126deg,
-        var(--foreground) 26.5%,
-        #fae8ff 50%,
-        var(--foreground) 73.5%
-      );
-      background-size: 300% 100%;
-      background-position: 100% center;
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
-      animation: none;
-    }
-  }
+.checkInDialog[data-slot][data-dialog-surface] {
+  --dialog-surface-paint:
+    radial-gradient(ellipse 85% 13rem at top left, color-mix(in srgb, var(--check-in-start) 51%, transparent), transparent),
+    linear-gradient(120deg, color-mix(in srgb, var(--check-in-icon-background) 57%, var(--color-mauve-950)), color-mix(in srgb, var(--check-in-middle) 63%, var(--color-mauve-950)));
+  --foreground: var(--check-in-ink);
+  --popover-foreground: var(--check-in-ink);
+  --muted-foreground: color-mix(in srgb, var(--check-in-ink) 76%, var(--check-in-middle));
+  --border: color-mix(in srgb, var(--check-in-outer-color) 25%, transparent);
+  --input: color-mix(in srgb, var(--check-in-outer-color) 48%, transparent);
+  --ring: var(--color-sky-300);
+  --dialog-control-wash: color-mix(in srgb, var(--color-sky-300) 9%, transparent);
+  --surface-reading: color-mix(in srgb, var(--check-in-start) 35%, var(--check-in-middle));
+  color: var(--foreground);
 }
-
-/* Sweep for 3.2 seconds, then rest at the base color for two seconds. */
-@keyframes checkin-title-shine {
-  0% {
-    background-position: 100% center;
+.form[data-check-in-form] {
+  --checkin-line: var(--check-in-outer-color);
+  --checkin-section-edge: color-mix(in srgb, var(--checkin-line) 25%, transparent);
+  padding-block-start: 4px;
+}
+.form[data-check-in-form]::before { content: none; }
+.horizon {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--check-in-key);
+}
+.horizon::before, .horizon::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--input));
+}
+.horizon::after { transform: scaleX(-1); }
+.horizon svg {
+  display: block;
+  width: 52px;
+  height: 26.75px;
+  overflow: visible;
+}
+.form[data-check-in-form="morning"] .horizon { color: var(--color-sky-200); }
+@media (prefers-reduced-motion: no-preference) {
+  .form[data-check-in-form="morning"] .horizon path:last-child {
+    animation: daybreak 7s ease-in-out infinite;
   }
-  61.54%,
-  100% {
-    background-position: 0% center;
+  .form[data-check-in-form="evening"] .horizon circle,
+  .form[data-check-in-form="evening"] .horizon path:last-child {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: starlight 6s ease-in-out infinite;
   }
-  0%,
-  61.54%,
-  100% {
-    filter: drop-shadow(0 0 2px transparent);
-  }
-  30.77% {
-    filter: drop-shadow(0 0 2px rgb(250 232 255 / 50%));
-  }
+  .horizon circle:nth-child(even) { animation-delay: -2s; }
+}
+@keyframes daybreak {
+  0%, 74%, 100% { opacity: .72; transform: translateY(0); }
+  87% { opacity: 1; transform: translateY(-2px); }
+}
+@keyframes starlight {
+  0%, 65%, 100% { opacity: .7; transform: scale(1); }
+  82% { opacity: 1; transform: scale(1.3); }
 }
 
 .card :global(.intake-card-total).sampleMetric {

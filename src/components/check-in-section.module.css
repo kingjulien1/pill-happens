@@ -235,13 +235,12 @@
 }
 
 [data-check-in-form] .frame {
-  --surface-ink: var(--color-mauve-950, #0c090c);
-  background: radial-gradient(
-    ellipse closest-side,
-    color-mix(in srgb, var(--surface-ink) 67%, transparent) 65%,
-    color-mix(in srgb, var(--surface-ink) 43%, transparent)
-  );
+  background:
+    linear-gradient(118deg, color-mix(in srgb, var(--check-in-start) 32%, transparent), transparent 68%),
+    color-mix(in srgb, var(--check-in-middle) 48%, var(--color-mauve-950));
 }
+[data-check-in-form] .detail { color: var(--check-in-key); }
+[data-check-in-form] .title svg { color: var(--color-sky-200); }
 .section[data-recap] > .frame {
   --recap-fade: linear-gradient(
     to top,
@@ -289,46 +288,6 @@
   .section .frame > [data-journal-card] {
     padding-inline: 22px;
   }
-}
-
-@media (prefers-color-scheme: light) {
-  [data-check-in-form] .frame {
-    --surface-ink: var(--surface-sunken);
-  }
-}
-
-[data-check-in-form] .frame:has(> [data-journal-card]) {
-  --checkin-section-edge: color-mix(
-    in srgb,
-    var(--color-indigo-400) 36%,
-    transparent
-  );
-  --journal-corner:
-    radial-gradient(
-      ellipse 108px 78px at top left,
-      color-mix(in srgb, var(--color-sky-300) 10%, transparent) 12%,
-      transparent 100%
-    ),
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--color-blue-600) 12%, transparent),
-      color-mix(in srgb, var(--color-fuchsia-500) 5%, transparent) 38%,
-      transparent 65%
-    );
-  background-color: var(--surface-ink);
-  background-image: var(--journal-corner);
-}
-
-[data-check-in-form] .frame:has(> [data-journal-card])::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--journal-corner);
-  transform: rotate(180deg);
-  opacity: 0.5;
-  pointer-events: none;
 }
 
 [data-intake-form] .section > .frame {

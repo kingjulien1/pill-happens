@@ -16,6 +16,10 @@
   padding: 17px 17px 15px;
   color: var(--foreground);
 }
+[data-check-in-form] .section {
+  --stage-light: var(--color-sky-300);
+  --stage-dream: var(--check-in-key);
+}
 .overnightTiming {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

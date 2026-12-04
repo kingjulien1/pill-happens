@@ -15,6 +15,7 @@ import { ResponsiveModal } from "./responsive-modal";
 import { DialogSubsection } from "./check-in-section";
 import { SquareArrowDownExit } from "./square-arrow-down-exit-icon";
 import { Button } from "./ui/button";
+import checkInStyles from "./daily-check-in.module.css";
 import styles from "./sleep-cycle-export-help.module.css";
 
 const reportParts = [
@@ -38,6 +39,7 @@ export function SleepCycleExportHelp({
     <ResponsiveModal
       open={open}
       onOpenChange={onOpenChange}
+      surfaceClassName={checkInStyles.checkInDialog}
       title="Skip the screenshot séance."
       headerVariant="check-in"
       context={

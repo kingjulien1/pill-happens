@@ -23,11 +23,11 @@ import {
   CHECK_IN_CARD_COLOR,
   CheckInCardArtwork,
   CheckInCardSurface,
+  CheckInSkyline,
 } from "@/components/check-in-card-artwork";
 import { recordedSleepAverage } from "@/lib/daily-derived-values";
 import { getCheckInCardMetric } from "@/lib/check-in-card-metric";
 import { getCheckInCardProgress } from "@/lib/check-in-card-progress";
-import { intakeLaunchFace } from "@/lib/today-control-paint";
 import { useJournal } from "@/components/journal-provider";
 import {
   useJournalWorkspace,
@@ -366,12 +366,9 @@ export function DailyCheckInSection({
         }}
         scrollKey={checkInDraftKey(targetDay, period)}
         returnFocus={returnToCard}
+        surfaceClassName={styles.checkInDialog}
         headerVariant="check-in"
-        title={
-          <span className={styles.shinyTitle}>
-            {checkInHeading(targetDay, period)}
-          </span>
-        }
+        title={checkInHeading(targetDay, period)}
         context={
           <JournalDialogSubheading
             title={
@@ -390,8 +387,8 @@ export function DailyCheckInSection({
         }
         description={
           morning
-            ? "A little space for last night and how you’re waking up. Import a sleep report or enter what you know; every field is optional. Review the readings before saving, and come back later if the fog clears."
-            : "A little space for what happened, how it felt and what helped. Write freely or pick the feelings that fit; every field is optional. Save what matters now, and come back later if the plot starts making sense."
+            ? "Pair last night’s sleep with how you feel this morning. One reading or rating is enough to save. You can return to this day when the fog clears."
+            : "Choose the feelings that stayed with you, rate the effort today took, or leave yourself one thing worth repeating. One detail is enough to save."
         }
       >
         {open && (
@@ -677,6 +674,9 @@ function CheckInForm({
       aria-busy={locked}
       data-check-in-form={period}
     >
+      <div role="separator" className={styles.horizon}>
+        <CheckInSkyline period={period} />
+      </div>
       {morning ? (
         <MorningSleepFields
           day={day}
@@ -717,6 +717,7 @@ function CheckInForm({
             }
             headingId={`${id}-helped-heading`}
             context="What worked"
+            description="Name one thing that helped today. Give each idea its own line so you can find it again."
             detail={`${remindersCount(helped)} ${remindersCount(helped) === 1 ? "Item" : "Items"}`}
           >
             <SmallReminders
@@ -771,7 +772,7 @@ function CheckInForm({
         <div className="flex w-full flex-col" data-draft-action-footer>
           <IntakeLaunchButton
             action="check-in"
-            face={intakeLaunchFace(data?.medications ?? [])}
+            face="#c9e6ff"
             disabled={locked}
             pending={locked}
           />

@@ -21,15 +21,18 @@ export function MorningSleepFields({
 }) {
   return (
     <div className={styles.fields} data-morning-sleep-fields>
-      <SleepCycleImport
-        key={day}
-        day={day}
-        value={value}
-        onChange={onChange}
-        disabled={disabled}
+      <SleepReadingSections
+        {...{ value, onChange, disabled, id }}
+        reportTools={
+          <SleepCycleImport
+            key={day}
+            day={day}
+            value={value}
+            onChange={onChange}
+            disabled={disabled}
+          />
+        }
       />
-      <hr className={styles.importDivider} data-sleep-import-divider />
-      <SleepReadingSections {...{ value, onChange, disabled, id }} />
       <hr className={styles.recapDivider} data-sleep-recap-divider />
       <SleepScoreSummary value={value} disabled={disabled} />
     </div>

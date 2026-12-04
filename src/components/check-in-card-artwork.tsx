@@ -18,31 +18,37 @@ export function CheckInCardSurface({ period }: { period: DailyCheckInPeriod }) {
       data-check-in-background
       aria-hidden="true"
     >
-      <svg viewBox="0 0 140 72" fill="none" focusable="false">
-        {period === "morning" ? (
-          <g stroke="currentColor" strokeLinecap="round">
-            <path d="M12 49h117M36 55h53m7 0h13M54 61h26" />
-            <path d="M53 48a20 20 0 0 1 40 0" strokeWidth="1.6" />
-            <path d="M73 17v-6m16 11 4-6m7 17 6-3m-49-8-4-6m-7 17-6-3" />
-          </g>
-        ) : (
-          <g fill="currentColor">
-            <path
-              d="m11 51 25-14 27 6 21-24 27 10 17-15"
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity=".65"
-            />
-            <circle cx="11" cy="51" r="1.6" />
-            <circle cx="36" cy="37" r="2" />
-            <circle cx="63" cy="43" r="1.6" />
-            <circle cx="111" cy="29" r="1.8" />
-            <circle cx="128" cy="14" r="1.4" />
-            <path d="m84 14 1.3 3.7L89 19l-3.7 1.3L84 24l-1.3-3.7L79 19l3.7-1.3Z" />
-          </g>
-        )}
-      </svg>
+      <CheckInSkyline period={period} />
     </span>
+  );
+}
+
+export function CheckInSkyline({ period }: { period: DailyCheckInPeriod }) {
+  return (
+    <svg viewBox="0 0 140 72" fill="none" focusable="false" aria-hidden="true">
+      {period === "morning" ? (
+        <g stroke="currentColor" strokeLinecap="round">
+          <path d="M12 49h117M36 55h53m7 0h13M54 61h26" />
+          <path d="M53 48a20 20 0 0 1 40 0" strokeWidth="1.6" />
+          <path d="M73 17v-6m16 11 4-6m7 17 6-3m-49-8-4-6m-7 17-6-3" />
+        </g>
+      ) : (
+        <g fill="currentColor">
+          <path
+            d="m11 51 25-14 27 6 21-24 27 10 17-15"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity=".65"
+          />
+          <circle cx="11" cy="51" r="1.6" />
+          <circle cx="36" cy="37" r="2" />
+          <circle cx="63" cy="43" r="1.6" />
+          <circle cx="111" cy="29" r="1.8" />
+          <circle cx="128" cy="14" r="1.4" />
+          <path d="m84 14 1.3 3.7L89 19l-3.7 1.3L84 24l-1.3-3.7L79 19l3.7-1.3Z" />
+        </g>
+      )}
+    </svg>
   );
 }
 

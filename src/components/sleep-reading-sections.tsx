@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { DialogSubsection } from "./check-in-section";
 import { Input } from "@/components/ui/input";
 import { CheckInRating } from "@/components/check-in-rating";
@@ -161,11 +162,13 @@ export function SleepReadingSections({
   onChange,
   disabled,
   id,
+  reportTools,
 }: {
   value: MorningSleepDraft;
   onChange: (next: MorningSleepDraft) => void;
   disabled: boolean;
   id: string;
+  reportTools?: ReactNode;
 }) {
   const setField = <K extends keyof MorningSleepDraft>(
     key: K,
@@ -200,7 +203,11 @@ export function SleepReadingSections({
       <DialogSubsection
         caption="Where the Night Went"
         detail="Hours & minutes"
-        description="Enter whichever stages your report includes. Each recorded stage adds to your sleep total. Leave an unread stage blank or enter 0 if the report shows zero."
+        description={
+          reportTools
+            ? "Import a Sleep Cycle image or fill in the hours and minutes below. Light, Dream and Deep add up to time asleep. Leave missing stages blank and enter 0 for a recorded zero."
+            : "Check the stage durations against your report. Light, Dream and Deep add up to time asleep. Leave missing stages blank and enter 0 for a recorded zero."
+        }
         headingId={`${id}-duration-heading`}
       >
         <section
@@ -208,6 +215,7 @@ export function SleepReadingSections({
           aria-labelledby={`${id}-duration-heading`}
           data-check-in-section="morning-duration"
         >
+          {reportTools}
           <div className={styles.durations}>
             {duration("fallAsleepMinutes", "Asleep After", "-rest")}
             {duration("lightMinutes", "Light Sleep")}

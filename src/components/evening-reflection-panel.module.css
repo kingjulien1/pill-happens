@@ -14,15 +14,9 @@
 .panel[data-reflection-panel="ratings"] {
   --section-content-bg: color-mix(
     in srgb,
-    var(--color-amber-300) 7%,
+    var(--color-sky-300) 7%,
     transparent
   );
-}
-@media (prefers-color-scheme: light) {
-  .panel {
-    --feelings-pink: var(--color-pink-600);
-    --feelings-purple: var(--color-purple-600);
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .panel {

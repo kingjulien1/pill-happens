@@ -62,7 +62,7 @@ export function DailyMoodPicker({
       kind="feelings"
       headingId={`${id}-heading`}
       title="Today Felt Like"
-      description="Which feelings stayed with you today? Pick as many as fit. Calm and furious can share a day."
+      description="Search or browse for the feelings that stayed with you. Tap each one to add it, or tap it again to remove it. Calm and furious can share a day."
       icon={<SmilePlus size={16} strokeWidth={2.1} aria-hidden="true" />}
       detail={
         <>

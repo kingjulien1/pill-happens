@@ -300,7 +300,7 @@
   --check-in-rating-accent: var(--color-indigo-300);
 }
 .rating[data-check-in-section="physicalEffort"] {
-  --check-in-rating-accent: var(--color-amber-300);
+  --check-in-rating-accent: var(--color-sky-300);
 }
 .rating[data-check-in-section] .ratingHeading {
   align-items: stretch;
@@ -320,6 +320,9 @@
   font-weight: 650;
 }
 .rating[data-check-in-section] .range {
+  --slider-fill: color-mix(in srgb, var(--check-in-rating-accent) 60%, var(--check-in-start));
+  --slider-rest: color-mix(in srgb, var(--check-in-rating-accent) 20%, transparent);
+  --slider-dot: var(--check-in-rating-accent);
   height: 36px;
 }
 

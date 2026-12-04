@@ -3547,9 +3547,11 @@ export function DeveloperGuidePage() {
                 the card bottom and clears at the divider above the info heading.
               </p>
               <p>
-                The Morning dialog starts with Daily Journal, followed by
-                report import, times and sleep stages, the overnight summary,
-                and five optional sleep ratings. Its card keeps first opening
+                The Morning dialog opens with sleep stages. Paste a Sleep Cycle
+                image, choose a file, or resume a saved report inside that first
+                subsection. Bed and wake times, five optional ratings and the
+                overnight recap follow. Today opens the daily journal separately.
+                The Morning card keeps first opening
                 separate from latest saved update, with an em dash only when
                 opening history is unknown. Both period cards retain their
                 Rose/Violet identity frames and dark artwork tiles, with
@@ -3564,9 +3566,9 @@ export function DeveloperGuidePage() {
                 retain their shared 80px frame and entry/ambient motion gates.
               </p>
               <p>
-                Supporting Morning and Evening sections share quiet, glow-free
-                semantic panels. An inward softened Lilac band and finer edge
-                organize the fields without becoming another prominent card.
+                Both check-in dialogs carry the cards’ blue and plum surfaces
+                through the form. A sunrise or a constellation marks the single
+                divider before the first subsection.
                 Their 14px vertical and 12px horizontal padding stays shared;
                 focus within a panel strengthens its boundary while leaving the
                 response controls as the primary task.
