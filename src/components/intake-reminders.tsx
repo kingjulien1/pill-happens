@@ -1,20 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import { AlarmClock, ChevronRight, FilePenLine } from "lucide-react";
 import { MedicationCardBase } from "./medication-card-base";
+import { MedicationQuantityBadge } from "./medication-card-icon";
 import { useJournalWorkspace, useWorkspaceSnapshot } from "./journal-drafts";
 import {
-  medicationReminderSchedule,
-  pendingIntakeReminders,
+  type pendingIntakeReminders,
   reminderDraftKey,
 } from "@/lib/intake-reminders";
-import {
-  doseMg,
-  formatDose,
-  type AppData,
-  type Medication,
-} from "@/lib/domain";
+import { doseMg, formatDose, type Medication } from "@/lib/domain";
 import styles from "./intake-reminders.module.css";
 
 function ReminderCard({
@@ -35,25 +29,57 @@ function ReminderCard({
     doseMg({ quantity, strengthMg: medication.strengthMg }),
   );
   return (
-    <div>
-      <MedicationCardBase
-        className={styles.reminder}
-        color={medication.color}
-        icon={medication.icon}
-        iconRotation={medication.iconRotation}
-        quantity={quantity}
-        aria-label={`${medication.name}, reminder after ${medication.reminderTime}. ${hasEdits ? "Start a fresh draft" : "Open intake draft"} with ${amount} mg`}
-        onClick={() => {
-          if (hasEdits) store.clearDraft(key);
-          open();
-        }}
-      >
-        <div className={styles.copy}>
-          <strong title={medication.name}>{medication.name}</strong>
+    <MedicationCardBase
+      data-intake-card=""
+      className={styles.reminder}
+      color={medication.color}
+      icon={medication.icon}
+      iconRotation={medication.iconRotation}
+      quantity={quantity}
+      artworkBadge={
+        <MedicationQuantityBadge quantity={quantity} hasIndicators={false} />
+      }
+      artworkControls={
+        hasEdits ? (
+          <button
+            type="button"
+            className={styles.resume}
+            onClick={open}
+            aria-label={`Resume edited draft for ${medication.name}`}
+            title="Resume edited draft"
+          >
+            <span>
+              <FilePenLine size={12} aria-hidden="true" />
+              Resume
+            </span>
+          </button>
+        ) : undefined
+      }
+      decoration={
+        <svg className={styles.dashedRim} aria-hidden="true" focusable="false">
+          <rect width="100%" height="100%" />
+        </svg>
+      }
+      aria-label={`${medication.name}, reminder after ${medication.reminderTime}. ${hasEdits ? "Start a fresh draft" : "Open intake draft"} with ${amount} mg`}
+      onClick={() => {
+        if (hasEdits) store.clearDraft(key);
+        open();
+      }}
+    >
+      <div className="medication-card-details intake-card-details">
+        <div
+          className="medication-card-heading intake-card-heading"
+          data-has-leading="false"
+        >
+          <strong className="intake-card-name" title={medication.name}>
+            {medication.name}
+          </strong>
           <span className={styles.clock}>
             <AlarmClock aria-hidden="true" />
             <time>{medication.reminderTime}</time>
           </span>
+        </div>
+        <div className="medication-card-bottom intake-card-bottom">
           <span className={styles.status}>
             {hasEdits ? "Start a fresh draft" : "No intake logged"}
           </span>
@@ -61,35 +87,21 @@ function ReminderCard({
             <b>{amount}</b> mg <ChevronRight aria-hidden="true" />
           </span>
         </div>
-      </MedicationCardBase>
-      {hasEdits && (
-        <button type="button" className={styles.resume} onClick={open}>
-          <FilePenLine size={13} />
-          Resume edited draft
-        </button>
-      )}
-    </div>
+      </div>
+    </MedicationCardBase>
   );
 }
 
 export function IntakeReminders({
-  data,
   day,
-  now,
+  reminders,
 }: {
-  data: AppData;
   day: string;
-  now: Date;
+  reminders: ReturnType<typeof pendingIntakeReminders>;
 }) {
-  const schedule = useMemo(
-    () =>
-      medicationReminderSchedule(data.medications, day, data.settings.timezone),
-    [data.medications, day, data.settings.timezone],
-  );
-  const reminders = pendingIntakeReminders(data, day, now, schedule);
   if (!reminders.length) return null;
   return (
-    <section aria-label="Intake reminders" className={styles.list}>
+    <section aria-label="Intake reminders" className="intake-timeline">
       {reminders.map(({ medication }) => (
         <ReminderCard key={medication.id} medication={medication} day={day} />
       ))}

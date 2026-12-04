@@ -18,6 +18,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -53,7 +54,11 @@ import { PageEmptyState } from "@/components/page-heading";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { GoalDashboard } from "./goal-dashboard";
 import { IntakeReminders } from "./intake-reminders";
-import { reminderDraftKey } from "@/lib/intake-reminders";
+import {
+  medicationReminderSchedule,
+  pendingIntakeReminders,
+  reminderDraftKey,
+} from "@/lib/intake-reminders";
 import { goalHref, goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import { DayGoals } from "./day-goals";
 import { JournalCheckIn } from "./journal-check-in";
@@ -451,6 +456,14 @@ function CheckInTimeline({
     setVisit({ day, timeZone, trackingDay, at: now });
   }
   const current = day === trackingDay;
+  const reminderSchedule = useMemo(
+    () =>
+      current
+        ? medicationReminderSchedule(data.medications, day, timeZone)
+        : [],
+    [current, data.medications, day, timeZone],
+  );
+  const reminders = pendingIntakeReminders(data, day, now, reminderSchedule);
   const eveningReady = canCheckIn(day, visit.at, timeZone);
   const morningReady = canCheckIn(day, visit.at, timeZone, "morning");
   const hasIntakes = dayIntakes(data, day).length > 0;
@@ -468,7 +481,7 @@ function CheckInTimeline({
         day={day}
         checkIn={evening}
         variant={evening ? "saved" : "prompt"}
-        intakeSpacing={hasIntakes ? "before" : undefined}
+        intakeSpacing={hasIntakes || reminders.length ? "before" : undefined}
       />
     </div>
   );
@@ -509,7 +522,7 @@ function CheckInTimeline({
       >
         <IntakeTimeline data={data} day={day} onLog={onLog} />
       </section>
-      {current && <IntakeReminders data={data} day={day} now={now} />}
+      <IntakeReminders reminders={reminders} day={day} />
       {eveningCard}
       <DayTimeMarker
         key="day-end-marker"
