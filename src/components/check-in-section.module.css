@@ -10,6 +10,7 @@
   margin-block-start: 10px;
 }
 .frame {
+  --subsection-rim-strength: .85075;
   position: relative;
   isolation: isolate;
   min-width: 0;
@@ -21,24 +22,23 @@
   inset: -10.375px;
   border-radius: calc(var(--dialog-radius-surface) + 10.375px);
   pointer-events: none;
-  opacity: var(--subsection-glow-opacity, 1);
+  --peak-opacity: calc(var(--subsection-rim-strength) * var(--subsection-glow-opacity, 1));
+  opacity: var(--peak-opacity);
   --subsection-glow: color-mix(
     in srgb,
     color-mix(in srgb, var(--color-violet-600), var(--color-purple-700)) 66.667%,
     var(--color-fuchsia-800)
   );
-  box-shadow:
-    0 0 12.6px 3.4px color-mix(in srgb, var(--subsection-glow) 32%, transparent),
-    0 0 23px 6px color-mix(in srgb, var(--subsection-glow) 17%, transparent),
-    inset 0 0 12.6px 3.4px color-mix(in srgb, var(--subsection-glow) 32%, transparent),
-    inset 0 0 23px 6px color-mix(in srgb, var(--subsection-glow) 17%, transparent);
+  --near-glow: 0 0 16.8px 4.53px color-mix(in srgb, var(--subsection-glow) 32%, transparent);
+  --far-glow: 0 0 30.67px 8px color-mix(in srgb, var(--subsection-glow) 17%, transparent);
+  box-shadow: var(--near-glow), var(--far-glow), inset var(--near-glow), inset var(--far-glow);
 }
 @media (prefers-reduced-motion: no-preference) {
   .glow { animation: subsection-glow 3.4s ease-in-out infinite; }
 }
 @keyframes subsection-glow {
-  0%, 100% { opacity: calc(.68 * var(--subsection-glow-opacity, 1)); }
-  50% { opacity: var(--subsection-glow-opacity, 1); }
+  0%, 100% { opacity: calc(.68 * var(--peak-opacity)); }
+  50% { opacity: var(--peak-opacity); }
 }
 .customHeader {
   min-width: 0;
@@ -232,6 +232,7 @@
     color-mix(in srgb, var(--checkin-line, var(--intake-section-pigment)) 14%, transparent)
   );
   border: 7.81px solid var(--section-edge);
+  opacity: var(--subsection-rim-strength);
 }
 
 [data-check-in-form] .frame {
@@ -341,11 +342,11 @@
   inset: -10.375px;
   border-radius: calc(var(--dialog-radius-surface) + 10.375px);
   color: transparent;
-  box-shadow: 0 0 8px 1px currentColor;
+  box-shadow: 0 0 10.67px 1.33px currentColor;
   opacity: .37;
 }
 .frame:has(> [data-pinned="true"])::after {
-  color: var(--lock-glow);
+  color: color-mix(in srgb, var(--lock-glow) calc(100% * var(--subsection-rim-strength)), transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .frame:has(> [data-timing-phase])::before {
