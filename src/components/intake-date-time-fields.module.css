@@ -272,11 +272,11 @@
 .guideDivider {
   border: 0;
   border-top: 1px solid var(--border);
-  margin: clamp(18px, 4vw, 24px) 0 clamp(30px, 7vw, 42px);
+  margin: clamp(18px, 4vw, 24px) 0 clamp(18px, 4.5vw, 26px);
 }
 .logDestination {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: .35rem .75rem;
   padding-inline: .375rem;
@@ -289,6 +289,13 @@
 }
 .logDestination > :nth-child(2) {
   text-align: end;
+}
+.logDestination strong {
+  font-size: 1.19em;
+  font-weight: 750;
+}
+.logDestination time > span {
+  white-space: nowrap;
 }
 .logDestination p {
   grid-column: 1 / -1;

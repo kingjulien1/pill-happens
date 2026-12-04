@@ -432,14 +432,21 @@ export function IntakeTimingSection({
           <p className={styles.guideNote} id={`${id}-timing-help`}>
             <Paperclip strokeWidth={2.5} aria-hidden="true" />
             <span>For doses taken together, pin the time once and log each medication separately.</span>
-            <span>Editing either field pins both until you tap Time Lock to return to now.</span>
           </p>
           <hr className={styles.guideDivider} />
           <div className={styles.logDestination}>
-            <span>{trackingDay ? `${dayEntryCount} ${dayEntryCount === 1 ? "entry" : "entries"} logged` : "Day log pending"}</span>
+            <span>
+              {trackingDay ? (
+                <>
+                  <strong>{dayEntryCount}</strong>{" "}
+                  {dayEntryCount === 1 ? "Logged Entry" : "Logged Entries"}
+                </>
+              ) : "Day log pending"}
+            </span>
             {trackingDay ? (
               <time aria-label={`Day log on save: ${formatDay(trackingDay)}`} dateTime={trackingDay}>
-                {formatDay(trackingDay, { weekday: "long", month: "short" })}
+                <strong>{formatDay(trackingDay, { month: undefined, day: undefined })}</strong>,{" "}
+                <span>{formatDay(trackingDay, { weekday: undefined })}</span>
               </time>
             ) : (
               <span>Choose a date and time</span>
