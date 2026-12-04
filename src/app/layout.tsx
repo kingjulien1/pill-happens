@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   icons: {
     apple: [
       {
-        url: "/icons/app/apple-touch-icon.png?v=knot",
+        url: "/icons/app/apple-touch-icon.png?v=brand-button",
         sizes: "180x180",
         type: "image/png",
       },

@@ -4,10 +4,10 @@ const CACHE_NAME = CACHE_PREFIX + "__APP_RELEASE__";
 const OFFLINE_URL = "/offline.html";
 const PUBLIC_FILES = [
   OFFLINE_URL,
-  "/icons/app/icon-192.png?v=knot",
-  "/icons/app/icon-512.png?v=knot",
-  "/icons/app/icon-maskable-512.png?v=knot",
-  "/icons/app/apple-touch-icon.png?v=knot",
+  "/icons/app/icon-192.png?v=brand-button",
+  "/icons/app/icon-512.png?v=brand-button",
+  "/icons/app/icon-maskable-512.png?v=brand-button",
+  "/icons/app/apple-touch-icon.png?v=brand-button",
 ];
 
 self.addEventListener("install", (event) => {
