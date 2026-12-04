@@ -1,5 +1,14 @@
 .button {
   --side-gutter: clamp(12px, 5%, 32px);
+  --rim-width: 4px;
+  --rim-gap: 3px;
+  --rim-inset: calc(var(--rim-width) + var(--rim-gap));
+  --rim-color: color-mix(
+    in oklab,
+    var(--color-indigo-400, #7c86ff) 50%,
+    var(--color-violet-400, #a684ff)
+  );
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -9,9 +18,9 @@
   min-width: 0;
   min-height: calc(var(--draft-save-height, 80px) * 0.66);
   margin-inline: auto;
-  padding: 10px clamp(10px, 3%, 18px);
-  border: 1.5px solid color-mix(in srgb, var(--secondary-face) 49%, #52508d);
-  border-radius: 15px;
+  padding: 5px clamp(6px, 2.5%, 14px);
+  border: var(--rim-inset) solid transparent;
+  border-radius: calc(15px + var(--rim-inset));
   background-color: var(--secondary-face);
   background-image: linear-gradient(
     118deg,
@@ -19,9 +28,11 @@
     transparent 55%,
     #5045750a
   );
+  background-clip: padding-box;
   box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--secondary-face) 49%, #52508d),
     inset 0 1px 0 #ffffff35,
-    0 2px 3px #16102226;
+    inset 0 -1px 2px #16102226;
   color: var(--secondary-ink);
   font: inherit;
   font-size: 0.875rem;
@@ -29,6 +40,34 @@
   line-height: 1.25;
   cursor: pointer;
   touch-action: manipulation;
+}
+.button::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--rim-inset));
+  border-radius: inherit;
+  padding: var(--rim-width);
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 52px 18px at left var(--rim-top-x) top var(--rim-top-y),
+      color-mix(in oklab, var(--color-purple-700, #8200db) 44%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 58px 19px at right var(--rim-bottom-x) bottom var(--rim-bottom-y),
+      color-mix(in oklab, var(--color-purple-800, #6e11b0) 48%, transparent),
+      transparent
+    ),
+    var(--rim-color);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 .copy {
   display: flex;
@@ -82,14 +121,14 @@
 }
 @media (hover: hover) {
   .button:enabled:hover {
-    border-color: var(--secondary-ink);
+    box-shadow: inset 0 0 0 1.5px var(--secondary-ink);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .button {
     transition:
       transform 160ms ease-out,
-      border-color 160ms ease-out;
+      box-shadow 160ms ease-out;
   }
   .button:enabled:active {
     transform: translateY(1px);
@@ -104,8 +143,11 @@
   }
 }
 @media (forced-colors: active) {
-  .button {
-    border-color: ButtonText;
+  .button::before {
+    border: var(--rim-width) solid ButtonText;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
   }
   .button:focus-visible {
     outline-color: Highlight;

@@ -22,6 +22,20 @@ type SecondaryIntakeButtonProps = ComponentProps<typeof Button> & {
 
 const defaultFace = intakeLaunchFace([]);
 
+function rimHighlights(id: string) {
+  // Keep the two accents in place across hydration and changes to the draft.
+  let seed = 2166136261;
+  for (const character of id) {
+    seed = Math.imul(seed ^ character.charCodeAt(0), 16777619) >>> 0;
+  }
+  return {
+    "--rim-top-x": `${12 + (seed % 47)}px`,
+    "--rim-top-y": `${(seed >>> 8) % 8}px`,
+    "--rim-bottom-x": `${12 + ((seed >>> 12) % 47)}px`,
+    "--rim-bottom-y": `${(seed >>> 24) % 8}px`,
+  };
+}
+
 export function SecondaryIntakeButton({
   children,
   icon,
@@ -40,6 +54,7 @@ export function SecondaryIntakeButton({
   const surface = mixAppColors(face, "#312843", 0.84);
   const { secondary: ink } = intakeLaunchInk(surface);
   const paint = {
+    ...rimHighlights(id),
     "--secondary-face": surface,
     "--secondary-ink": ink,
   } as CSSProperties;
