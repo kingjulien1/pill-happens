@@ -127,40 +127,59 @@
   --intake-tint-factor: calc(31 / 24);
 }
 
-/* The artwork's saturated family pigment owns both intake and library washes.
-   From the right, the last 26% drops from 10% to 6%: about 42% steeper.
-   Empty previews keep their independent neutral skeleton surface. */
+/* Use the frame pigment for the wash, leaving empty previews neutral. */
 .card:is([data-intake-card], [data-medication-library-card]):not(
     [data-intake-preview-skeleton]
   ) {
+  --entry-wash-pigment: var(--entry-frame-pigment);
   --entry-tint-right: color-mix(
     in srgb,
-    var(--entry-frame-pigment) 18%,
+    var(--entry-wash-pigment) 18%,
     transparent
   );
   --entry-tint-turn: color-mix(
     in srgb,
-    var(--entry-frame-pigment) 10%,
+    var(--entry-wash-pigment) 10%,
     transparent
   );
   --entry-tint-left: color-mix(
     in srgb,
-    var(--entry-frame-pigment) 6%,
+    var(--entry-wash-pigment) 6%,
     transparent
   );
-  --entry-surface-paint: linear-gradient(
+  --entry-horizontal-wash: linear-gradient(
     to left,
     var(--entry-tint-right),
     var(--entry-tint-turn) 74%,
     var(--entry-tint-left)
   );
+  --entry-surface-paint: var(--entry-horizontal-wash);
+}
+
+.card[data-intake-card]:not([data-intake-preview-skeleton]) {
+  --entry-wash-pigment: color-mix(
+    in srgb,
+    var(--entry-frame-pigment) 58.33%,
+    transparent
+  );
+  --entry-surface-paint:
+    linear-gradient(
+      to top left,
+      color-mix(in srgb, var(--entry-wash-pigment) 13%, transparent),
+      transparent 55%
+    ),
+    var(--entry-horizontal-wash);
 }
 
 /* Overlapping glass faces accumulate color. Let each grouped intake's wash
    clear completely at the left edge, including the exposed rear card strips. */
 :global([data-intake-group][data-grouped="true"]) .card[data-intake-card] {
   --entry-tint-left: transparent;
-  --entry-tint-turn: color-mix(in srgb, var(--entry-frame-pigment) 6%, transparent);
+  --entry-tint-turn: color-mix(
+    in srgb,
+    var(--entry-wash-pigment) 6%,
+    transparent
+  );
 }
 
 /* A shadow retains fractional widths that CSS borders/outlines round away.
