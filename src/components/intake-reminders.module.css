@@ -23,7 +23,7 @@
 .dashedRim rect {
   rx: calc(var(--entry-card-radius) - var(--reminder-inset));
   fill: none;
-  stroke: var(--entry-frame-pigment);
+  stroke: color-mix(in oklab, var(--entry-frame-pigment) 66.67%, white);
   stroke-width: var(--reminder-stroke);
   stroke-dasharray: calc(2 * var(--reminder-edge)) var(--reminder-edge);
 }
