@@ -3,7 +3,10 @@
 import type { ReactNode } from "react";
 import { DialogSubsection } from "./check-in-section";
 import { Input } from "@/components/ui/input";
-import { CheckInRating } from "@/components/check-in-rating";
+import {
+  CheckInRating,
+  CheckInRatingsSection,
+} from "@/components/check-in-rating";
 import { Label } from "@/components/ui/label";
 import {
   withSleepStageTotals,
@@ -309,35 +312,28 @@ export function SleepReadingSections({
           </div>
         </section>
       </DialogSubsection>
-      <DialogSubsection
-        caption="How the Night Felt"
+      <CheckInRatingsSection
+        period="morning"
+        title="How the Night Felt"
         detail="Your own read"
         description="Rate what you remember and how rested you feel now. Follow each slider’s end labels: a higher sleepiness score means sleepier, not better rested."
         headingId={`${id}-ratings-heading`}
       >
-        <section
-          className={styles.section}
-          aria-labelledby={`${id}-ratings-heading`}
-          data-check-in-section="morning-ratings"
-        >
-          <div className={styles.ratings}>
-            {sleepRatings.map((rating) => (
-              <CheckInRating
-                key={rating.key}
-                id={`${id}-${rating.key}`}
-                name={rating.key}
-                label={rating.label}
-                low={rating.low}
-                high={rating.high}
-                morning
-                value={value[rating.key]}
-                disabled={disabled}
-                onChange={(next) => setField(rating.key, next)}
-              />
-            ))}
-          </div>
-        </section>
-      </DialogSubsection>
+        {sleepRatings.map((rating) => (
+          <CheckInRating
+            key={rating.key}
+            id={`${id}-${rating.key}`}
+            name={rating.key}
+            label={rating.label}
+            low={rating.low}
+            high={rating.high}
+            morning
+            value={value[rating.key]}
+            disabled={disabled}
+            onChange={(next) => setField(rating.key, next)}
+          />
+        ))}
+      </CheckInRatingsSection>
     </>
   );
 }

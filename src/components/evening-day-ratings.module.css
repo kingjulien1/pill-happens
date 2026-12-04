@@ -1,15 +1,3 @@
-.stack {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: 18px 24px;
-}
-.stack > [data-check-in-rating] {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
 .comparison {
   display: flex;
   flex-wrap: wrap;

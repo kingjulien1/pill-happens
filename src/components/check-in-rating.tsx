@@ -3,7 +3,46 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import styles from "./check-in-rating.module.css";
-import { Button } from "@/components/ui/button";
+import { DialogSubsection } from "./check-in-section";
+import layout from "./morning-sleep-fields.module.css";
+
+export function CheckInRatingsSection({
+  headingId,
+  title,
+  detail,
+  description,
+  period,
+  children,
+  footer,
+}: {
+  headingId: string;
+  title: string;
+  detail: ReactNode;
+  description: string;
+  period: "morning" | "evening";
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <DialogSubsection
+      caption={title}
+      headingId={headingId}
+      detail={detail}
+      description={description}
+    >
+      <section
+        className={layout.section}
+        aria-labelledby={headingId}
+        data-check-in-section={`${period}-ratings`}
+        data-evening-day-ratings={period === "evening" ? "" : undefined}
+        data-reflection-panel={period === "evening" ? "ratings" : undefined}
+      >
+        <div className={layout.ratings}>{children}</div>
+        {footer}
+      </section>
+    </DialogSubsection>
+  );
+}
 
 /** A native optional rating, shared by Morning sleep and Evening check-ins. */
 export function CheckInRating({
@@ -15,7 +54,6 @@ export function CheckInRating({
   high,
   disabled,
   onChange,
-  icon,
   description,
   morning = false,
 }: {
@@ -27,13 +65,19 @@ export function CheckInRating({
   high: string;
   disabled: boolean;
   onChange: (next: number | null) => void;
-  icon?: ReactNode;
   description?: string;
   morning?: boolean;
 }) {
   const rated = value !== null;
   const range = useRef<HTMLInputElement>(null);
   const descriptionId = description ? `${id}-description` : undefined;
+
+  const score = rated && (
+    <>
+      <strong>{value}</strong>
+      <span> / 10</span>
+    </>
+  );
 
   return (
     <div
@@ -45,44 +89,35 @@ export function CheckInRating({
       data-rated={rated}
     >
       <div className={styles.ratingHeading}>
-        <Label htmlFor={id}>
-          {icon}
-          {label}
-        </Label>
-        <div className={styles.ratingValue}>
-          {(rated || !morning) && (
-            <output
-              htmlFor={id}
-              data-check-in-rating-value
-              data-morning-rating-value={morning ? "" : undefined}
-            >
-              {rated ? (
-                <>
-                  <strong>{value}</strong>
-                  <span> / 10</span>
-                </>
-              ) : (
-                "Not rated"
-              )}
-            </output>
-          )}
-          {rated && !morning && (
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              className={`${styles.clearRating} h-auto`}
-              aria-label={`Clear ${label.toLowerCase()} rating`}
-              disabled={disabled}
-              onClick={() => {
-                onChange(null);
-                range.current?.focus();
-              }}
-            >
-              Clear
-            </Button>
-          )}
-        </div>
+        <Label htmlFor={id}>{label}</Label>
+        {rated && (
+          <div className={styles.ratingValue}>
+            {morning ? (
+              <output
+                htmlFor={id}
+                data-check-in-rating-value
+                data-morning-rating-value
+              >
+                {score}
+              </output>
+            ) : (
+              <button
+                type="button"
+                className={styles.clearRating}
+                data-check-in-rating-value
+                aria-label={`Clear ${label.toLowerCase()} rating, ${value} of 10`}
+                title="Clear this rating"
+                disabled={disabled}
+                onClick={() => {
+                  onChange(null);
+                  range.current?.focus();
+                }}
+              >
+                {score}
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <input
         ref={range}
@@ -125,10 +160,10 @@ export function CheckInRating({
       />
       <div id={`${id}-scale`} className={styles.ratingCaptions}>
         <span>
-          {morning ? <strong>1</strong> : "1"} · {low}
+          <strong>1</strong> · {low}
         </span>
         <span>
-          {morning ? <strong>10</strong> : "10"} · {high}
+          <strong>10</strong> · {high}
         </span>
       </div>
       {description && (

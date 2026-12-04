@@ -47,7 +47,6 @@ export function DailyMoodPicker({
 
   return (
     <EveningReflectionPanel
-      kind="feelings"
       headingId={`${id}-heading`}
       title="Today Felt Like"
       description="Search or browse for the feelings that stayed with you. Tap each one to add it, or tap it again to remove it. Calm and furious can share a day."

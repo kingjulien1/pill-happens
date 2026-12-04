@@ -1,8 +1,8 @@
 .rating {
-  --check-in-rating-accent: color-mix(
+  --rating-caption-ink: color-mix(
     in srgb,
-    var(--palette-peach) 65%,
-    var(--foreground)
+    var(--color-violet-300, #c4b5fd) 67%,
+    transparent
   );
   min-width: 0;
 }
@@ -10,68 +10,73 @@
 .ratingHeading {
   display: flex;
   min-width: 0;
-  min-height: 26px;
+  min-height: 20px;
+  margin-bottom: -4px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.ratingHeading label {
   color: var(--foreground);
+}
+.ratingHeading label {
   font-size: 11px;
-  font-weight: 450;
+  font-weight: 625;
   line-height: 16px;
 }
-
 .ratingValue {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted-foreground);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
 .ratingValue strong {
-  color: var(--check-in-rating-accent);
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 725;
 }
-
+.ratingValue span {
+  font-weight: 600;
+}
 .clearRating {
-  min-height: 26px;
-  padding: 3px 0 3px 5px;
+  position: relative;
+  appearance: none;
+  padding: 0;
   border: 0;
-  border-radius: 4px;
   background: transparent;
-  color: var(--muted-foreground);
-  font-size: 9px;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 3px;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
-
+.clearRating::before {
+  content: "";
+  position: absolute;
+  inset: 50% -4px auto;
+  height: 24px;
+  transform: translateY(-50%);
+}
 .clearRating:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .clearRating:not(:disabled):hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
-.clearRating:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
+/* The input retains its full touch area around the compact visible track. */
 .range {
   --slider-fill: color-mix(
     in srgb,
-    var(--navigation-selection-ink) var(--navigation-selection-weight),
-    var(--navigation-surface)
+    var(--color-purple-400, #c084fc) 50%,
+    var(--color-purple-500, #a855f7)
   );
-  --slider-dot: color-mix(in srgb, var(--slider-fill) 70.83%, white);
-  --slider-rest: color-mix(in srgb, var(--slider-fill) 48%, transparent);
+  --slider-fill-end: var(--color-fuchsia-800, #8a0194);
+  --slider-rest: var(--color-purple-200, #e9d5ff);
+  --slider-dot: color-mix(
+    in srgb,
+    var(--color-violet-200, #ddd6fe) 50%,
+    var(--color-purple-200, #e9d5ff)
+  );
   display: block;
   width: 100%;
   min-width: 0;
@@ -85,142 +90,9 @@
   -webkit-appearance: none;
   appearance: none;
 }
-
 .range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 10px;
-  background: linear-gradient(
-    to right,
-    var(--slider-fill) 0 var(--rating-progress),
-    var(--slider-rest) var(--rating-progress) 100%
-  );
-}
-
-.range::-webkit-slider-thumb {
-  width: 15px;
-  height: 15px;
-  margin-top: -5.5px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--slider-dot);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--menu-foreground) 45%, transparent),
-    0 1px 4px color-mix(in srgb, var(--foreground) 12%, transparent);
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.range::-moz-range-track {
-  height: 4px;
-  border-radius: 10px;
-  background: var(--slider-rest);
-}
-
-.range::-moz-range-progress {
-  height: 4px;
-  border-radius: 10px;
-  background: var(--slider-fill);
-}
-
-.range::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--slider-dot);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--menu-foreground) 45%, transparent),
-    0 1px 4px color-mix(in srgb, var(--foreground) 12%, transparent);
-}
-
-.rating[data-rated="false"] .range::-webkit-slider-thumb {
-  opacity: 0;
-}
-
-.rating[data-rated="false"] .range::-moz-range-thumb {
-  opacity: 0;
-}
-
-.range:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
-
-.range:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-.ratingCaptions {
-  display: flex;
-  min-width: 0;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--muted-foreground);
-  font-size: 9px;
-  line-height: 1.5;
-}
-
-.ratingCaptions > span:last-child {
-  text-align: right;
-}
-
-/* Compact visual spacing keeps the native range's full touch area. */
-.rating[data-morning-sleep-rating] {
-  --sleep-rating-ink: color-mix(
-    in srgb,
-    var(--color-violet-300, #c4b5fd) 67%,
-    transparent
-  );
-}
-.rating[data-morning-sleep-rating] .ratingHeading {
-  min-height: 20px;
-  margin-bottom: -4px;
-}
-.rating[data-morning-sleep-rating] .ratingHeading label {
-  color: var(--foreground);
-  font-weight: 625;
-}
-.rating[data-morning-sleep-rating] .ratingValue {
-  color: var(--foreground);
-}
-.rating[data-morning-sleep-rating] .ratingValue strong {
-  color: inherit;
-  font-weight: 725;
-}
-.rating[data-morning-sleep-rating] .ratingValue output > span {
-  font-weight: 600;
-}
-.rating[data-morning-sleep-rating] .ratingCaptions {
-  margin-top: -7px;
-  color: var(--sleep-rating-ink);
-  font-size: 8.5px;
-  font-weight: 450;
-  line-height: 1.5;
-  pointer-events: none;
-}
-.rating[data-morning-sleep-rating] .ratingCaptions strong {
-  font-weight: 650;
-}
-.rating[data-morning-sleep-rating] .description {
-  color: var(--sleep-rating-ink);
-}
-.rating[data-morning-sleep-rating] .range {
-  --slider-fill: color-mix(
-    in srgb,
-    var(--color-purple-400, #c084fc) 50%,
-    var(--color-purple-500, #a855f7)
-  );
-  --slider-rest: var(--color-purple-200, #e9d5ff);
-  --slider-fill-end: var(--color-fuchsia-800, #8a0194);
-  --slider-dot: color-mix(
-    in srgb,
-    var(--color-violet-200, #ddd6fe) 50%,
-    var(--color-purple-200, #e9d5ff)
-  );
-}
-/* End the filled gradient at the selected value, before the quiet track. */
-.rating[data-morning-sleep-rating] .range::-webkit-slider-runnable-track {
   background: linear-gradient(
     to right,
     var(--slider-fill) 0%,
@@ -228,112 +100,81 @@
     var(--slider-rest) var(--rating-progress) 100%
   );
 }
-.rating[data-morning-sleep-rating] .range::-moz-range-progress {
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 10px;
+  background: var(--slider-rest);
+}
+.range::-moz-range-progress {
+  height: 4px;
+  border-radius: 10px;
   background: linear-gradient(
     to right,
     var(--slider-fill),
     var(--slider-fill-end)
   );
 }
-.rating[data-morning-sleep-rating] .range::-webkit-slider-thumb {
+.range::-webkit-slider-thumb {
   width: 7.5px;
   height: 7.5px;
   margin-top: -1.75px;
   border: 0;
-  box-shadow: none;
+  border-radius: 50%;
+  background: var(--slider-dot);
+  -webkit-appearance: none;
+  appearance: none;
 }
-.rating[data-morning-sleep-rating] .range::-moz-range-thumb {
+.range::-moz-range-thumb {
   width: 7.5px;
   height: 7.5px;
   border: 0;
-  box-shadow: none;
+  border-radius: 50%;
+  background: var(--slider-dot);
 }
-.rating[data-morning-sleep-rating] .range:focus-visible {
+.rating[data-rated="false"] .range::-webkit-slider-thumb {
+  opacity: 0;
+}
+.rating[data-rated="false"] .range::-moz-range-thumb {
+  opacity: 0;
+}
+.range:focus-visible {
   outline: none;
 }
-.rating[data-morning-sleep-rating]
-  .range:focus-visible::-webkit-slider-runnable-track {
+.range:focus-visible::-webkit-slider-runnable-track {
   outline: 1.5px solid var(--ring);
   outline-offset: 2px;
 }
-.rating[data-morning-sleep-rating] .range:focus-visible::-moz-range-track {
+.range:focus-visible::-moz-range-track {
   outline: 1.5px solid var(--ring);
   outline-offset: 2px;
 }
-
-.description {
-  margin: 6px 0 0;
-  color: var(--muted-foreground);
-  font-size: 9px;
-  line-height: 1.5;
+.range:disabled,
+.clearRating:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .clearRating:not(:disabled):hover {
-    color: var(--foreground);
-  }
-}
-
-/* A white-mixed track disappears on daylight paper. One semantic Fuchsia
-   pigment keeps the chosen score, thumb and filled track equally readable. */
-@media (prefers-color-scheme: light) {
-  .rating {
-    --check-in-rating-accent: var(--primary);
-  }
-}
-
-/* Evening's two compact cards keep native rating behavior and legacy scales. */
-.rating[data-check-in-section] {
-  padding: 10px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--check-in-rating-accent) 5%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--check-in-rating-accent) 17%, transparent);
-}
-.rating[data-check-in-section="energy"] {
-  --check-in-rating-accent: var(--feelings-purple, var(--palette-lilac));
-}
-.rating[data-check-in-section="stress"] {
-  --check-in-rating-accent: var(--feelings-pink, var(--palette-rose));
-}
-.rating[data-check-in-section="mentalEffort"] {
-  --check-in-rating-accent: var(--color-indigo-300);
-}
-.rating[data-check-in-section="physicalEffort"] {
-  --check-in-rating-accent: var(--color-sky-300);
-}
-.rating[data-check-in-section] .ratingHeading {
-  align-items: stretch;
-  flex-direction: column;
-  gap: 4px;
-}
-.rating[data-check-in-section] .ratingHeading label {
-  font-size: 12px;
-  font-weight: 600;
-}
-.rating[data-check-in-section] .ratingValue {
-  min-height: 26px;
+.ratingCaptions {
+  display: flex;
+  min-width: 0;
+  margin-top: -7px;
   justify-content: space-between;
+  gap: 8px;
+  color: var(--rating-caption-ink);
+  font-size: 8.5px;
+  font-weight: 450;
+  line-height: 1.5;
+  pointer-events: none;
 }
-.rating[data-check-in-section] .ratingValue strong {
-  font-size: 14px;
+.ratingCaptions strong {
   font-weight: 650;
 }
-.rating[data-check-in-section] .range {
-  --slider-fill: color-mix(in srgb, var(--check-in-rating-accent) 60%, var(--check-in-start));
-  --slider-rest: color-mix(in srgb, var(--check-in-rating-accent) 20%, transparent);
-  --slider-dot: var(--check-in-rating-accent);
-  height: 36px;
+.ratingCaptions > span:last-child {
+  text-align: right;
 }
-
-@media (prefers-color-scheme: light) {
-  .rating[data-check-in-section] {
-    background: color-mix(
-      in srgb,
-      var(--check-in-rating-accent) 5%,
-      var(--surface-reading)
-    );
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--check-in-rating-accent) 21%, transparent);
-  }
+.description {
+  margin: 6px 0 0;
+  color: var(--rating-caption-ink);
+  font-size: 9px;
+  line-height: 1.5;
 }

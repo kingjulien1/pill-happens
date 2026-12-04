@@ -3,7 +3,6 @@ import { DialogSubsection } from "./check-in-section";
 import styles from "./evening-reflection-panel.module.css";
 
 export function EveningReflectionPanel({
-  kind,
   headingId,
   title,
   icon,
@@ -11,7 +10,6 @@ export function EveningReflectionPanel({
   description,
   children,
 }: {
-  kind: "feelings" | "ratings";
   headingId: string;
   title: string;
   icon: ReactNode;
@@ -33,10 +31,9 @@ export function EveningReflectionPanel({
     >
       <section
         className={styles.panel}
-        data-reflection-panel={kind}
-        data-mood-library={kind === "feelings" ? "" : undefined}
-        data-evening-day-ratings={kind === "ratings" ? "" : undefined}
-        data-check-in-section={kind === "feelings" ? "mood" : undefined}
+        data-reflection-panel="feelings"
+        data-mood-library
+        data-check-in-section="mood"
         aria-labelledby={headingId}
       >
         {children}
