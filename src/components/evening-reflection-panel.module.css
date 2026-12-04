@@ -1,22 +1,10 @@
 .panel {
   --feelings-pink: var(--color-pink-300);
   --feelings-purple: var(--color-purple-300);
-  --section-content-bg: color-mix(
-    in srgb,
-    var(--feelings-purple) 8%,
-    transparent
-  );
   display: grid;
   min-width: 0;
   gap: 15px;
   padding: clamp(14px, 3.5vw, 20px);
-}
-.panel[data-reflection-panel="ratings"] {
-  --section-content-bg: color-mix(
-    in srgb,
-    var(--color-sky-300) 7%,
-    transparent
-  );
 }
 @media (prefers-reduced-motion: no-preference) {
   .panel {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Search, Shuffle, SmilePlus, Sparkles, X } from "lucide-react";
 import { DailyMoodIcon } from "@/components/daily-mood-icon";
 import { Input } from "@/components/ui/input";
@@ -8,8 +8,7 @@ import {
   DAILY_MOODS,
   DAILY_MOOD_CHOICES,
   matchesDailyMood,
-  rankDailyMoods,
-  type DailyCheckIn,
+  shuffleDailyMoods,
   type DailyMood,
 } from "@/lib/daily-check-in";
 import { EveningReflectionPanel } from "./evening-reflection-panel";
@@ -23,34 +22,23 @@ const visibleMoodIds = new Set<DailyMood>(
 export function DailyMoodPicker({
   value,
   onChange,
-  checkIns,
-  seed,
   disabled = false,
-  cachedUsage,
 }: {
   value: readonly DailyMood[];
   onChange: (value: DailyMood[]) => void;
-  checkIns?: readonly Pick<DailyCheckIn, "moods">[];
-  seed: string;
   disabled?: boolean;
-  cachedUsage?: Readonly<Record<string, number>>;
 }) {
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
-  const [mix, setMix] = useState(0);
+  const [order, setOrder] = useState(() => shuffleDailyMoods());
   const [query, setQuery] = useState("");
-  const ranked = useMemo(
-    () =>
-      rankDailyMoods(checkIns, `${seed}:${mix}`, cachedUsage).slice().reverse(),
-    [checkIns, seed, mix, cachedUsage],
-  );
-  const available = ranked.filter(
+  const available = order.filter(
     (mood) => visibleMoodIds.has(mood.value) || value.includes(mood.value),
   );
   const results = available.filter((mood) => matchesDailyMood(mood, query));
   useLayoutEffect(() => {
     if (viewport.current) viewport.current.scrollTop = 0;
-  }, [query, mix]);
+  }, [query, order]);
   const toggle = (mood: DailyMood) => {
     if (disabled) return;
     if (value.includes(mood)) onChange(value.filter((entry) => entry !== mood));
@@ -73,6 +61,13 @@ export function DailyMoodPicker({
         </>
       }
     >
+      <div className={styles.libraryHeader}>
+        <h4 id={`${id}-browse`}>Browse feelings</h4>
+        <span id={`${id}-results-status`} role="status">
+          {results.length}{" "}
+          {query.trim() ? (results.length === 1 ? "match" : "matches") : "available"}
+        </span>
+      </div>
       <div className={styles.searchRow}>
         <div className={styles.search}>
           <Search size={17} strokeWidth={2} aria-hidden="true" />
@@ -104,24 +99,20 @@ export function DailyMoodPicker({
           type="button"
           className={styles.shuffle}
           disabled={disabled}
-          onClick={() => setMix((current) => current + 1)}
-          aria-label="Shuffle feelings with equal usage"
-          title="Shuffle feelings used equally often."
+          onClick={() => setOrder(shuffleDailyMoods())}
+          aria-label="Shuffle feelings"
+          title="Shuffle feelings"
           data-mood-shuffle
         >
           <Shuffle size={19} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
-      <p id={`${id}-results-status`} className="sr-only" role="status">
-        {results.length} {results.length === 1 ? "feeling" : "feelings"}{" "}
-        available. Choose any that fit.
-      </p>
       <div
         ref={viewport}
         id={`${id}-results`}
         className={styles.viewport}
         role="group"
-        aria-label="Choose feelings that fit your day"
+        aria-labelledby={`${id}-browse`}
         aria-describedby={`${id}-results-status`}
         data-mood-viewport
         tabIndex={disabled ? -1 : 0}

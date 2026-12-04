@@ -3669,12 +3669,9 @@ export function DeveloperGuidePage() {
                 controls share their background and inset border treatment.
                 Removable selections stay beneath the scrolling palette during
                 searches. Any number of distinct registered feelings can be
-                selected. rankDailyMoods counts each mood once per saved
-                check-in and sorts the registry by descending usage. The picker
-                reverses that order for its least-used-first view, then filters
-                to active or selected IDs. Equal-frequency choices use a
-                deterministic day-seeded shuffle. Shuffle gives those ties a new
-                seeded mix. Searching and shuffling reset only the results
+                selected. Opening the picker or pressing Shuffle runs a Fisher–Yates
+                shuffle over the registry. The picker filters that order to
+                active or selected IDs. Searching and shuffling reset only the results
                 viewport, preserving selected moods and the parent form scroll.
               </p>
               <p>

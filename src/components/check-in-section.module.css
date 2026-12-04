@@ -235,7 +235,10 @@
   opacity: var(--subsection-rim-strength);
 }
 
-[data-check-in-form] .frame {
+[data-check-in-form="evening"] .frame {
+  background: var(--color-mauve-950, #0c090c);
+}
+[data-check-in-form="morning"] .frame {
   background:
     linear-gradient(118deg, color-mix(in srgb, var(--check-in-start) 32%, transparent), transparent 68%),
     color-mix(in srgb, var(--check-in-middle) 48%, var(--color-mauve-950));

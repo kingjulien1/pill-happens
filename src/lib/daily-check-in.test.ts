@@ -7,7 +7,7 @@ import {
   DAILY_MOOD_VALUES,
   DAILY_MOOD_FAMILIES,
   matchesDailyMood,
-  rankDailyMoods,
+  shuffleDailyMoods,
   canCheckIn,
   checkInForDay,
   getCheckInPeriod,
@@ -254,35 +254,12 @@ test("the mood library preserves every original saved ID and adds unique searcha
   assert.equal(matchesDailyMood(tired, "sleepy happy"), false);
 });
 
-test("moods rank by usage then a stable shuffle without rewriting old check-ins", () => {
-  const entries = [
-    { moods: ["okay", "calm"] },
-    { moods: ["calm", "calm", "tired"] },
-  ] satisfies { moods: import("./daily-check-in").DailyMood[] }[];
-  const source = structuredClone(entries);
-  const ranked = rankDailyMoods(entries, "2026-11-17");
-  assert.equal(ranked[0].value, "calm");
-  assert.deepEqual(
-    new Set(ranked.slice(1, 3).map((mood) => mood.value)),
-    new Set(["okay", "tired"]),
-  );
-  assert.deepEqual(rankDailyMoods(entries, "2026-11-17"), ranked);
-  assert.notDeepEqual(
-    rankDailyMoods(entries, "2026-11-18").slice(3),
-    ranked.slice(3),
-  );
-  assert.deepEqual(entries, source);
-  assert.equal(
-    new Set(ranked.map((mood) => mood.value)).size,
-    DAILY_MOODS.length,
-  );
-  // Duplicate mood IDs in old records count once per entry rather than inflating use.
-  const duplicate = rankDailyMoods([
-    { moods: ["okay", "okay", "okay"] },
-    { moods: ["calm"] },
-    { moods: ["calm"] },
-  ]);
-  assert.equal(duplicate[0].value, "calm");
+test("shuffling keeps the full feeling registry and leaves its original order intact", () => {
+  const original = [...DAILY_MOODS];
+  const shuffled = shuffleDailyMoods(() => 0);
+  assert.deepEqual(shuffled, [...original.slice(1), original[0]]);
+  assert.deepEqual(DAILY_MOODS, original);
+  assert.deepEqual(shuffleDailyMoods(() => 0.99999), original);
 });
 
 test("the larger library retains every previously selectable mood ID and its original legacy labels", () => {
@@ -358,57 +335,6 @@ test("expanded choices cover each family with searchable ordinary and compound f
       value,
     );
   }
-});
-
-test("new and original moods share frequency ranking across Morning and Evening records", () => {
-  const entries: DailyCheckIn[] = [
-    {
-      ...reflection("2026-11-17"),
-      period: "morning",
-      moods: ["panicky", "grounded"],
-    },
-    {
-      ...reflection("2026-11-17"),
-      period: "evening",
-      moods: ["panicky", "reconnected"],
-    },
-    {
-      ...reflection("2026-11-18"),
-      period: "morning",
-      moods: ["calm", "reconnected"],
-    },
-    {
-      ...reflection("2026-11-18"),
-      period: "evening",
-      moods: ["panicky", "calm", "committed"],
-    },
-  ];
-  const unchanged = structuredClone(entries);
-  const first = rankDailyMoods(entries, "opening-one");
-  const second = rankDailyMoods(entries, "opening-two");
-  assert.equal(first[0].value, "panicky");
-  assert.equal(second[0].value, "panicky");
-  assert.deepEqual(
-    new Set(first.slice(1, 3).map((mood) => mood.value)),
-    new Set(["calm", "reconnected"]),
-  );
-  assert.deepEqual(
-    new Set(second.slice(1, 3).map((mood) => mood.value)),
-    new Set(["calm", "reconnected"]),
-  );
-  assert.deepEqual(
-    new Set(first.slice(3, 5).map((mood) => mood.value)),
-    new Set(["grounded", "committed"]),
-  );
-  assert.notDeepEqual(
-    first.slice(5).map((mood) => mood.value),
-    second.slice(5).map((mood) => mood.value),
-  );
-  assert.deepEqual(entries, unchanged);
-  assert.equal(
-    new Set(first.map((mood) => mood.value)).size,
-    DAILY_MOODS.length,
-  );
 });
 
 test("the concise feeling picker removes overlapping alternatives while every saved ID stays readable", () => {

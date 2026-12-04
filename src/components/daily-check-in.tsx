@@ -416,7 +416,7 @@ function CheckInForm({
   checkIn?: DailyCheckIn;
   onSaved: () => void;
 }) {
-  const { data, mutate, busy, derived } = useJournal();
+  const { data, mutate, busy } = useJournal();
   const { store } = useJournalWorkspace();
   const [submitting, setSubmitting] = useState(false);
   const saveInFlight = useRef(false);
@@ -688,11 +688,8 @@ function CheckInForm({
       ) : (
         <div className={styles.eveningFields} data-evening-check-in-fields>
           <DailyMoodPicker
-            cachedUsage={derived?.moodUsage}
             value={moods}
             onChange={(value) => setField("moods", value)}
-            checkIns={data?.dailyCheckIns}
-            seed={`${day}:${period}`}
             disabled={locked}
           />
           <EveningDayRatings

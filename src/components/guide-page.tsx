@@ -726,9 +726,9 @@ export function GuidePage() {
             <p>
               <strong>Evening reflection.</strong> Browse{" "}
               {DAILY_MOOD_CHOICES.length} feelings with Lucide symbols. Search
-              by word and pick every feeling that fits. Shuffle remixes choices
-              used equally often. Selected feelings stay below the palette while
-              you search. Rate your energy, stress, mental effort or physical
+              by word and pick every feeling that fits. Each visit opens with a
+              fresh order. Shuffle mixes it again and keeps your search and
+              selected feelings. Rate your energy, stress, mental effort or physical
               effort in What Today Cost, then note what helped in Worth a Repeat.
             </p>
             <div

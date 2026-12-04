@@ -1817,44 +1817,13 @@ export const DAILY_MOOD_FAMILIES = [
   { value: "unsettled", label: "Unsettled" },
 ] as const;
 
-/** Stable shuffle: no hydration randomness, mutation, or changing order while choosing. */
-function moodRank(value: string, seed: string) {
-  let hash = 2166136261;
-  for (const character of `${seed}:${value}`) {
-    hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+export function shuffleDailyMoods(random: () => number = Math.random) {
+  const moods = [...DAILY_MOODS];
+  for (let end = moods.length - 1; end > 0; end--) {
+    const pick = Math.floor(random() * (end + 1));
+    [moods[end], moods[pick]] = [moods[pick], moods[end]];
   }
-  return hash >>> 0;
-}
-
-const moodUsages = new WeakMap<
-  readonly Pick<DailyCheckIn, "moods">[],
-  Readonly<Record<string, number>>
->();
-export function dailyMoodUsage(
-  checkIns: readonly Pick<DailyCheckIn, "moods">[],
-) {
-  const cached = moodUsages.get(checkIns);
-  if (cached) return cached;
-  const usage: Record<string, number> = Object.create(null);
-  for (const checkIn of checkIns)
-    for (const value of new Set(checkIn.moods))
-      usage[value] = (usage[value] ?? 0) + 1;
-  moodUsages.set(checkIns, usage);
-  return usage;
-}
-
-export function rankDailyMoods(
-  checkIns: readonly Pick<DailyCheckIn, "moods">[] = [],
-  seed = "daily-moods",
-  cachedUsage?: Readonly<Record<string, number>>,
-) {
-  const usage = cachedUsage ?? dailyMoodUsage(checkIns);
-  return [...DAILY_MOODS].sort(
-    (left, right) =>
-      (usage[right.value] ?? 0) - (usage[left.value] ?? 0) ||
-      moodRank(left.value, seed) - moodRank(right.value, seed) ||
-      left.value.localeCompare(right.value),
-  );
+  return moods;
 }
 
 export function matchesDailyMood(mood: DailyMoodOption, query: string) {

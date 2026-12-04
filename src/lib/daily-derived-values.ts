@@ -1,9 +1,5 @@
 import { dayKey, fromLocalInput, shiftDayKey, type AppData } from "./domain";
-import {
-  dailyMoodUsage,
-  getCheckInPeriod,
-  type DailyCheckIn,
-} from "./daily-check-in";
+import { getCheckInPeriod, type DailyCheckIn } from "./daily-check-in";
 import { intakeHistoryIndex } from "./intake-history-index";
 import {
   preferredIntakeRoute,
@@ -38,7 +34,6 @@ export type DailyDerivedValues = {
     >
   >;
   routes: readonly IntakeRoute[];
-  moodUsage: Readonly<Record<string, number>>;
   sleepAverage: SleepAverage;
 };
 
@@ -87,7 +82,6 @@ export function recordedSleepAverage(
 
 function immutable(value: DailyDerivedValues): DailyDerivedValues {
   Object.freeze(value.medicationUsage);
-  Object.freeze(value.moodUsage);
   Object.freeze(value.sleepAverage);
   Object.freeze(value.routes);
   for (const preference of Object.values(value.intakePreferences)) {
@@ -142,7 +136,6 @@ export function buildDailyDerivedValues(
     routes: sortIntakeRoutesByUsage("", data.intakes).map(
       (route) => route.value,
     ),
-    moodUsage: dailyMoodUsage(data.dailyCheckIns ?? []),
     sleepAverage: recordedSleepAverage(data.dailyCheckIns),
   });
 }
@@ -185,7 +178,6 @@ function valid(
       ) ||
     value.createdAt >= window.expiresAt ||
     !counts(value.medicationUsage) ||
-    !counts(value.moodUsage) ||
     !routes(value.routes) ||
     !object(value.intakePreferences) ||
     Object.keys(value.intakePreferences).length > 20_000 ||

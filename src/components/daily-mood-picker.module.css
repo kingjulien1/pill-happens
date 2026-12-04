@@ -3,7 +3,7 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: clamp(22px, 6.5vw, 34px);
+  gap: 8px;
 }
 .search,
 .shuffle {
@@ -192,8 +192,23 @@
 .clearSearch:disabled {
   opacity: 0.45;
 }
+.libraryHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: -7px;
+}
+.libraryHeader > span {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
 .selection h4 {
-  margin: 0 0 6px;
+  margin-bottom: 6px;
+}
+.libraryHeader h4,
+.selection h4 {
   color: var(--foreground);
   font-size: 11px;
   font-weight: 650;
