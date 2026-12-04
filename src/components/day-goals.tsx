@@ -384,6 +384,7 @@ export function DayGoals({
   onNavigateAway,
   subject,
   projection = false,
+  inTimeline = false,
   renderInDock,
 }: {
   data: AppData;
@@ -391,6 +392,7 @@ export function DayGoals({
   onNavigateAway?: () => void;
   subject?: string;
   projection?: boolean;
+  inTimeline?: boolean;
   renderInDock?: (trigger: ReactNode) => ReactNode;
 }) {
   const rows = useMemo(() => {
@@ -401,11 +403,11 @@ export function DayGoals({
   const [open, setOpen] = useState(false);
   const id = useId();
   if (subject && !target) return null;
-  if (!renderInDock && !onNavigateAway && !rows.length) return null;
+  if (inTimeline && !rows.length) return null;
   const header = target ? subjectGoalHeader(rows) : undefined;
   const paint = journalDashboardPaint(data.medications);
   const summary = goalDaySummary(rows).label || "View goals";
-  const trigger = renderInDock ? (
+  const trigger = !target && !inTimeline ? (
     <CheckInTrigger
       id={id}
       icon={Target}

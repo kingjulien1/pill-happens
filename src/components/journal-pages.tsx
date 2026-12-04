@@ -531,7 +531,7 @@ function CheckInTimeline({
         checkIn={evening}
       />
       {showTimelineGoals && day <= trackingDay && (
-        <DayGoals data={data} day={day} />
+        <DayGoals data={data} day={day} inTimeline />
       )}
     </IntakeTimelineEntrance>
   );
