@@ -1,5 +1,3 @@
-/* These aliases resolve on the owner, before header paint is inherited. */
-.context,
 .action {
   --control-face: var(--control-face-light);
   --control-ink: var(--control-ink-light);
@@ -35,7 +33,6 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .context,
   .action:not([data-button-theme="light"]) {
     --control-face: var(--control-face-dark);
     --control-ink: var(--control-ink-dark);
@@ -249,82 +246,11 @@
   stroke-width: 3.25;
 }
 
-/* Pink tools keep their original glass geometry; only their local paint changes. */
-.headerButton.headerButton[data-slot="button"]:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  ) {
-  --header-tool-base: var(--color-pink-950, oklch(28.4% 0.109 3.907));
-  --header-tool-mauve: var(--color-mauve-900, oklch(21.2% 0.019 322.12));
-  --header-tool-ink: var(--color-pink-400, oklch(71.8% 0.202 349.761));
-  --header-tool-overlay: color-mix(
-    in srgb,
-    var(--header-tool-mauve) 67%,
-    transparent
-  );
-  --header-tool-surface: color-mix(
-    in srgb,
-    var(--header-tool-mauve) 67%,
-    var(--header-tool-base) 33%
-  );
-  --header-button-pigment: var(--header-tool-ink);
-  --header-button-surface: var(--header-tool-surface);
-  --header-button-edge: var(--header-tool-ink);
-  --header-button-hover-edge: var(--header-tool-ink);
-  --header-button-active-edge: var(--header-tool-ink);
-  --header-control-cup-base: var(--header-tool-surface);
-  --brand-copy: var(--header-tool-ink);
-  --brand-surface: var(--header-tool-surface);
-  border: 0;
-  border-radius: 14px;
-  background:
-    linear-gradient(var(--header-tool-overlay) 0 0), var(--header-tool-base);
-  color: var(--header-tool-ink);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow:
-    inset 0 0 0 1px var(--header-tool-ink),
-    0 4px 12px -4px var(--control-shadow);
-  transition: box-shadow 220ms ease;
-}
-.headerButton.headerButton[data-slot="button"]:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  )::before {
-  z-index: 0;
-  inset: 3px;
-  border: 0;
-  border-radius: 11px;
-  background:
-    linear-gradient(var(--header-tool-overlay) 0 0), var(--header-tool-base);
-  box-shadow: inset 0 0 0 1px var(--header-tool-ink);
-  filter: none;
-}
-.headerButton.headerButton[data-slot="button"]:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  )::after {
-  content: none;
-}
-.headerButton :global(.header-control-surface) {
-  display: none;
-}
-.headerButton.headerButton[data-slot="button"]:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  ):focus-visible,
 .action.action[data-slot="button"][data-button-system="daily"][data-control-style="satin"]:focus-visible {
   outline: 2px solid var(--action-focus-ring, #f6e7ff);
   outline-offset: 4px;
   box-shadow: 0 0 0 4px var(--action-focus-base, #392d49);
 }
-.headerButton.headerButton[data-slot="button"]:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  ):focus-visible {
-  outline-color: var(--header-tool-ink);
-}
-
 @media (max-width: 359px) {
   .action[data-control-style="satin"] {
     padding-inline: 15px;
@@ -352,160 +278,24 @@
       0 14px 34px -10px var(--control-shadow),
       0 4px 10px var(--control-shadow);
   }
-  .headerButton.headerButton[data-slot="button"]:not(:disabled):hover,
-  .headerButton.headerButton[data-slot="button"][data-popup-open] {
-    box-shadow:
-      inset 0 0 0 1.5px var(--header-tool-ink),
-      0 5px 16px -4px var(--control-shadow);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .action[data-slot="button"][data-button-system="daily"][data-control-style="satin"],
-  .headerButton.headerButton[data-slot="button"]:is(
-      [data-brand-refresh],
-      [data-navigation-trigger]
-    ) {
+  .action[data-slot="button"][data-button-system="daily"][data-control-style="satin"] {
     transition: none;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .action[data-slot="button"][data-button-system="daily"][data-control-style="satin"],
-  .headerButton.headerButton[data-slot="button"]:is(
-      [data-brand-refresh],
-      [data-navigation-trigger]
-    ) {
+  .action[data-slot="button"][data-button-system="daily"][data-control-style="satin"] {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .action[data-slot="button"][data-button-system="daily"][data-control-style="satin"] {
     background-color: var(--action-reduced-surround, var(--control-face));
-  }
-  .headerButton.headerButton[data-slot="button"]:is(
-      [data-brand-refresh],
-      [data-navigation-trigger]
-    ) {
-    background: var(--header-tool-surface);
   }
 }
 
-/* Daylight tools read as Rose ink on a luminous Lilac glass face. */
 @media (prefers-color-scheme: light) {
-  .headerButton.headerButton[data-slot="button"]:is(
-      [data-brand-refresh],
-      [data-navigation-trigger]
-    ) {
-    --header-tool-base: var(--control-tool-opaque-light);
-    --header-tool-mauve: #eadced;
-    --header-tool-ink: #9d174d;
-    --header-tool-overlay: color-mix(
-      in srgb,
-      var(--header-tool-mauve) 23%,
-      transparent
-    );
-    --header-tool-surface: color-mix(
-      in srgb,
-      var(--header-tool-mauve) 23%,
-      var(--header-tool-base) 77%
-    );
-    box-shadow:
-      inset 0 0 0 1px
-        color-mix(in srgb, var(--header-tool-ink) 42%, transparent),
-      0 4px 12px -4px var(--control-shadow);
-  }
-
-  .headerButton.headerButton[data-slot="button"]:is(
-      [data-brand-refresh],
-      [data-navigation-trigger]
-    )::before {
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--header-tool-ink) 38%, transparent);
-  }
-
-  .headerButton.headerButton[data-slot="button"]:is(
-      [data-brand-refresh],
-      [data-navigation-trigger]
-    ):focus-visible,
   .action.action[data-slot="button"][data-button-system="daily"][data-control-style="satin"]:focus-visible {
     outline-color: var(--ring);
     box-shadow: 0 0 0 4px #f8e9f4;
-  }
-}
-
-/* Shared page headers use the main action’s finish on both 46px controls. */
-:global([data-page-topbar])
-  .headerButton.headerButton[data-slot="button"]:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  ) {
-  --header-tool-ink: var(--control-secondary);
-  --today-rim-width: 1.42px;
-  --today-outer-line: color-mix(
-    in srgb,
-    var(--color-violet-200, #ddd6fe),
-    var(--color-violet-300, #c4b5fd)
-  );
-  --today-inner-line: color-mix(
-    in srgb,
-    color-mix(
-        in srgb,
-        var(--control-secondary),
-        var(--color-purple-800, #6b21a8)
-      )
-      76%,
-    transparent
-  );
-  --header-tool-surface: var(--control-face);
-  --header-button-surface: var(--control-rim);
-  --header-control-ink: var(--control-secondary);
-  --header-control-cup-base: var(--control-face);
-  --header-control-score-ink: var(--control-face);
-  --brand-copy: var(--control-secondary);
-  --brand-surface: var(--control-face);
-  background: var(--control-rim);
-  color: var(--control-secondary);
-  box-shadow:
-    inset 0 0 0 var(--today-rim-width) var(--today-outer-line),
-    0 6px 15px -6px var(--control-shadow),
-    0 2px 4px var(--control-shadow);
-  transition:
-    box-shadow 240ms ease,
-    filter 240ms ease;
-}
-
-:global([data-page-topbar])
-  .headerButton.headerButton[data-slot="button"]:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  )::before {
-  /* Keep the face's inner boundary at its original 6.75px inset. */
-  inset: calc(6.75px - var(--today-rim-width));
-  border-radius: calc(14px - 6.75px + var(--today-rim-width));
-  background: var(--control-face-paint);
-  box-shadow:
-    inset 0 0 0 var(--today-rim-width) var(--today-inner-line),
-    0 1px 3px color-mix(in srgb, var(--control-shadow) 25%, transparent);
-}
-
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  :global([data-page-topbar])
-    .headerButton.headerButton[data-slot="button"]:not(:disabled):hover {
-    filter: brightness(1.035);
-    box-shadow:
-      inset 0 0 0 var(--today-rim-width) var(--today-outer-line),
-      0 8px 18px -5px var(--control-shadow),
-      0 3px 5px var(--control-shadow);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :global([data-page-topbar]) .headerButton[data-slot="button"] {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :global([data-page-topbar]) .headerButton.headerButton[data-slot="button"] {
-    background: var(--control-face);
   }
 }

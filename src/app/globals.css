@@ -2307,7 +2307,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   -webkit-touch-callout: none;
 }
 /* The button owns scale; its host owns resisted translation. No competing keyframes. */
-.brand-refresh .header-refresh-button.header-icon-button {
+.brand-refresh .header-refresh-button {
   transform: scale(var(--brand-pull-button-scale, 1))
     rotate(var(--brand-pull-tilt, 0deg));
   transform-origin: center;
@@ -2785,27 +2785,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   cursor: default;
   opacity: 0.45;
 }
-/* Share Today’s charcoal face and pink tablet mark in both appearances. */
-.header-brand-surface.header-icon-button,
-.header-refresh-button.header-icon-button {
-  --header-button-pigment: var(--brand-copy);
-  --header-button-edge: color-mix(
-    in srgb,
-    var(--header-button-pigment) 67%,
-    transparent
-  );
-  --header-button-hover-edge: var(--header-button-edge);
-  --header-button-active-edge: var(--header-button-edge);
-  --header-button-active-fill: var(--brand-surface);
-  --header-button-hover-fill: var(--brand-surface);
-  --brand-ink: var(--brand-copy);
-  background: var(--brand-surface);
-  color: var(--brand-copy);
-  box-shadow:
-    inset 0 0.5625px 0 color-mix(in srgb, var(--brand-copy) 10%, transparent),
-    0 1.6875px 6.75px color-mix(in srgb, var(--brand-surface) 10%, transparent);
-  cursor: pointer;
-}
 .header-refresh-button > .brand-mark {
   /* Match the menu's 36/48 artwork ratio at two thirds of its animation speed. */
   --brand-loop: 7.2s;
@@ -2813,9 +2792,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   width: 34.5px;
   height: 34.5px;
   pointer-events: none;
-}
-.header-refresh-button.header-icon-button:disabled {
-  cursor: default;
 }
 /* Main actions share a dark pink face, Pink600 edge and Pink200 support ink. */
 :root {
@@ -2831,65 +2807,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     transparent
   );
   --daily-action-secondary-ink: var(--color-pink-200, #fccee8);
-}
-/* Header controls and the critical loader share one layered paint contract.
-   Keep the old multi-gradient cup surface on its own 31% layer, rather than
-   fading either the Fuchsia foundation or the artwork along with it. */
-[data-page-topbar]
-  .header-icon-button:is([data-brand-refresh], [data-navigation-trigger]) {
-  --header-button-pigment: var(--header-control-ink);
-  --header-button-surface: var(--header-control-base);
-  --header-button-edge: var(--header-control-thick-edge);
-  --header-button-soft-edge: var(--header-control-outer-edge);
-  --header-button-active-edge: var(--header-button-edge);
-  --header-button-hover-edge: var(--header-button-edge);
-  --header-button-active-fill: var(--header-control-base);
-  --header-button-hover-fill: var(--header-control-base);
-  --header-button-light: color-mix(
-    in srgb,
-    var(--header-button-pigment) 10%,
-    transparent
-  );
-  --header-button-shadow: color-mix(
-    in srgb,
-    var(--header-control-cup-base) 10%,
-    transparent
-  );
-  --brand-ink: var(--header-button-pigment);
-  /* The shared resting rim is not multiplied by the pull controller's alpha. */
-  border-color: var(--header-button-edge);
-  background: var(--header-button-surface);
-  color: var(--header-button-pigment);
-  box-shadow:
-    inset 0 0.5625px 0 var(--header-button-light),
-    0 1.6875px 6.75px var(--header-button-shadow);
-}
-[data-page-topbar] .header-control-surface {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  border-radius: calc(14px - 2.5px);
-  background: var(--header-control-cup-surface);
-  opacity: var(--header-control-surface-opacity);
-  pointer-events: none;
-}
-[data-page-topbar]
-  .header-icon-button:is(
-    [data-brand-refresh],
-    [data-navigation-trigger]
-  )::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  border: 1px solid var(--header-control-inner-edge);
-  border-radius: calc(14px - 2.5px);
-  pointer-events: none;
-}
-[data-page-topbar] [data-brand-refresh] {
-  --brand-copy: var(--header-control-ink);
-  --brand-surface: var(--header-control-cup-base);
 }
 .brand-menu {
   position: relative;

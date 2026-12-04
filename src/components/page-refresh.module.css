@@ -264,7 +264,7 @@
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-today-topbar]
+  [data-topbar-entrance="today"]
     [data-topbar-entry]:not([data-brand-entry-interrupted])
     .pills {
     /* Individual transforms compose with the pull controller's transform. */
@@ -272,7 +272,7 @@
       backwards;
     animation-play-state: var(--page-entry-play-state, running);
   }
-  [data-today-topbar]
+  [data-topbar-entrance="today"]
     [data-topbar-entry]:not([data-topbar-settled])
     .burst[data-kind="arrival"] {
     display: block;

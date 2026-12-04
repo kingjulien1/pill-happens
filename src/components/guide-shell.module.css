@@ -13,7 +13,7 @@
   max-width: calc(var(--guide-content-cap) + var(--guide-gutter) * 2);
   flex-direction: column;
   margin-inline: auto;
-  padding-top: max(25px, env(safe-area-inset-top));
+  padding-top: var(--journal-topbar-offset);
   padding-right: max(var(--guide-gutter), env(safe-area-inset-right));
   padding-bottom: max(28px, env(safe-area-inset-bottom));
   padding-left: max(var(--guide-gutter), env(safe-area-inset-left));
@@ -23,7 +23,6 @@
   .shell {
     --guide-content-cap: 36rem;
     --guide-gutter: 1.5rem;
-    padding-top: max(40px, env(safe-area-inset-top));
   }
 }
 

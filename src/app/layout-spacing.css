@@ -1,5 +1,6 @@
 /* Three related inline clearances; component padding and touch targets stay separate. */
 :root {
+  --journal-topbar-offset: max(25px, env(safe-area-inset-top));
   --content-min-gap-primary: 8px;
   --content-min-gap-secondary: 6.5px;
   --content-min-gap-tertiary: 5px;
@@ -38,6 +39,7 @@
 
 @media (min-width: 40rem) {
   :root {
+    --journal-topbar-offset: max(40px, env(safe-area-inset-top));
     --content-min-gap-primary: 8.5px;
     --content-min-gap-secondary: 7px;
     --content-min-gap-tertiary: 5.5px;

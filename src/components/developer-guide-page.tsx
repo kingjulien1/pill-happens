@@ -1370,35 +1370,16 @@ export function DeveloperGuidePage() {
                 scrolls independently within the main content.
               </p>
               <p>
-                Outside Today, the two 46px page icon controls use a Pink950
-                foundation with a separate Mauve900 overlay at exactly 67% in
-                both color modes. Their icons and both inward edges use
-                full-opacity Pink400. The local headerButton paint preserves its
-                3px inward bevel, 14px corners, 32px glass blur and restrained
-                contact shadow. Hover, open and keyboard-focus edges retain the
-                same Pink400 pigment. Glyphs stay still during hover;
-                navigation, Today links and directional pull gestures keep their
-                original behavior.
+                The journal layout keeps the brand and navigation controls in
+                the top corners as you scroll and move between pages. Both have
+                a 46px target with a solid, equal mix of Purple900 and Fuchsia950.
+                The menu uses Violet200 ink, and the brand keeps its lavender
+                and pink artwork. Keyboard focus adds an offset outline.
               </p>
               <p>
-                These overrides live only in today-controls.module.css, so the
-                main action and critical loader keep their own paint. The
-                underlying HEADER_CONTROL_PAINT still aliases
-                TODAY_CONTROL_PAINT and supplies literal light/dark pigments
-                before hydration. Pull feedback uses the opaque composite of 67% Mauve900 and 33% Pink950 to match their
-                button face. Keyboard focus retains its offset ring and dark
-                backing; disabled states retain native semantics. Hit areas,
-                gesture thresholds and animation ownership are unchanged.
-              </p>
-              <p>
-                Today alone uses three centered header columns: a 46px control,
-                a flexible calendar and a matching 46px control. The full
-                weekday is 18px/700 in primary canvas ink; the centered date
-                beneath is 10px/450 at 56% ink. Both use the journal’s timezone
-                and 06:00 tracking-day boundary. The buttons reuse the main
-                action’s exact face, ink, Pink400 inner edge and faint Violet/
-                Pink corner washes, with its 10px surround scaled to 5.75px for
-                the smaller controls. Other routes retain their original header.
+                On Today, the center of the header shows the weekday and date
+                for the journal’s timezone and 06:00 tracking-day boundary.
+                The date and notification recall area scroll with the page.
               </p>
               <p>
                 After shared page-entry readiness, two separate layout wrappers
@@ -1494,13 +1475,9 @@ export function DeveloperGuidePage() {
               <p>
                 The original getIntakeBrandStyle() retains its two-value
                 contract for existing callers; getBrandThemeStyle() extends that
-                paint with aliases derived from the action palette. The page
-                topbar and loading core override those pigments locally with
-                their shared Purple face and Violet edge. Menu, sign-in and
-                recovery marks keep their separate paint, sizes, labels and
-                native link/button behavior. The 46px page button retains its
-                shared face and opaque Violet border throughout rest, pulling,
-                readiness and release. The logo turns through 540 degrees while
+                paint with aliases derived from the action palette. The loading
+                screen owns its layered material independently of the two flat
+                controls in the journal header. The logo turns through 540 degrees while
                 shrinking across a 1–88px visual exchange. RefreshCcw appears across 56–112px and grows
                 with pull progress. Both directions use that same 23px icon with
                 a 2.65 stroke, including the ready state. A separate 160ms

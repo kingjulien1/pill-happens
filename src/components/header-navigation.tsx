@@ -36,12 +36,11 @@ import { dayIntakes, dayKey, formatDay, goalForDay } from "@/lib/domain";
 import { checkInForDay, journalDays } from "@/lib/daily-check-in";
 import { journalLibraryEntries } from "@/lib/journal-library";
 import { cn } from "@/lib/utils";
-import { getBrandThemeStyle } from "@/lib/action-button-system";
 import styles from "./navigation-panel.module.css";
 import menuStyles from "./header-menus.module.css";
 import { DialogCornerClose } from "./dialog-corner-close";
 import closeStyles from "./dialog-close.module.css";
-import controlStyles from "./today-controls.module.css";
+import topbarStyles from "./page-topbar.module.css";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -135,7 +134,7 @@ export function HeaderNavigation({ className }: { className?: string }) {
   }, [desktop]);
   return (
     <NavigationMenu
-      key={`${pathname}:${desktop ? "menu" : "dialog"}`}
+      key={desktop ? "menu" : "dialog"}
       pathname={pathname}
       mobile={!desktop}
       className={className}
@@ -574,6 +573,16 @@ function NavigationMenu({
     }
   };
   const followingLink = useRef(false);
+  const previousPath = useRef(pathname);
+  useLayoutEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    followingLink.current = true;
+    switching.current = false;
+    restoring.current = false;
+    setOpen(false);
+    setAppearanceOpen(false);
+  }, [pathname]);
   const followLink = () => {
     followingLink.current = true;
     setOpen(false);
@@ -600,12 +609,7 @@ function NavigationMenu({
   const triggerProps = {
     ref: triggerRef,
     "aria-label": "Open navigation",
-    className: cn(
-      "header-icon-button header-icon-button--compact header-brand-surface",
-      controlStyles.headerButton,
-      className,
-    ),
-    style: getBrandThemeStyle(),
+    className: cn(topbarStyles.iconButton, className),
     "data-navigation-trigger": "",
   };
   return (
@@ -621,7 +625,6 @@ function NavigationMenu({
             {...triggerProps}
             render={<Button variant="ghost" size="icon" type="button" />}
           >
-            <span className="header-control-surface" aria-hidden="true" />
             <NavigationMenuMark open={open} />
           </DrawerTrigger>
           <DrawerContent
@@ -646,7 +649,6 @@ function NavigationMenu({
             {...triggerProps}
             render={<Button variant="ghost" size="icon" type="button" />}
           >
-            <span className="header-control-surface" aria-hidden="true" />
             <NavigationMenuMark open={open} />
           </Menu.Trigger>
           <Menu.Portal>

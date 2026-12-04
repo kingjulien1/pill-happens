@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createHash } from "node:crypto";
 import { configurationReady, authenticatedJournal } from "@/lib/server/auth";
 import { JournalProvider } from "@/components/journal-provider";
+import { JournalTopbar } from "@/components/journal-topbar";
 import { AppShell } from "@/components/app-shell";
 import { PageRefreshProvider } from "@/components/page-refresh";
 import { JournalDraftProvider } from "@/components/journal-drafts";
@@ -20,7 +21,7 @@ export default async function JournalLayout({
     <JournalProvider key={scope} notificationScope={scope}>
       <JournalDraftProvider key={scope} scope={scope}>
         <PageRefreshProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell topbar={<JournalTopbar />}>{children}</AppShell>
         </PageRefreshProvider>
       </JournalDraftProvider>
     </JournalProvider>

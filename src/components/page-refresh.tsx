@@ -16,7 +16,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { RefreshCcw } from "lucide-react";
 import styles from "./page-refresh.module.css";
-import controlStyles from "./today-controls.module.css";
+import topbarStyles from "./page-topbar.module.css";
 import { BrandMark } from "@/components/brand";
 import { useJournal } from "@/components/journal-provider";
 import { useJournalWorkspace } from "@/components/journal-drafts";
@@ -646,8 +646,7 @@ export function CompactRefreshBrand() {
       style={
         {
           ...getBrandThemeStyle(),
-          "--brand-copy": "var(--header-control-ink)",
-          "--brand-surface": "var(--header-control-cup-base)",
+          "--brand-copy": "var(--color-violet-200)",
         } as CSSProperties
       }
       data-rollback={burst?.kind === "home" || undefined}
@@ -732,7 +731,7 @@ export function CompactRefreshBrand() {
         render={<button type="button" />}
         ref={handle}
         type="button"
-        className={`header-icon-button header-icon-button--compact header-brand-surface header-refresh-button brand-refresh-handle ${styles.button} ${controlStyles.headerButton}`}
+        className={`header-refresh-button brand-refresh-handle ${styles.button} ${topbarStyles.iconButton}`}
         aria-label="Go to Today"
         title="Go to Today"
         aria-describedby={hintId}
@@ -755,7 +754,6 @@ export function CompactRefreshBrand() {
           suppressClick.current = false;
         }}
       >
-        <span className="header-control-surface" aria-hidden="true" />
         <BrandMark ref={mark} className={`size-6 ${styles.pills}`} />
         <span
           key={chargeSession}
