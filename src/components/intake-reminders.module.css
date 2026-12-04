@@ -1,7 +1,7 @@
 /* Keep the outside edge on the fine rim as the dashed stroke thins inward. */
 .reminder:global(.intake-log-card[data-intake-card]) {
   --reminder-edge: calc(var(--entry-rim-width) + var(--entry-fine-rim-width));
-  --reminder-stroke: calc(var(--reminder-edge) / 2);
+  --reminder-stroke: calc(var(--reminder-edge) / 3);
   --reminder-inset: calc(
     var(--reminder-stroke) / 2 - var(--entry-fine-rim-width)
   );
