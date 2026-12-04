@@ -395,14 +395,7 @@ export function IntakeForm({
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
       busy={busy || timingResetting}
       onReset={reset}
-      footnote={
-        intake && (
-          <p className={`${styles.footerCaption} ${styles.editFootnote}`}>
-            Before 06:00, doses go on the previous day. Totals update on save.
-            The confirmation includes Undo.
-          </p>
-        )
-      }
+      fadeActionsUntilBottom
       deletion={
         intake && onDelete ? { ...onDelete, intake, timezone } : undefined
       }

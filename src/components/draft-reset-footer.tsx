@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useContext, useRef, useState, type ComponentProps } from "react";
 import { DraftStatus } from "./journal-drafts";
 import type { Intake } from "@/lib/domain";
 import {
@@ -38,7 +38,7 @@ export function DraftResetFooter({
   prepareReset,
   onReviewChange,
   deletion,
-  footnote,
+  fadeActionsUntilBottom = false,
 }: {
   saveLabel: string;
   subject: string;
@@ -51,7 +51,7 @@ export function DraftResetFooter({
   prepareReset?: () => Promise<unknown>;
   onReviewChange?: (reviewing: boolean) => void;
   deletion?: IntakeDeletionActions & { intake: Intake; timezone: string };
-  footnote?: ReactNode;
+  fadeActionsUntilBottom?: boolean;
 }) {
   const { hasDraft } = draft;
   const durable = draft.status === "saved";
@@ -88,8 +88,8 @@ export function DraftResetFooter({
       applyingRef.current
     )
       return;
-    resetGuide.setState(null);
-    deleteGuide.setState(null);
+    resetGuide.handle.close();
+    deleteGuide.handle.close();
     setSelected(action);
     setError("");
     confirmed.current = false;
@@ -137,7 +137,7 @@ export function DraftResetFooter({
     <>
       <DraftStatus {...draft} />
       <div className={styles.footer} data-draft-reset-footer>
-        <DialogFooterNavigation>
+        <DialogFooterNavigation fadeUntilBottom={fadeActionsUntilBottom}>
           <div className={tools.tools} role="group" aria-label="Draft actions">
             <FooterActionTile {...resetProps} />
             {deletion && <FooterActionTile {...deleteProps} />}
@@ -145,21 +145,23 @@ export function DraftResetFooter({
         </DialogFooterNavigation>
         <div className={styles.notes}>
           <p className={styles.help}>
-            {hasDraft && durable
-              ? "Your device kept these unfinished changes."
-              : hasDraft
-                ? "Your unfinished changes are here for this visit."
-                : "This device keeps your unfinished changes while you edit."}{" "}
-            Choose {saveLabel} to keep them, or{" "}
-            <FooterActionLink {...resetProps} /> to discard them.
+            {deletion ? (
+              <>
+                Save Edits to keep changes, <FooterActionLink {...resetProps} /> to discard them,
+                or <FooterActionLink {...deleteProps} /> to remove this entry.
+              </>
+            ) : (
+              <>
+                {hasDraft && durable
+                  ? "Your device kept these unfinished changes."
+                  : hasDraft
+                    ? "Your unfinished changes are here for this visit."
+                    : "This device keeps your unfinished changes while you edit."}{" "}
+                Choose {saveLabel} to keep them, or{" "}
+                <FooterActionLink {...resetProps} /> to discard them.
+              </>
+            )}
           </p>
-          {deletion && (
-            <p className={styles.help}>
-              To remove the saved entry itself, choose{" "}
-              <FooterActionLink {...deleteProps} />.
-            </p>
-          )}
-          {footnote}
         </div>
         <ResponsiveModal
           showFooterNavigation={false}

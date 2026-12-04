@@ -1,156 +1,103 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { DialogCornerClose } from "./dialog-corner-close";
-import { Popover } from "@base-ui/react/popover";
-import { ArrowRight, BrushCleaning, Shredder, Sparkles } from "lucide-react";
-import tools from "./intake-footer-actions.module.css";
+import { Tooltip } from "@base-ui/react/tooltip";
+import { BrushCleaning, Shredder } from "lucide-react";
 import navigation from "./dialog-footer-navigation.module.css";
-import styles from "./draft-reset-footer.module.css";
+import styles from "./intake-footer-actions.module.css";
 
-type Action = "reset" | "delete";
 const actions = {
   reset: {
     label: "Reset Draft",
     Icon: BrushCleaning,
-    description: "Review what will be cleared before you decide.",
-    next: "Review reset",
+    hint: "Discard your unsaved changes.",
+    tone: navigation.top,
   },
   delete: {
     label: "Delete Intake",
     Icon: Shredder,
-    description: "See the saved dose and time before removing this entry.",
-    next: "Review intake",
+    hint: "Remove this saved intake.",
+    tone: navigation.close,
   },
-} as const;
+};
 
 export function useFooterGuide() {
   const button = useRef<HTMLButtonElement>(null);
-  const [handle] = useState(() => Popover.createHandle());
-  const descriptionId = useId();
-  const [state, setState] = useState<"open" | "closing" | null>(null);
-  return { button, handle, descriptionId, state, setState };
+  const id = useId();
+  const [handle] = useState(() => Tooltip.createHandle());
+  return { button, id, handle };
 }
-type Props = {
-  action: Action;
+
+type ActionProps = {
+  action: keyof typeof actions;
   guide: ReturnType<typeof useFooterGuide>;
   disabled: boolean;
-  reviewing: boolean;
-  onReview: () => void;
 };
 
 export function FooterActionTile({
   action,
-  guide: { button: buttonRef, state, descriptionId },
+  guide: { button: buttonRef, handle, id },
   disabled,
   reviewing,
   onReview,
-}: Props) {
-  const { label, Icon } = actions[action];
+}: ActionProps & { reviewing: boolean; onReview: () => void }) {
+  const { label, Icon, hint, tone } = actions[action];
   return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className={`${navigation.labeledControl} ${tools.tool}`}
-      data-tone={action}
-      data-reset-tool={action === "reset" ? "" : undefined}
-      data-guidance={state ?? undefined}
-      disabled={disabled}
-      aria-haspopup="dialog"
-      aria-expanded={reviewing}
-      aria-describedby={state === "open" ? descriptionId : undefined}
-      onClick={onReview}
-    >
-      <span className={`${tools.tile} ${styles.tile}`}>
-        <Icon
-          className={action === "delete" ? tools.shredder : styles.brush}
-          size={19}
-          strokeWidth={2.1}
-          aria-hidden="true"
-        />
-        {action === "reset" ? (
-          <Sparkles className={styles.glint} size={11} aria-hidden="true" />
-        ) : (
-          <i className={tools.strip} aria-hidden="true" />
+    <Tooltip.Root handle={handle} disabled={disabled || reviewing}>
+      <Tooltip.Trigger
+        id={id}
+        ref={buttonRef}
+        render={(props, state) => (
+          <button
+            {...props}
+            type="button"
+            disabled={disabled}
+            aria-describedby={state.open ? `${id}-hint` : undefined}
+          />
         )}
-      </span>
-      <span className={tools.toolLabel}>{label}</span>
-    </button>
+        className={`${navigation.labeledControl} ${navigation.control} ${tone} ${styles.action}`}
+        data-reset-tool={action === "reset" ? "" : undefined}
+        delay={240}
+        aria-haspopup="dialog"
+        aria-expanded={reviewing}
+        onClick={onReview}
+      >
+        <span className={navigation.face} aria-hidden="true">
+          <Icon />
+        </span>
+        <span className={styles.label}>{label}</span>
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Positioner
+          side="top"
+          align="center"
+          sideOffset={8}
+          collisionPadding={8}
+          className={styles.positioner}
+        >
+          <Tooltip.Popup id={`${id}-hint`} role="tooltip" className={styles.hint}>
+            {hint}
+            <Tooltip.Arrow className={styles.pointer} />
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
   );
 }
 
-export function FooterActionLink({
-  action,
-  guide: { button: buttonRef, handle, state, setState, descriptionId },
-  disabled,
-  reviewing,
-  onReview,
-}: Props) {
-  const { label, Icon, description, next } = actions[action];
+export function FooterActionLink({ action, guide, disabled }: ActionProps) {
   return (
-    <Popover.Root
-      handle={handle}
-      open={state === "open" && !disabled}
-      onOpenChange={(open, details) => {
-        if (details.reason === "focus-out" && details.event instanceof FocusEvent &&
-            details.event.relatedTarget === buttonRef.current) {
-          details.cancel();
-          return;
-        }
-        setState(open ? "open" : "closing");
-      }}
-      onOpenChangeComplete={(open) => {
-        if (!open) setState((state) => (state === "closing" ? null : state));
+    <button
+      type="button"
+      className={styles.inlineLink}
+      disabled={disabled}
+      onClick={() => {
+        guide.button.current?.focus({ preventScroll: true });
+        guide.button.current?.scrollIntoView({ block: "nearest" });
+        guide.handle.open(guide.id);
       }}
     >
-      <Popover.Trigger
-        type="button"
-        disabled={disabled}
-        className={styles.inlineLink}
-        data-tone={action}
-      >
-        {label}
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner
-          anchor={buttonRef}
-          side="top"
-          sideOffset={10}
-          collisionPadding={12}
-          className={styles.positioner}
-        >
-          <Popover.Popup
-            className={styles.tip}
-            data-tone={action}
-            aria-label={`${label} help`}
-            initialFocus={action === "reset" ? () => {
-              buttonRef.current?.scrollIntoView({ block: "nearest" });
-              return buttonRef.current ?? false;
-            } : undefined}
-            finalFocus={reviewing ? false : undefined}
-          >
-            <div className={styles.tipHeading}>
-              <Popover.Title>
-                <Icon size={16} aria-hidden="true" /> {label}
-              </Popover.Title>
-              <Popover.Close
-                render={<DialogCornerClose />}
-                aria-label={`Close ${action} help`}
-              />
-            </div>
-            <Popover.Description id={descriptionId}>
-              {description}
-            </Popover.Description>
-            <button
-              type="button"
-              className={styles.reviewLink}
-              onClick={onReview}
-            >
-              {next} <ArrowRight size={13} />
-            </button>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+      {actions[action].label}
+    </button>
   );
 }

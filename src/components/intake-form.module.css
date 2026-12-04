@@ -379,14 +379,6 @@
   color: color-mix(in srgb, currentColor, var(--color-violet-100) 33.333%);
   opacity: 0.47;
 }
-.editFootnote {
-  max-inline-size: min(40ch, 78%);
-  color: color-mix(in srgb, var(--footer-caption-ink) 65%, transparent);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
 
 .preview[data-preview-empty="true"] [data-preview-title-pill] {
   --final-look-copy: var(--preview-empty-copy);

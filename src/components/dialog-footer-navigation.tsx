@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowUpToLine, PanelsTopLeft, X } from "lucide-react";
 import { DialogClose } from "./ui/dialog";
 import styles from "./dialog-footer-navigation.module.css";
@@ -8,14 +8,41 @@ import styles from "./dialog-footer-navigation.module.css";
 export function DialogFooterNavigation({
   children,
   disabled = false,
+  fadeUntilBottom = false,
 }: {
   children?: ReactNode;
   disabled?: boolean;
+  fadeUntilBottom?: boolean;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = row.current;
+    const scroller = element?.closest<HTMLElement>("[data-dialog-scroll]");
+    if (!fadeUntilBottom || !element || !scroller) return;
+
+    const update = () => {
+      const remaining = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      element.toggleAttribute("data-at-bottom", remaining <= 1);
+    };
+
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    const form = element.closest("form");
+    if (form) observer.observe(form);
+    return () => {
+      observer.disconnect();
+      scroller.removeEventListener("scroll", update);
+      element.removeAttribute("data-at-bottom");
+    };
+  }, [fadeUntilBottom]);
   return (
     <div
+      ref={row}
       className={children ? `${styles.row} ${styles.withActions}` : styles.row}
       data-dialog-footer-navigation
+      data-fade-until-bottom={fadeUntilBottom || undefined}
     >
       <DialogClose
         type="button"
