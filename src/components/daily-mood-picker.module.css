@@ -204,11 +204,7 @@
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
-.selection h4 {
-  margin-bottom: 6px;
-}
-.libraryHeader h4,
-.selection h4 {
+.libraryHeader h4 {
   color: var(--foreground);
   font-size: 11px;
   font-weight: 650;
@@ -234,10 +230,30 @@
   height: 10px;
   color: var(--muted-foreground);
 }
-.selectionHint {
+.emptySelection {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.emptySelection > svg {
+  margin-bottom: 3px;
+  color: var(--feelings-purple);
+  fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+.emptySelection h5 {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 625;
+  line-height: 1.4;
+}
+.emptySelection p {
+  max-inline-size: 34ch;
   color: var(--muted-foreground);
-  font-size: 10px;
-  line-height: 1.6;
+  font-size: 11px;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .empty {
   display: flex;

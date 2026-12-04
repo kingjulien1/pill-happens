@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Search, Shuffle, SmilePlus, Sparkles, X } from "lucide-react";
+import { Search, Shuffle, SmilePlus, Sparkles, Tickets, X } from "lucide-react";
 import { DailyMoodIcon } from "@/components/daily-mood-icon";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,6 +17,25 @@ import styles from "./daily-mood-picker.module.css";
 const visibleMoodIds = new Set<DailyMood>(
   DAILY_MOOD_CHOICES.map((mood) => mood.value),
 );
+
+function FeelingsHeader({
+  id,
+  title,
+  count,
+}: {
+  id: string;
+  title: string;
+  count: string;
+}) {
+  return (
+    <div className={styles.libraryHeader}>
+      <h4 id={id}>{title}</h4>
+      <span id={`${id}-count`} role="status">
+        {count}
+      </span>
+    </div>
+  );
+}
 
 /** Saved selections stay reviewable even when an older label leaves the active library. */
 export function DailyMoodPicker({
@@ -36,6 +55,9 @@ export function DailyMoodPicker({
     (mood) => visibleMoodIds.has(mood.value) || value.includes(mood.value),
   );
   const results = available.filter((mood) => matchesDailyMood(mood, query));
+  const resultLabel = query.trim()
+    ? results.length === 1 ? "match" : "matches"
+    : "available";
   useLayoutEffect(() => {
     if (viewport.current) viewport.current.scrollTop = 0;
   }, [query, order]);
@@ -60,13 +82,11 @@ export function DailyMoodPicker({
         </>
       }
     >
-      <div className={styles.libraryHeader}>
-        <h4 id={`${id}-browse`}>Browse feelings</h4>
-        <span id={`${id}-results-status`} role="status">
-          {results.length}{" "}
-          {query.trim() ? (results.length === 1 ? "match" : "matches") : "available"}
-        </span>
-      </div>
+      <FeelingsHeader
+        id={`${id}-browse`}
+        title="Browse feelings"
+        count={`${results.length} ${resultLabel}`}
+      />
       <div className={styles.searchRow}>
         <div className={styles.search}>
           <Search size={17} strokeWidth={2} aria-hidden="true" />
@@ -112,7 +132,7 @@ export function DailyMoodPicker({
         className={styles.viewport}
         role="group"
         aria-labelledby={`${id}-browse`}
-        aria-describedby={`${id}-results-status`}
+        aria-describedby={`${id}-browse-count`}
         data-mood-viewport
         tabIndex={disabled ? -1 : 0}
       >
@@ -154,8 +174,12 @@ export function DailyMoodPicker({
           </div>
         )}
       </div>
+      <FeelingsHeader
+        id={`${id}-picked`}
+        title="Selected feelings"
+        count={`${value.length} picked`}
+      />
       <section className={styles.selection} aria-labelledby={`${id}-picked`}>
-        <h4 id={`${id}-picked`}>Selected feelings</h4>
         {value.length ? (
           <div className={styles.chips}>
             {value.map((selected) => {
@@ -180,9 +204,14 @@ export function DailyMoodPicker({
             })}
           </div>
         ) : (
-          <span className={styles.selectionHint}>
-            Your picks stay here, even while you search.
-          </span>
+          <div className={styles.emptySelection}>
+            <Tickets size={34} strokeWidth={1.6} aria-hidden="true" />
+            <h5>No feelings on the guest list</h5>
+            <p>
+              Pick a feeling above to add it here. Your picks stay together while
+              you search or shuffle. Tap one here to remove it.
+            </p>
+          </div>
         )}
       </section>
     </EveningReflectionPanel>
