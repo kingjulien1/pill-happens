@@ -82,6 +82,10 @@
 .detail {
   overflow-wrap: anywhere;
 }
+.label {
+  font-size: 1.125em;
+  font-weight: 750;
+}
 .detail {
   font-size: 0.84em;
   font-weight: 500;
@@ -102,7 +106,8 @@
   place-items: center;
   margin-inline-end: calc(var(--copy-gap) / 6);
 }
-.glyph svg {
+.glyph svg,
+.arrow {
   width: 1.35rem;
   height: 1.35rem;
   stroke-width: 2.45;
@@ -117,11 +122,6 @@
   stroke: var(--color-rose-800, #a50036);
   stroke-opacity: 0.93;
   transform-origin: 50% 56%;
-}
-.arrow {
-  width: 1.08rem;
-  height: 1.08rem;
-  stroke-width: 2.15;
 }
 .button:focus-visible {
   outline: 3px solid var(--color-violet-300, #c4b5fd);
