@@ -3,7 +3,7 @@
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 
 import { useMemo, useRef, type RefObject } from "react";
-import { Check, PencilLine } from "lucide-react";
+import { PencilLine } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -124,7 +124,6 @@ export function ReflectionReaderDialog({
           <SecondaryIntakeButton
             type="button"
             onClick={() => onOpenChange(false)}
-            icon={<Check />}
           >
             Done Reading
           </SecondaryIntakeButton>

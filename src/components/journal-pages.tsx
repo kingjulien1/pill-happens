@@ -1316,7 +1316,6 @@ function JournalPreferencesForm({ onSaved }: { onSaved: () => void }) {
 
       <div className={dialogButtonStyles.formFooter} data-draft-action-footer>
         <SecondaryIntakeButton
-          icon={<ActionIcon name="settings" />}
           face={intakeLaunchFace(data?.medications ?? [])}
           type="submit"
           disabled={busy}

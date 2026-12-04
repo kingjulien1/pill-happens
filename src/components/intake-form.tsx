@@ -440,7 +440,6 @@ export function IntakeForm({
             onKeyDown={(event) => { if (event.key === " ") event.preventBaseUIHandler(); }}
             onKeyUp={(event) => { if (event.key === " ") event.preventBaseUIHandler(); }}
             render={<Link href="/medications" />}
-            icon={<PillBottle />}
             detail="Set up"
             onClick={onSaved}
           >

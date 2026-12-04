@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { LoaderCircle, PillBottle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { ActionIcon } from "@/components/action-icon";
 import { TodayActionButton } from "@/components/today-action-button";
 import {
@@ -17,7 +17,7 @@ type MedicationActionProps =
   | ({ intent: "add" } & Omit<ComponentProps<typeof Button>, "children">)
   | ({ intent: "save" } & Omit<
       ComponentProps<typeof SecondaryIntakeButton>,
-      "children" | "icon"
+      "children"
     >);
 
 export function MedicationActionButton(action: MedicationActionProps) {
@@ -92,11 +92,7 @@ export function MedicationActionButton(action: MedicationActionProps) {
 
   const { intent, ...props } = action;
   return (
-    <SecondaryIntakeButton
-      {...props}
-      icon={<PillBottle />}
-      data-medication-action={intent}
-    >
+    <SecondaryIntakeButton {...props} data-medication-action={intent}>
       {props.pending ? "Saving…" : "Save Medication"}
     </SecondaryIntakeButton>
   );

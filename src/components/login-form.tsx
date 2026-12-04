@@ -373,7 +373,6 @@ export function LoginForm() {
                 disabled={busy}
                 pending={pending === "create"}
                 data-create-journal
-                icon={<ActionIcon name="confetti" weight="bold" />}
               >
                 {pending === "create"
                   ? "Creating your journal…"

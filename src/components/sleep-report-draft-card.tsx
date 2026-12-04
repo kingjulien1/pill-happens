@@ -1,4 +1,4 @@
-import { ChevronDown, FileClock, NotebookPen } from "lucide-react";
+import { ChevronDown, FileClock } from "lucide-react";
 import { formatDay } from "@/lib/domain";
 import {
   recordedStageMinutes,
@@ -111,7 +111,6 @@ export function SleepReportDraftCard({
       )}
       <SecondaryIntakeButton
         className={styles.resumeButton}
-        icon={<NotebookPen />}
         face="#c9e6ff"
         aria-haspopup="dialog"
         disabled={disabled}

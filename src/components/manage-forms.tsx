@@ -19,7 +19,6 @@ import {
   type FormEvent,
   type Ref,
 } from "react";
-import { Flag } from "lucide-react";
 import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { intakeLaunchFace } from "@/lib/today-control-paint";
 import { DialogSubsection } from "@/components/check-in-section";
@@ -1320,7 +1319,6 @@ export function GoalForm({
 
       <div className={dialogButtonStyles.formFooter} data-draft-action-footer>
         <SecondaryIntakeButton
-          icon={<Flag />}
           face={intakeLaunchFace(data?.medications ?? [])}
           type="submit"
           disabled={busy}

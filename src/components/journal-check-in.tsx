@@ -97,7 +97,7 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
           <div className={styles.panel}>
             <div className={styles.pageHead}><span><Sparkles aria-hidden="true" /> {stats.words ? "Your opening lines" : "A place to begin"}</span><small>{stats.words} words · {stats.paragraphs} paragraphs</small></div>
             <p className={styles.excerpt}>{suggestion?.source === writing.note ? suggestion.summary : stats.excerpt || "What is one small thing you want to remember about today?"}</p>
-            <ReflectionDialog launcherRef={writingTrigger} id={`${id}-writing`} value={writing.note} onChange={writing.setNote} disabled={busy} day={day} period="morning" open={writingOpen} onOpenChange={changeWriting} savedAt={writing.page?.updatedAt} saving={save.controls} stats={stats} launcher={<SecondaryIntakeButton ref={writingTrigger} face={intakeLaunchFace(data.medications)} icon={<NotebookPen />}>{stats.words ? "Keep Writing" : "Start Writing"}</SecondaryIntakeButton>} />
+            <ReflectionDialog launcherRef={writingTrigger} id={`${id}-writing`} value={writing.note} onChange={writing.setNote} disabled={busy} day={day} period="morning" open={writingOpen} onOpenChange={changeWriting} savedAt={writing.page?.updatedAt} saving={save.controls} stats={stats} launcher={<SecondaryIntakeButton ref={writingTrigger} face={intakeLaunchFace(data.medications)}>{stats.words ? "Keep Writing" : "Start Writing"}</SecondaryIntakeButton>} />
             <p className={styles.muted}>{save.controls.message}</p>
           </div>
         </CheckInSection>

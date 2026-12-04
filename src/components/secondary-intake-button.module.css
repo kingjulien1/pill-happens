@@ -70,11 +70,12 @@
   mask-composite: exclude;
 }
 .copy {
+  --copy-gap: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 3px 7px;
+  gap: 3px var(--copy-gap);
   min-width: 0;
 }
 .label,
@@ -99,11 +100,23 @@
 .glyph {
   display: grid;
   place-items: center;
+  margin-inline-end: calc(var(--copy-gap) / 6);
 }
 .glyph svg {
   width: 1.35rem;
   height: 1.35rem;
   stroke-width: 2.45;
+}
+.heart {
+  fill: color-mix(
+    in oklab,
+    var(--color-pink-400, #fb64b6) 50%,
+    var(--color-rose-500, #ff2056)
+  );
+  fill-opacity: 0.67;
+  stroke: var(--color-rose-800, #a50036);
+  stroke-opacity: 0.93;
+  transform-origin: 50% 56%;
 }
 .arrow {
   width: 1.08rem;
@@ -136,6 +149,25 @@
   .spinner {
     animation: spin 900ms linear infinite;
   }
+  .button:not(:disabled, [aria-disabled="true"]) .heart {
+    animation: heartbeat 6.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+  }
+}
+@keyframes heartbeat {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+  27% {
+    transform: translateY(-0.45px) scale(1.055);
+  }
+  44% {
+    transform: scale(1.012);
+  }
+  51% {
+    transform: scale(1.025);
+  }
 }
 @keyframes spin {
   to {
@@ -143,6 +175,11 @@
   }
 }
 @media (forced-colors: active) {
+  .heart {
+    fill: none;
+    stroke: currentColor;
+    stroke-opacity: 1;
+  }
   .button::before {
     border: var(--rim-width) solid ButtonText;
     background: none;

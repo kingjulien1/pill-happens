@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  useId,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useId, type ComponentProps, type CSSProperties } from "react";
 import { Button } from "@base-ui/react/button";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowRight, Heart, LoaderCircle } from "lucide-react";
 import { mixAppColors, type AppThemeHex } from "@/lib/app-theme";
 import { intakeLaunchFace, intakeLaunchInk } from "@/lib/today-control-paint";
 import { cn } from "@/lib/utils";
@@ -15,7 +10,6 @@ import styles from "./secondary-intake-button.module.css";
 
 type SecondaryIntakeButtonProps = ComponentProps<typeof Button> & {
   face?: AppThemeHex;
-  icon: ReactNode;
   detail?: string;
   pending?: boolean;
 };
@@ -38,7 +32,6 @@ function rimHighlights(id: string) {
 
 export function SecondaryIntakeButton({
   children,
-  icon,
   detail,
   face = defaultFace,
   pending = false,
@@ -87,7 +80,11 @@ export function SecondaryIntakeButton({
     >
       <span className={styles.copy}>
         <span className={styles.glyph} aria-hidden="true">
-          {pending ? <LoaderCircle className={styles.spinner} /> : icon}
+          {pending ? (
+            <LoaderCircle className={styles.spinner} />
+          ) : (
+            <Heart className={styles.heart} />
+          )}
         </span>
         <span className={styles.label} id={id}>
           {children}

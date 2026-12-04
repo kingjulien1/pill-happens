@@ -1,12 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import {
-  ArrowRight,
-  ListChecks,
-  HeartPulse,
-  Stamp,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CheckInCardBorder } from "@/components/check-in-card-border";
 import { useVisibleMotion } from "@/components/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
@@ -49,13 +44,6 @@ const buttonCopy = {
   report: ["Apply Readings", "Night filed"],
 } as const;
 
-const dialogIcons = {
-  edit: HeartPulse,
-  create: HeartPulse,
-  "check-in": Stamp,
-  report: ListChecks,
-} as const;
-
 export function IntakeLaunchButton(props: IntakeButtonProps) {
   if (!props.action) return <PrimaryIntakeButton {...props} />;
 
@@ -63,14 +51,12 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
   const pending = submit && props.pending;
   const report = props.action === "report";
   const checkIn = props.action === "check-in";
-  const Icon = dialogIcons[props.action];
   const [label, detail] = buttonCopy[props.action];
 
   return (
     <SecondaryIntakeButton
       type={submit ? "submit" : "button"}
       face={props.face}
-      icon={<Icon />}
       detail={detail}
       disabled={props.disabled}
       pending={pending}
