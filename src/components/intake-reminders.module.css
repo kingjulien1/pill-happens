@@ -1,8 +1,9 @@
-/* The dashed stroke spans the outer shadow and main rim without adding layout pixels. */
+/* Keep the outside edge on the fine rim as the dashed stroke thins inward. */
 .reminder:global(.intake-log-card[data-intake-card]) {
   --reminder-edge: calc(var(--entry-rim-width) + var(--entry-fine-rim-width));
+  --reminder-stroke: calc(var(--reminder-edge) / 2);
   --reminder-inset: calc(
-    var(--reminder-edge) / 2 - var(--entry-fine-rim-width)
+    var(--reminder-stroke) / 2 - var(--entry-fine-rim-width)
   );
   min-width: 0;
   box-shadow: none;
@@ -23,7 +24,7 @@
   rx: calc(var(--entry-card-radius) - var(--reminder-inset));
   fill: none;
   stroke: var(--entry-frame-pigment);
-  stroke-width: var(--reminder-edge);
+  stroke-width: var(--reminder-stroke);
   stroke-dasharray: calc(2 * var(--reminder-edge)) var(--reminder-edge);
 }
 .dashedRim,
