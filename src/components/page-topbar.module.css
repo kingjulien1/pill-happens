@@ -326,14 +326,59 @@
 .recall:active {
   cursor: grabbing;
 }
-.recall > span {
+.recallFocusLabel {
   display: none;
 }
-.recall:focus-visible > span {
+.recall:focus-visible .recallFocusLabel {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 8px;
   background: var(--popover);
   color: var(--popover-foreground);
   font-size: 12px;
+}
+
+.recallHint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  color: var(--canvas-foreground);
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 12px;
+  white-space: nowrap;
+  opacity: 0.41;
+  pointer-events: none;
+  animation: recall-hint-arrive 360ms cubic-bezier(0.22, 1, 0.36, 1) 500ms
+    backwards;
+}
+.recallHint > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  animation-duration: 3.6s;
+  animation-delay: 860ms;
+  animation-fill-mode: backwards;
+}
+/* A native swipe can still be on screen after it enters recall history.
+   Start the entrance delay only when the last visible host leaves. */
+:global(
+    body:has(.journal-notification-host:not([data-notification-retired="true"]))
+  )
+  .recallHint,
+.recall:focus-visible .recallHint {
+  display: none;
+}
+@keyframes recall-hint-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--recall-hint-offset, -5px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recallHint {
+    --recall-hint-offset: 0px;
+  }
 }

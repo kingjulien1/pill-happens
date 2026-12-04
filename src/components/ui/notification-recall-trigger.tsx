@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { ChevronDown } from "lucide-react";
 import {
   beginNotificationRecall,
   hasDismissedNotification,
@@ -121,7 +122,15 @@ export function NotificationRecallTrigger() {
         if (event.detail === 0) beginNotificationRecall()?.launch();
       }}
     >
-      <span>Recall notification</span>
+      <span className={styles.recallFocusLabel}>Recall notification</span>
+      {available && (
+        <span className={styles.recallHint} aria-hidden="true">
+          <span className="motion-safe:animate-bounce">
+            <ChevronDown size="1em" strokeWidth={2.75} />
+            Pull for last notification
+          </span>
+        </span>
+      )}
     </button>
   );
 }
