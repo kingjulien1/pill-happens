@@ -1,6 +1,7 @@
 .section,
 .form {
-  --check-in-shadow: #392341;
+  --check-in-dark-neutral: #392341;
+  --check-in-shadow: var(--check-in-dark-neutral);
   --check-in-shadow-weight: 35%;
   --check-in-surface:
     radial-gradient(ellipse at 0% 100%, var(--check-in-wash), transparent 57%),
@@ -66,6 +67,17 @@
 
 .section .card:global(.intake-log-card[data-check-in-card]) {
   --card-foreground: var(--check-in-ink);
+  /* The second rim keeps the original fine edge's 21.5% opacity. */
+  --check-in-fine-rim: color-mix(
+    in srgb,
+    var(--check-in-outer-color) 66.67%,
+    var(--check-in-dark-neutral)
+  );
+  --entry-fine-rim-color: color-mix(
+    in srgb,
+    var(--check-in-fine-rim) 21.5%,
+    transparent
+  );
   color: var(--card-foreground);
   -webkit-tap-highlight-color: transparent;
 }
