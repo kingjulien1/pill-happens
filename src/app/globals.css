@@ -2786,11 +2786,8 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   opacity: 0.45;
 }
 .header-refresh-button > .brand-mark {
-  /* Match the menu's 36/48 artwork ratio at two thirds of its animation speed. */
   --brand-loop: 7.2s;
   z-index: 1;
-  width: 34.5px;
-  height: 34.5px;
   pointer-events: none;
 }
 /* Main actions share a dark pink face, Pink600 edge and Pink200 support ink. */

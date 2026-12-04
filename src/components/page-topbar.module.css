@@ -134,9 +134,15 @@
   cursor: pointer;
 }
 
-.iconButton[data-slot="button"] > svg {
+.iconButton[data-slot="button"] > :is(svg, [data-brand-mark]) {
   width: 23px;
   height: 23px;
+}
+
+/* The knot fills its viewBox more tightly than the three menu strokes. */
+.iconButton > [data-brand-mark] {
+  box-sizing: border-box;
+  padding: 2px;
 }
 
 .iconButton[data-slot="button"]:focus-visible {
