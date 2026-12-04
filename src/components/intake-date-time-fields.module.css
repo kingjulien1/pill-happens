@@ -86,7 +86,7 @@
   background-color: color-mix(in srgb, var(--input) 30%, transparent);
   --lock-tint: color-mix(
     in srgb,
-    var(--lock-color) calc(19% * var(--intake-time-lock-progress)),
+    var(--lock-wash) calc(19% * var(--intake-time-lock-progress)),
     transparent
   );
   background-image: linear-gradient(var(--lock-tint), var(--lock-tint));
@@ -111,27 +111,15 @@
 }
 
 .fields[data-timing-pinned="true"] {
-  --indicator-color: var(--lock-color);
+  --indicator-color: var(--lock-cue);
   --indicator-size: .73em;
-  --lock-strength: 37.5%;
-  --lock-accent: var(--color-violet-300);
-  --lock-edge: color-mix(
-    in srgb,
-    var(--lock-accent) var(--lock-strength),
-    var(--input)
-  );
-  --lock-focus: color-mix(
-    in srgb,
-    var(--lock-accent) var(--lock-strength),
-    var(--color-purple-200)
-  );
 }
 .fields[data-timing-pinned="true"] .field input.input {
-  --ring: var(--lock-focus);
-  border-color: color-mix(in srgb, var(--lock-edge) 66.667%, var(--color-orange-600));
+  --ring: var(--lock-cue);
+  border-color: color-mix(in oklab, var(--lock-wash) 58%, var(--input));
 }
 .fields[data-timing-pinned="true"] .field input.input:focus {
-  border-color: color-mix(in srgb, var(--ring) 66.667%, var(--color-orange-600));
+  border-color: var(--lock-cue);
 }
 .timingBody[data-timing-phase="resetting"] input.input {
   color: var(--foreground);
@@ -198,9 +186,9 @@
   --icon-ink: var(--color-violet-50);
 }
 .lockControl[aria-pressed="true"]:not([data-state="resetting"]) {
-  --enamel: var(--timing-face);
+  --enamel: var(--lock-face);
   --rim: var(--time-lock-fixed-rim);
-  --icon-ink: var(--timing-secondary);
+  --icon-ink: var(--lock-ink);
 }
 .lockCaption {
   padding: 2px 6px;
@@ -352,6 +340,7 @@
   }
   .timingTicks,
   .guideNote,
+  .logDestination,
   .labelStatus {
     transition:
       color 800ms,
@@ -554,8 +543,8 @@
     stroke: currentColor;
   }
   34% {
-    fill: var(--color-amber-200);
-    stroke: var(--color-amber-200);
+    fill: var(--lock-cue);
+    stroke: var(--lock-cue);
   }
 }
 @keyframes flip-glass {
@@ -659,15 +648,15 @@
 }
 
 .lockCaption[data-pinned="true"] {
-  background: var(--timing-face);
-  color: var(--timing-secondary);
+  background: var(--lock-face);
+  color: var(--lock-ink);
 }
 .timingTicks[data-pinned="true"],
-.timingBody[data-pinned="true"] .guideNote {
-  color: var(--locked-mix-2);
+.timingBody[data-pinned="true"] :is(.guideNote, .logDestination) {
+  color: var(--lock-glow);
 }
 .lockControl[aria-pressed="true"]:focus-visible {
-  outline-color: var(--color-amber-200);
+  outline-color: var(--lock-cue);
 }
 
 @keyframes lift-shackle {
@@ -698,7 +687,7 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  box-shadow: 0 0 7px 1px var(--locked-mix-2);
+  box-shadow: 0 0 7px 1px var(--lock-glow);
   opacity: .37;
 }
 @media (prefers-reduced-motion: no-preference) {

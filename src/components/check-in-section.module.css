@@ -141,7 +141,7 @@
 }
 .header:has([data-intake-time-reset]) {
   --time-lock-open-rim: var(--color-violet-400);
-  --time-lock-fixed-rim: var(--lock-color);
+  --time-lock-fixed-rim: var(--lock-cue);
   --time-lock-size: calc(var(--section-action-size) * 0.9225);
   --lock-clearance: 5.8px;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -298,20 +298,41 @@
 }
 
 .section:has([data-intake-time-reset]) {
-  --lock-color: color-mix(in oklab, color-mix(in oklab, var(--color-amber-400), var(--color-orange-500)) 66.667%, var(--color-red-600));
-  --locked-mix-2: color-mix(in oklab, var(--color-orange-300) 58.333%, var(--color-red-400));
-  --timing-face: color-mix(in oklab, var(--lock-color) 30%, var(--color-red-950));
-  --timing-secondary: var(--color-amber-100);
+  /* Each stop starts with equal parts fuchsia and rose. Keep the lock cues pinker. */
+  --lock-surface-violet: 43.48%;
+  --lock-cue-violet: 30.30%;
+  --lock-wash: color-mix(in oklab,
+    color-mix(in oklab, var(--color-fuchsia-500), var(--color-rose-500)),
+    var(--color-violet-500) var(--lock-surface-violet));
+  --lock-shade: color-mix(in oklab,
+    color-mix(in oklab, var(--color-fuchsia-600), var(--color-rose-600)),
+    var(--color-purple-600) var(--lock-surface-violet));
+  --lock-glow: color-mix(in oklab,
+    color-mix(in oklab, var(--color-fuchsia-300), var(--color-rose-300)),
+    var(--color-violet-300) var(--lock-surface-violet));
+  --lock-face: color-mix(in oklab,
+    color-mix(in oklab, var(--color-fuchsia-800), var(--color-rose-800)),
+    var(--color-violet-900) var(--lock-cue-violet));
+  --lock-cue: color-mix(in oklab,
+    color-mix(in oklab, var(--color-fuchsia-400), var(--color-rose-400)),
+    var(--color-purple-400) var(--lock-cue-violet));
+  --lock-ink: color-mix(in oklab,
+    color-mix(in oklab, var(--color-fuchsia-200), var(--color-rose-200)),
+    var(--color-violet-100) var(--lock-cue-violet));
   --lock-pulse-period: 3.6s;
 }
 .frame > [data-timing-phase] {
   --wash-strength: calc(11% * var(--intake-time-lock-progress));
-  --wash: color-mix(in srgb, var(--lock-color) var(--wash-strength), transparent);
   --section-content-bg: linear-gradient(118deg,
-    color-mix(in oklab, var(--wash) 80%, var(--color-amber-400) calc(var(--wash-strength) * .2)),
-    var(--wash) 34%,
-    color-mix(in oklab, var(--wash) 80%, var(--color-orange-600) calc(var(--wash-strength) * .2)) 67%,
-    color-mix(in oklab, var(--wash) 80%, var(--color-red-500) calc(var(--wash-strength) * .2)));
+    color-mix(in oklab, var(--lock-glow) var(--wash-strength), transparent),
+    color-mix(in oklab, var(--lock-wash) var(--wash-strength), transparent) 43%,
+    color-mix(in oklab, var(--lock-shade) var(--wash-strength), transparent));
+}
+.frame:has(> [data-timing-phase][data-pinned="true"])::before {
+  border-color: color-mix(in oklab, var(--lock-shade) 32%, var(--section-edge));
+}
+.frame > [data-timing-phase][data-pinned="true"] ~ .glow {
+  --subsection-glow: var(--lock-shade);
 }
 .frame:has(> [data-timing-phase])::after {
   content: "";
@@ -324,9 +345,15 @@
   opacity: .37;
 }
 .frame:has(> [data-pinned="true"])::after {
-  color: var(--locked-mix-2);
+  color: var(--lock-glow);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .frame:has(> [data-timing-phase])::before {
+    transition: border-color 800ms ease-in-out;
+  }
+  .frame > [data-timing-phase] ~ .glow {
+    transition: box-shadow 800ms ease-in-out;
+  }
   .frame:has(> [data-timing-phase])::after {
     transition: color 1250ms ease-in-out;
     animation: pulse-lock-edge var(--lock-pulse-period) ease-in-out infinite;
