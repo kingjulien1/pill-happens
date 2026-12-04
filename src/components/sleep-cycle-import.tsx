@@ -10,8 +10,7 @@ import {
 } from "react";
 import {
   BookOpenText,
-  ChevronRight,
-  FileClock,
+  FolderOpen,
   Import,
   Paperclip,
   type LucideIcon,
@@ -35,6 +34,7 @@ import reviewStyles from "./sleep-report-review.module.css";
 import checkInStyles from "./daily-check-in.module.css";
 import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { SleepCycleExportHelp } from "./sleep-cycle-export-help";
+import { SleepReportDraftCard } from "./sleep-report-draft-card";
 import { usePendingSleepImage } from "./use-pending-sleep-image";
 import {
   acknowledgeSleepImage,
@@ -58,10 +58,12 @@ function ReportAction({
       className={styles.importAction}
       {...props}
     >
-      <Icon aria-hidden="true" size={18} strokeWidth={2.2} />
-      <span>
-        <strong>{label}</strong>
-        <small>{aside}</small>
+      <span className={styles.actionFace}>
+        <Icon aria-hidden="true" size="1.45em" strokeWidth={2.2} />
+        <span>
+          <strong>{label}</strong>
+          <small>{aside}</small>
+        </span>
       </span>
     </button>
   );
@@ -276,6 +278,11 @@ export function SleepCycleImport({
           onClick={() => pasteImage()}
           data-sleep-paste
         />
+        <div className={styles.choiceDivider}>
+          <span>
+            <FolderOpen aria-hidden="true" /> Already saved it?
+          </span>
+        </div>
         <ReportAction
           icon={Paperclip}
           label="Bring Receipts"
@@ -286,31 +293,16 @@ export function SleepCycleImport({
         />
       </div>
       {saved && (
-        <div className={styles.savedReport}>
-          <button
-            type="button"
-            className={styles.resumeButton}
-            onClick={resume}
+        <>
+          <hr className={styles.draftDivider} />
+          <SleepReportDraftCard
+            day={day}
+            values={saved.values}
+            durable={report.status === "saved"}
             disabled={disabled || source !== null}
-            aria-haspopup="dialog"
-            aria-describedby={`${id}-draft-description`}
-          >
-            <FileClock size={17} aria-hidden="true" />
-            <strong>Resume review</strong>
-            <span>
-              {saved.values.lightsOut && saved.values.gotUp
-                ? `${saved.values.lightsOut} → ${saved.values.gotUp}`
-                : "Report draft"}
-            </span>
-            <ChevronRight size={15} aria-hidden="true" />
-          </button>
-          <p id={`${id}-draft-description`}>
-            {report.status === "saved"
-              ? "Saved on this device."
-              : "Kept for this visit."}{" "}
-            Importing a new report replaces this draft.
-          </p>
-        </div>
+            onResume={resume}
+          />
+        </>
       )}
       {message && (
         <p role="status" className={styles.status}>

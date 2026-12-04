@@ -12,7 +12,7 @@ import {
 } from "@/lib/morning-sleep";
 import styles from "./morning-sleep-fields.module.css";
 
-const RATINGS = [
+export const sleepRatings = [
   {
     key: "dreamRecall",
     label: "Dream recall",
@@ -321,7 +321,7 @@ export function SleepReadingSections({
           data-check-in-section="morning-ratings"
         >
           <div className={styles.ratings}>
-            {RATINGS.map((rating) => (
+            {sleepRatings.map((rating) => (
               <CheckInRating
                 key={rating.key}
                 id={`${id}-${rating.key}`}

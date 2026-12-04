@@ -39,19 +39,31 @@
 }
 .importActions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  justify-items: center;
   margin-top: 12px;
 }
-.importAction,
-.resumeButton {
+.importAction {
+  --report-accent: var(--color-sky-300);
+  --action-scale: 0.72;
+  display: grid;
+  align-items: center;
+  width: calc(100% * var(--action-scale));
+  min-height: 44px;
+  font-size: calc(1rem * var(--action-scale));
+  text-align: start;
+  cursor: pointer;
+}
+.importAction[data-sleep-choose] {
+  --report-accent: var(--color-fuchsia-300);
+}
+.actionFace {
   display: flex;
   align-items: center;
-  min-width: 0;
-  gap: 9px;
-  padding: 8px 11px;
+  justify-content: center;
+  gap: 0.75em;
+  padding: 0.5em 0.9em;
   border: 1px solid color-mix(in srgb, var(--report-accent) 46%, transparent);
-  border-radius: var(--dialog-radius-control);
+  border-radius: 0.9em;
   background: linear-gradient(
     115deg,
     color-mix(
@@ -62,48 +74,175 @@
     color-mix(in srgb, var(--report-accent) 9%, var(--check-in-middle))
   );
   color: var(--check-in-ink);
-  text-align: start;
-  cursor: pointer;
+  line-height: 1.2;
 }
-.importAction {
-  --report-accent: var(--color-sky-300);
-}
-.importAction[data-sleep-choose] {
-  --report-accent: var(--color-fuchsia-300);
-}
-.importAction svg,
-.resumeButton svg {
+.actionFace svg {
   flex: none;
   color: var(--report-accent);
 }
-.importAction strong,
-.resumeButton strong {
+.actionFace strong,
+.actionFace small {
   display: block;
-  font-size: 12px;
+}
+.actionFace strong {
   font-weight: 650;
 }
-.importAction small,
-.resumeButton span {
-  display: block;
-  font-size: 10px;
+.actionFace small {
+  margin-top: 0.12em;
+  font-size: 0.83em;
   color: color-mix(in srgb, var(--report-accent) 50%, var(--muted-foreground));
 }
+.choiceDivider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  width: calc(100% + 12px);
+  margin-block: clamp(26px, 8cqi, 32px);
+  font-size: 0.875rem;
+  font-weight: 725;
+  line-height: 1.2;
+  color: color-mix(
+    in oklab,
+    var(--muted-foreground) 33%,
+    color-mix(
+      in oklab,
+      var(--color-blue-300) 48%,
+      color-mix(in oklab, var(--color-indigo-300), var(--color-purple-300))
+    )
+  );
+  filter: drop-shadow(
+    0 0 5px color-mix(in srgb, var(--color-indigo-500) 56%, transparent)
+  );
+}
+.choiceDivider span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  opacity: 0.72;
+}
+.choiceDivider svg {
+  width: 1.2em;
+  height: 1.2em;
+  stroke-width: 2.45;
+}
+.choiceDivider::before,
+.choiceDivider::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    transparent 2%,
+    var(--color-indigo-500) 34%,
+    var(--color-blue-500) 76%,
+    var(--color-sky-300)
+  );
+  clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 85%);
+}
+.choiceDivider::after {
+  transform: scaleX(-1);
+}
+.draftDivider {
+  height: 1px;
+  margin: 24px 0 22px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--input) 12% 88%,
+    transparent
+  );
+}
 .savedReport {
-  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid
+    color-mix(in srgb, var(--check-in-outer-color) 45%, transparent);
+  border-radius: var(--dialog-radius-control);
+  background:
+    radial-gradient(ellipse at top left, #60a5fa24, transparent 68%),
+    linear-gradient(
+      130deg,
+      var(--check-in-icon-background),
+      var(--check-in-middle)
+    );
+  box-shadow: inset 0 1px 0 #c4b5fd18;
 }
-.resumeButton {
-  --report-accent: var(--color-violet-300);
-  width: 100%;
-  min-height: 40px;
+.draftHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-sky-200);
 }
-.resumeButton span {
+.draftHeading h4 {
+  color: var(--check-in-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.draftHeading time {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.storage {
   margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
-}
-.savedReport p {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--check-in-key) 9%, transparent);
+  color: var(--check-in-key);
+  text-align: center;
   font-size: 10px;
 }
-.import button:focus-visible {
+.readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
+  gap: 9px;
+  padding-top: 11px;
+  margin-top: 11px;
+  border-top: 1px solid var(--border);
+}
+.readings dt {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.readings dd {
+  margin: 2px 0 0;
+  color: var(--check-in-ink);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.moreReadings summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--color-sky-200);
+  cursor: pointer;
+  list-style: none;
+}
+.moreReadings summary::-webkit-details-marker {
+  display: none;
+}
+.moreReadings[open] summary svg {
+  transform: rotate(180deg);
+}
+.moreReadings .readings {
+  margin-top: 0;
+}
+.savedReport .resumeButton {
+  --draft-save-height: 64px;
+  max-width: 17rem;
+  margin: 14px auto 8px;
+}
+.savedReport p {
+  text-align: center;
+  text-wrap: pretty;
+}
+.import :is(button, summary):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
@@ -123,9 +262,4 @@
 .status {
   margin-top: 10px;
   color: var(--color-sky-200);
-}
-@container report-import (max-width: 245px) {
-  .importActions {
-    grid-template-columns: 1fr;
-  }
 }
