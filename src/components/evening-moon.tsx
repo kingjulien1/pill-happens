@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { getEveningMoonMotion } from "@/lib/evening-moon-motion";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  eveningMoonMotion,
+  getEveningStarDuration,
+  getEveningStarSize,
+} from "@/lib/evening-moon-motion";
 import { lunarSparkPath, lunarStarPath } from "./lunar-star-paths";
 import styles from "./evening-moon.module.css";
 
@@ -35,7 +39,6 @@ type EveningStar = {
   bright: boolean;
 };
 
-/** One captured arc continues directly into a gently suspended, travelling moon. */
 export function EveningMoon({
   ambientReady = true,
   entryReady = true,
@@ -44,7 +47,8 @@ export function EveningMoon({
   entryReady?: boolean;
 }) {
   const rootRef = useRef<HTMLSpanElement>(null);
-  const orbitRef = useRef<HTMLSpanElement>(null);
+  const faceRef = useRef<HTMLSpanElement>(null);
+  const silverId = useId();
   const motion = useRef<Animation[]>([]);
   const nextStarId = useRef(0);
   const [loopReady, setLoopReady] = useState(false);
@@ -55,28 +59,20 @@ export function EveningMoon({
 
   // Native timelines survive activity-gate changes; only unmount cancels them.
   useEffect(() => {
-    const orbit = orbitRef.current;
-    if (!orbit?.animate) return;
-    const model = getEveningMoonMotion();
-    const keyframes = (frames: typeof model.entry.frames): Keyframe[] =>
-      frames.map(({ offset, x, y, rotation, scale, opacity }) => ({
-        offset,
-        transform: `translate(${x}px, ${y}px) rotate(${rotation}deg) scale(${scale})`,
-        opacity,
-      }));
-    // Both effects share one time origin. The delayed loop takes over on the
-    // compositor at the exact entry endpoint, without a finish-event restart.
+    const face = faceRef.current;
+    if (!face?.animate) return;
+    const { arrival, libration } = eveningMoonMotion;
     const animations = [
-      orbit.animate(keyframes(model.entry.frames), {
+      face.animate(arrival.frames, {
         id: "evening-moon-arrival",
-        duration: model.entry.duration,
-        easing: "linear",
+        duration: arrival.duration,
+        easing: "cubic-bezier(0.22, 0.62, 0.32, 1)",
         fill: "both",
       }),
-      orbit.animate(keyframes(model.loop.frames), {
-        id: "evening-moon-drift",
-        delay: model.entry.duration,
-        duration: model.loop.duration,
+      face.animate(libration.frames, {
+        id: "evening-moon-libration",
+        delay: arrival.duration,
+        duration: libration.duration,
         iterations: Infinity,
         easing: "linear",
         fill: "none",
@@ -99,8 +95,7 @@ export function EveningMoon({
 
   useEffect(() => {
     for (const animation of motion.current) {
-      // The completed capture keeps its fill; resuming a hidden/paused
-      // moon must never restart that finite animation behind the live drift.
+      // Resuming the loop after a pause must not replay the entrance.
       if (animation.playState === "finished") continue;
       if (view.active) animation.play();
       else animation.pause();
@@ -160,8 +155,8 @@ export function EveningMoon({
         y: point.y + (Math.random() - 0.5) * 1.4,
         dx: (Math.random() - 0.5) * 2.4,
         dy: -0.8 - Math.random() * 1.8,
-        duration: 1250 + Math.random() * 1450,
-        size: 7 + Math.random() * 2.4,
+        duration: getEveningStarDuration(Math.random()),
+        size: getEveningStarSize(Math.random()),
         angle: (Math.random() - 0.5) * 24,
         turn: (Math.random() > 0.5 ? 1 : -1) * (12 + Math.random() * 16),
         colors: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
@@ -274,20 +269,34 @@ export function EveningMoon({
       data-lunar-active={view.active}
       data-lunar-ambient-ready={ambientReady}
       data-lunar-entry-ready={entryReady}
-      data-lunar-phase={loopReady ? "drift" : "arrival"}
+      data-lunar-phase={loopReady ? "libration" : "arrival"}
       data-lunar-star-count={view.stars.length}
+      style={
+        {
+          "--moon-period": `${eveningMoonMotion.libration.duration}ms`,
+        } as CSSProperties
+      }
       aria-hidden="true"
     >
-      <span ref={orbitRef} className={styles.orbit} data-lunar-orbit>
-        <span className={styles.sway} data-lunar-sway>
-          <svg
-            className={styles.moon}
-            viewBox="0 0 24 24"
-            data-evening-crescent
-          >
-            <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401Z" />
-          </svg>
-        </span>
+      <span ref={faceRef} className={styles.face}>
+        <svg className={styles.moon} viewBox="0 0 24 24" data-evening-crescent>
+          <defs>
+            <linearGradient id={silverId} x1="25%" y1="0%" x2="70%" y2="100%">
+              <stop stopColor="var(--check-in-rim-glint)" />
+              <stop offset=".43" stopColor="var(--check-in-glyph)" />
+              <stop offset="1" stopColor="#abb7eb" />
+            </linearGradient>
+          </defs>
+          <path
+            fill={`url(#${silverId})`}
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401Z"
+          />
+          <path
+            className={styles.limb}
+            pathLength="100"
+            d="M4.6 12.3a7.5 7.5 0 0 0 13.4 4.65"
+          />
+        </svg>
       </span>
       <span className={styles.sky}>
         {view.stars.map((star) => (
@@ -324,10 +333,7 @@ export function EveningMoon({
                 d="M0-5v-2M0 5v2M-5 0h-2M5 0h2M3.6-3.6l1.1-1.1M-3.6 3.6l-1.1 1.1M3.6 3.6l1.1 1.1M-3.6-3.6l-1.1-1.1"
               />
               <circle className={styles.burstRing} r="2.7" />
-              <path
-                className={styles.burstSpecks}
-                d={lunarSparkPath}
-              />
+              <path className={styles.burstSpecks} d={lunarSparkPath} />
             </svg>
           </span>
         ))}

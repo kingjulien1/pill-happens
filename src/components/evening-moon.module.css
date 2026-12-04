@@ -10,14 +10,29 @@
   pointer-events: none;
 }
 
-.orbit,
-.sway {
-  display: inline-flex;
+.face {
+  position: relative;
+  display: grid;
   width: 100%;
   height: 100%;
-  align-items: center;
-  justify-content: center;
-  transform-origin: 47% 46%;
+  place-items: center;
+  isolation: isolate;
+  transform-origin: center;
+}
+
+.face::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--check-in-glyph) 40%, transparent),
+    color-mix(in srgb, var(--entry-color) 20%, transparent) 55%,
+    transparent
+  );
+  opacity: 0.32;
 }
 
 .moon {
@@ -25,11 +40,18 @@
   width: 30px;
   height: 30px;
   overflow: visible;
-  fill: var(--check-in-art-copy, #fdf1f7);
   stroke: var(--check-in-art-copy, #fdf1f7);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.limb {
+  fill: none;
+  stroke: #fffaf7;
+  stroke-width: 1.05;
+  stroke-dasharray: 24 110;
+  opacity: 0;
 }
 
 .sky,
@@ -102,6 +124,20 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .root[data-lunar-phase="libration"] .face::before {
+    animation: moon-earthshine var(--moon-period) ease-in-out infinite;
+    animation-play-state: var(--moon-play, paused);
+  }
+
+  .root[data-lunar-phase="libration"] .limb {
+    animation: moon-rim-light var(--moon-period) linear infinite;
+    animation-play-state: var(--moon-play, paused);
+  }
+
+  .root[data-lunar-active="true"] {
+    --moon-play: running;
+  }
+
   .star {
     animation: lunar-star-life var(--star-duration) linear both;
   }
@@ -127,14 +163,48 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit,
-  .sway {
+  .face {
     transform: none !important;
     opacity: 1 !important;
   }
 
   .stillStars {
     display: block;
+  }
+}
+
+@keyframes moon-earthshine {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(1);
+  }
+  48% {
+    opacity: 0.73;
+    transform: scale(1.13);
+  }
+}
+
+/* A short reflection travels the convex edge as the crescent turns into light. */
+@keyframes moon-rim-light {
+  0%,
+  15% {
+    opacity: 0;
+    stroke-dashoffset: 24;
+  }
+  32% {
+    opacity: 0.62;
+  }
+  46% {
+    opacity: 0.95;
+  }
+  66% {
+    opacity: 0;
+    stroke-dashoffset: -99;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -99;
   }
 }
 
