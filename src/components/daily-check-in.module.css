@@ -1,14 +1,7 @@
 .section,
 .form {
-  --check-in-copper: #dd925e;
-  --check-in-wash: #ffb35230;
-  --check-in-start: #70382a;
-  --check-in-middle: #4d293c;
   --check-in-shadow: #392341;
   --check-in-shadow-weight: 35%;
-  --check-in-ink: var(--color-orange-50, #fff7ed);
-  --check-in-key: var(--color-orange-200, #ffd6a7);
-  --check-in-rim-glint: #fff1bf;
   --check-in-surface:
     radial-gradient(ellipse at 0% 100%, var(--check-in-wash), transparent 57%),
     linear-gradient(
@@ -23,13 +16,30 @@
     );
 }
 
+.form {
+  --check-in-copper: #dd925e;
+  --check-in-wash: #ffb35230;
+  --check-in-start: #70382a;
+  --check-in-middle: #4d293c;
+  --check-in-ink: var(--color-orange-50, #fff7ed);
+  --check-in-key: var(--color-orange-200, #ffd6a7);
+  --check-in-rim-glint: #fff1bf;
+}
+
 .section {
   width: 100%;
   min-width: 0;
   margin: 0;
-  --check-in-glyph: var(--color-amber-100, #fef3c6);
-  --check-in-icon-background: var(--color-amber-950, #461901);
-  --check-in-outer-color: var(--check-in-copper);
+  /* Match the original stops' perceptual lightness in the new hues. */
+  --check-in-start: #2f4a77;
+  --check-in-middle: #393052;
+  --check-in-wash: #faa1ee30;
+  --check-in-ink: #f1faff;
+  --check-in-key: #ffcdeb;
+  --check-in-glyph: #f1f1ff;
+  --check-in-icon-background: #0c284e;
+  --check-in-outer-color: #c290d6;
+  --check-in-rim-glint: #ffebec;
 }
 
 /* Give each time marker more room while keeping the intake side compact. */
@@ -395,12 +405,8 @@
 @media (prefers-color-scheme: light) {
   .section,
   .form {
-    --check-in-copper: #bc7443;
-    --check-in-start: #ffdcaa;
-    --check-in-middle: #fff1dd;
     --check-in-shadow: #f2d7d3;
     --check-in-ink: #392135;
-    --check-in-key: #86401c;
     --check-in-surface: linear-gradient(
       108deg,
       var(--check-in-start),
@@ -411,6 +417,18 @@
         var(--check-in-middle)
       )
     );
+  }
+  .section {
+    --check-in-start: #c9e6ff;
+    --check-in-middle: #f3f1ff;
+    --check-in-key: #734079;
+    --check-in-outer-color: #a272b5;
+  }
+  .form {
+    --check-in-copper: #bc7443;
+    --check-in-start: #ffdcaa;
+    --check-in-middle: #fff1dd;
+    --check-in-key: #86401c;
   }
 }
 

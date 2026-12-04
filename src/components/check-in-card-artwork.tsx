@@ -8,7 +8,7 @@ import { EveningMoon } from "@/components/evening-moon";
 import { MorningCoffee } from "@/components/morning-coffee";
 import styles from "./check-in-card-artwork.module.css";
 
-export const CHECK_IN_CARD_COLOR = "tw-orange-400";
+export const CHECK_IN_CARD_COLOR = "tw-sky-400";
 
 /** A quiet horizon behind the readings, clipped by the shared card frame. */
 export function CheckInCardSurface({ period }: { period: DailyCheckInPeriod }) {
