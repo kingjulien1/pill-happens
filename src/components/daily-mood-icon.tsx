@@ -154,18 +154,19 @@ export function DailyMoodIcon({
   return <Icon aria-hidden="true" size={15} strokeWidth={2.1} {...props} />;
 }
 
-/** Cards and notification snapshots share the same four-icon preview. */
 export function DailyMoodIndicators({
   moods,
   className,
   id,
+  compact = false,
 }: {
   moods: readonly DailyMood[];
   className: string;
   id?: string;
+  compact?: boolean;
 }) {
   if (!moods.length) return null;
-  const visible = moods.slice(0, 4);
+  const visible = moods.slice(0, compact && moods.length > 3 ? 2 : 4);
   const labels = visible.map((mood) => moodById.get(mood)?.label ?? mood);
   const remaining = moods.length - visible.length;
   const more = remaining

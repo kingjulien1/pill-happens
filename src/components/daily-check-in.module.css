@@ -157,37 +157,17 @@
   white-space: nowrap;
 }
 
-/* Keep the title readable when the feeling icons need most of a phone row. */
-@container evening-card (max-width: 400px) {
-  .card .manyFeelings {
-    height: auto;
-    gap: 3px;
-  }
-  .manyFeelings [data-check-in-heading] {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .manyFeelings .timeColumn {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 5px;
-  }
-  .manyFeelings .updatedTime {
-    position: static;
-  }
-  .manyFeelings .summaryIcons {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .manyFeelings :global(.intake-card-title-group) {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .card
-    .manyFeelings
-    [data-check-in-preview-row]
-    :global(.intake-card-ingredient-group) {
-    padding-inline-start: 0;
+.card [data-check-in-period="evening"] [data-check-in-title] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+@container evening-card (max-width: 360px) {
+  .card :global(.intake-card-details):has(.summaryIcons > :nth-child(3)) {
+    --entry-time-width: 4.6ch;
+    --entry-text-gap: 4px;
+    --entry-trailing-inset: 0px;
   }
 }
 

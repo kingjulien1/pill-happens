@@ -279,12 +279,7 @@ export function DailyCheckInSection({
           aria-haspopup="dialog"
           disabled={busy}
         >
-          <div
-            className={cn(
-              "medication-card-details intake-card-details",
-              eveningMoods && eveningMoods.length >= 3 && styles.manyFeelings,
-            )}
-          >
+          <div className="medication-card-details intake-card-details">
             <SavedCheckInHeading
               period={period}
               openedAt={openedAt}
@@ -294,6 +289,7 @@ export function DailyCheckInSection({
               trailing={
                 eveningMoods?.length ? (
                   <DailyMoodIndicators
+                    compact
                     id={feelingsId}
                     className={styles.summaryIcons}
                     moods={eveningMoods}
