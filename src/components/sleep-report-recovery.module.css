@@ -15,6 +15,7 @@
 }
 .robotStage {
   --robot-size: 64px;
+  --robot-stroke: 1.35;
   position: relative;
   z-index: 1;
   display: grid;
@@ -32,22 +33,6 @@
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--recovery-mark-fill) 17.5%, transparent), transparent 70%);
 }
-.robotStage::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: calc(100% - var(--robot-size) / 2);
-  translate: -50% -50%;
-  width: min(100%, 288px);
-  aspect-ratio: 1;
-  opacity: .44;
-  background: radial-gradient(circle closest-side,
-    color-mix(in srgb, var(--recovery-mark-fill) 26%, transparent),
-    color-mix(in srgb, var(--recovery-mark-fill) 19%, transparent) 34%,
-    color-mix(in srgb, var(--recovery-mark-fill) 8%, transparent) 62%,
-    transparent);
-}
 .robot {
   position: relative;
   width: var(--robot-size);
@@ -55,9 +40,12 @@
   color: var(--recovery-mark-stroke);
   overflow: visible;
 }
-.antenna, .robotX { transform-box: view-box; }
+.antennaSwivel, .antenna, .robotX {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
 .laughingEyes { opacity: 0; }
-.signalField { display: none; }
+.signalField, .shadowField { display: none; }
 .robotHead {
   fill: color-mix(in srgb, var(--color-pink-200) 50%, var(--color-pink-300));
   fill-opacity: .85;
@@ -182,7 +170,36 @@
     animation: robot-outline var(--robot-entry) cubic-bezier(.2, .7, .2, 1) both, robot-fill var(--robot-entry) ease-out backwards;
   }
   .robotStage::before { animation: robot-glow-arrival calc(600ms / var(--robot-rate)) ease-out calc(1350ms / var(--robot-rate)) both; }
-  .robotStage::after { animation: robot-glow-pulse var(--robot-loop) backwards; }
+  .shadowField {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: calc(100% - var(--robot-size) / 2);
+    translate: -50% -50%;
+    width: min(100%, 288px);
+    aspect-ratio: 1;
+  }
+  /* Each landing launches a separate ring. A late ring can outlive the robot's loop. */
+  .shadowField > span {
+    --landing: .30;
+    position: absolute;
+    opacity: 0;
+    animation: shadow-wave var(--robot-period) cubic-bezier(.18, .58, .36, 1)
+      calc(var(--robot-entry) + var(--robot-period) * var(--landing)) infinite;
+  }
+  .shadowField > span:nth-child(2) { --landing: .42; }
+  .shadowField > span:nth-child(3) { --landing: .55; }
+  .shadowField > span::before {
+    content: var(--wave-ring, none);
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: calc(var(--robot-size) * var(--robot-stroke) / 24) solid
+      color-mix(in srgb, var(--recovery-mark-stroke) 15%, transparent);
+    box-shadow:
+      0 0 13px 3px color-mix(in srgb, var(--recovery-mark-fill) 78%, transparent),
+      inset 0 0 10px 1px color-mix(in srgb, var(--recovery-mark-fill) 57%, transparent);
+  }
   .robot {
     --laugh-travel: 3px;
     animation: robot-sway var(--robot-loop), robot-laugh-bounce var(--robot-loop);
@@ -193,12 +210,9 @@
   }
   .robotEyes { animation: robot-eyes var(--robot-loop); }
   .laughingEyes { animation: robot-laugh var(--robot-loop); }
-  .robotX { transform-origin: 21.8px 16.4px; animation: robot-x var(--robot-loop); }
-  .antenna {
-    transform-origin: 12px 4px;
-    animation: antenna-swivel var(--broadcast-cycle) ease-in-out var(--robot-entry) infinite,
-      antenna-lift var(--robot-loop);
-  }
+  .robotX { animation: robot-x var(--robot-loop); }
+  .antennaSwivel { animation: antenna-swivel var(--broadcast-cycle) ease-in-out var(--robot-entry) infinite; }
+  .antenna { animation: antenna-lift var(--robot-loop); }
   .panel {
     animation: unfold 430ms cubic-bezier(0.16, 0.84, 0.22, 1) both;
   }
@@ -212,11 +226,10 @@
 @keyframes robot-outline { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .45; } }
 @keyframes robot-glow-arrival { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
-@keyframes robot-glow-pulse {
-  0% { opacity: 0; transform: scale(.36); }
-  24% { opacity: 1; }
-  49% { opacity: .78; }
-  100% { opacity: 0; transform: scale(1); }
+@keyframes shadow-wave {
+  0% { --wave-ring: ""; inset: 43%; opacity: 1; }
+  80% { --wave-ring: ""; inset: 5%; opacity: 0; }
+  80.01%, 100% { --wave-ring: none; inset: 5%; opacity: 0; }
 }
 @keyframes robot-sway {
   0%, 100% { translate: 0 0; rotate: 0deg; }
@@ -255,8 +268,8 @@
   74% { transform: translate(0, 0) scale(.96) rotate(.6deg); }
 }
 @keyframes antenna-swivel {
-  0%, 1.5%, 56.5%, 100% { scale: 1 1; }
-  6.5%, 51.5% { scale: -1 1; }
+  0%, 1.5%, 56.5%, 100% { transform: scaleX(1); }
+  6.5%, 51.5% { transform: scaleX(-1); }
 }
 @keyframes antenna-lift {
   0%, 13%, 89%, 100% { transform: rotate(0deg); }

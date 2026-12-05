@@ -32,6 +32,11 @@ export function SleepReportRecovery({
   return (
     <div className={styles.group} data-sleep-import-error>
       <span className={styles.robotStage} aria-hidden="true">
+        <span className={styles.shadowField}>
+          <span />
+          <span />
+          <span />
+        </span>
         {["right", "left"].map((side) => (
           <svg
             key={side}
@@ -55,7 +60,7 @@ export function SleepReportRecovery({
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth={1.35}
+          strokeWidth="var(--robot-stroke)"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -70,15 +75,18 @@ export function SleepReportRecovery({
             rx="2"
           />
           <path d="M12 8V4M2 14h2M20 14h2" />
-          <path className={styles.antenna} d="M12 4H8" />
+          <g transform="translate(12 4)">
+            <g className={styles.antennaSwivel}>
+              <path className={styles.antenna} d="M0 0H-4" />
+            </g>
+          </g>
           <g className={styles.eyePair}>
             <path className={styles.robotEyes} d="M9 13v2M15 13v2" />
             <path className={styles.laughingEyes} d="m7.8 14.4 1.2-1.2 1.2 1.2m3.6 0 1.2-1.2 1.2 1.2" />
           </g>
-          <path
-            className={styles.robotX}
-            d="m21.8 16.4 2.4 2.4m0-2.4-2.4 2.4"
-          />
+          <g transform="translate(24 20)">
+            <path className={styles.robotX} d="m-1.2-1.2 2.4 2.4m0-2.4-2.4 2.4" />
+          </g>
         </svg>
       </span>
       <div className={styles.errorSummary} role="alert">
