@@ -3,6 +3,7 @@
   --recovery-mark-fill: color-mix(in srgb, var(--color-pink-500), var(--color-rose-500));
   display: grid;
   justify-items: center;
+  --robot-heading-gap: 18px;
   --draft-gap: 28px;
   min-width: 0;
   container-type: inline-size;
@@ -61,110 +62,67 @@
   fill: var(--recovery-mark-fill);
   fill-opacity: .39;
 }
-.panel {
-  position: relative;
+.errorSummary {
   width: 100%;
-  margin-block-start: 18px;
-  --signal: var(--color-violet-300);
+  margin-block-start: var(--robot-heading-gap);
+  text-align: center;
+}
+.errorSummary h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.167rem;
+  font-weight: 720;
+  line-height: 1.3;
+}
+.errorSummary p {
+  margin: .55rem 0 0;
+  padding-inline: calc(2.3 * var(--dialog-scroll-gutter, 14px));
+  color: color-mix(in srgb, var(--color-pink-300) 67%, transparent);
+  font-size: .867rem;
+  font-weight: 450;
+  line-height: 1.65;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.panel {
+  width: 100%;
+  margin-block-start: calc(3 * var(--robot-heading-gap));
   padding: calc(clamp(18px, 5vw, 30px) - 4px);
-  border: 5px solid color-mix(in srgb, var(--signal) 32%, transparent);
+  border: 4px solid color-mix(in srgb, var(--color-violet-300) 25.6%, transparent);
   border-radius: var(--dialog-radius-surface, 18px);
   color: var(--foreground);
   background:
     radial-gradient(
       ellipse at 2% 2%,
-      color-mix(in srgb, var(--color-fuchsia-500) 15%, transparent),
+      color-mix(in srgb, var(--color-fuchsia-500) 12%, transparent),
       transparent 58%
     ),
     radial-gradient(
       ellipse at 97% 98%,
-      color-mix(in srgb, var(--color-pink-600) 11%, transparent),
+      color-mix(in srgb, var(--color-pink-600) 8.8%, transparent),
       transparent 52%
     ),
-    color-mix(in srgb, var(--color-indigo-500) 12%, var(--card));
+    color-mix(in srgb, color-mix(in srgb, var(--color-indigo-500) 12%, var(--card)) 80%, transparent);
 }
-.warning {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: calc(35px * 5 / 6);
-  height: calc(35px * 5 / 6);
-  color: var(--recovery-mark-stroke);
-  pointer-events: none;
-}
-.warning path:first-child {
-  fill: color-mix(in srgb, var(--recovery-mark-fill) 67%, transparent);
-}
-.header {
-  display: grid;
-  grid-template-columns: auto 1fr;
+.panel h4 {
+  display: flex;
   align-items: center;
-  gap: clamp(16px, 4vw, 24px);
-  padding-inline-end: 30px;
-}
-.panel h3,
-.panel h4,
-.panel p {
+  gap: .5em;
   margin: 0;
-}
-.panel h3 {
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.3;
 }
-.panel h4 {
-  font-size: 0.86rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-}
 .panel h4 svg { flex: none; width: 1em; height: 1em; }
 .panel p {
-  margin-top: 0.55rem;
-  font-size: 0.78rem;
+  margin: .55rem 0 0;
+  font-size: .78rem;
   line-height: 1.65;
   color: var(--muted-foreground);
 }
-.panel hr {
-  margin-block: clamp(22px, 5vw, 32px);
-}
-.help b {
+.panel b {
   color: var(--foreground);
   font-weight: 600;
-}
-.emblem {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--color-indigo-700) 42%, var(--card));
-  border: 1px solid color-mix(in srgb, var(--signal) 55%, transparent);
-  box-shadow: inset 0 0 0 3px
-    color-mix(in srgb, var(--color-violet-500) 15%, transparent);
-}
-.emblem svg {
-  position: absolute;
-}
-.scanner {
-  width: 40px;
-  height: 40px;
-  color: var(--signal);
-  stroke-width: 1.4;
-}
-.photo {
-  width: 17px;
-  color: var(--color-pink-300);
-  background: var(--color-indigo-950);
-  border-radius: 3px;
-}
-.spark {
-  width: 17px;
-  right: -5px;
-  top: -8px;
-  color: var(--color-fuchsia-300);
 }
 .actions {
   margin-block-start: calc(var(--draft-gap) * 2.25);
@@ -244,18 +202,6 @@
   .panel {
     animation: unfold 430ms cubic-bezier(0.16, 0.84, 0.22, 1) both;
   }
-  .emblem {
-    animation: dock 550ms cubic-bezier(0.18, 0.84, 0.24, 1.14) both;
-  }
-  .scanner {
-    animation: search 4.2s ease-in-out 0.55s infinite;
-  }
-  .photo {
-    animation: align 4.2s ease-in-out 0.55s infinite;
-  }
-  .spark {
-    animation: twinkle 4.2s ease-in-out 0.55s infinite;
-  }
 }
 @keyframes robot-arrival {
   0% { opacity: 0; transform: translateY(16px) rotate(-13deg) scale(.5); }
@@ -330,58 +276,6 @@
     transform: translateY(10px);
   }
 }
-@keyframes dock {
-  from {
-    opacity: 0;
-    transform: scale(0.64) rotate(-17deg);
-  }
-  70% {
-    transform: scale(1.05) rotate(3deg);
-  }
-}
-@keyframes search {
-  0%,
-  65%,
-  100% {
-    transform: none;
-  }
-  25% {
-    transform: rotate(-8deg) scale(1.08);
-  }
-  45% {
-    transform: rotate(4deg) scale(0.96);
-  }
-}
-@keyframes align {
-  0%,
-  65%,
-  100% {
-    transform: none;
-  }
-  25% {
-    transform: translate(-2px, 2px) rotate(7deg);
-  }
-  48% {
-    transform: translate(1px, -1px) rotate(-4deg);
-  }
-}
-@keyframes twinkle {
-  0%,
-  70%,
-  100% {
-    opacity: 0.6;
-    transform: scale(0.85);
-  }
-  40% {
-    opacity: 1;
-    transform: rotate(14deg) scale(1.18);
-  }
-  54% {
-    opacity: 0.35;
-    transform: scale(0.7);
-  }
-}
-
 @container (max-width: 270px) {
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -6,13 +6,8 @@ import {
   Aperture,
   ClipboardPaste,
   FolderOpen,
-  Image as PhotoIcon,
   PencilLine,
-  ScanLine,
-  Sparkles,
-  TriangleAlert,
 } from "lucide-react";
-import checkIn from "./daily-check-in.module.css";
 import { DialogFooterButton } from "./dialog-footer-navigation";
 import { DraftStatusDisplay } from "./journal-drafts";
 import styles from "./sleep-report-recovery.module.css";
@@ -32,7 +27,7 @@ export function SleepReportRecovery({
   onManual: () => void;
   onBack: () => void;
 }) {
-  const title = useId();
+  const helpTitle = useId();
   const file = useRef<HTMLInputElement>(null);
   return (
     <div className={styles.group} data-sleep-import-error>
@@ -86,31 +81,20 @@ export function SleepReportRecovery({
           />
         </svg>
       </span>
-      <section className={styles.panel} aria-labelledby={title}>
-        <TriangleAlert className={styles.warning} strokeWidth={1.75} aria-hidden="true" />
-        <header className={styles.header}>
-          <div className={styles.emblem} aria-hidden="true">
-            <ScanLine className={styles.scanner} />
-            <PhotoIcon className={styles.photo} />
-            <Sparkles className={styles.spark} />
-          </div>
-          <div role="alert">
-            <h3 id={title}>Report couldn’t be read</h3>
-            <p>{message}</p>
-          </div>
-        </header>
-        <hr className={checkIn.sectionDivider} />
-        <div className={styles.help}>
-          <h4>
-            <Aperture aria-hidden="true" strokeWidth={2.5} />
-            Get the whole night in frame
-          </h4>
-          <p>
-            In Sleep Cycle, share the tall report with the score at the top and
-            the sound readings at the bottom. Choose <b>Copy Image</b> to paste
-            it here, or <b>Save Image</b> to open it from Photos or Files.
-          </p>
-        </div>
+      <div className={styles.errorSummary} role="alert">
+        <h3>Report Couldn’t Be Read</h3>
+        <p>{message}</p>
+      </div>
+      <section className={styles.panel} aria-labelledby={helpTitle}>
+        <h4 id={helpTitle}>
+          <Aperture aria-hidden="true" strokeWidth={2.5} />
+          Get the whole night in frame
+        </h4>
+        <p>
+          In Sleep Cycle, share the tall report with the score at the top and
+          the sound readings at the bottom. Choose <b>Copy Image</b> to paste
+          it here, or <b>Save Image</b> to open it from Photos or Files.
+        </p>
       </section>
       <div className={styles.draftMessage}>
         <DraftStatusDisplay text="Your morning draft is safe. You can also enter just the readings you know." />
