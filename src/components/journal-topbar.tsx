@@ -41,6 +41,37 @@ export function JournalTopbar() {
     path === "/" && data && now ? dayKey(now, data.settings.timezone) : null;
   const { reloading } = usePageRefresh();
   useEffect(() => {
+    const header = topbar.current;
+    const page = document.scrollingElement;
+    if (!header || !page) return;
+
+    // Ignore rubber-band overscroll at either end of the page.
+    const scrollPosition = () =>
+      Math.max(
+        0,
+        Math.min(window.scrollY, page.scrollHeight - page.clientHeight),
+      );
+    let anchor = scrollPosition();
+    let hidden = anchor > 4;
+    header.toggleAttribute("data-controls-hidden", hidden);
+
+    const onScroll = () => {
+      const position = scrollPosition();
+      // Measure from the last turning point so even a slow reversal reveals the buttons.
+      anchor = hidden ? Math.max(anchor, position) : Math.min(anchor, position);
+      if (position !== 0 && Math.abs(position - anchor) < 4) return;
+      const nextHidden = position > anchor;
+      if (nextHidden !== hidden) {
+        hidden = nextHidden;
+        header.toggleAttribute("data-controls-hidden", hidden);
+      }
+      anchor = position;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
+
+  useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const settle = () => {
       if (!reduced.matches && !document.hidden) return;
