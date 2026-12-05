@@ -3,11 +3,6 @@ import {
   type DailyCheckIn,
   type DailyCheckInPeriod,
 } from "./daily-check-in";
-import {
-  checkInDefaults,
-  isCheckInDraft,
-  type CheckInDraft,
-} from "./check-in-draft";
 import { formatDay, isValidDayKey } from "./domain";
 import { dailyJournalPages } from "./daily-journal";
 import { reflectionStats } from "./reflection-writing";
@@ -120,21 +115,4 @@ export function journalLibraryEntries(
   const result = entries.sort((a, b) => b.day.localeCompare(a.day));
   if (checkIns) savedLibraries.set(checkIns, result);
   return [...result];
-}
-
-/** Open the existing writer without replacing any unfinished field or version marker. */
-export function journalEntryEditDraft(
-  checkIn: DailyCheckIn,
-  current: unknown,
-): CheckInDraft {
-  return {
-    ...(isCheckInDraft(current)
-      ? current
-      : {
-          ...checkInDefaults(checkIn, getCheckInPeriod(checkIn)),
-          dailyWriting: true as const,
-          note: "",
-        }),
-    writingOpen: true,
-  };
 }

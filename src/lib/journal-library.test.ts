@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkInDefaults } from "./check-in-draft";
 import type { DailyCheckIn } from "./daily-check-in";
 import { reflectionStats } from "./reflection-writing";
 import {
-  journalEntryEditDraft,
   journalEntryTitle,
   journalLibraryEntries,
 } from "./journal-library";
@@ -110,38 +108,4 @@ test("the first real Markdown heading supplies the title while code and comments
     journalEntryTitle("No heading here", "2026-11-08"),
     "November 8, 2026",
   );
-});
-
-test("edit routing changes only writingOpen on a valid unfinished draft", () => {
-  const saved = checkIn({ period: "morning" });
-  const draft = Object.freeze({
-    ...checkInDefaults(saved),
-    note: "Unfinished words",
-    energy: 4,
-    helped: "Walk",
-    writingOpen: false,
-    reflectionBaseUpdatedAt: "2026-11-07T10:00:00Z",
-  });
-  const next = journalEntryEditDraft(saved, draft);
-  assert.deepEqual(next, { ...draft, writingOpen: true });
-  assert.equal(draft.writingOpen, false);
-  assert.notEqual(next, draft);
-});
-
-test("missing or malformed drafts seed the correct saved entry without inventing responses", () => {
-  for (const period of ["morning", "evening"] as const) {
-    const saved = checkIn({
-      period,
-      note: "Saved exact Markdown\n\n",
-      bedtime: period === "evening" ? "23:45" : undefined,
-    });
-    const next = journalEntryEditDraft(saved, { note: "invalid draft" });
-    assert.deepEqual(next, {
-      ...checkInDefaults(saved, period),
-      dailyWriting: true,
-      note: "",
-      writingOpen: true,
-    });
-    assert.equal(next.reflectionBaseUpdatedAt, saved.updatedAt);
-  }
 });

@@ -17,11 +17,13 @@ const quantity = (n: number, unit: string) =>
 export function JournalWritingActivity({
   day,
   pages,
-  today,
+  pageStats,
+  isToday,
 }: {
   day: string;
   pages: ReadonlyMap<string, DailyCheckIn>;
-  today: ReturnType<typeof reflectionStats>;
+  pageStats: ReturnType<typeof reflectionStats>;
+  isToday: boolean;
 }) {
   const id = useId();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function JournalWritingActivity({
       }),
     [day, pages],
   );
-  const days = [...history, { day, stats: today }];
+  const days = [...history, { day, stats: pageStats }];
   const counts = days.map((item) => item.stats?.words ?? 0);
   const peak = Math.max(...counts);
   const selectedIndex = days.findIndex((item) => item.day === selectedDay);
@@ -47,14 +49,14 @@ export function JournalWritingActivity({
     <CheckInSection
       caption="Writing in motion"
       context="Last 28 days"
-      description="Each bar counts the words on one day’s page, including today’s draft. Select a day to see what you wrote."
+      description="Each bar counts the words on one day’s page, including this page’s draft. Select a day to see what you wrote."
     >
       <div className={styles.panel}>
         <div className={styles.metrics}>
           <div>
             <strong>
               {(
-                pages.size + (!pages.has(day) && today.words > 0 ? 1 : 0)
+                pages.size + (!pages.has(day) && pageStats.words > 0 ? 1 : 0)
               ).toLocaleString("en")}
             </strong>
             <span>pages all time</span>
@@ -64,8 +66,8 @@ export function JournalWritingActivity({
             <span>days written</span>
           </div>
           <div>
-            <strong>{today.words.toLocaleString("en")}</strong>
-            <span>words today</span>
+            <strong>{pageStats.words.toLocaleString("en")}</strong>
+            <span>{isToday ? "words today" : "words on this day"}</span>
           </div>
         </div>
         <fieldset className={styles.chart}>
@@ -113,7 +115,7 @@ export function JournalWritingActivity({
           <div className={styles.chartDates} aria-hidden="true">
             <span>{shortDate(days[0].day)}</span>
             <span>{shortDate(days[13].day)}</span>
-            <span>Today</span>
+            <span>{isToday ? "Today" : shortDate(day)}</span>
           </div>
         </fieldset>
         <div id={`${id}-detail`}>

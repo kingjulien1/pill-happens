@@ -2,20 +2,14 @@
 
 import { PageEmptyState, PageHeading } from "@/components/page-heading";
 import { useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowDown, BookOpenText, Search, X } from "lucide-react";
 import { useJournal } from "@/components/journal-provider";
-import { useJournalWorkspace } from "@/components/journal-drafts";
 import { JournalPreviewCard } from "@/components/journal-preview-card";
 import { ReflectionReaderDialog } from "@/components/reflection-reader-dialog";
-import { checkInDraftKey } from "@/lib/check-in-draft";
+import { dailyJournalPages } from "@/lib/daily-journal";
 import { dayKey, formatDay } from "@/lib/domain";
 import { createJournalPreviewReferenceExtractor } from "@/lib/journal-preview-references";
-import {
-  journalEntryEditDraft,
-  journalLibraryEntries,
-  type JournalLibraryEntry,
-} from "@/lib/journal-library";
+import { journalLibraryEntries } from "@/lib/journal-library";
 import styles from "./journal-library-page.module.css";
 import { Button } from "@/components/ui/button";
 
@@ -24,13 +18,12 @@ const PAGE_SIZE = 20;
 /** A reading collection of saved pages; unfinished writing stays in its check-in. */
 export function JournalLibraryPage() {
   const { data, now } = useJournal();
-  const workspace = useJournalWorkspace();
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [readerOpen, setReaderOpen] = useState(false);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const library = useRef<HTMLElement>(null);
   const entries = useMemo(
     () => journalLibraryEntries(data?.dailyCheckIns),
     [data?.dailyCheckIns],
@@ -60,29 +53,20 @@ export function JournalLibraryPage() {
       })),
     [filtered, limit, extractReferences],
   );
-  const selected = entries.find((entry) => entry.id === selectedId);
-
-  const editEntry = (entry: JournalLibraryEntry) => {
-    const path = `/history/${entry.day}`;
-    const key = checkInDraftKey(entry.day, entry.period);
-    const current = workspace.store.getSnapshot().drafts[key]?.value;
-    workspace.store.setDraft(
-      key,
-      journalEntryEditDraft(entry.checkIn, current),
-    );
-    // Declare the route first: rememberDestination clears that route's old dialog.
-    workspace.rememberDestination(path);
-    workspace.store.openDialog(path, {
-      kind: "check-in",
-      day: entry.day,
-      period: entry.period,
-    });
-    router.push(path, { scroll: false });
-  };
-
+  // Keep the open page in reach even if an edit takes it below the library’s word limit.
+  const selectedPage = useMemo(
+    () => selectedDay ? dailyJournalPages(data?.dailyCheckIns).get(selectedDay) : undefined,
+    [data?.dailyCheckIns, selectedDay],
+  );
   if (!data) return null;
   return (
-    <section className={styles.library} data-journal-library>
+    <section
+      ref={library}
+      tabIndex={-1}
+      aria-label="Journal library"
+      className={styles.library}
+      data-journal-library
+    >
       <PageHeading
         title="Journal"
         context="A little room for words"
@@ -149,7 +133,7 @@ export function JournalLibraryPage() {
               readerOpen={readerOpen}
               onRead={(event) => {
                 returnFocus.current = event.currentTarget;
-                setSelectedId(entry.id);
+                setSelectedDay(entry.day);
                 setReaderOpen(true);
               }}
             />
@@ -167,7 +151,7 @@ export function JournalLibraryPage() {
         >
           {search
             ? "Try another word, a date or a shorter phrase. Your saved pages are still right here."
-            : "Write a little longer in any check-in. Once your saved writing passes 100 words, it has a place here too."}
+            : "Once you save more than 100 words on a day’s page in Journal Check-In, you can read it here."}
         </PageEmptyState>
       )}
 
@@ -189,14 +173,17 @@ export function JournalLibraryPage() {
           unfinished drafts stay with their daily check-in.
         </p>
       )}
-      {selected && (
+      {selectedDay && (
         <ReflectionReaderDialog
+          key={selectedDay}
           open={readerOpen}
           onOpenChange={setReaderOpen}
-          value={selected.value}
-          day={selected.day}
-          onEdit={() => editEntry(selected)}
-          returnFocus={returnFocus}
+          value={selectedPage?.note ?? ""}
+          day={selectedDay}
+          data={data}
+          returnFocus={() =>
+            returnFocus.current?.isConnected ? returnFocus.current : library.current
+          }
         />
       )}
     </section>

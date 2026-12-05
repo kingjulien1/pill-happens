@@ -5,9 +5,9 @@ import {
   ArrowUpRight,
   BookOpenText,
   NotebookPen,
-  PencilLine,
 } from "lucide-react";
 import { useJournal } from "@/components/journal-provider";
+import { JournalCheckIn } from "./journal-check-in";
 import { PageHeading, PageSurface } from "@/components/page-heading";
 import { ReflectionMarkdown } from "@/components/reflection-markdown";
 import {
@@ -15,13 +15,6 @@ import {
   ReferenceEmpty,
 } from "@/components/journal-reference-detail-parts";
 import { dailyJournalForDay } from "@/lib/daily-journal";
-import {
-  checkInDraftKey,
-  checkInDefaults,
-  isCheckInDraft,
-} from "@/lib/check-in-draft";
-import { useJournalWorkspace } from "./journal-drafts";
-import { checkInForDay } from "@/lib/daily-check-in";
 import { formatDay } from "@/lib/domain";
 import { reflectionStats } from "@/lib/reflection-writing";
 import styles from "./journal-reference-details.module.css";
@@ -31,26 +24,10 @@ import { CompactDayGoals } from "./goal-progress";
 /** Direct journal links have no collection word-count threshold. */
 export function JournalEntryPage({ day }: { day: string }) {
   const { data } = useJournal();
-  const { store } = useJournalWorkspace();
   if (!data) return null;
   const entry = dailyJournalForDay(data.dailyCheckIns, day);
   const note = entry?.note ?? "";
   const stats = reflectionStats(note);
-  const editHref = `/history/${day}?checkin=morning`;
-  const openWriter = () => {
-    const key = checkInDraftKey(day, "morning");
-    const current = store.getSnapshot().drafts[key]?.value;
-    const initial = checkInDefaults(
-      checkInForDay(data.dailyCheckIns, day, "morning"),
-      "morning",
-    );
-    store.setDraft(key, {
-      ...(isCheckInDraft(current)
-        ? current
-        : { ...initial, dailyWriting: true, note: "" }),
-      writingOpen: true,
-    });
-  };
   const changed =
     entry && Number.isFinite(Date.parse(entry.updatedAt))
       ? new Intl.DateTimeFormat("en", {
@@ -73,22 +50,10 @@ export function JournalEntryPage({ day }: { day: string }) {
         title="Daily Journal"
         context={formatDay(day, { month: "short", year: "numeric" })}
         icon={<NotebookPen />}
-        actions={
-          <Button
-            navigation
-            variant="ghost"
-            size="sm"
-            nativeButton={false}
-            render={<Link href={editHref} onNavigate={openWriter} />}
-            className={`${styles.action} h-auto p-0`}
-          >
-            <PencilLine size={14} aria-hidden="true" />
-            {note.trim() ? "Continue writing" : "Open check-in"}
-          </Button>
-        }
       >
-        One page for the whole tracking day. Add to it from either check-in.
+        Read this day’s saved page, or open Journal Check-In to pick up your draft.
       </PageHeading>
+      <JournalCheckIn key={day} data={data} day={day} />
       {note.trim() ? (
         <>
           <div className={styles.readingMeta}>

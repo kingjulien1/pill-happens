@@ -67,8 +67,9 @@
   align-items: center;
   gap: 8px;
 }
-.control {
-  color: var(--reader-ink);
+.checkIn {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 .description {
   grid-column: 1 / -1;

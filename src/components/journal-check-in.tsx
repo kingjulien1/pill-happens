@@ -16,12 +16,16 @@ import { useReflectionSave } from "./use-reflection-save";
 import { useJournal } from "./journal-provider";
 import { dailyJournalPages, DAILY_JOURNAL_MAX_LENGTH } from "@/lib/daily-journal";
 import { reflectionStats } from "@/lib/reflection-writing";
-import { formatDay, type AppData } from "@/lib/domain";
+import { dayKey, formatDay, type AppData } from "@/lib/domain";
 import styles from "./journal-check-in.module.css";
 
 type Suggestion = { markdown: string; summary: string; source: string };
 
-export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
+export function JournalCheckIn({ data, day, onOpenLibrary }: {
+  data: AppData;
+  day: string;
+  onOpenLibrary?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [writingOpen, setWritingOpen] = useState(false);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
@@ -35,7 +39,9 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
   const request = useRef(0);
   const openedNote = useRef("");
   const id = useId();
-  const { busy } = useJournal();
+  const { busy, now } = useJournal();
+  const isToday = !!now && day === dayKey(now, data.settings.timezone);
+  const pageLabel = isToday ? "Today’s page" : "This day’s page";
   const writing = useDailyWriting(day, data.dailyCheckIns);
   const save = useReflectionSave({ day, period: "morning", note: writing.note, checkIn: writing.page, baseUpdatedAt: writing.baseUpdatedAt, acknowledge: writing.acknowledge, disabled: busy });
   const stats = useMemo(() => reflectionStats(writing.note), [writing.note]);
@@ -78,7 +84,7 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
       className={styles.triggerSpacing}
       icon={BookOpenText}
       label="Open Journal Check-In"
-      summary={stats.words ? `${stats.words} words today` : "Your page awaits"}
+      summary={stats.words ? `${stats.words} ${stats.words === 1 ? "word" : "words"} ${isToday ? "today" : "on this day"}` : "Your page awaits"}
       open={open}
       onOpen={() => setOpen(true)}
     />
@@ -89,27 +95,27 @@ export function JournalCheckIn({ data, day }: { data: AppData; day: string }) {
       headerVariant="intake"
       surfaceClassName={styles.journalSurface}
       title={<span className={styles.title}><NotebookPen aria-hidden="true" /> Journal Check-In</span>}
-      context={<JournalDialogSubheading title={formatDay(day, { weekday: "long", month: undefined, day: undefined })} detail={formatDay(day, { weekday: undefined, month: "long" })} />}
-      description="Your words, your pace. Pick up today’s page, revisit a moment, or see how your writing has grown."
+      context={<JournalDialogSubheading title={formatDay(day, { weekday: "long", month: undefined, day: undefined })} detail={formatDay(day, { weekday: undefined, month: "long", year: isToday ? undefined : "numeric" })} />}
+      description="Your words, your pace. Pick up this page, revisit a moment, or see how your writing has grown."
     >
       <div className={styles.body}>
-        <CheckInSection caption="Today’s page" context="One day, one journal" description="Start wherever you are. Your writing saves as you go, independently of your check-ins.">
+        <CheckInSection caption={pageLabel} context="One day, one journal" description="Start wherever you are. Your writing saves as you go, independently of your check-ins.">
           <div className={styles.panel}>
             <div className={styles.pageHead}><span><Sparkles aria-hidden="true" /> {stats.words ? "Your opening lines" : "A place to begin"}</span><small>{stats.words} words · {stats.paragraphs} paragraphs</small></div>
-            <p className={styles.excerpt}>{suggestion?.source === writing.note ? suggestion.summary : stats.excerpt || "What is one small thing you want to remember about today?"}</p>
+            <p className={styles.excerpt}>{suggestion?.source === writing.note ? suggestion.summary : stats.excerpt || "What is one small thing you want to remember about this day?"}</p>
             <ReflectionDialog launcherRef={writingTrigger} id={`${id}-writing`} value={writing.note} onChange={writing.setNote} disabled={busy} day={day} period="morning" open={writingOpen} onOpenChange={changeWriting} savedAt={writing.page?.updatedAt} saving={save.controls} stats={stats} launcher={<SecondaryIntakeButton ref={writingTrigger} face={intakeLaunchFace(data.medications)}>{stats.words ? "Keep Writing" : "Start Writing"}</SecondaryIntakeButton>} />
             <p className={styles.muted}>{save.controls.message}</p>
           </div>
         </CheckInSection>
         <CheckInSection caption="A little polish" context="Your words first" description="After you close the editor, a suggested edit and short summary can help you review your writing. Your original stays in place until you apply it.">
-          <div className={styles.panel} aria-live="polite"><div className={styles.pageHead}><span><Sparkles aria-hidden="true" /> Writing review</span><small>{reviewing ? "Preparing" : suggestion ? "Ready" : "Optional"}</small></div><p>{suggestion?.summary || reviewStatus || "Write or change today’s page to prepare a suggestion when you close the editor."}</p>{suggestion && <><details><summary>Read suggested version</summary><pre className={styles.suggestion}>{suggestion.markdown}</pre></details><div className={styles.actions}><button type="button" disabled={writing.note !== suggestion.source} onClick={() => { writing.setNote(suggestion.markdown); setSuggestion(null); setReviewStatus("Suggestion added to your page. Your changes save as you write."); }}>Apply suggestion</button><button type="button" onClick={() => { setSuggestion(null); setReviewStatus("Original kept."); }}>Keep original</button></div>{writing.note !== suggestion.source && <p className={styles.muted}>Your page changed after this suggestion was prepared. Close the editor again to review the latest version.</p>}</>}</div>
+          <div className={styles.panel} aria-live="polite"><div className={styles.pageHead}><span><Sparkles aria-hidden="true" /> Writing review</span><small>{reviewing ? "Preparing" : suggestion ? "Ready" : "Optional"}</small></div><p>{suggestion?.summary || reviewStatus || "Write or change this page to prepare a suggestion when you close the editor."}</p>{suggestion && <><details><summary>Read suggested version</summary><pre className={styles.suggestion}>{suggestion.markdown}</pre></details><div className={styles.actions}><button type="button" disabled={writing.note !== suggestion.source} onClick={() => { writing.setNote(suggestion.markdown); setSuggestion(null); setReviewStatus("Suggestion added to your page. Your changes save as you write."); }}>Apply suggestion</button><button type="button" onClick={() => { setSuggestion(null); setReviewStatus("Original kept."); }}>Keep original</button></div>{writing.note !== suggestion.source && <p className={styles.muted}>Your page changed after this suggestion was prepared. Close the editor again to review the latest version.</p>}</>}</div>
         </CheckInSection>
-        <JournalWritingActivity day={day} pages={pages} today={stats} />
-        <CheckInSection caption="Recent pages" context="In your own words" detail={<Link href="/journal" onClick={() => setOpen(false)}>All journals ↗</Link>} description="Return to an earlier day whenever you need it.">
+        <JournalWritingActivity day={day} pages={pages} pageStats={stats} isToday={isToday} />
+        <CheckInSection caption="Recent pages" context="In your own words" detail={<Link href="/journal" onNavigate={() => { setOpen(false); onOpenLibrary?.(); }}>All journals ↗</Link>} description="Return to an earlier day whenever you need it.">
           <div className={styles.panel}>{recent.length ? recent.map(([date, page]) => <Link className={styles.entry} href={`/journal/${date}`} key={date} onClick={() => setOpen(false)}><span><strong>{formatDay(date, { weekday: undefined, month: "short" })}</strong><small>{reflectionStats(page.note).excerpt || "Journal entry"}</small></span><ArrowUpRight aria-hidden="true" /></Link>) : <p className={styles.muted}>Your earlier pages will appear here as you write.</p>}</div>
         </CheckInSection>
-        <CheckInSection caption="Take your words with you" context="Import / export" description="Export today’s page as Markdown, or bring a text or Markdown file into this day.">
-          <div className={styles.panel}><div className={styles.actions}><button type="button" onClick={exportPage} disabled={!writing.note.trim()}><Download /> Export page</button><button type="button" onClick={() => file.current?.click()}><FileUp /> Import file</button><input ref={file} type="file" accept=".txt,.md,text/plain,text/markdown" hidden onChange={(event) => { void importFile(event.target.files?.[0]); event.target.value = ""; }} /></div>{importError && <p role="alert">{importError}</p>}{importText !== null && <div className={styles.import}><p>Ready to import {importText.length.toLocaleString()} characters. Append them to today’s page?</p><div className={styles.actions}><button type="button" disabled={(writing.note.length + importText.length + 2) > DAILY_JOURNAL_MAX_LENGTH} onClick={() => { writing.setNote([writing.note, importText].filter(Boolean).join("\n\n")); setImportText(null); }}>Append to page</button><button type="button" onClick={() => setImportText(null)}>Cancel</button></div></div>}</div>
+        <CheckInSection caption="Take your words with you" context="Import / export" description="Export this page as Markdown, or bring a text or Markdown file into this day.">
+          <div className={styles.panel}><div className={styles.actions}><button type="button" onClick={exportPage} disabled={!writing.note.trim()}><Download /> Export page</button><button type="button" onClick={() => file.current?.click()}><FileUp /> Import file</button><input ref={file} type="file" accept=".txt,.md,text/plain,text/markdown" hidden onChange={(event) => { void importFile(event.target.files?.[0]); event.target.value = ""; }} /></div>{importError && <p role="alert">{importError}</p>}{importText !== null && <div className={styles.import}><p>Ready to import {importText.length.toLocaleString()} characters. Append them to this page?</p><div className={styles.actions}><button type="button" disabled={(writing.note.length + importText.length + 2) > DAILY_JOURNAL_MAX_LENGTH} onClick={() => { writing.setNote([writing.note, importText].filter(Boolean).join("\n\n")); setImportText(null); }}>Append to page</button><button type="button" onClick={() => setImportText(null)}>Cancel</button></div></div>}</div>
         </CheckInSection>
       </div>
     </ResponsiveModal>

@@ -754,9 +754,9 @@ export function GuidePage() {
                 <dd>
                   A roomy journal entry, up to{" "}
                   {DAILY_JOURNAL_MAX_LENGTH.toLocaleString("en-GB")}{" "}
-                  characters. Morning and Evening open the same daily page and draft with Markdown formatting, Preview, Read
-                  and a Markdown download. Watch the writing save status; Done
-                  returns to the check-in.
+                  characters. Use <strong>Open Journal Check-In</strong> above
+                  Morning Check-In, on a dated journal page, or in the library
+                  reader. The editor saves your writing for the day you opened.
                 </dd>
               </div>
               <div>
@@ -838,7 +838,8 @@ export function GuidePage() {
               <strong>Find longer writing in Journal.</strong> Saved entries
               with more than 100 words appear there automatically, with search
               and a reading view. Shorter saved notes stay in their check-in and
-              can still open through a direct journal link. Unfinished writing is available from either check-in.
+              can still open through a direct journal link. Open Journal Check-In
+              on that page to resume its draft.
             </p>
             <PageLink href="/journal">Browse Journal Pages</PageLink>
             <p>

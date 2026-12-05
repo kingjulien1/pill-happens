@@ -3,7 +3,6 @@
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 
 import { useMemo, useRef, type RefObject } from "react";
-import { PencilLine } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -15,45 +14,30 @@ import { ReflectionMarkdown } from "@/components/reflection-markdown";
 import { SecondaryIntakeButton } from "@/components/secondary-intake-button";
 import { JournalDialogSubheading } from "@/components/journal-dialog-subheading";
 import { reflectionStats } from "@/lib/reflection-writing";
-import { formatDay } from "@/lib/domain";
+import { formatDay, type AppData } from "@/lib/domain";
+import { JournalCheckIn } from "./journal-check-in";
 import { DialogCornerClose } from "./dialog-corner-close";
-import closeStyles from "./dialog-close.module.css";
 import styles from "./reflection-reader-dialog.module.css";
-import { Button } from "@/components/ui/button";
 
-/** Reading changes no draft; editing resumes only after this dialog has closed. */
 export function ReflectionReaderDialog({
   open,
   onOpenChange,
   value,
   day,
-  onEdit,
+  data,
   returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   value: string;
   day: string;
-  onEdit?: () => void;
+  data: AppData;
   returnFocus?: RefObject<HTMLElement | null> | (() => HTMLElement | null);
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const pendingEdit = useRef<(() => void) | null>(null);
   const stats = useMemo(() => reflectionStats(value), [value]);
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) pendingEdit.current = null;
-        onOpenChange(next);
-      }}
-      onOpenChangeComplete={(next) => {
-        if (next) return;
-        const edit = pendingEdit.current;
-        pendingEdit.current = null;
-        edit?.();
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={styles.dialog}
         showCloseButton={false}
@@ -68,23 +52,6 @@ export function ReflectionReaderDialog({
             </DialogTitle>
           </div>
           <div className={styles.controls}>
-            {onEdit && (
-              <Button
-                variant="ghost"
-                size="icon"
-                type="button"
-                className={`${closeStyles.control} ${styles.control}`}
-                aria-label="Edit entry"
-                title="Edit entry"
-                data-reader-edit
-                onClick={() => {
-                  pendingEdit.current = onEdit;
-                  onOpenChange(false);
-                }}
-              >
-                <PencilLine aria-hidden="true" strokeWidth={2.2} />
-              </Button>
-            )}
             <DialogClose
               render={<DialogCornerClose />}
               aria-label="Close reading view"
@@ -103,10 +70,11 @@ export function ReflectionReaderDialog({
             />
           </p>
           <DialogDescription className={styles.description}>
-            {onEdit
-              ? "Your saved page, with room to read. Use the pencil to open its check-in and continue writing."
-              : "Your saved journal page, formatted for reading."}
+            Open Journal Check-In to continue writing on this day’s page.
           </DialogDescription>
+          <div className={styles.checkIn}>
+            <JournalCheckIn data={data} day={day} onOpenLibrary={() => onOpenChange(false)} />
+          </div>
         </header>
         <article className={styles.body} data-reflection-reader-scroll>
           <ReflectionMarkdown value={value} day={day} />
