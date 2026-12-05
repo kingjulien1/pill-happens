@@ -13,6 +13,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import checkIn from "./daily-check-in.module.css";
+import { DialogFooterButton } from "./dialog-footer-navigation";
 import { DraftStatusDisplay } from "./journal-drafts";
 import styles from "./sleep-report-recovery.module.css";
 
@@ -110,6 +111,11 @@ export function SleepReportRecovery({
             it here, or <b>Save Image</b> to open it from Photos or Files.
           </p>
         </div>
+      </section>
+      <div className={styles.draftMessage}>
+        <DraftStatusDisplay text="Your morning draft is safe. You can also enter just the readings you know." />
+      </div>
+      <div className={styles.actions} role="group" aria-label="Report recovery options">
         <input
           hidden
           ref={file}
@@ -122,35 +128,10 @@ export function SleepReportRecovery({
             if (selected) onFile(selected);
           }}
         />
-        <div
-          className={styles.actions}
-          role="group"
-          aria-label="Report recovery options"
-        >
-          <button type="button" disabled={disabled} onClick={onPaste}>
-            <ClipboardPaste />
-            <span>Paste again</span>
-          </button>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => file.current?.click()}
-          >
-            <FolderOpen />
-            <span>Choose file</span>
-          </button>
-          <button type="button" disabled={disabled} onClick={onManual}>
-            <PencilLine />
-            <span>Enter manually</span>
-          </button>
-          <button type="button" onClick={onBack}>
-            <ArrowLeft />
-            <span>Back to import</span>
-          </button>
-        </div>
-      </section>
-      <div className={styles.draftMessage}>
-        <DraftStatusDisplay text="Your morning draft is safe. You can also enter just the readings you know." />
+        <DialogFooterButton icon={ClipboardPaste} label="Paste again" onClick={onPaste} disabled={disabled} />
+        <DialogFooterButton icon={FolderOpen} label="Choose file" onClick={() => file.current?.click()} disabled={disabled} />
+        <DialogFooterButton icon={PencilLine} label="Enter manually" onClick={onManual} disabled={disabled} />
+        <DialogFooterButton icon={ArrowLeft} label="Back to import" onClick={onBack} />
       </div>
     </div>
   );

@@ -1,9 +1,33 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowUpToLine, PanelsTopLeft, X } from "lucide-react";
+import { ArrowUpToLine, PanelsTopLeft, X, type LucideIcon } from "lucide-react";
 import { DialogClose } from "./ui/dialog";
 import styles from "./dialog-footer-navigation.module.css";
+
+export function DialogFooterButton({
+  icon: Icon,
+  label,
+  onClick,
+  disabled = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${styles.labeledControl} ${styles.control} ${styles.top}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <span className={styles.face} aria-hidden="true"><Icon /></span>
+      <span>{label}</span>
+    </button>
+  );
+}
 
 export function DialogFooterNavigation({
   children,

@@ -3,14 +3,15 @@
   --recovery-mark-fill: color-mix(in srgb, var(--color-pink-500), var(--color-rose-500));
   display: grid;
   justify-items: center;
-  gap: 18px;
+  --draft-gap: 28px;
   min-width: 0;
+  container-type: inline-size;
 }
 .draftMessage {
   width: 100%;
-  --save-status-parent-gap: 0px;
+  margin-block-start: var(--draft-gap);
+  --save-status-parent-gap: 24px;
 }
-.draftMessage > [data-active-draft] { margin-block-start: 10px; }
 .robotStage {
   --robot-size: 64px;
   position: relative;
@@ -63,7 +64,7 @@
 .panel {
   position: relative;
   width: 100%;
-  container-type: inline-size;
+  margin-block-start: 18px;
   --signal: var(--color-violet-300);
   padding: calc(clamp(18px, 5vw, 30px) - 4px);
   border: 5px solid color-mix(in srgb, var(--signal) 32%, transparent);
@@ -166,41 +167,13 @@
   color: var(--color-fuchsia-300);
 }
 .actions {
-  margin-top: 24px;
+  margin-block-start: calc(var(--draft-gap) * 2.25);
+  width: min(100%, 24rem);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 4px;
-}
-.actions button {
-  display: grid;
   justify-items: center;
-  align-content: start;
-  gap: 6px;
-  cursor: pointer;
-  font-size: 0.67rem;
-  line-height: 1.35;
-  font-weight: 600;
-}
-.actions button svg {
-  box-sizing: content-box;
-  width: 17px;
-  height: 17px;
-  padding: 9px;
-  color: var(--signal);
-  border-radius: 11px;
-  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
-  background: color-mix(in srgb, var(--color-violet-500) 14%, var(--card));
-}
-.actions button:first-child svg {
-  color: var(--color-pink-300);
-}
-.actions button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-  border-radius: 8px;
-}
-.actions button:disabled {
-  opacity: 0.5;
+  align-items: start;
+  gap: 12px 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .robotStage {
@@ -282,9 +255,6 @@
   }
   .spark {
     animation: twinkle 4.2s ease-in-out 0.55s infinite;
-  }
-  .actions button:is(:hover, :focus-visible) svg {
-    transform: translateY(-2px);
   }
 }
 @keyframes robot-arrival {
@@ -412,6 +382,6 @@
   }
 }
 
-@container (max-width: 290px) {
+@container (max-width: 270px) {
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
