@@ -1,7 +1,7 @@
 import { ChartPie, Orbit } from "lucide-react";
 import { MedicationIcon } from "./medication-icon";
 import { DialogSubsection } from "./check-in-section";
-import { DayGoals } from "./day-goals";
+import { SubjectGoalCheckIn } from "./day-goals";
 import { formatDose, type AppData, type Medication } from "@/lib/domain";
 import { seriesSubject, shortGoalDate, type ProjectedGoalReading } from "@/lib/goal-progress";
 import { goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
@@ -159,9 +159,11 @@ export function IntakeGoalProjection({
           )}
         />
         <hr className={styles.triggerDivider} />
-        {subjects.map((subject) => (
-          <DayGoals key={subject} data={data} day={day} subject={subject} projection onNavigateAway={onNavigateAway} />
-        ))}
+        <div className={styles.subjectTriggers}>
+          {subjects.map((subject) => (
+            <SubjectGoalCheckIn key={subject} data={data} day={day} subject={subject} onNavigateAway={onNavigateAway} />
+          ))}
+        </div>
       </div>
     </DialogSubsection>
   );

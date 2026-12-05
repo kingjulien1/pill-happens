@@ -28,7 +28,7 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import { WavesIcon } from "@phosphor-icons/react/dist/ssr/Waves";
 import { LeafIcon } from "@phosphor-icons/react/dist/ssr/Leaf";
 import { DotsThreeCircleIcon } from "@phosphor-icons/react/dist/ssr/DotsThreeCircle";
-import type { MedicationIndicatorKind } from "@/components/medication-indicator";
+import { MEDICATION_INDICATORS, type MedicationIndicatorKind } from "@/components/medication-indicator";
 import type { MedicationCategory } from "@/lib/medication-categories";
 
 export type GeneralMedicationCategory = Exclude<
@@ -91,12 +91,16 @@ export function MedicationCategoryGlyph({
   className,
   outline = false,
 }: {
-  category: GeneralMedicationCategory;
+  category: MedicationCategory;
   size?: number;
   strokeWidth?: number;
   className?: string;
   outline?: boolean;
 }) {
+  if (category === "benzodiazepine" || category === "opioid" || category === "stimulant") {
+    const Icon = MEDICATION_INDICATORS[category].icon;
+    return <Icon size={size} strokeWidth={strokeWidth} className={className} aria-hidden="true" focusable="false" />;
+  }
   if (category === "antidepressant" || category === "hormone") {
     const Icon = lucideIcons[category];
     return (

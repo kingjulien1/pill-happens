@@ -60,7 +60,7 @@ import {
   reminderDraftKey,
 } from "@/lib/intake-reminders";
 import { goalHref, goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
-import { DayGoals } from "./day-goals";
+import { GoalCheckIn } from "./day-goals";
 import { JournalCheckIn } from "./journal-check-in";
 import { intakeLaunchFace } from "@/lib/today-control-paint";
 import {
@@ -531,7 +531,7 @@ function CheckInTimeline({
         checkIn={evening}
       />
       {showTimelineGoals && day <= trackingDay && (
-        <DayGoals data={data} day={day} inTimeline />
+        <GoalCheckIn data={data} day={day} hideWhenEmpty />
       )}
     </IntakeTimelineEntrance>
   );
@@ -617,7 +617,7 @@ export function TodayPage() {
         className="flex-1"
         showTimelineGoals={false}
       />
-      <DayGoals
+      <GoalCheckIn
         data={data}
         day={today}
         renderInDock={(trigger) => (

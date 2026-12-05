@@ -1,4 +1,7 @@
 .trigger {
+  --check-in-icon-ink: #bae6fd;
+  --check-in-arrow-size: 16px;
+  --check-in-arrow-weight: 2px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -18,12 +21,13 @@
   width: 21px;
   height: 21px;
   flex: none;
-  color: #bae6fd;
+  color: var(--check-in-icon-ink);
 }
 
 .trigger > svg:last-child {
-  width: 16px;
-  height: 16px;
+  width: var(--check-in-arrow-size);
+  height: var(--check-in-arrow-size);
+  stroke-width: var(--check-in-arrow-weight);
 }
 
 .trigger strong {
@@ -31,14 +35,44 @@
   white-space: nowrap;
 }
 
-.summary {
+.summary, .subjectSummary {
   margin-left: auto;
   min-width: 0;
+  font-size: 11px;
+}
+
+.summary, .summaryText {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+}
+
+.summary {
   opacity: 0.72;
+}
+
+.subjectSummary {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 592;
+  color: var(--check-in-icon-ink);
+}
+
+.subjectIcon {
+  display: flex;
+  flex: none;
+  width: var(--check-in-arrow-size);
+  height: var(--check-in-arrow-size);
+}
+
+.subjectIcon > *, .subjectIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.subjectIcon svg {
+  stroke-width: calc(var(--check-in-arrow-weight) * 1.1333);
 }
 
 .trigger:is(:focus-visible, :hover) {

@@ -7,23 +7,6 @@
 [data-dialog-surface] .surface {
   color: var(--foreground);
 }
-.trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  width: 100%;
-  margin-block: 8px;
-  padding: 6px;
-  text-align: start;
-  cursor: pointer;
-}
-.trigger strong {
-  flex: none;
-  font-size: 12px;
-  font-weight: 650;
-}
-.projectionArrow { flex: none; width: 18px; height: 18px; stroke-width: 2.5; }
 .summary {
   margin-inline-start: auto;
   text-align: end;
@@ -38,15 +21,13 @@
   font-weight: 630;
   font-variant-numeric: tabular-nums;
 }
-.exitMark svg,
 .orbitBadge svg {
   width: 14px;
   height: 14px;
   stroke-width: 2.6;
   flex: none;
 }
-.orbitBadge,
-.exitMark {
+.orbitBadge {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -69,43 +50,7 @@
   height: 1.25em;
   stroke-width: 3.2;
 }
-.trigger:is(:focus-visible, :hover) {
-  border-color: #9996ce89;
-}
-.exitWake { opacity: 0; }
-.subject {
-  --medication-indicator-mark-size: 1.225em;
-  display: inline-flex;
-  align-items: center;
-  gap: .4em;
-  font-weight: 650;
-}
-.trigger {
-  --indigo-wash: color-mix(in srgb, var(--color-indigo-950, #1e1b4b) 9%, transparent);
-  background:
-    linear-gradient(var(--indigo-wash), var(--indigo-wash)),
-    color-mix(in srgb, var(--color-mauve-950, #211921) 12.75%, transparent);
-  -webkit-backdrop-filter: blur(64px);
-  backdrop-filter: blur(64px);
-  & .exitMark svg { scale: 1.18; stroke-width: 4; }
-  & .exitFrame { transform-origin: 5px 19px; }
-  & .orbitBadge svg {
-    scale: calc(7 / 6 * 1.18);
-    stroke-width: 3.4;
-  }
-}
-.trigger[data-targeted] .orbitBadge,
-.trigger[data-targeted] [data-medication-indicator-mark] {
-  background: transparent;
-  color: inherit;
-}
-.trigger[data-targeted] .orbitBadge svg {
-  scale: calc(7 / 6 * 1.18 * .8);
-}
-.orbitBadge svg,
-.exitMark svg {
-  overflow: visible;
-}
+.orbitBadge svg { overflow: visible; }
 .target, .upperArc, .lowerArc, .beacon, .check, .ripple {
   transform-origin: 12px 12px;
 }
@@ -115,10 +60,6 @@
 .check { stroke-dasharray: 1; stroke-linejoin: round; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .trigger[data-active="true"] > .exitMark {
-    animation: iconArrival 650ms cubic-bezier(0.2, 0.78, 0.24, 1) 350ms backwards;
-  }
-  .trigger[data-active="true"] .orbitBadge,
   .orbitBadge[data-active="true"] {
     --beat: 4.2s cubic-bezier(.45,.02,.22,1) .6s infinite;
     & .target { animation: targetArrival .6s cubic-bezier(.2,.8,.25,1.15) backwards; }
@@ -127,43 +68,6 @@
     & .check { animation: confirmGoal var(--beat); }
     & .ripple { animation: releaseWave var(--beat); }
   }
-  .trigger[data-active="true"] .exitFrame {
-    animation: frameRecoil 5.8s ease-in-out 1s infinite;
-  }
-  .trigger[data-active="true"] .exitArrow {
-    animation: arrowLift 5.8s cubic-bezier(0.4, 0.04, 0.2, 1) 1s infinite;
-  }
-  .trigger[data-active="true"] {
-    --exit-loop: 2.4s cubic-bezier(.36,.06,.22,1) .18s infinite;
-    & .exitFrame { animation: dockFrame var(--exit-loop); }
-    & .exitArrow { animation: dockLaunch var(--exit-loop); }
-    & .exitWake { animation: dockWake var(--exit-loop); stroke-width: 1.65; }
-  }
-}
-@keyframes dockFrame {
-  0%, 96%, 100% { transform: scale(1); }
-  20% { transform: scale(1.04,.96); }
-  48% { transform: scale(.5); }
-  72% { transform: scale(1.07,1.03); }
-  85% { transform: scale(.97); }
-}
-@keyframes dockLaunch {
-  0%, 96%, 100% { transform: none; }
-  24% { transform: translate(-1.3px,1.3px); }
-  48% { transform: translate(2.5px,-2.5px); }
-  74% { transform: translate(-.5px,.5px); }
-}
-@keyframes dockWake {
-  0%, 25%, 75%, 100% { opacity: 0; }
-  25% { transform: translate(1px,-1px); }
-  46% { opacity: .8; }
-  75%, 100% { transform: translate(-2px,2px); }
-}
-@keyframes iconArrival {
-  0% { opacity: 0; transform: translateY(3px) scale(0.78); }
-  48% { opacity: 1; transform: translateY(-1.3px) scale(1.085); }
-  74% { transform: translateY(0.5px) scale(0.97); }
-  100% { transform: none; }
 }
 @keyframes targetArrival {
   from { opacity: 0; transform: rotate(-48deg) scale(.5); }
@@ -193,16 +97,6 @@
   0%, 55% { opacity: 0; transform: scale(.65); }
   60% { opacity: .58; }
   80%, 100% { opacity: 0; transform: scale(1.95); }
-}
-@keyframes frameRecoil {
-  0%, 27%, 66%, 100% { transform: none; }
-  42% { transform: translate(-0.7px, 0.7px); }
-}
-@keyframes arrowLift {
-  0%, 19%, 72%, 100% { transform: none; }
-  28% { transform: translate(-0.6px, 0.6px); }
-  42% { transform: translate(1.3px, -1.3px); }
-  59% { transform: translate(-0.2px, 0.2px); }
 }
 .dialog[data-slot][data-dialog-surface] {
   --dialog-surface-paint: var(--color-mauve-950, #211921);
@@ -500,8 +394,7 @@ button.tool {
   background: #2a2335;
   font-size: 13px;
 }
-.groups :is(a, button):focus-visible,
-.trigger:focus-visible {
+.groups :is(a, button):focus-visible {
   outline: 2px solid #ffbad9;
   outline-offset: 2px;
 }

@@ -41,7 +41,7 @@ import { DraftResetFooter } from "./draft-reset-footer";
 import dynamic from "next/dynamic";
 import { CheckInSection } from "./check-in-section";
 import { DailyMoodIndicators } from "./daily-mood-icon";
-import { DayGoals } from "./day-goals";
+import { GoalCheckIn } from "./day-goals";
 import type { EveningEffortKey } from "@/lib/check-in-rating";
 import { EveningDayRatings } from "@/components/evening-day-ratings";
 import { SmallReminders } from "@/components/small-reminders";
@@ -726,7 +726,7 @@ function CheckInForm({
           </CheckInSection>
         </div>
       )}
-      {data && <DayGoals data={data} day={day} onNavigateAway={onSaved} />}
+      {data && <GoalCheckIn data={data} day={day} onNavigateAway={onSaved} />}
 
       {issue === "empty" && !hasContent && (
         <DialogErrorPanel

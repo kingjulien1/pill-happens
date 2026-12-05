@@ -5,7 +5,6 @@ import {
   useId,
   useMemo,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import {
@@ -42,14 +41,13 @@ import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { getMedicationOutlineIcon } from "@/lib/medication-appearance";
 import { MedicationGlyph } from "./medication-icon";
-import { MedicationCategoryIcon } from "./medication-category-icon";
+import { MedicationCategoryGlyph } from "./medication-category-glyph";
 import { GoalOrbit } from "./goal-orbit";
 import { CheckInTrigger } from "./check-in-trigger";
 import { GoalMeter } from "./goal-meter";
 export { GoalMeter } from "./goal-meter";
 import { GoalSubjectDetail } from "./medication-goal-detail";
 import { GoalBadge } from "./goal-progress";
-import { useVisibleMotion } from "./use-visible-motion";
 import styles from "./day-goals.module.css";
 
 function GoalCard({
@@ -187,9 +185,7 @@ function GoalCard({
               </Link>
             ))}
             {!entries.length && <p>No matching intake logged this day.</p>}
-            {goal.category && (
-              <DayGoals data={data} day={day} subject={seriesSubject(reading.key)} onNavigateAway={onNavigate} />
-            )}
+            <SubjectGoalCheckIn data={data} day={day} subject={seriesSubject(reading.key)} onNavigateAway={onNavigate} />
             <div className={styles.moreLinks}>
               <Link href={goalHref(reading.key, day)} onNavigate={onNavigate}>
                 <ChartNoAxesCombined />
@@ -292,69 +288,6 @@ function GoalRecap({
   );
 }
 
-function DayGoalTrigger({
-  id,
-  paint,
-  summary,
-  targeted,
-  projection,
-  open,
-  onOpen,
-}: {
-  id: string;
-  paint: CSSProperties;
-  summary: ReactNode;
-  targeted: boolean;
-  projection: boolean;
-  open: boolean;
-  onOpen: () => void;
-}) {
-  const trigger = useVisibleMotion<HTMLButtonElement>(true);
-  return (
-    <button
-      id={id}
-      ref={trigger}
-      type="button"
-      className={styles.surface + " " + styles.trigger}
-      style={projection ? { ...paint, background: "var(--goal-face)", color: "var(--goal-secondary)" } : paint}
-      data-day-goals
-      data-targeted={targeted || undefined}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      onClick={onOpen}
-    >
-      {projection ? <ArrowUpRight className={styles.projectionArrow} aria-hidden="true" /> : <GoalOrbit viewport={false} />}
-      <strong>Open Goal Check-In</strong>
-      <span className={styles.summary}>
-        {typeof summary === "string" ? summary
-          .split(/(\d+)/)
-          .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part)) : summary}
-      </span>
-      {!targeted && <span className={styles.exitMark}>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path
-            className={styles.exitFrame}
-            d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"
-          />
-          <path className={styles.exitWake} d="m6 12 3-3m2 8 3-3" />
-          {/* Enlarge the exit arrow by 30% in its geometry to keep the stroke uniform. */}
-          <path
-            className={styles.exitArrow}
-            d="M10.3 13.7 22 2M14.2 2H22v7.8"
-          />
-        </svg>
-      </span>}
-    </button>
-  );
-}
-
 function subjectGoalHeader(rows: DayGoalReading[]) {
   const compared = rows.map(({ goal, amount }) => {
     const limit = goalLimit(goal);
@@ -378,57 +311,68 @@ function subjectGoalHeader(rows: DayGoalReading[]) {
   };
 }
 
-export function DayGoals({
-  data,
-  day,
-  onNavigateAway,
-  subject,
-  projection = false,
-  inTimeline = false,
-  renderInDock,
-}: {
+type GoalCheckInProps = {
   data: AppData;
   day: string;
   onNavigateAway?: () => void;
-  subject?: string;
-  projection?: boolean;
-  inTimeline?: boolean;
+};
+
+type OverviewOptions = {
+  hideWhenEmpty?: boolean;
   renderInDock?: (trigger: ReactNode) => ReactNode;
+};
+
+export function GoalCheckIn({
+  hideWhenEmpty,
+  renderInDock,
+  ...props
+}: GoalCheckInProps & OverviewOptions) {
+  const rows = goalDayReadings(props.data, props.day);
+  if (hideWhenEmpty && !rows.length) return null;
+  return <GoalCheckInDialog {...props} rows={rows} renderInDock={renderInDock} />;
+}
+
+export function SubjectGoalCheckIn({
+  data,
+  day,
+  subject,
+  onNavigateAway,
+}: GoalCheckInProps & { subject: string }) {
+  const rows = useMemo(
+    () => goalDayReadings(data, day).filter((row) => seriesSubject(row.key) === subject),
+    [data, day, subject],
+  );
+  if (!rows.length) return null;
+  return <GoalCheckInDialog data={data} day={day} rows={rows} target={rows[0]} onNavigateAway={onNavigateAway} />;
+}
+
+function GoalCheckInDialog({
+  data,
+  day,
+  onNavigateAway,
+  rows,
+  target,
+  renderInDock,
+}: GoalCheckInProps & {
+  rows: DayGoalReading[];
+  target?: DayGoalReading;
+  renderInDock?: OverviewOptions["renderInDock"];
 }) {
-  const rows = useMemo(() => {
-    const all = goalDayReadings(data, day);
-    return subject ? all.filter((row) => seriesSubject(row.key) === subject) : all;
-  }, [data, day, subject]);
-  const target = subject ? rows[0] : undefined;
   const [open, setOpen] = useState(false);
   const id = useId();
-  if (subject && !target) return null;
-  if (inTimeline && !rows.length) return null;
   const header = target ? subjectGoalHeader(rows) : undefined;
   const paint = journalDashboardPaint(data.medications);
-  const summary = goalDaySummary(rows).label || "View goals";
-  const trigger = !target && !inTimeline ? (
+  const trigger = (
     <CheckInTrigger
       id={id}
       icon={Target}
       label="Open Goal Check-In"
-      summary={summary}
-      open={open}
-      onOpen={() => setOpen(true)}
-    />
-  ) : (
-    <DayGoalTrigger
-      id={id}
-      paint={paint}
-      targeted={Boolean(target)}
-      projection={projection}
-      summary={target ? (
-        <span className={styles.subject}>
-          {target.goal.category ? <MedicationCategoryIcon category={target.goal.category} />
-            : <MedicationGlyph icon={getMedicationOutlineIcon(target.medication?.icon)} className="size-[1.225em]" />}
-          <span>{target.name}</span>
-        </span>
-      ) : summary}
+      summary={target ? target.name : goalDaySummary(rows).label || "View goals"}
+      summaryIcon={target && (
+        target.goal.category
+          ? <MedicationCategoryGlyph category={target.goal.category} outline />
+          : <MedicationGlyph icon={getMedicationOutlineIcon(target.medication?.icon)} />
+      )}
       open={open}
       onOpen={() => setOpen(true)}
     />

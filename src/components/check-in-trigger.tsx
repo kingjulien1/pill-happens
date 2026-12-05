@@ -1,5 +1,5 @@
 import { ArrowUpRight, type LucideIcon } from "lucide-react";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import styles from "./check-in-trigger.module.css";
 
 type CheckInTriggerProps = {
@@ -9,6 +9,7 @@ type CheckInTriggerProps = {
   icon: LucideIcon;
   label: string;
   summary: string;
+  summaryIcon?: ReactNode;
   open: boolean;
   onOpen: () => void;
 };
@@ -20,6 +21,7 @@ export function CheckInTrigger({
   icon: Icon,
   label,
   summary,
+  summaryIcon,
   open,
   onOpen,
 }: CheckInTriggerProps) {
@@ -35,7 +37,12 @@ export function CheckInTrigger({
     >
       <Icon aria-hidden="true" />
       <strong>{label}</strong>
-      <span className={styles.summary} title={summary}>{summary}</span>
+      {summaryIcon ? (
+        <span className={styles.subjectSummary} title={summary}>
+          <span className={styles.subjectIcon} aria-hidden="true">{summaryIcon}</span>
+          <span className={styles.summaryText}>{summary}</span>
+        </span>
+      ) : <span className={styles.summary} title={summary}>{summary}</span>}
       <ArrowUpRight aria-hidden="true" />
     </button>
   );
