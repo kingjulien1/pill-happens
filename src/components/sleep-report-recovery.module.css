@@ -3,7 +3,8 @@
   --recovery-red-share: 33.3333%;
   --recovery-base-stroke: color-mix(in srgb, var(--color-pink-800), var(--color-rose-800));
   --recovery-mark-stroke: color-mix(in srgb, var(--recovery-base-stroke), var(--recovery-red) var(--recovery-red-share));
-  --recovery-mark-fill: color-mix(in srgb, var(--color-pink-500), var(--color-rose-500));
+  --recovery-glow-base: color-mix(in srgb, var(--color-pink-500), var(--color-rose-500));
+  --recovery-glow: color-mix(in srgb, var(--recovery-glow-base), var(--recovery-red) var(--recovery-red-share));
   --recovery-face-pink: color-mix(in srgb, var(--color-pink-200), var(--color-pink-300));
   /* A 27% red layer over the original 85%-opaque pink face, composited once. */
   --recovery-face: color-mix(in srgb, color-mix(in srgb, var(--recovery-face-pink) 85%, transparent), var(--recovery-red) 27%);
@@ -37,7 +38,7 @@
   height: 114px;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--recovery-mark-fill) 17.5%, transparent), transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--recovery-glow) 17.5%, transparent), transparent 70%);
 }
 .robot {
   position: relative;
@@ -61,8 +62,13 @@
   text-align: center;
 }
 .errorSummary h3 {
-  margin: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: .24em .85em;
   color: var(--recovery-mark-stroke);
+  background-color: color-mix(in srgb, var(--recovery-face-pink) 50%, var(--color-pink-50));
+  border-radius: .65rem;
   font-size: 1.167rem;
   font-weight: 720;
   line-height: 1.3;
@@ -79,6 +85,9 @@
 }
 .panel {
   --panel-ink: color-mix(in srgb, var(--foreground), var(--recovery-red) var(--recovery-red-share));
+  --panel-body-ink: color-mix(in srgb, var(--muted-foreground), var(--recovery-red) var(--recovery-red-share));
+  --panel-surface: color-mix(in srgb, var(--card) 30%, var(--color-mauve-950));
+  --panel-rule: color-mix(in srgb, var(--panel-ink) 20%, transparent);
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -91,7 +100,7 @@
   background:
     radial-gradient(
       ellipse at 2% 2%,
-      color-mix(in srgb, var(--color-fuchsia-500) 12%, transparent),
+      color-mix(in srgb, var(--color-fuchsia-500) 10%, transparent),
       transparent 58%
     ),
     radial-gradient(
@@ -99,7 +108,7 @@
       color-mix(in srgb, var(--color-pink-600) 8.8%, transparent),
       transparent 52%
     ),
-    color-mix(in srgb, color-mix(in srgb, var(--color-indigo-500) 12%, var(--card)) 80%, transparent);
+    color-mix(in srgb, var(--color-indigo-500) 9%, var(--panel-surface));
   background-clip: padding-box;
 }
 .panel::before {
@@ -123,16 +132,30 @@
   line-height: 1.3;
 }
 .panel h4 svg { flex: none; width: 1em; height: 1em; }
-.panel p {
-  margin: .55rem 0 0;
+.panel p, .routes dd {
   font-size: .78rem;
   line-height: 1.65;
-  color: color-mix(in srgb, var(--muted-foreground), var(--recovery-red) var(--recovery-red-share));
+  color: var(--panel-body-ink);
 }
-.panel b {
+.panel p { margin: .55rem 0 0; }
+.routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: .85rem 0 0;
+  padding-top: .75rem;
+  border-top: 1px solid var(--panel-rule);
+}
+.routes > div { padding-inline-end: .75rem; }
+.routes > div + div {
+  padding-inline: .85rem 0;
+  border-inline-start: 1px solid var(--panel-rule);
+}
+.routes dt {
   color: var(--panel-ink);
+  font-size: .8rem;
   font-weight: 600;
 }
+.routes dd { margin: .12em 0 0; }
 .actions {
   margin-block-start: calc(var(--draft-gap) * 2.25);
   width: min(100%, 24rem);
@@ -162,7 +185,7 @@
     height: 100%;
     overflow: visible;
     pointer-events: none;
-    stroke: color-mix(in srgb, color-mix(in srgb, var(--recovery-base-stroke) 58%, var(--recovery-mark-fill)), var(--recovery-red) var(--recovery-red-share));
+    stroke: color-mix(in srgb, var(--recovery-mark-stroke) 58%, var(--recovery-glow));
     stroke-width: 2.8px;
     stroke-linecap: round;
   }
@@ -207,11 +230,11 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: calc(var(--robot-size) * var(--robot-stroke) / 24) solid
-      color-mix(in srgb, var(--recovery-mark-stroke) 15%, transparent);
+    border: calc(var(--robot-size) * var(--robot-stroke) / 24) solid;
+    border-color: color-mix(in srgb, var(--recovery-mark-stroke) 15%, transparent);
     box-shadow:
-      0 0 13px 3px color-mix(in srgb, var(--recovery-mark-fill) 78%, transparent),
-      inset 0 0 10px 1px color-mix(in srgb, var(--recovery-mark-fill) 57%, transparent);
+      0 0 13px 3px color-mix(in srgb, var(--recovery-glow) 78%, transparent),
+      inset 0 0 10px 1px color-mix(in srgb, var(--recovery-glow) 57%, transparent);
   }
   .robotBody {
     --laugh-travel: 4.6875%; /* 3px at the 64px display size */

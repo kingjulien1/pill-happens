@@ -119,10 +119,19 @@ export function SleepReportRecovery({
           Get the whole night in frame
         </h4>
         <p>
-          In Sleep Cycle, share the tall report with the score at the top and
-          the sound readings at the bottom. Choose <b>Copy Image</b> to paste
-          it here, or <b>Save Image</b> to open it from Photos or Files.
+          Share the full report from Sleep Cycle, from the score at the top to
+          the sound readings at the bottom.
         </p>
+        <dl className={styles.routes}>
+          <div>
+            <dt>Copy Image</dt>
+            <dd>Then use Paste again below.</dd>
+          </div>
+          <div>
+            <dt>Save Image</dt>
+            <dd>Use Choose file to open it from Photos or Files.</dd>
+          </div>
+        </dl>
       </section>
       <div className={styles.draftMessage}>
         <DraftStatusDisplay text="Your morning draft is safe. You can also enter just the readings you know." />
