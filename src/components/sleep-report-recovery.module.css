@@ -192,8 +192,10 @@
       0 0 13px 3px color-mix(in srgb, var(--recovery-mark-fill) 78%, transparent),
       inset 0 0 10px 1px color-mix(in srgb, var(--recovery-mark-fill) 57%, transparent);
   }
-  .robot {
-    --laugh-travel: 3px;
+  .robotBody {
+    --laugh-travel: 4.6875%; /* 3px at the 64px display size */
+    transform-box: view-box;
+    transform-origin: center;
     animation: robot-sway var(--robot-loop), robot-laugh-bounce var(--robot-loop);
   }
   .eyePair {
@@ -226,10 +228,10 @@
 @keyframes robot-sway {
   0%, 100% { translate: 0 0; rotate: 0deg; }
   19% { rotate: -.9deg; }
-  25% { translate: .55px 0; }
+  25% { translate: .86% 0; }
   32% { rotate: .45deg; }
   62% { rotate: 0deg; }
-  75% { translate: -.55px 0; }
+  75% { translate: -.86% 0; }
 }
 @keyframes robot-laugh-bounce {
   0%, 18%, 62%, 100% { transform: translateY(0); }

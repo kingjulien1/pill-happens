@@ -83,24 +83,26 @@ export function SleepReportRecovery({
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <rect
-            className={styles.robotHead}
-            pathLength="100"
-            x="4"
-            y="8"
-            width="16"
-            height="12"
-            rx="2"
-          />
-          <path d="M12 8V4M2 14h2M20 14h2" />
-          <g transform="translate(12 4)">
-            <g className={styles.antennaSwivel}>
-              <path ref={antenna} className={styles.antenna} d="M0 0H-4" />
+          <g className={styles.robotBody}>
+            <rect
+              className={styles.robotHead}
+              pathLength="100"
+              x="4"
+              y="8"
+              width="16"
+              height="12"
+              rx="2"
+            />
+            <path d="M12 8V4M2 14h2M20 14h2" />
+            <g transform="translate(12 4)">
+              <g className={styles.antennaSwivel}>
+                <path ref={antenna} className={styles.antenna} d="M0 0H-4" />
+              </g>
             </g>
-          </g>
-          <g className={styles.eyePair}>
-            <path className={styles.robotEyes} d="M9 13v2M15 13v2" />
-            <path className={styles.laughingEyes} d="m7.8 14.4 1.2-1.2 1.2 1.2m3.6 0 1.2-1.2 1.2 1.2" />
+            <g className={styles.eyePair}>
+              <path className={styles.robotEyes} d="M9 13v2M15 13v2" />
+              <path className={styles.laughingEyes} d="m7.8 14.4 1.2-1.2 1.2 1.2m3.6 0 1.2-1.2 1.2 1.2" />
+            </g>
           </g>
           <g transform="translate(24 20)">
             <path className={styles.robotX} d="m-1.2-1.2 2.4 2.4m0-2.4-2.4 2.4" />
