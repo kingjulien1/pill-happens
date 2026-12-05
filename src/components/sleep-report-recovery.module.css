@@ -66,7 +66,7 @@
   max-width: 100%;
   margin: 0 auto;
   padding: .24em .85em;
-  color: color-mix(in srgb, var(--foreground) 70%, var(--recovery-mark-stroke));
+  color: var(--recovery-mark-stroke);
   font-size: 1.167rem;
   font-weight: 720;
   line-height: 1.3;
