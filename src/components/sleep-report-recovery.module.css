@@ -24,7 +24,7 @@
   inset: -25px;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, color-mix(in srgb, var(--color-pink-500), var(--color-rose-500)) 30%, transparent), transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--recovery-mark-fill) 17.5%, transparent), transparent 70%);
 }
 .robot {
   width: 64px;
@@ -34,10 +34,9 @@
 }
 .robotEyes, .laughingEyes, .antenna, .robotX { transform-box: view-box; }
 .laughingEyes, .radioWaves { opacity: 0; }
-.robotFill {
+.robotHead {
   fill: var(--recovery-mark-fill);
-  fill-opacity: .67;
-  stroke: none;
+  fill-opacity: .39;
 }
 .panel {
   position: relative;
@@ -183,8 +182,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .robotStage { animation: robot-arrival 850ms cubic-bezier(.16, .86, .22, 1.13) both; }
-  .robotShell { stroke-dasharray: 100; animation: robot-outline 850ms cubic-bezier(.2, .7, .2, 1) both; }
-  .robotFill { animation: robot-fill 850ms ease-out both; }
+  .robotHead {
+    stroke-dasharray: 100;
+    animation: robot-outline 850ms cubic-bezier(.2, .7, .2, 1) both, robot-fill 850ms ease-out backwards;
+  }
   .robotStage::before { animation: robot-glow-arrival 600ms ease-out 1350ms both; }
   .robot { animation: robot-sway 2s ease-in-out 850ms infinite; }
   .robotEyes { animation: robot-eyes 2s ease-in-out 850ms infinite; }
@@ -220,7 +221,7 @@
   100% { opacity: 1; transform: none; }
 }
 @keyframes robot-outline { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .78; } 100% { fill-opacity: .67; } }
+@keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .45; } }
 @keyframes robot-glow-arrival { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 @keyframes robot-sway {
   0%, 100% { transform: translateY(0); }
@@ -235,26 +236,25 @@
   24%, 58% { opacity: 1; }
 }
 @keyframes robot-x {
-  0%, 12%, 82%, 100% { transform: translate(0, 0) scale(1); }
-  24% { transform: translate(1px, 1px) scale(1.8); }
-  29% { transform: translate(2px, 1.6px) scale(2); }
-  34% { transform: translate(.3px, .4px) scale(1.95); }
-  39% { transform: translate(1.7px, 1.7px) scale(2); }
-  44% { transform: translate(.4px, .3px) scale(1.95); }
-  49% { transform: translate(1.4px, 1.4px) scale(2); }
-  65% { transform: translate(.5px, .5px) scale(1.1); }
+  0%, 12%, 82%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  24% { transform: translate(1px, 1px) scale(1.8) rotate(-3deg); }
+  29% { transform: translate(2px, 1.6px) scale(2) rotate(8deg); }
+  34% { transform: translate(.3px, .4px) scale(1.95) rotate(-6deg); }
+  39% { transform: translate(1.7px, 1.7px) scale(2) rotate(6deg); }
+  44% { transform: translate(.4px, .3px) scale(1.95) rotate(-4deg); }
+  49% { transform: translate(1.4px, 1.4px) scale(2) rotate(4deg); }
+  65% { transform: translate(.5px, .5px) scale(1.1) rotate(-1deg); }
 }
 @keyframes robot-antenna {
-  0%, 8%, 100% { transform: scaleX(1) rotate(0); }
-  19% { transform: scaleX(0) rotate(0); }
-  31% { transform: scaleX(-1) rotate(0); }
-  40%, 68% { transform: scaleX(-1) rotate(-22.5deg); }
-  78% { transform: scaleX(-1) rotate(0); }
-  89% { transform: scaleX(0) rotate(0); }
+  /* Flip the arm to the right, then tilt it and its waves in screen space. */
+  0%, 8%, 100% { transform: rotate(0deg) scaleX(1); }
+  19%, 89% { transform: rotate(0deg) scaleX(0); }
+  31%, 78% { transform: rotate(0deg) scaleX(-1); }
+  40%, 68% { transform: rotate(-22.5deg) scaleX(-1); }
 }
 @keyframes radio-visible {
-  0%, 35%, 75%, 100% { opacity: 0; }
-  44%, 64% { opacity: 1; }
+  0%, 38%, 68%, 100% { opacity: 0; }
+  44%, 62% { opacity: 1; }
 }
 @keyframes radio-wave {
   0%, 36% { stroke-dashoffset: 8; }

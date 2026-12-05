@@ -47,7 +47,8 @@ export function SleepReportRecovery({
           aria-hidden="true"
         >
           <rect
-            className={styles.robotFill}
+            className={styles.robotHead}
+            pathLength="100"
             x="4"
             y="8"
             width="16"
@@ -58,8 +59,8 @@ export function SleepReportRecovery({
           <g className={styles.antenna}>
             <path d="M12 4H8" />
             <g className={styles.radioWaves}>
-              <path className={styles.radioInner} d="M7 3a2 2 0 0 0 0 2" />
-              <path className={styles.radioOuter} d="M5.5 1.5a4 4 0 0 0 0 5" />
+              <path className={styles.radioInner} d="M6.4 2.7a2.1 2.1 0 0 0 0 2.6" />
+              <path className={styles.radioOuter} d="M4.8 1.6a3.7 3.7 0 0 0 0 4.8" />
             </g>
           </g>
           <g className={styles.robotEyes}>
@@ -68,11 +69,6 @@ export function SleepReportRecovery({
           <g className={styles.laughingEyes}>
             <path d="m7.8 14.4 1.2-1.2 1.2 1.2m3.6 0 1.2-1.2 1.2 1.2" />
           </g>
-          <path
-            className={styles.robotShell}
-            pathLength="100"
-            d="M20 12V10a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7"
-          />
           <path
             className={styles.robotX}
             d="m21.8 16.4 2.4 2.4m0-2.4-2.4 2.4"
