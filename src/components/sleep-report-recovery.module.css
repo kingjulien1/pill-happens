@@ -12,10 +12,13 @@
 }
 .draftMessage > [data-active-draft] { margin-block-start: 10px; }
 .robotStage {
+  --robot-size: 64px;
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 100%;
+  pointer-events: none;
 }
 .robotStage::before {
   content: "";
@@ -27,10 +30,26 @@
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--recovery-mark-fill) 17.5%, transparent), transparent 70%);
 }
+.robotStage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: calc(100% - var(--robot-size) / 2);
+  translate: -50% -50%;
+  width: min(100%, 288px);
+  aspect-ratio: 1;
+  opacity: .44;
+  background: radial-gradient(circle closest-side,
+    color-mix(in srgb, var(--recovery-mark-fill) 26%, transparent),
+    color-mix(in srgb, var(--recovery-mark-fill) 19%, transparent) 34%,
+    color-mix(in srgb, var(--recovery-mark-fill) 8%, transparent) 62%,
+    transparent);
+}
 .robot {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: var(--robot-size);
+  height: var(--robot-size);
   color: var(--recovery-mark-stroke);
   overflow: visible;
 }
@@ -191,7 +210,7 @@
     --robot-loop: var(--robot-period) ease-in-out var(--robot-entry) infinite;
     --signal-height: clamp(54px, 16vw, 82px);
     padding-block-start: calc(var(--signal-height) * .72);
-    transform-origin: 50% calc(100% - 32px);
+    transform-origin: 50% calc(100% - var(--robot-size) / 2);
     animation: robot-arrival var(--robot-entry) cubic-bezier(.16, .86, .22, 1.13) both;
   }
   /* The field starts at the raised antenna and ends inside the recovery card's right edge. */
@@ -223,6 +242,7 @@
     animation: robot-outline var(--robot-entry) cubic-bezier(.2, .7, .2, 1) both, robot-fill var(--robot-entry) ease-out backwards;
   }
   .robotStage::before { animation: robot-glow-arrival calc(600ms / var(--robot-rate)) ease-out calc(1350ms / var(--robot-rate)) both; }
+  .robotStage::after { animation: robot-glow-pulse var(--robot-loop) backwards; }
   .robot {
     --laugh-travel: 3px;
     animation: robot-sway var(--robot-loop), robot-laugh-bounce var(--robot-loop);
@@ -263,6 +283,12 @@
 @keyframes robot-outline { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .45; } }
 @keyframes robot-glow-arrival { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes robot-glow-pulse {
+  0% { opacity: 0; transform: scale(.36); }
+  24% { opacity: 1; }
+  49% { opacity: .78; }
+  100% { opacity: 0; transform: scale(1); }
+}
 @keyframes robot-sway {
   0%, 100% { translate: 0 0; rotate: 0deg; }
   19% { rotate: -.9deg; }
