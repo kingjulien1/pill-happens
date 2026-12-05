@@ -5,7 +5,7 @@ import {
   subscribePageEntryReadiness,
 } from "@/lib/page-entry-readiness";
 
-import { useCallback, useRef, type ReactNode } from "react";
+import { useCallback, useRef } from "react";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
 import type { AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "@/lib/pill-counts";
@@ -47,8 +47,8 @@ function useIntakeActionEntrance() {
     };
     const onEnd = (event: AnimationEvent) => {
       if (
-        event.animationName === "intake-entry-footer" &&
-        event.target === node.querySelector('[data-intake-entry-part="footer"]')
+        event.animationName === "intake-entry-button" &&
+        event.target === node.querySelector('[data-intake-entry-part="button"]')
       )
         settle();
     };
@@ -179,14 +179,12 @@ function CountSeparator() {
 }
 
 export function IntakeAction({
-  children,
   onClick,
   face,
   pillCounts,
   opioidCount,
   stimulantCount,
 }: {
-  children: ReactNode;
   onClick: () => void;
   face: AppThemeHex;
   pillCounts: PillCounts;
@@ -247,9 +245,6 @@ export function IntakeAction({
         data-intake-entry-part="button"
       >
         <IntakeLaunchButton onClick={onClick} face={face} />
-      </div>
-      <div data-intake-entry-part="footer">
-        {children}
       </div>
     </div>
   );

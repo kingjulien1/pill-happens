@@ -30,6 +30,7 @@ export function CheckInTrigger({
       id={id}
       ref={ref}
       className={[styles.trigger, className].filter(Boolean).join(" ")}
+      data-check-in-trigger
       type="button"
       aria-haspopup="dialog"
       aria-expanded={open}

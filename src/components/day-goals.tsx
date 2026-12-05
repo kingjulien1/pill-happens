@@ -5,7 +5,6 @@ import {
   useId,
   useMemo,
   useState,
-  type ReactNode,
 } from "react";
 import {
   ArrowUpRight,
@@ -317,19 +316,13 @@ type GoalCheckInProps = {
   onNavigateAway?: () => void;
 };
 
-type OverviewOptions = {
-  hideWhenEmpty?: boolean;
-  renderInDock?: (trigger: ReactNode) => ReactNode;
-};
-
 export function GoalCheckIn({
   hideWhenEmpty,
-  renderInDock,
   ...props
-}: GoalCheckInProps & OverviewOptions) {
+}: GoalCheckInProps & { hideWhenEmpty?: boolean }) {
   const rows = goalDayReadings(props.data, props.day);
   if (hideWhenEmpty && !rows.length) return null;
-  return <GoalCheckInDialog {...props} rows={rows} renderInDock={renderInDock} />;
+  return <GoalCheckInDialog {...props} rows={rows} />;
 }
 
 export function SubjectGoalCheckIn({
@@ -352,11 +345,9 @@ function GoalCheckInDialog({
   onNavigateAway,
   rows,
   target,
-  renderInDock,
 }: GoalCheckInProps & {
   rows: DayGoalReading[];
   target?: DayGoalReading;
-  renderInDock?: OverviewOptions["renderInDock"];
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -383,7 +374,7 @@ function GoalCheckInDialog({
   }
   return (
     <>
-      {renderInDock ? renderInDock(trigger) : trigger}
+      {trigger}
       <ResponsiveModal
         open={open}
         onOpenChange={setOpen}

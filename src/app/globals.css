@@ -3293,8 +3293,13 @@ input[type="time"] {
 [data-intake-entry-root] {
   padding-block-start: 6px;
 }
-[data-intake-entry-part="footer"] {
-  margin-block: 11.375px 6px;
+/* The timeline supplies 8px of each trigger's 23.35px clearance. */
+[data-check-in-timeline] > [data-check-in-trigger] {
+  margin-block: 15.35px;
+}
+[data-check-in-trigger] + [data-check-in-slot-period="morning"],
+[data-check-in-slot-period="evening"]:has(+ [data-check-in-trigger]) {
+  --check-in-marker-inset: 0px;
 }
 
 /* The fixed dock stays still; only its already measured contents arrive. */
@@ -3317,12 +3322,6 @@ input[type="time"] {
     > [data-intake-entry-part="button"] {
     /* Translation only keeps the GPU rim and exterior shadow undistorted. */
     animation: intake-entry-button 1060ms cubic-bezier(0.22, 1, 0.36, 1) 140ms
-      backwards;
-    animation-play-state: var(--page-entry-play-state, running);
-  }
-  [data-intake-entry-root][data-intake-entry-state="running"]
-    > [data-intake-entry-part="footer"] {
-    animation: intake-entry-footer 760ms cubic-bezier(0.22, 1, 0.36, 1) 620ms
       backwards;
     animation-play-state: var(--page-entry-play-state, running);
   }
@@ -3388,21 +3387,6 @@ input[type="time"] {
   }
   88% {
     transform: translate3d(0, -0.35px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes intake-entry-footer {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  70% {
-    opacity: 1;
-    transform: translate3d(0, -0.5px, 0);
   }
   100% {
     opacity: 1;

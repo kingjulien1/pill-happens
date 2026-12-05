@@ -429,14 +429,12 @@ function CheckInTimeline({
   now,
   onLog,
   className,
-  showTimelineGoals = true,
 }: {
   data: AppData;
   day: string;
   now: Date;
   onLog?: () => void;
   className?: string;
-  showTimelineGoals?: boolean;
 }) {
   const timeZone = data.settings.timezone;
   const trackingDay = dayKey(now, timeZone);
@@ -524,15 +522,15 @@ function CheckInTimeline({
       </section>
       <IntakeReminders reminders={reminders} day={day} />
       {eveningCard}
+      {day <= trackingDay && (
+        <GoalCheckIn data={data} day={day} hideWhenEmpty={!current} />
+      )}
       <DayTimeMarker
         key="day-end-marker"
         position="end"
         day={day}
         checkIn={evening}
       />
-      {showTimelineGoals && day <= trackingDay && (
-        <GoalCheckIn data={data} day={day} hideWhenEmpty />
-      )}
     </IntakeTimelineEntrance>
   );
 }
@@ -615,22 +613,13 @@ export function TodayPage() {
         now={now}
         onLog={openLog}
         className="flex-1"
-        showTimelineGoals={false}
       />
-      <GoalCheckIn
-        data={data}
-        day={today}
-        renderInDock={(trigger) => (
-          <IntakeAction
-            onClick={openLog}
-            face={intakeLaunchFace(data.medications)}
-            pillCounts={pillCounts}
-            opioidCount={countOpioidPills(todayEntries, data.medications)}
-            stimulantCount={countStimulantPills(todayEntries, data.medications)}
-          >
-            {trigger}
-          </IntakeAction>
-        )}
+      <IntakeAction
+        onClick={openLog}
+        face={intakeLaunchFace(data.medications)}
+        pillCounts={pillCounts}
+        opioidCount={countOpioidPills(todayEntries, data.medications)}
+        stimulantCount={countStimulantPills(todayEntries, data.medications)}
       />
       <LogIntakeDialog
         open={open}

@@ -37,12 +37,12 @@
 
 /* Give each time marker more room while keeping the intake side compact. */
 .section[data-check-in-period="morning"] {
-  padding-block-start: 8px;
+  padding-block-start: var(--check-in-marker-inset, 8px);
 }
 
 .section[data-check-in-period="evening"] {
   container: evening-card / inline-size;
-  padding-block-end: 8px;
+  padding-block-end: var(--check-in-marker-inset, 8px);
 }
 
 .cardFrame {
