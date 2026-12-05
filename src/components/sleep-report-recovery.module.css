@@ -66,9 +66,7 @@
   max-width: 100%;
   margin: 0 auto;
   padding: .24em .85em;
-  color: var(--recovery-mark-stroke);
-  background-color: color-mix(in srgb, var(--recovery-face-pink) 50%, var(--color-pink-50));
-  border-radius: .65rem;
+  color: color-mix(in srgb, var(--foreground) 70%, var(--recovery-mark-stroke));
   font-size: 1.167rem;
   font-weight: 720;
   line-height: 1.3;
