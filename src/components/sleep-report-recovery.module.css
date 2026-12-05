@@ -207,18 +207,21 @@
     --robot-rate: .75;
     --robot-entry: calc(850ms / var(--robot-rate));
     --robot-period: calc(2s / var(--robot-rate));
+    --broadcast-cycle: calc(2 * var(--robot-period));
     --robot-loop: var(--robot-period) ease-in-out var(--robot-entry) infinite;
     --signal-height: clamp(54px, 16vw, 82px);
     padding-block-start: calc(var(--signal-height) * .72);
     transform-origin: 50% calc(100% - var(--robot-size) / 2);
     animation: robot-arrival var(--robot-entry) cubic-bezier(.16, .86, .22, 1.13) both;
   }
-  /* The field starts at the raised antenna and ends inside the recovery card's right edge. */
+  /* Separate fields let outgoing echoes finish while the antenna turns away. */
   .signalField {
+    --side-delay: 0s;
+    --tip-offset: calc(50% + 10px);
     display: block;
     position: absolute;
     top: 4px;
-    left: calc(50% + 10px);
+    left: var(--tip-offset);
     width: calc(50% - 18px);
     height: var(--signal-height);
     overflow: hidden;
@@ -227,13 +230,19 @@
     stroke-width: 2.8px;
     stroke-linecap: round;
   }
+  .signalField[data-side="left"] {
+    --side-delay: var(--robot-period);
+    left: auto;
+    right: var(--tip-offset);
+    transform: scaleX(-1);
+  }
   .signalField path {
     --echo-delay: 0s;
     opacity: 0;
     transform-box: view-box;
     transform-origin: 0% 72%;
-    animation: radio-propagate var(--robot-period) linear
-      calc(var(--robot-entry) + var(--robot-period) * .23 + var(--echo-delay)) infinite;
+    animation: radio-propagate var(--broadcast-cycle) linear
+      calc(var(--robot-entry) + var(--side-delay) + var(--robot-period) * .23 + var(--echo-delay)) infinite;
   }
   .signalField path:nth-child(2) { --echo-delay: .32s; }
   .signalField path:nth-child(3) { --echo-delay: .68s; }
@@ -254,7 +263,11 @@
   .robotEyes { animation: robot-eyes var(--robot-loop); }
   .laughingEyes { animation: robot-laugh var(--robot-loop); }
   .robotX { transform-origin: 21.8px 16.4px; animation: robot-x var(--robot-loop); }
-  .antenna { transform-origin: 12px 4px; animation: robot-antenna var(--robot-loop); }
+  .antenna {
+    transform-origin: 12px 4px;
+    animation: antenna-swivel var(--broadcast-cycle) ease-in-out var(--robot-entry) infinite,
+      antenna-lift var(--robot-loop);
+  }
   .panel {
     animation: unfold 430ms cubic-bezier(0.16, 0.84, 0.22, 1) both;
   }
@@ -325,19 +338,21 @@
   65% { transform: translate(.5px, .5px) scale(1.1) rotate(-1deg); }
   74% { transform: translate(0, 0) scale(.96) rotate(.6deg); }
 }
-@keyframes robot-antenna {
-  0%, 3%, 100% { transform: rotate(0deg) scaleX(1); }
-  8%, 94% { transform: rotate(0deg) scaleX(0); }
-  13%, 89% { transform: rotate(0deg) scaleX(-1); }
-  19% { transform: rotate(-26deg) scaleX(-1); }
-  23%, 81% { transform: rotate(-22.5deg) scaleX(-1); }
+@keyframes antenna-swivel {
+  0%, 1.5%, 56.5%, 100% { scale: 1 1; }
+  6.5%, 51.5% { scale: -1 1; }
+}
+@keyframes antenna-lift {
+  0%, 13%, 89%, 100% { transform: rotate(0deg); }
+  19% { transform: rotate(26deg); }
+  23%, 81% { transform: rotate(22.5deg); }
 }
 @keyframes radio-propagate {
-  /* Each front travels for 2.5s of the robot's 2⅔s beat, then resets while invisible. */
+  /* Each front travels for 2.5s of the two-beat cycle, then rests while the other side transmits. */
   0% { opacity: 1; transform: scale(.025); }
-  25% { opacity: .84; transform: scale(.32); }
-  60% { opacity: .46; transform: scale(.70); }
-  93.75%, 100% { opacity: 0; transform: scale(1); }
+  12.5% { opacity: .84; transform: scale(.32); }
+  30% { opacity: .46; transform: scale(.70); }
+  46.875%, 100% { opacity: 0; transform: scale(1); }
 }
 @keyframes unfold {
   from {

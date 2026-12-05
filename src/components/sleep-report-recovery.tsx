@@ -36,20 +36,24 @@ export function SleepReportRecovery({
   return (
     <div className={styles.group} data-sleep-import-error>
       <span className={styles.robotStage} aria-hidden="true">
-        <svg
-          className={styles.signalField}
-          viewBox="0 -72 100 100"
-          preserveAspectRatio="none"
-          fill="none"
-        >
-          {[0, 1, 2].map((pulse) => (
-            <path
-              key={pulse}
-              d="M72 -69C88 -54 98 -20 98 23"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </svg>
+        {["right", "left"].map((side) => (
+          <svg
+            key={side}
+            className={styles.signalField}
+            data-side={side}
+            viewBox="0 -72 100 100"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            {[0, 1, 2].map((pulse) => (
+              <path
+                key={pulse}
+                d="M72 -69C88 -54 98 -20 98 23"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </svg>
+        ))}
         <svg
           className={styles.robot}
           viewBox="0 0 24 24"
