@@ -1,6 +1,12 @@
 .group {
-  --recovery-mark-stroke: color-mix(in srgb, var(--color-pink-800), var(--color-rose-800));
+  --recovery-red: var(--color-red-600);
+  --recovery-red-share: 33.3333%;
+  --recovery-base-stroke: color-mix(in srgb, var(--color-pink-800), var(--color-rose-800));
+  --recovery-mark-stroke: color-mix(in srgb, var(--recovery-base-stroke), var(--recovery-red) var(--recovery-red-share));
   --recovery-mark-fill: color-mix(in srgb, var(--color-pink-500), var(--color-rose-500));
+  --recovery-face-pink: color-mix(in srgb, var(--color-pink-200), var(--color-pink-300));
+  /* A 27% red layer over the original 85%-opaque pink face, composited once. */
+  --recovery-face: color-mix(in srgb, color-mix(in srgb, var(--recovery-face-pink) 85%, transparent), var(--recovery-red) 27%);
   display: grid;
   justify-items: center;
   --robot-heading-gap: 18px;
@@ -47,8 +53,7 @@
 .laughingEyes { opacity: 0; }
 .signalField, .shadowField { display: none; }
 .robotHead {
-  fill: color-mix(in srgb, var(--color-pink-200) 50%, var(--color-pink-300));
-  fill-opacity: .85;
+  fill: var(--recovery-face);
 }
 .errorSummary {
   width: 100%;
@@ -57,7 +62,7 @@
 }
 .errorSummary h3 {
   margin: 0;
-  color: var(--foreground);
+  color: var(--recovery-mark-stroke);
   font-size: 1.167rem;
   font-weight: 720;
   line-height: 1.3;
@@ -73,12 +78,16 @@
   overflow-wrap: anywhere;
 }
 .panel {
+  --panel-ink: color-mix(in srgb, var(--foreground), var(--recovery-red) var(--recovery-red-share));
+  position: relative;
+  isolation: isolate;
   width: 100%;
   margin-block-start: calc(3 * var(--robot-heading-gap));
   padding: calc(clamp(18px, 5vw, 30px) - 4px);
-  border: 4px solid color-mix(in srgb, var(--color-violet-300) 25.6%, transparent);
+  border: 4px solid;
+  border-color: color-mix(in srgb, var(--recovery-mark-stroke) 58.82%, transparent);
   border-radius: var(--dialog-radius-surface, 18px);
-  color: var(--foreground);
+  color: var(--panel-ink);
   background:
     radial-gradient(
       ellipse at 2% 2%,
@@ -91,6 +100,18 @@
       transparent 52%
     ),
     color-mix(in srgb, color-mix(in srgb, var(--color-indigo-500) 12%, var(--card)) 80%, transparent);
+  background-clip: padding-box;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: calc(var(--dialog-radius-surface, 18px) - 4px);
+  background: var(--recovery-face);
+  opacity: .5;
+  mix-blend-mode: soft-light;
 }
 .panel h4 {
   display: flex;
@@ -106,10 +127,10 @@
   margin: .55rem 0 0;
   font-size: .78rem;
   line-height: 1.65;
-  color: var(--muted-foreground);
+  color: color-mix(in srgb, var(--muted-foreground), var(--recovery-red) var(--recovery-red-share));
 }
 .panel b {
-  color: var(--foreground);
+  color: var(--panel-ink);
   font-weight: 600;
 }
 .actions {
@@ -141,7 +162,7 @@
     height: 100%;
     overflow: visible;
     pointer-events: none;
-    stroke: color-mix(in srgb, var(--recovery-mark-stroke) 58%, var(--recovery-mark-fill));
+    stroke: color-mix(in srgb, color-mix(in srgb, var(--recovery-base-stroke) 58%, var(--recovery-mark-fill)), var(--recovery-red) var(--recovery-red-share));
     stroke-width: 2.8px;
     stroke-linecap: round;
   }
