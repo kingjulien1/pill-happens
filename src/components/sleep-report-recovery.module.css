@@ -59,8 +59,8 @@
 .laughingEyes { opacity: 0; }
 .signalField { display: none; }
 .robotHead {
-  fill: var(--recovery-mark-fill);
-  fill-opacity: .39;
+  fill: color-mix(in srgb, var(--color-pink-200) 50%, var(--color-pink-300));
+  fill-opacity: .85;
 }
 .errorSummary {
   width: 100%;
