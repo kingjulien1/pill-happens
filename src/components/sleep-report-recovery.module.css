@@ -32,7 +32,7 @@
   color: var(--recovery-mark-stroke);
   overflow: visible;
 }
-.robotEyes, .laughingEyes, .antenna, .robotX { transform-box: view-box; }
+.antenna, .robotX { transform-box: view-box; }
 .laughingEyes, .radioWaves { opacity: 0; }
 .robotHead {
   fill: var(--recovery-mark-fill);
@@ -181,20 +181,27 @@
   opacity: 0.5;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .robotStage { animation: robot-arrival 850ms cubic-bezier(.16, .86, .22, 1.13) both; }
+  .robotStage {
+    --robot-rate: .75;
+    --robot-entry: calc(850ms / var(--robot-rate));
+    --robot-period: calc(2s / var(--robot-rate));
+    --robot-loop: var(--robot-period) ease-in-out var(--robot-entry) infinite;
+    animation: robot-arrival var(--robot-entry) cubic-bezier(.16, .86, .22, 1.13) both;
+  }
   .robotHead {
     stroke-dasharray: 100;
-    animation: robot-outline 850ms cubic-bezier(.2, .7, .2, 1) both, robot-fill 850ms ease-out backwards;
+    animation: robot-outline var(--robot-entry) cubic-bezier(.2, .7, .2, 1) both, robot-fill var(--robot-entry) ease-out backwards;
   }
-  .robotStage::before { animation: robot-glow-arrival 600ms ease-out 1350ms both; }
-  .robot { animation: robot-sway 2s ease-in-out 850ms infinite; }
-  .robotEyes { animation: robot-eyes 2s ease-in-out 850ms infinite; }
-  .laughingEyes { animation: robot-laugh 2s ease-in-out 850ms infinite; }
-  .robotX { transform-origin: 21.8px 16.4px; animation: robot-x 2s ease-in-out 850ms infinite; }
-  .antenna { transform-origin: 12px 4px; animation: robot-antenna 2s ease-in-out 850ms infinite; }
-  .radioWaves { animation: radio-visible 2s ease-in-out 850ms infinite; }
-  .radioInner, .radioOuter { stroke-dasharray: 8; stroke-dashoffset: 8; animation: radio-wave 2s ease-out 850ms infinite; }
-  .radioOuter { animation-delay: 950ms; }
+  .robotStage::before { animation: robot-glow-arrival calc(600ms / var(--robot-rate)) ease-out calc(1350ms / var(--robot-rate)) both; }
+  .robot { animation: robot-sway var(--robot-loop); }
+  .eyePair { animation: robot-eye-bob var(--robot-loop); }
+  .robotEyes { animation: robot-eyes var(--robot-loop); }
+  .laughingEyes { animation: robot-laugh var(--robot-loop); }
+  .robotX { transform-origin: 21.8px 16.4px; animation: robot-x var(--robot-loop); }
+  .antenna { transform-origin: 12px 4px; animation: robot-antenna var(--robot-loop); }
+  .radioWaves { animation: radio-visible var(--robot-loop); }
+  .radioInner, .radioOuter { stroke-dasharray: 8; stroke-dashoffset: 8; animation: radio-wave var(--robot-period) ease-out var(--robot-entry) infinite; }
+  .radioOuter { animation-delay: calc(var(--robot-entry) + 100ms / var(--robot-rate)); }
   .panel {
     animation: unfold 430ms cubic-bezier(0.16, 0.84, 0.22, 1) both;
   }
@@ -224,8 +231,17 @@
 @keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .45; } }
 @keyframes robot-glow-arrival { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 @keyframes robot-sway {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
+  0%, 100% { transform: translateY(0); translate: 0 0; }
+  25% { translate: .55px 0; }
+  50% { transform: translateY(-2.5px); }
+  75% { translate: -.55px 0; }
+}
+@keyframes robot-eye-bob {
+  0%, 18%, 58%, 100% { transform: translateY(0); }
+  26% { transform: translateY(-.72px); }
+  34% { transform: translateY(.48px); }
+  42% { transform: translateY(-.64px); }
+  50% { transform: translateY(.34px); }
 }
 @keyframes robot-eyes {
   0%, 16%, 70%, 100% { opacity: 1; }

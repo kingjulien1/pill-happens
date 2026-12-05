@@ -63,11 +63,9 @@ export function SleepReportRecovery({
               <path className={styles.radioOuter} d="M4.8 1.6a3.7 3.7 0 0 0 0 4.8" />
             </g>
           </g>
-          <g className={styles.robotEyes}>
-            <path d="M9 13v2M15 13v2" />
-          </g>
-          <g className={styles.laughingEyes}>
-            <path d="m7.8 14.4 1.2-1.2 1.2 1.2m3.6 0 1.2-1.2 1.2 1.2" />
+          <g className={styles.eyePair}>
+            <path className={styles.robotEyes} d="M9 13v2M15 13v2" />
+            <path className={styles.laughingEyes} d="m7.8 14.4 1.2-1.2 1.2 1.2m3.6 0 1.2-1.2 1.2 1.2" />
           </g>
           <path
             className={styles.robotX}
