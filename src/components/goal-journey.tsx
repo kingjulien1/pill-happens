@@ -1,5 +1,6 @@
 "use client";
 
+import { StatisticMeter } from "./statistic-bar";
 import { useMemo, useState, useId, type ReactNode } from "react";
 import Link from "next/link";
 
@@ -360,13 +361,7 @@ export function GoalJourney({
                 <dd>
                   {formatDose(Number(period.average.toFixed(2)))}{" "}
                   {unitLabel(unit, period.average)}
-                  <span aria-hidden="true" className={styles.sampleTrack}>
-                    <i
-                      style={{
-                        width: (100 * period.average) / sampleCeiling + "%",
-                      }}
-                    />
-                  </span>
+                  <StatisticMeter label={label + " daily average"} value={period.average} maximum={sampleCeiling} height="4px" className={styles.sampleTrack} tone={label === "First" ? "blue" : "fuchsia"} />
                   <small>
                     {shortGoalDate(period.start)} – {dated(period.end)}
                   </small>

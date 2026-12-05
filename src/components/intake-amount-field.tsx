@@ -1,10 +1,8 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
-import { MedicationIndicatorMark } from "./medication-indicator-mark";
 import { MedicationGlyph } from "./medication-icon";
 import { getMedicationColor } from "@/lib/medication-appearance";
-import type { MedicationCategory } from "@/lib/medication-categories";
 import type { MedicationType } from "@/lib/medication-types";
 import { ActionIcon } from "@/components/action-icon";
 import { Button } from "@/components/ui/button";
@@ -35,7 +33,6 @@ export function IntakeAmountField({
   form,
   medicationIcon,
   medicationIconRotation = 0,
-  categories,
   strengthMg,
   calculatedDose,
   originalQuantityPreserved = false,
@@ -52,7 +49,6 @@ export function IntakeAmountField({
   form: MedicationType;
   medicationIcon?: string;
   medicationIconRotation?: number;
-  categories: MedicationCategory[];
   strengthMg: number;
   calculatedDose: number | null;
   originalQuantityPreserved?: boolean;
@@ -198,45 +194,30 @@ export function IntakeAmountField({
           )}
         </span>
         {!empty && (
-          <>
-            <span className={styles.doseGroup}>
-              <span
-                id="intake-amount-calculation"
-                className={styles.calculation}
-                title={`Strength per ${getMedicationType(form).unit}: ${formatDose(strengthMg)} mg`}
-                aria-label={`Multiplied by ${formatDose(strengthMg)} milligrams per ${getMedicationType(form).unit}`}
-              >
-                <span aria-hidden="true">×</span>{" "}
-                <strong>{formatDose(strengthMg)}</strong> <span>mg</span>
-              </span>
-              <span className={styles.separator} aria-hidden="true">
-                ·
-              </span>
-              <span
-                id="intake-amount-dose"
-                className={styles.dose}
-                title={`Calculated dose: ${doseRounded ? "approximately " : ""}${dose} mg`}
-                data-intake-amount-dose
-                aria-label={`Calculated dose: ${doseRounded ? "approximately " : ""}${dose === "—" ? "not available" : `${dose} milligrams`}`}
-              >
-                <strong>{doseRounded ? `≈${dose}` : dose}</strong>{" "}
-                <span>mg</span>
-              </span>
+          <span className={styles.doseGroup}>
+            <span
+              id="intake-amount-calculation"
+              className={styles.calculation}
+              title={`Strength per ${getMedicationType(form).unit}: ${formatDose(strengthMg)} mg`}
+              aria-label={`Multiplied by ${formatDose(strengthMg)} milligrams per ${getMedicationType(form).unit}`}
+            >
+              <span aria-hidden="true">×</span>{" "}
+              <strong>{formatDose(strengthMg)}</strong> <span>mg</span>
             </span>
-            {categories.length > 0 && (
-              <span className={styles.medicationIcons}>
-                <span className={styles.separator} aria-hidden="true">·</span>
-                {categories.map((kind) => (
-                  <MedicationIndicatorMark
-                    key={kind}
-                    kind={kind}
-                    size={18}
-                    className={styles.categoryGlyph}
-                  />
-                ))}
-              </span>
-            )}
-          </>
+            <span className={styles.separator} aria-hidden="true">
+              ·
+            </span>
+            <span
+              id="intake-amount-dose"
+              className={styles.dose}
+              title={`Calculated dose: ${doseRounded ? "approximately " : ""}${dose} mg`}
+              data-intake-amount-dose
+              aria-label={`Calculated dose: ${doseRounded ? "approximately " : ""}${dose === "—" ? "not available" : `${dose} milligrams`}`}
+            >
+              <strong>{doseRounded ? `≈${dose}` : dose}</strong>{" "}
+              <span>mg</span>
+            </span>
+          </span>
         )}
         {originalQuantityPreserved && (
           <span id="intake-amount-original" className="sr-only">

@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { StatisticMeter } from "./statistic-bar";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { IntakeHistoryPlot } from "./intake-history-plot";
-import { GoalDayLoading } from "./goal-day-loading";
+import { StatisticsLoading } from "./statistics-loading";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -27,6 +28,22 @@ import { unitLabel, type GoalUnit } from "@/lib/goal-target";
 import { DialogSubsection, DialogSubsectionHeader } from "./check-in-section";
 import styles from "./goals-page.module.css";
 
+function ChartDayReveal({ animate, children }: { animate: boolean; children: ReactNode }) {
+  const [phase, setPhase] = useState(animate ? "opening" : "ready");
+  if (phase === "opening") {
+    return (
+      <div aria-busy="true">
+        <StatisticsLoading
+          label="Preparing your day…"
+          readyLabel="Day ready"
+          onComplete={() => setPhase("revealing")}
+        />
+      </div>
+    );
+  }
+  return <div aria-busy="false" className={phase === "revealing" ? styles.dayReveal : undefined}>{children}</div>;
+}
+
 function SelectedDay({
   day,
   unit,
@@ -44,7 +61,6 @@ function SelectedDay({
   draftAdjustment?: number | null;
   entries: { id: string; name: string; time: string; amount: string; route?: string; note: string }[];
 }) {
-  const [phase, setPhase] = useState(animate ? "opening" : "ready");
   const amount = (n: number | null) =>
     n === null ? "—" : formatDose(n) + " " + unitLabel(unit, n);
   const difference =
@@ -53,7 +69,6 @@ function SelectedDay({
   return (
     <section
       className={styles.selectedDay}
-      data-phase={phase}
       aria-label="Selected day"
     >
       <header>
@@ -68,58 +83,54 @@ function SelectedDay({
           Day log <ArrowUpRight size={14} />
         </Link>
       </header>
-      <div className={styles.dayReadout} aria-busy={phase === "opening"}>
-        {phase === "opening" && (
-          <GoalDayLoading onComplete={() => setPhase("revealing")} />
-        )}
-        <div
-          className={styles.dayValues}
-          hidden={phase === "opening"}
-        >
-          <dl>
-            {[
-              ["Logged total", amount(day.total)],
-              ["Daily maximum", amount(day.limit)],
-              ["Log entries", day.count],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            {day.total === null
-              ? "No entries recorded for this day."
-              : difference === null
-                ? "No daily maximum was set for this day."
-                : difference === 0
-                  ? "The logged total matched the daily maximum."
-                  : amount(Math.abs(difference)) +
-                    (difference > 0 ? " above" : " below") +
-                    " the daily maximum."}
-          </p>
-          {draftAdjustment !== undefined && (
-            <p>With saved draft · {draftAdjustment === null ? "Amount incomplete" : amount((day.total ?? 0) + draftAdjustment)}</p>
-          )}
-          <strong className={styles.dayComparisonHeading}>Recent daily averages</strong>
-          <div className={styles.dayComparisons}>
-            {comparisons.map(({ label, average, recorded, projected }) => (
-              <div key={label}>
-                <span>{label}</span>
-                <strong>{average === null ? "—" : amount(Number(average.toFixed(2)))}</strong>
-                <i className={styles.dayComparisonTrack} aria-hidden="true"><i style={{ width: `${comparisonMax > 0 && average !== null ? (average / comparisonMax) * 100 : 0}%` }} /></i>
-                <small>{recorded} logged {recorded === 1 ? "day" : "days"}</small>
-                {projected !== undefined && <small>With drafts · {projected === null ? "Incomplete" : amount(Number(projected.toFixed(2)))}</small>}
-              </div>
-            ))}
+      <div className={styles.dayReadout}>
+        <ChartDayReveal animate={animate}>
+          <div className={styles.dayValues}>
+            <dl>
+              {[
+                ["Logged total", amount(day.total)],
+                ["Daily maximum", amount(day.limit)],
+                ["Log entries", day.count],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              {day.total === null
+                ? "No entries recorded for this day."
+                : difference === null
+                  ? "No daily maximum was set for this day."
+                  : difference === 0
+                    ? "The logged total matched the daily maximum."
+                    : amount(Math.abs(difference)) +
+                      (difference > 0 ? " above" : " below") +
+                      " the daily maximum."}
+            </p>
+            {draftAdjustment !== undefined && (
+              <p>With saved draft · {draftAdjustment === null ? "Amount incomplete" : amount((day.total ?? 0) + draftAdjustment)}</p>
+            )}
+            <strong className={styles.dayComparisonHeading}>Recent daily averages</strong>
+            <div className={styles.dayComparisons}>
+              {comparisons.map(({ label, average, recorded, projected }, index) => (
+                <div key={label}>
+                  <span>{label}</span>
+                  <strong>{average === null ? "—" : amount(Number(average.toFixed(2)))}</strong>
+                  <StatisticMeter label={label} value={average} maximum={comparisonMax} height="4px" tone={index ? "fuchsia" : "blue"} />
+                  <small>{recorded} logged {recorded === 1 ? "day" : "days"}</small>
+                  {projected !== undefined && <small>With drafts · {projected === null ? "Incomplete" : amount(Number(projected.toFixed(2)))}</small>}
+                </div>
+              ))}
+            </div>
+            {entries.length > 0 && <div className={styles.dayEntries}><strong>Recorded entries</strong>{entries.map((entry) => <div key={entry.id}><span>{entry.time} · {entry.name}{entry.route && entry.route !== "unspecified" && <small> · {entry.route}</small>}{entry.note && <small className={styles.dayEntryNote}>{entry.note}</small>}</span><b>{entry.amount}</b></div>)}</div>}
+            <p>These averages include recorded days through this tracking day. Open the day log to review or correct its entries.</p>
+            <Link className={styles.dayAction} href={`/history/${day.day}`} onNavigate={onNavigate}>
+              Review day log <ArrowUpRight size={14} />
+            </Link>
           </div>
-          {entries.length > 0 && <div className={styles.dayEntries}><strong>Recorded entries</strong>{entries.map((entry) => <div key={entry.id}><span>{entry.time} · {entry.name}{entry.route && entry.route !== "unspecified" && <small> · {entry.route}</small>}{entry.note && <small className={styles.dayEntryNote}>{entry.note}</small>}</span><b>{entry.amount}</b></div>)}</div>}
-          <p>These averages include recorded days through this tracking day. Open the day log to review or correct its entries.</p>
-          <Link className={styles.dayAction} href={`/history/${day.day}`} onNavigate={onNavigate}>
-            Review day log <ArrowUpRight size={14} />
-          </Link>
-        </div>
+        </ChartDayReveal>
       </div>
     </section>
   );
@@ -327,7 +338,7 @@ export function GoalChart({
       {dialog ? (
         <>
           <SelectedDay
-            key={selected.day + (animatedDay === selected.day ? "-transition" : "")}
+            key={planKey + selected.day + (animatedDay === selected.day ? "-transition" : "")}
             day={selected}
             unit={unit}
             animate={animatedDay === selected.day}
@@ -339,29 +350,31 @@ export function GoalChart({
           <hr className={styles.detailRule} />
         </>
       ) : (
-        <div className={styles.inspector} aria-live="polite">
-          <div>
-            <strong>
-              {shortGoalDate(selected.day)}
-              {selected.day === today ? " · Today" : ""}
-            </strong>
-            <span>
-              {selected.total === null
-                ? "No intake logged"
-                : formatDose(selected.total) +
-                  " " +
-                  unitLabel(unit, selected.total) +
-                  " logged"}{" "}
-              ·{" "}
-              {selected.limit === null
-                ? "No goal set"
-                : `${formatDose(selected.limit)} ${unitLabel(unit, selected.limit)} goal`}
-            </span>
+        <ChartDayReveal key={planKey + selected.day} animate={animatedDay === selected.day}>
+          <div className={styles.inspector} aria-live="polite">
+            <div>
+              <strong>
+                {shortGoalDate(selected.day)}
+                {selected.day === today ? " · Today" : ""}
+              </strong>
+              <span>
+                {selected.total === null
+                  ? "No intake logged"
+                  : formatDose(selected.total) +
+                    " " +
+                    unitLabel(unit, selected.total) +
+                    " logged"}{" "}
+                ·{" "}
+                {selected.limit === null
+                  ? "No goal set"
+                  : `${formatDose(selected.limit)} ${unitLabel(unit, selected.limit)} goal`}
+              </span>
+            </div>
+            <Link onNavigate={onNavigate} href={`/history/${selected.day}`}>
+              Day log <ArrowUpRight size={13} />
+            </Link>
           </div>
-          <Link onNavigate={onNavigate} href={`/history/${selected.day}`}>
-            Day log <ArrowUpRight size={13} />
-          </Link>
-        </div>
+        </ChartDayReveal>
       )}
       {noChartData && (
         <p className={styles.tip}>

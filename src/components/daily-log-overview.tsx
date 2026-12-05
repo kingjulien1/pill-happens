@@ -1,5 +1,6 @@
 "use client";
 
+import { StatisticMeter } from "./statistic-bar";
 import { goalLimit, goalUnit, unitLabel } from "@/lib/goal-target";
 import { MedicationIndicatorMark } from "@/components/medication-indicator-mark";
 import type { CSSProperties } from "react";
@@ -124,17 +125,9 @@ function MedicationTotal({
                     {formatDose(maximum)} {unitLabel(unit, maximum)}
                   </span>
                 </div>
-                <div
-                  className={styles.goalTrack}
-                  role="progressbar"
-                  aria-label={`${row.name}: recorded amount against daily maximum`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={percent}
-                  aria-valuetext={`${formatDose(total)} ${unitLabel(unit, total)} recorded; maximum ${formatDose(maximum)} {unitLabel(unit,maximum)}${overMaximum ? "; above daily maximum" : ""}`}
-                >
-                  <span style={{ width: `${percent}%` }} />
-                </div>
+                <StatisticMeter className={styles.goalTrack} height="3px" value={percent} maximum={100}
+                  tone={overMaximum ? "fuchsia" : "blue"} label={`${row.name}: recorded amount against daily maximum`}
+                  valueText={`${formatDose(total)} ${unitLabel(unit, total)} recorded; maximum ${formatDose(maximum)} ${unitLabel(unit, maximum)}${overMaximum ? "; above daily maximum" : ""}`} />
                 {overMaximum && (
                   <p className={styles.goalNote}>Above daily maximum</p>
                 )}

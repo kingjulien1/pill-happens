@@ -26,6 +26,7 @@ import {
   type GoalStatus,
 } from "@/lib/goal-progress";
 import { journalDashboardPaint } from "@/lib/today-control-paint";
+import { GoalMeter } from "./goal-meter";
 import { GoalOrbit } from "./goal-orbit";
 import checkInStyles from "./day-goals.module.css";
 import styles from "./goal-progress.module.css";
@@ -64,8 +65,6 @@ export function GoalReading({
 }) {
   const status = goalStatus(total, limit);
   const ScopeIcon = scope === "class" ? Layers2 : Pill;
-  const fill =
-    limit > 0 ? Math.min(100, ((total ?? 0) / limit) * 100) : total ? 100 : 0;
   return (
     <div className={styles.reading} data-status={status} data-goal-reading>
       <div className={styles.top}>
@@ -99,9 +98,7 @@ export function GoalReading({
           Goal <b>{formatDose(limit)}</b> {unitLabel(unit, limit)}
         </span>
       </div>
-      <div className={styles.track} aria-hidden="true">
-        <i style={{ width: fill + "%" }} />
-      </div>
+      <GoalMeter amount={total} limit={limit} />
     </div>
   );
 }

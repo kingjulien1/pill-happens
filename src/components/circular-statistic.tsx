@@ -1,17 +1,33 @@
 "use client";
 
-import type { AnimationEvent, CSSProperties } from "react";
+import { useId, type AnimationEvent, type CSSProperties } from "react";
 import { lunarSparkPath, lunarStarPath } from "./lunar-star-paths";
 import { useVisibleMotion } from "./use-visible-motion";
-import styles from "./sleep-score-ring.module.css";
+import { statisticStops } from "./statistics-theme";
+import styles from "./circular-statistic.module.css";
 
 const ARC = "M55.653283 184.346717 A91 91 0 1 1 184.346717 184.346717";
-function RingStar({ score, reportTheme }: { score: number; reportTheme: boolean }) {
+// A closed ribbon gives the unfilled portion one crisp cut and a rounded tip,
+// including at 0% and for very small remainders near 100%.
+function remainderArc(share: number) {
+  function point(ratio: number, radius: number) {
+    const angle = ((135 + 270 * ratio) * Math.PI) / 180;
+    return [
+      120 + radius * Math.cos(angle),
+      120 + radius * Math.sin(angle),
+    ].join(" ");
+  }
+  const large = 270 * (1 - share) > 180 ? 1 : 0;
+  const start = point(share, 98);
+  const close = share === 0 ? `A7 7 0 0 1 ${start} Z` : "Z";
+  return `M${start} A98 98 0 ${large} 1 ${point(1, 98)} A7 7 0 0 1 ${point(1, 84)} A84 84 0 ${large} 0 ${point(share, 84)} ${close}`;
+}
+function RingStar({ share }: { share: number }) {
   // Reuse one glyph. Choose its next origin on the filled arc while it is invisible.
   function placeStar(event: AnimationEvent<SVGSVGElement>) {
     if (event.target !== event.currentTarget) return;
     const { style } = event.currentTarget;
-    const angle = ((135 + 270 * (score / 100) * Math.random()) * Math.PI) / 180;
+    const angle = ((135 + 270 * share * Math.random()) * Math.PI) / 180;
     const x = Math.cos(angle);
     const y = Math.sin(angle);
     const radius = (91 / 240) * 100;
@@ -25,7 +41,7 @@ function RingStar({ score, reportTheme }: { score: number; reportTheme: boolean 
     style.setProperty("--turn", `${turn}deg`);
     style.setProperty(
       "--starlight",
-      reportTheme ? (Math.random() < 0.5 ? "#c4b5fd" : "#f0abfc") : Math.random() < 0.04 ? "#fde68a" : "#fef3c7",
+      Math.random() < 0.5 ? "var(--stat-blue)" : "var(--stat-fuchsia)",
     );
   }
   return (
@@ -45,32 +61,56 @@ function RingStar({ score, reportTheme }: { score: number; reportTheme: boolean 
   );
 }
 
-export function SleepScoreRing({
-  id,
-  score,
-  disabled,
-  reportTheme = false,
-}: {
-  id: string;
-  score: number | null;
-  disabled: boolean;
-  reportTheme?: boolean;
-}) {
-  const positive = score !== null && score > 0;
-  const dial = useVisibleMotion(positive && !disabled);
+type CircularStatisticProps = {
+  label: string;
+  value: number | null;
+  maximum?: number;
+  unit?: string;
+  caption?: string;
+  size?: CSSProperties["maxWidth"];
+  animate?: boolean;
+  pulseIntervalMs?: number;
+  starIntervalMs?: number;
+};
+
+export function CircularStatistic({
+  label,
+  value,
+  maximum = 100,
+  unit = "%",
+  caption,
+  size,
+  animate = true,
+  pulseIntervalMs = 15000,
+  starIntervalMs = 3000,
+}: CircularStatisticProps) {
+  const id = useId();
+  const known = value !== null && Number.isFinite(value) && maximum > 0;
+  const share = known ? Math.max(0, Math.min(1, value / maximum)) : 0;
+  const positive = share > 0;
+  const dial = useVisibleMotion(positive && animate);
   return (
     <div
       ref={dial}
       className={styles.dial}
-      data-sleep-score-ring
+      data-circular-statistic
+      role="img"
+      aria-label={`${label}: ${known ? value + unit + " out of " + maximum : "not recorded"}${caption ? ", " + caption : ""}`}
       data-active="false"
-      data-score-known={score !== null}
+      data-score-known={known}
       data-score-positive={positive}
-      data-score={score ?? undefined}
-      data-report-theme={reportTheme || undefined}
-      style={{ "--score-offset": 100 - (score ?? 0) } as CSSProperties}
+      data-score={known ? value : undefined}
+      style={
+        {
+          maxWidth: size,
+          "--score-offset": 100 * (1 - share),
+          "--echo-cycle": pulseIntervalMs + "ms",
+          "--star-cycle": starIntervalMs + "ms",
+        } as CSSProperties
+      }
     >
       <span className={styles.aura} aria-hidden="true" />
+      <span className={styles.echo} aria-hidden="true" />
       <svg className={styles.scene} viewBox="0 0 240 240" aria-hidden="true">
         <defs>
           <filter
@@ -113,10 +153,9 @@ export function SleepScoreRing({
             y2="36"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="var(--score-pink)" />
-            <stop offset=".4" stopColor="var(--score-orchid)" />
-            <stop offset=".74" stopColor="var(--score-violet)" />
-            <stop offset="1" stopColor="var(--score-iris)" />
+            {statisticStops.map((stop) => (
+              <stop key={stop.at} offset={stop.at} stopColor={stop.color} />
+            ))}
           </linearGradient>
         </defs>
         <circle className={styles.innerOrbit} cx="120" cy="120" r="75" />
@@ -154,22 +193,27 @@ export function SleepScoreRing({
             stroke={`url(#${id}-score-pigment)`}
           />
         </g>
+        {known && share < 1 && (
+          <path
+            d={remainderArc(share)}
+            fill="#f6f7ff"
+            stroke="#151321"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+        )}
       </svg>
-      {positive && <RingStar key={score} score={score} reportTheme={reportTheme} />}
+      {positive && <RingStar share={share} />}
       <div className={styles.copy}>
-        <span className={styles.scoreLabel}>Sleep Score</span>
+        <span className={styles.scoreLabel}>{label}</span>
         <div className={styles.number}>
-          <strong>{score ?? "—"}</strong>
-          {score !== null && <span>%</span>}
+          <strong>{known ? value : "—"}</strong>
+          {known && unit && <span>{unit}</span>}
         </div>
-        <span className={styles.caption}>
-          {score === null
-            ? "Awaiting a report score"
-            : "From your sleep report"}
-        </span>
+        {caption && <span className={styles.caption}>{caption}</span>}
       </div>
       <span className={styles.foot} aria-hidden="true">
-        Out Of 100
+        Out of {maximum}
       </span>
     </div>
   );

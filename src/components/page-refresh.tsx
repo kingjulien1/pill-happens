@@ -754,6 +754,7 @@ export function CompactRefreshBrand() {
           suppressClick.current = false;
         }}
       >
+        <span aria-hidden="true" className={topbarStyles.iconOverlays} />
         <BrandMark ref={mark} className={`size-6 ${styles.pills}`} />
         <span
           key={chargeSession}

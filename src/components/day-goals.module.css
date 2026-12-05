@@ -1,3 +1,4 @@
+.meter { margin-block: var(--goal-meter-margin, 14px 8px); }
 .surface {
   border: 1px solid #9996ce6b;
   border-radius: 13px;
@@ -161,6 +162,8 @@
   font-size: 11px;
 }
 .card {
+  --goal-meter-height: 8px;
+  --goal-meter-margin: 4px 0;
   --goal-tone: #a9ceff;
   min-width: 0;
   margin-inline: 12px;
@@ -243,51 +246,6 @@ button.tool {
   .tool svg {
     transition: transform 180ms ease-out;
   }
-}
-.track {
-  position: relative;
-  height: var(--goal-meter-height, 5px);
-  margin: 14px 2px 8px;
-  background: var(--goal-meter-track, #453b5230);
-  border-radius: 99px;
-}
-.fill {
-  position: relative;
-  overflow: hidden;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #398fd5, #6959d5);
-}
-.fill i {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #d54aa7, #ff749d);
-}
-.notch {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 2px;
-  transform: translateX(-50%);
-  border-radius: 2px;
-  background: var(--goal-meter-notch, #665374);
-  box-shadow: 0 0 0 1px #ffffff85;
-}
-
-.card .track {
-  height: 8px;
-  margin: 4px 1px;
-  background: #51475f;
-}
-.card .fill {
-  background: linear-gradient(90deg, #62baff, #8992ff 72%, #bba3fa);
-}
-.card .fill i {
-  background: linear-gradient(90deg, #de75d0, #f19bc1);
-}
-.card .notch {
-  background: #ddd2f6;
-  box-shadow: 0 0 0 1px #2a2335;
 }
 .cardFoot,
 .detailHead {

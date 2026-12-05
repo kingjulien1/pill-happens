@@ -66,10 +66,6 @@ export function IntakeMedicationSelect({
                   · {formatDose(selected.strengthMg)} mg
                   {isMeteredMedicationType(selected.form) ? " / pump" : ""}
                 </span>
-                <MedicationTypeIcon
-                  type={selected.form ?? "other"}
-                  className="size-4 shrink-0"
-                />
               </span>
             </>
           ) : fallbackIntake ? (

@@ -1,0 +1,124 @@
+.bar {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  --thickness: var(--bar-height, 0.68rem);
+  --lift: 0.5rem;
+  --row: 1.25rem;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+.plot {
+  position: relative;
+  display: block;
+  padding-top: calc(var(--row) + var(--lift));
+}
+.bar[data-stagger] .plot {
+  padding-top: calc(var(--row) * 2 + var(--lift));
+}
+.track {
+  display: block;
+  position: relative;
+  height: var(--thickness);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stat-indigo) 16%, transparent);
+}
+.slice {
+  position: absolute;
+  inset-block: 0;
+}
+.slice::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--gap) 0 0;
+  border-radius: 999px;
+  background: var(--pigment);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pigment) 30%, transparent);
+}
+.marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  translate: -50%;
+  border-radius: 2px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px #171125;
+}
+.tick,
+.percentage {
+  position: absolute;
+  --offset: var(--lift);
+}
+.tick[data-raised],
+.percentage[data-raised] {
+  --offset: calc(var(--lift) + var(--row));
+}
+.tick {
+  bottom: calc(var(--thickness) + 2px);
+  width: 1px;
+  height: var(--offset);
+  background: color-mix(in srgb, var(--pigment) 64%, transparent);
+}
+.percentage {
+  bottom: calc(var(--thickness) + var(--offset) + 3px);
+  translate: -50%;
+  font-weight: 720;
+  font-size: 0.79rem;
+  line-height: 1;
+}
+.percentage small {
+  margin-left: 0.06em;
+  color: var(--pigment);
+  font-size: 0.78em;
+  font-weight: 650;
+}
+.legend {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+.item {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+  line-height: 1.3;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted-foreground);
+}
+.label i {
+  flex: none;
+  width: 0.43rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pigment);
+}
+.item small {
+  font-size: 0.84em;
+}
+.bar[data-compact] {
+  --thickness: var(--bar-height, 0.38rem);
+}
+.bar[data-compact] .plot {
+  padding: 0;
+}
+@media (forced-colors: active) {
+  .track {
+    outline: 1px solid CanvasText;
+  }
+  .slice::before,
+  .label i,
+  .tick,
+  .marker {
+    background: Highlight;
+  }
+}

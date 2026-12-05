@@ -46,6 +46,9 @@
 
 .amountControls {
   --amount-icon: var(--color-violet-200, #ddd6fe);
+  display: grid;
+  min-width: 0;
+  gap: 1.5rem;
 }
 .amountControls :is([data-intake-amount-step], [data-intake-amount-page]),
 .amountControls button[aria-pressed="true"],
@@ -139,8 +142,11 @@
   /* The receipt region also supplies 8px of space above its divider. */
   margin-block: 8.65px calc(var(--form-row-gap) + var(--intake-divider-extra));
 }
-.goalsDivider {
-  margin-block: clamp(32px, 7vw, 48px) clamp(36px, 8vw, 56px);
+.goalsSection {
+  margin-block-start: clamp(52px, 10vw, 80px);
+}
+.goalsSection + .footer {
+  --draft-action-clearance: clamp(36px, 7vw, 48px);
 }
 .closingRegion > [data-dialog-error] {
   margin-block-start: 28px;

@@ -1,4 +1,6 @@
 .reading {
+  --goal-meter-height: 4px;
+  --goal-meter-margin: 7px 0;
   min-width: 0;
   --goal-tone: var(--color-sky-200, #b8e6fe);
   padding: 11px 13px;
@@ -60,20 +62,6 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.track {
-  background: #ffffff17;
-  height: 4px;
-  border-radius: 3px;
-  margin-top: 7px;
-  overflow: hidden;
-}
-.track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--goal-tone);
-}
-
 .top strong a {
   color: inherit;
   text-decoration: underline;
@@ -123,6 +111,8 @@
   line-height: 1.35;
 }
 .compact .reading {
+  --goal-meter-height: 2px;
+  --goal-meter-margin: 5px 0;
   position: relative;
   padding: 8px 0;
   border: 0;
@@ -133,14 +123,6 @@
 .compact .figures {
   margin-top: 2px;
   gap: 2px 8px;
-}
-.compact .track {
-  background: color-mix(in srgb, currentColor 16%, transparent);
-  height: 2px;
-  margin-top: 5px;
-}
-.compact .track i {
-  background: linear-gradient(90deg, #818cf8, var(--goal-tone));
 }
 .more summary {
   width: fit-content;

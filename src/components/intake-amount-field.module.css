@@ -70,14 +70,6 @@
   gap: 6px;
   min-width: 0;
 }
-.medicationIcons {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  gap: 4px;
-}
 .doseGroup {
   display: inline-flex;
   flex-wrap: wrap;
@@ -157,9 +149,6 @@
   }
 }
 
-.center .categoryGlyph[data-medication-indicator-framed] {
-  border-radius: 50%;
-}
 .separator {
   margin-inline: 6px;
   transform: scale(1.8);

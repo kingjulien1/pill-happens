@@ -143,7 +143,7 @@ export function JournalTopbar() {
                 <span className={topbarStyles.calendarDate}>
                   {formatDay(today, {
                     weekday: undefined,
-                    month: "short",
+                    month: "long",
                     day: "numeric",
                   })}
                 </span>

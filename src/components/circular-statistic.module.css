@@ -1,8 +1,4 @@
 .dial {
-  --score-pink: #f9a8d4;
-  --score-orchid: #d8b4fe;
-  --score-violet: #a78bfa;
-  --score-iris: #818cf8;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -11,27 +7,27 @@
   justify-self: center;
   container-type: inline-size;
 }
-.dial[data-report-theme] {
-  --score-pink: var(--color-indigo-400);
-  --score-orchid: var(--color-violet-400);
-  --score-violet: var(--color-fuchsia-500);
-  --score-iris: var(--color-pink-600);
-}
-.dial[data-report-theme] .aura {
-  background:
-    radial-gradient(ellipse at 24% 62%, color-mix(in srgb, var(--color-indigo-400) 36%, transparent), transparent 58%),
-    radial-gradient(ellipse at 75% 28%, color-mix(in srgb, var(--color-violet-400) 41%, transparent), transparent 60%),
-    radial-gradient(ellipse at 45% 30%, color-mix(in srgb, var(--color-fuchsia-500) 22%, transparent), transparent 62%);
-}
 .aura {
   position: absolute;
   inset: 4% 1% 8%;
   z-index: -1;
   opacity: 0.85;
   background:
-    radial-gradient(ellipse at 24% 62%, #e879f95c, transparent 58%),
-    radial-gradient(ellipse at 75% 28%, #8b5cf669, transparent 60%),
-    radial-gradient(ellipse at 45% 30%, #f9a8d438, transparent 62%);
+    radial-gradient(
+      ellipse at 24% 62%,
+      color-mix(in srgb, var(--stat-blue) 30%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 75% 28%,
+      color-mix(in srgb, var(--stat-indigo) 34%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 45% 30%,
+      color-mix(in srgb, var(--stat-fuchsia) 19%, transparent),
+      transparent 62%
+    );
   mask-image: radial-gradient(ellipse closest-side, #000 60%, transparent);
   pointer-events: none;
 }
@@ -66,7 +62,6 @@
   stroke-dasharray: 100 100;
   stroke-dashoffset: var(--score-offset);
   stroke-linecap: round;
-  transition: stroke-dashoffset 420ms cubic-bezier(0.2, 0.75, 0.3, 1);
 }
 .arc {
   stroke-width: 16;
@@ -121,24 +116,26 @@
   font-variant-numeric: tabular-nums;
 }
 .number > span {
-  color: var(--score-orchid);
+  color: var(--stat-violet);
   font-size: 16px;
   font-weight: 550;
 }
 .caption {
   max-width: 120px;
   color: var(--muted-foreground);
-  font-size: 8.5px;
+  font-size: clamp(9px, 4.2cqi, 11px);
+  font-weight: 525;
+  margin-top: 0.18em;
   line-height: 1.45;
   text-align: center;
 }
 .foot {
   position: absolute;
   inset-inline: 0;
-  bottom: 12%;
+  bottom: 11%;
   color: var(--muted-foreground);
-  font-size: 8px;
-  font-weight: 500;
+  font-size: clamp(8px, 3.8cqi, 10px);
+  font-weight: 625;
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
@@ -181,7 +178,7 @@
   }
   .dial[data-active="true"] .star,
   .dial[data-active="true"] .farewell {
-    animation: star-flight 5.7s linear 2s infinite;
+    animation: star-flight var(--star-cycle) linear 2s infinite;
   }
   .dial[data-active="true"] .farewell {
     animation-name: star-echo;
@@ -203,7 +200,7 @@
       )
       rotate(calc(var(--turn) * 0.15)) scale(1.1);
   }
-  35% {
+  65% {
     opacity: 0.92;
     color: var(--starlight);
     transform: translate(
@@ -212,7 +209,7 @@
       )
       rotate(calc(var(--turn) * 0.8)) scale(1);
   }
-  41% {
+  76% {
     opacity: 1;
     color: #fff3ea;
     transform: translate(
@@ -221,7 +218,7 @@
       )
       rotate(calc(var(--turn) * 0.94)) scale(1.13);
   }
-  49%,
+  92%,
   100% {
     opacity: 0;
     color: #ffe4e6;
@@ -231,15 +228,15 @@
 }
 @keyframes star-echo {
   0%,
-  35% {
+  65% {
     opacity: 0;
     transform: scale(0.3);
   }
-  41% {
+  76% {
     opacity: 0.88;
     transform: scale(0.95);
   }
-  48%,
+  92%,
   100% {
     opacity: 0;
     transform: scale(2);
@@ -269,5 +266,54 @@
   52% {
     opacity: 1;
     transform: scale(1.08) rotate(7deg);
+  }
+}
+
+.echo,
+.echo::after {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1px solid var(--stat-blue);
+  box-shadow:
+    0 0 8px var(--stat-indigo),
+    0 0 18px var(--stat-violet),
+    inset 0 0 6px var(--stat-blue);
+  opacity: 0;
+}
+.echo {
+  inset: 12%;
+  z-index: -1;
+}
+.echo::after {
+  content: "";
+  inset: 3%;
+  opacity: 0.48;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial[data-active="true"] .echo {
+    animation: orbit-echo var(--echo-cycle) cubic-bezier(0.27, 0.01, 0.28, 1)
+      infinite;
+  }
+}
+@keyframes orbit-echo {
+  0%,
+  48%,
+  100% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  60% {
+    opacity: 0.19;
+    transform: scale(0.92);
+  }
+  66% {
+    opacity: 0.32;
+    transform: scale(1.015);
+  }
+  87%,
+  99% {
+    opacity: 0;
+    transform: scale(1.28);
   }
 }

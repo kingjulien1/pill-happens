@@ -330,26 +330,7 @@
   overflow-wrap: anywhere;
 }
 
-.goalTrack {
-  height: 3px;
-  overflow: hidden;
-  margin-top: 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--foreground) 10%, transparent);
-}
-
-.goalTrack > span {
-  display: block;
-  max-width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: color-mix(
-    in srgb,
-    var(--foreground) 45%,
-    var(--muted-foreground)
-  );
-}
-
+.goalTrack { margin-top: 6px; }
 .goalNote {
   margin: 6px 0 0;
   color: var(--foreground);

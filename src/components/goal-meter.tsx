@@ -1,4 +1,5 @@
 import styles from "./day-goals.module.css";
+import { StatisticBar } from "./statistic-bar";
 
 export function GoalMeter({
   amount,
@@ -7,18 +8,25 @@ export function GoalMeter({
   amount: number | null;
   limit: number;
 }) {
-  const scale = Math.max(limit, amount ?? 0);
-  const target = scale ? (limit / scale) * 100 : 0;
-  const fill = scale ? ((amount ?? 0) / scale) * 100 : 0;
+  const logged = amount ?? 0;
   return (
-    <div className={styles.track} aria-hidden="true">
-      <div className={styles.fill} style={{ width: fill + "%" }}>
-        {amount !== null && amount > limit && (
-          <i style={{ insetInlineStart: target + "%" }} />
-        )}
-      </div>
-      <i className={styles.notch} style={{ insetInlineStart: target + "%" }} />
-    </div>
+    <StatisticBar
+      compact
+      height="var(--goal-meter-height, 5px)"
+      className={styles.meter}
+      label={
+        amount === null ? "No log yet" : `${amount} logged of ${limit} goal`
+      }
+      maximum={limit}
+      marker={limit}
+      segments={[
+        { label: "Logged", value: Math.min(logged, limit), tone: "blue" },
+        {
+          label: "Above goal",
+          value: Math.max(0, logged - limit),
+          tone: "fuchsia",
+        },
+      ]}
+    />
   );
 }
-

@@ -1,5 +1,6 @@
 "use client";
 
+import { StatisticMeter } from "./statistic-bar";
 import {
   useEffect,
   useMemo,
@@ -137,10 +138,6 @@ function MilestoneCard({ milestone }: { milestone: StreakMilestone }) {
 }
 
 function RunProgress({ milestone }: { milestone: StreakMilestone }) {
-  const progress = Math.min(
-    100,
-    (milestone.currentProgress / milestone.target) * 100,
-  );
   return (
     <div className={styles.runProgress}>
       <div className={styles.progressLabels}>
@@ -149,16 +146,7 @@ function RunProgress({ milestone }: { milestone: StreakMilestone }) {
         </span>
         <span>{count(milestone.target)} days</span>
       </div>
-      <div
-        className={styles.progressTrack}
-        role="progressbar"
-        aria-label={`Progress toward ${count(milestone.target)} consecutive logging days`}
-        aria-valuemin={0}
-        aria-valuemax={milestone.target}
-        aria-valuenow={milestone.currentProgress}
-      >
-        <span style={{ width: `${progress}%` }} />
-      </div>
+      <StatisticMeter className={styles.progressTrack} label={`Progress toward ${count(milestone.target)} consecutive logging days`} value={milestone.currentProgress} maximum={milestone.target} height="5px" />
     </div>
   );
 }

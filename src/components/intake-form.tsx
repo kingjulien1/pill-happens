@@ -2,7 +2,6 @@
 
 import { CalendarClock, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/lib/medication-appearance";
-import { getMedicationCategories } from "@/lib/medication-categories";
 import { sortMedicationsByUsage } from "@/lib/medication-usage";
 
 import { useId, useMemo, useRef, useState } from "react";
@@ -735,45 +734,7 @@ export function IntakeForm({
                 continue this draft.
               </p>
             )}
-            <div className={`form-field ${styles.amountControls}`}>
-              <div className={styles.amountHeading}>
-                <Label id="intake-quantity-label" htmlFor="intake-quantity">
-                  Amount Taken
-                </Label>
-                <span
-                  id="intake-amount-step-hint"
-                  className={styles.amountHint}
-                >
-                  {medication || fallbackIntake ? (
-                    <>
-                      <strong>± {formatQuantityShortcut(increment)}</strong> per
-                      tap
-                    </>
-                  ) : (
-                    "Quantity → dose"
-                  )}
-                </span>
-              </div>
-              <IntakeAmountField
-                value={editorQuantity}
-                onChange={setQuantity}
-                onStep={stepQuantity}
-                increment={increment}
-                medicationColor={medication?.color}
-                form={medicationForm ?? "other"}
-                medicationIcon={medication?.icon}
-                medicationIconRotation={medication?.iconRotation}
-                categories={getMedicationCategories(medication)}
-                unit={visibleQuantity === 1 ? type.unit : type.units}
-                strengthMg={strength}
-                calculatedDose={calculatedDose}
-                originalQuantityPreserved={originalQuantityPreserved}
-                disabled={busy || (!medication && !fallbackIntake)}
-                empty={!medication && !fallbackIntake}
-                invalid={
-                  error?.jump?.selector === "#intake-quantity" && !validQuantity
-                }
-              />
+            <div className={styles.amountControls}>
               <IntakeQuantityShortcuts
                 amounts={presets}
                 increment={increment}
@@ -785,6 +746,45 @@ export function IntakeForm({
                 units={type.units}
                 onSelect={(amount) => setQuantity(String(amount))}
               />
+              <div className="form-field">
+                <div className={styles.amountHeading}>
+                  <Label id="intake-quantity-label" htmlFor="intake-quantity">
+                    Amount Taken
+                  </Label>
+                  <span
+                    id="intake-amount-step-hint"
+                    className={styles.amountHint}
+                  >
+                    {medication || fallbackIntake ? (
+                      <>
+                        <strong>± {formatQuantityShortcut(increment)}</strong> per
+                        tap
+                      </>
+                    ) : (
+                      "Quantity → dose"
+                    )}
+                  </span>
+                </div>
+                <IntakeAmountField
+                  value={editorQuantity}
+                  onChange={setQuantity}
+                  onStep={stepQuantity}
+                  increment={increment}
+                  medicationColor={medication?.color}
+                  form={medicationForm ?? "other"}
+                  medicationIcon={medication?.icon}
+                  medicationIconRotation={medication?.iconRotation}
+                  unit={visibleQuantity === 1 ? type.unit : type.units}
+                  strengthMg={strength}
+                  calculatedDose={calculatedDose}
+                  originalQuantityPreserved={originalQuantityPreserved}
+                  disabled={busy || (!medication && !fallbackIntake)}
+                  empty={!medication && !fallbackIntake}
+                  invalid={
+                    error?.jump?.selector === "#intake-quantity" && !validQuantity
+                  }
+                />
+              </div>
             </div>
           </div>
         </DialogSubsection>
@@ -941,8 +941,7 @@ export function IntakeForm({
           </div>
         </DialogSubsection>
         {data && previewGoals.length > 0 && (
-          <>
-            <div className={`${checkStyles.sectionDivider} ${styles.goalsDivider}`} role="separator" />
+          <div className={styles.goalsSection}>
             <IntakeGoalProjection
               readings={previewGoals}
               medication={medication}
@@ -952,7 +951,7 @@ export function IntakeForm({
               editing={Boolean(intake)}
               onNavigateAway={onSaved}
             />
-          </>
+          </div>
         )}
         {error &&
           !(error.jump?.selector === "#intake-quantity" && validQuantity) && (

@@ -1,3 +1,4 @@
+import { StatisticMeter } from "./statistic-bar";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, CircleCheck } from "lucide-react";
 import { getMilestoneLook } from "@/lib/streak-milestones";
@@ -35,10 +36,6 @@ export function StreakNavigationCard({
 }) {
   const milestone = state.kind === "milestone";
   const look = getMilestoneLook(state.target ?? state.next);
-  const percentage = Math.min(
-    100,
-    Math.max(0, (state.current / state.next) * 100),
-  );
   return (
     <>
       <svg
@@ -76,16 +73,7 @@ export function StreakNavigationCard({
           </span>
           <strong>{state.next} days</strong>
         </span>
-        <span
-          className={styles.progress}
-          role="progressbar"
-          aria-label="Progress to the next logging milestone"
-          aria-valuemin={0}
-          aria-valuemax={state.next}
-          aria-valuenow={state.current}
-        >
-          <span style={{ width: `${percentage}%` }} />
-        </span>
+        <StatisticMeter label="Progress to the next logging milestone" value={state.current} maximum={state.next} height="3px" />
       </span>
       <span className={styles.direction} aria-hidden="true">
         {milestone || selected ? (

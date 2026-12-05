@@ -1,5 +1,6 @@
 "use client";
 
+import { StatisticMeter } from "./statistic-bar";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import {
@@ -260,16 +261,7 @@ export function MedicationActivity({
                     {label}
                   </span>
                   <b>{stats.timeBands[i]}</b>
-                  <i aria-hidden="true">
-                    <i
-                      style={{
-                        width:
-                          (stats.count
-                            ? (100 * stats.timeBands[i]) / stats.count
-                            : 0) + "%",
-                      }}
-                    />
-                  </i>
+                  <StatisticMeter label={label} value={stats.timeBands[i]} maximum={stats.count} height="4px" />
                 </div>
               ))}
             </div>
@@ -307,11 +299,7 @@ export function MedicationActivity({
                     ) : (
                       <span>Former medication</span>
                     )}
-                    <i aria-hidden="true">
-                      <i
-                        style={{ width: (100 * m.count) / stats.count + "%" }}
-                      />
-                    </i>
+                    <StatisticMeter className={styles.contributionBar} label={m.name ?? "Former medication"} value={m.count} maximum={stats.count} height="4px" />
                     <b>{m.count}</b>
                   </li>
                 ))}

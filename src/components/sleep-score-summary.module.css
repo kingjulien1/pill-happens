@@ -5,9 +5,6 @@
     var(--color-violet-300, #c4b5fd) 17%,
     transparent
   );
-  --stage-light: var(--color-violet-300, #c4b5fd);
-  --stage-dream: var(--color-pink-300, #f9a8d4);
-  --stage-deep: var(--color-violet-500, #8b5cf6);
   container: sleep-recap / inline-size;
   position: relative;
   isolation: isolate;
@@ -15,10 +12,6 @@
   overflow: hidden;
   padding: 17px 17px 15px;
   color: var(--foreground);
-}
-[data-check-in-form] .section {
-  --stage-light: var(--color-sky-300);
-  --stage-dream: var(--check-in-key);
 }
 .overnightTiming {
   display: grid;
@@ -193,146 +186,7 @@
   font-size: 11px;
   font-weight: 600;
 }
-.stageChart {
-  padding-top: 30px;
-}
-.stageChart[data-tight-labels="true"] {
-  padding-top: 50px;
-}
-.stageBar {
-  display: flex;
-  height: 12px;
-  gap: 3px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--foreground) 6%, transparent);
-}
-.stageSegment {
-  position: relative;
-  flex: var(--stage-share) 1 0;
-  min-width: 0;
-  border-radius: inherit;
-  background: var(--stage-pigment);
-  box-shadow: inset 0 1px 0 #ffffff24;
-}
-.stagePercent {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  display: flex;
-  align-items: baseline;
-  gap: 1px;
-  transform: translateX(-50%);
-  color: var(--foreground);
-  font-size: calc(10px * 4 / 3);
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-.stagePercent small {
-  color: var(--stage-pigment);
-  font-size: 10px;
-  font-weight: 700;
-}
-.stagePercent::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 0.5px);
-  bottom: -5px;
-  width: 1px;
-  height: 3px;
-  background: var(--stage-pigment);
-  opacity: 0.5;
-}
-.stageChart[data-tight-labels="true"] .stageSegment:nth-child(2) .stagePercent {
-  bottom: calc(100% + 30px);
-}
-.stageChart[data-tight-labels="true"]
-  .stageSegment:nth-child(2)
-  .stagePercent::after {
-  bottom: -27px;
-  height: 25px;
-}
-.section [data-stage-tone="light"] {
-  --stage-pigment: var(--stage-light);
-}
-.section [data-stage-tone="dream"] {
-  --stage-pigment: var(--stage-dream);
-}
-.section [data-stage-tone="deep"] {
-  --stage-pigment: var(--stage-deep);
-}
-.stageLegend {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 10px;
-  margin: 18px 0 0;
-}
-.stageLegend > div {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.stageLegend dt {
-  position: relative;
-  color: var(--muted-foreground);
-  font-size: 10px;
-  font-weight: 550;
-}
-.stageLegend i {
-  position: absolute;
-  inset-inline-end: calc(100% + 7px);
-  top: 50%;
-  transform: translateY(-50%);
-  width: 7.5px;
-  height: 7.5px;
-  border-radius: 50%;
-  background: var(--stage-pigment);
-  box-shadow: inset 0 1px 0 #ffffff38;
-}
-.stageLegend i::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  background: var(--stage-pigment);
-  opacity: 0.2;
-  transform: scale(0.75);
-}
-.stageLegend dd {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .stageLegend i::after {
-    animation: stageBeacon 3.2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite
-      paused;
-  }
-  .stageSummary[data-active="true"] .stageLegend i::after {
-    animation-play-state: var(--page-entry-play-state, running);
-  }
-  .stageLegend > div:nth-child(2) i::after {
-    animation-delay: -1.06s;
-  }
-  .stageLegend > div:nth-child(3) i::after {
-    animation-delay: -2.13s;
-  }
-}
-@keyframes stageBeacon {
-  0% {
-    opacity: 0.38;
-    transform: scale(0.65);
-  }
-  75%,
-  100% {
-    opacity: 0;
-    transform: scale(1.7);
-  }
-}
+.stageHeading { margin-bottom: .65rem; }
 .footer {
   position: relative;
   isolation: isolate;
@@ -356,7 +210,7 @@
   justify-content: center;
   gap: 6px;
   margin: 0;
-  color: var(--stage-light);
+  color: var(--stat-blue);
   font-size: 11.5px;
   font-weight: 625;
   line-height: 1.45;
@@ -390,7 +244,7 @@
   gap: 5px;
   padding-inline: 2px;
   border-radius: 4px;
-  color: var(--stage-light);
+  color: var(--stat-blue);
   font-size: 10px;
   font-weight: 550;
   text-decoration: underline;
@@ -457,9 +311,6 @@
 }
 
 .section[data-compact] {
-  --stage-light: var(--color-indigo-400);
-  --stage-dream: var(--color-violet-400);
-  --stage-deep: var(--color-fuchsia-500);
   --recap-line: color-mix(in srgb, var(--color-violet-400) 17%, transparent);
   --section-content-bg:
     linear-gradient(

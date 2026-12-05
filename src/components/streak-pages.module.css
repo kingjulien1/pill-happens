@@ -380,23 +380,7 @@
   color: var(--foreground);
   font-weight: 600;
 }
-.progressTrack {
-  height: 5px;
-  overflow: hidden;
-  margin-top: 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--foreground) 10%, transparent);
-}
-.progressTrack > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--milestone-accent, var(--muted-foreground)),
-    var(--milestone-pop, var(--surface-inverse))
-  );
-}
+.progressTrack { margin-top: 7px; }
 .scopeNote {
   margin: 24px 2px 9px;
   font-size: 10px;

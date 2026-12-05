@@ -1,5 +1,6 @@
 "use client";
 
+import { StatisticMeter } from "./statistic-bar";
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -146,20 +147,7 @@ function StreakPopover() {
                       <span>Next In This Run</span>
                       <strong>{streak.nextMilestone} days</strong>
                     </div>
-                    <div
-                      role="progressbar"
-                      aria-label="Progress to the next milestone in this run"
-                      aria-valuemin={0}
-                      aria-valuemax={streak.nextMilestone}
-                      aria-valuenow={streak.current}
-                      className={styles.progress}
-                    >
-                      <span
-                        style={{
-                          width: `${Math.min(100, (streak.current / streak.nextMilestone) * 100)}%`,
-                        }}
-                      />
-                    </div>
+                    <StatisticMeter className={styles.progress} label="Progress to the next milestone in this run" value={streak.current} maximum={streak.nextMilestone} height="6px" />
                     <p
                       className={styles.remaining}
                       data-streak-remaining={remaining}

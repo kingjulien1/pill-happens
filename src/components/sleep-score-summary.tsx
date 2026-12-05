@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ArrowUpRight, Info } from "lucide-react";
 import {
   getMorningSleepSummary,
@@ -9,9 +9,9 @@ import {
   sleepTargetMinutes,
   type MorningSleepDraft,
 } from "@/lib/morning-sleep";
-import { SleepScoreRing } from "./sleep-score-ring";
+import { CircularStatistic } from "./circular-statistic";
 import { DialogSubsection } from "./check-in-section";
-import { useVisibleMotion } from "./use-visible-motion";
+import { StatisticBar } from "./statistic-bar";
 import styles from "./sleep-score-summary.module.css";
 
 function duration(minutes: number | null | undefined) {
@@ -31,9 +31,9 @@ function reportNumber(
 }
 
 const stages = [
-  { key: "lightMinutes", label: "Light", tone: "light" },
-  { key: "dreamMinutes", label: "Dream", tone: "dream" },
-  { key: "deepMinutes", label: "Deep", tone: "deep" },
+  { key: "lightMinutes", label: "Light", tone: "blue" },
+  { key: "dreamMinutes", label: "Dream", tone: "violet" },
+  { key: "deepMinutes", label: "Deep", tone: "fuchsia" },
 ] as const;
 
 function SleepMetric({
@@ -111,13 +111,6 @@ export function SleepScoreSummary({
   const recordedStages = sleepStages.filter((stage) => stage.minutes !== null);
   const hasStageBreakdown =
     stageTotal !== null && Number.isFinite(stageTotal) && stageTotal > 0;
-  const visibleStages = hasStageBreakdown
-    ? recordedStages.filter((stage) => stage.minutes! > 0)
-    : [];
-  const tightStageLabels = visibleStages.some(
-    (stage) => stage.minutes! / stageTotal! < 0.1,
-  );
-  const stageMotion = useVisibleMotion(hasStageBreakdown && !disabled);
   return (
     <DialogSubsection
       recap
@@ -155,7 +148,7 @@ export function SleepScoreSummary({
         </dl>
         <div className={styles.overview}>
           <div className={styles.ringSlot}>
-            <SleepScoreRing id={id} score={score} disabled={disabled} reportTheme={compact} />
+            <CircularStatistic label="Sleep Score" value={score} animate={!disabled} caption={score === null ? "Awaiting a report score" : "From your sleep report"} />
           </div>
           {!compact && (
             <>
@@ -238,58 +231,19 @@ export function SleepScoreSummary({
         </div>
 
         <div
-          ref={stageMotion}
           className={styles.stageSummary}
           data-sleep-stage-summary
-          data-active="false"
         >
           <div className={styles.stageHeading}>
             <strong>How Your Sleep Adds Up</strong>
             <span>Recorded stages only</span>
           </div>
-          <div
-            className={styles.stageChart}
-            data-tight-labels={tightStageLabels}
-            role="img"
-            aria-label={
-              hasStageBreakdown
-                ? recordedStages
-                    .map(
-                      (stage) => `${stage.label}: ${duration(stage.minutes)}`,
-                    )
-                    .join("; ")
-                : stageTotal === 0
-                  ? "Recorded stages total zero minutes"
-                  : "Add a sleep stage to see its share"
-            }
-          >
-            <div className={styles.stageBar} aria-hidden="true">
-              {visibleStages.map((stage) => (
-                <span
-                  className={styles.stageSegment}
-                  key={stage.key}
-                  data-stage-tone={stage.tone}
-                  style={{ "--stage-share": stage.minutes } as CSSProperties}
-                >
-                  <span className={styles.stagePercent}>
-                    {Math.round((stage.minutes! / stageTotal!) * 100) || "<1"}
-                    <small>%</small>
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
-          <dl className={styles.stageLegend}>
-            {(compact ? sleepStages : recordedStages).map((stage) => (
-              <div key={stage.key}>
-                <dt>
-                  <i data-stage-tone={stage.tone} aria-hidden="true" />
-                  {stage.label}
-                </dt>
-                <dd>{duration(stage.minutes)}</dd>
-              </div>
-            ))}
-          </dl>
+          <StatisticBar label={hasStageBreakdown
+            ? recordedStages.map(stage => stage.label + " " + duration(stage.minutes)).join(", ")
+            : stageTotal === 0 ? "Recorded stages total zero minutes" : "Add a sleep stage to see its share"}
+            segments={(compact ? sleepStages : recordedStages).map(stage => ({
+              label: stage.label, value: stage.minutes, tone: stage.tone, display: duration(stage.minutes),
+            }))} />
         </div>
         {!compact && (
           <footer

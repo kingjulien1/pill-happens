@@ -148,27 +148,7 @@
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
-.progress {
-  height: 6px;
-  overflow: hidden;
-  margin-top: 7px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--foreground) 10%, transparent);
-}
-.progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--muted-foreground);
-}
-.popup[data-streak-active="true"] .progress > span {
-  background: linear-gradient(
-    90deg,
-    var(--party-accent),
-    var(--party-pop),
-    var(--party-spark)
-  );
-}
+.progress { margin-top: 7px; }
 .remaining {
   margin-top: 5px;
   font-size: 9px;

@@ -612,6 +612,12 @@ function NavigationMenu({
     className: cn(topbarStyles.iconButton, className),
     "data-navigation-trigger": "",
   };
+  const triggerContent = (
+    <>
+      <span aria-hidden="true" className={topbarStyles.iconOverlays} />
+      <NavigationMenuMark open={open} />
+    </>
+  );
   return (
     <>
       {mobile ? (
@@ -625,7 +631,7 @@ function NavigationMenu({
             {...triggerProps}
             render={<Button variant="ghost" size="icon" type="button" />}
           >
-            <NavigationMenuMark open={open} />
+            {triggerContent}
           </DrawerTrigger>
           <DrawerContent
             finalFocus={returnFocus}
@@ -649,7 +655,7 @@ function NavigationMenu({
             {...triggerProps}
             render={<Button variant="ghost" size="icon" type="button" />}
           >
-            <NavigationMenuMark open={open} />
+            {triggerContent}
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner

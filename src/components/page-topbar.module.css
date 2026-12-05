@@ -29,6 +29,8 @@
 }
 
 .todayHeader {
+  height: 52px;
+  padding-block-end: 6px;
   grid-template-columns: 46px minmax(0, 1fr) 46px;
 }
 
@@ -63,9 +65,9 @@
 .calendarDate {
   display: block;
   color: color-mix(in srgb, var(--canvas-foreground) 56%, transparent);
-  font-size: 10px;
-  font-weight: 450;
-  line-height: 12px;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 14px;
   white-space: nowrap;
 }
 
@@ -151,23 +153,32 @@
   cursor: pointer;
 }
 
-.iconButton::before,
-.iconButton::after {
-  content: "";
+.iconOverlays,
+.iconOverlays::before,
+.iconOverlays::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
 }
 
+.iconOverlays {
+  z-index: -1;
+  opacity: 0.17;
+}
+
+.iconOverlays::before,
+.iconOverlays::after {
+  content: "";
+}
+
 /* Fade the complete root mesh once so its overlapping corners stay balanced. */
-.iconButton::before {
-  z-index: -2;
+.iconOverlays::before {
   background: var(--app-canvas-accent);
   opacity: 0.17;
 }
 
-.iconButton::after {
+.iconOverlays::after {
   --violet-wash: color-mix(
     in oklab,
     var(--color-violet-500),
@@ -178,22 +189,20 @@
     var(--color-indigo-200),
     var(--color-sky-200)
   );
-  z-index: -1;
   background-color: color-mix(in oklab, var(--violet-wash) 26%, transparent);
   background-image: linear-gradient(
     color-mix(in oklab, var(--sky-wash) 14%, transparent) 0 0
   );
 }
 
-.iconButton[data-slot="button"] > :is(svg, [data-brand-mark]) {
+.iconButton[data-slot="button"] > svg {
   width: 23px;
   height: 23px;
 }
 
-/* The knot fills its viewBox more tightly than the three menu strokes. */
-.iconButton > [data-brand-mark] {
-  box-sizing: border-box;
-  padding: 2px;
+.iconButton[data-slot="button"] > [data-brand-mark] {
+  width: 22.8px;
+  height: 22.8px;
 }
 
 .iconButton[data-slot="button"]:focus-visible {
@@ -413,12 +422,12 @@
   bottom: 0;
   display: flex;
   justify-content: center;
-  color: var(--canvas-foreground);
-  font-size: 10px;
-  font-weight: 550;
-  line-height: 12px;
+  color: var(--color-rose-800);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 11px;
   white-space: nowrap;
-  opacity: 0.41;
+  opacity: 0.35;
   pointer-events: none;
   animation: recall-hint-arrive 360ms cubic-bezier(0.22, 1, 0.36, 1) 500ms
     backwards;

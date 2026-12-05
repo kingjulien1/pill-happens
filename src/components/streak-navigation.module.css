@@ -136,25 +136,6 @@
   font-weight: 650;
 }
 
-.progress {
-  height: 3px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--popover-foreground) 12%, transparent);
-}
-
-.progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(
-    100deg,
-    var(--streak-nav-accent),
-    var(--streak-nav-spark),
-    var(--streak-nav-pop)
-  );
-}
-
 .next {
   display: flex;
   min-width: 0;

@@ -126,8 +126,8 @@ export function NotificationRecallTrigger() {
       {available && (
         <span className={styles.recallHint} aria-hidden="true">
           <span className="motion-safe:animate-bounce">
-            <ChevronDown size="1em" strokeWidth={2.75} />
-            Pull for last notification
+            <ChevronDown size="1em" strokeWidth={3} />
+            Pull for the last notification
           </span>
         </span>
       )}
