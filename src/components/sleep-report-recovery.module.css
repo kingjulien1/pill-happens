@@ -198,7 +198,7 @@
   .signalField {
     display: block;
     position: absolute;
-    top: 5px;
+    top: 4px;
     left: calc(50% + 10px);
     width: calc(50% - 18px);
     height: var(--signal-height);
@@ -223,8 +223,14 @@
     animation: robot-outline var(--robot-entry) cubic-bezier(.2, .7, .2, 1) both, robot-fill var(--robot-entry) ease-out backwards;
   }
   .robotStage::before { animation: robot-glow-arrival calc(600ms / var(--robot-rate)) ease-out calc(1350ms / var(--robot-rate)) both; }
-  .robot { animation: robot-sway var(--robot-loop); }
-  .eyePair { animation: robot-eye-bob var(--robot-loop); }
+  .robot {
+    --laugh-travel: 3px;
+    animation: robot-sway var(--robot-loop), robot-laugh-bounce var(--robot-loop);
+  }
+  .eyePair {
+    --laugh-travel: .72px;
+    animation: robot-laugh-bounce var(--robot-loop);
+  }
   .robotEyes { animation: robot-eyes var(--robot-loop); }
   .laughingEyes { animation: robot-laugh var(--robot-loop); }
   .robotX { transform-origin: 21.8px 16.4px; animation: robot-x var(--robot-loop); }
@@ -258,20 +264,21 @@
 @keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .45; } }
 @keyframes robot-glow-arrival { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 @keyframes robot-sway {
-  0%, 100% { transform: translateY(0); translate: 0 0; rotate: 0deg; }
+  0%, 100% { translate: 0 0; rotate: 0deg; }
   19% { rotate: -.9deg; }
   25% { translate: .55px 0; }
   32% { rotate: .45deg; }
-  50% { transform: translateY(-2.5px); }
   62% { rotate: 0deg; }
   75% { translate: -.55px 0; }
 }
-@keyframes robot-eye-bob {
-  0%, 18%, 58%, 100% { transform: translateY(0); }
-  26% { transform: translateY(-.72px); }
-  34% { transform: translateY(.48px); }
-  42% { transform: translateY(-.64px); }
-  50% { transform: translateY(.34px); }
+@keyframes robot-laugh-bounce {
+  0%, 18%, 62%, 100% { transform: translateY(0); }
+  24% { transform: translateY(calc(-1 * var(--laugh-travel))); }
+  30% { transform: translateY(calc(.55 * var(--laugh-travel))); }
+  36% { transform: translateY(calc(-.9 * var(--laugh-travel))); }
+  42% { transform: translateY(calc(.45 * var(--laugh-travel))); }
+  49% { transform: translateY(calc(-.75 * var(--laugh-travel))); }
+  55% { transform: translateY(calc(.3 * var(--laugh-travel))); }
 }
 @keyframes robot-eyes {
   0%, 16%, 70%, 100% { opacity: 1; }
