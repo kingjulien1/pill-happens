@@ -37,6 +37,20 @@ export function SleepReportRecovery({
     <div className={styles.group} data-sleep-import-error>
       <span className={styles.robotStage} aria-hidden="true">
         <svg
+          className={styles.signalField}
+          viewBox="0 -72 100 100"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          {[0, 1, 2].map((pulse) => (
+            <path
+              key={pulse}
+              d="M72 -69C88 -54 98 -20 98 23"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+        <svg
           className={styles.robot}
           viewBox="0 0 24 24"
           fill="none"
@@ -56,13 +70,7 @@ export function SleepReportRecovery({
             rx="2"
           />
           <path d="M12 8V4M2 14h2M20 14h2" />
-          <g className={styles.antenna}>
-            <path d="M12 4H8" />
-            <g className={styles.radioWaves}>
-              <path className={styles.radioInner} d="M6.4 2.7a2.1 2.1 0 0 0 0 2.6" />
-              <path className={styles.radioOuter} d="M4.8 1.6a3.7 3.7 0 0 0 0 4.8" />
-            </g>
-          </g>
+          <path className={styles.antenna} d="M12 4H8" />
           <g className={styles.eyePair}>
             <path className={styles.robotEyes} d="M9 13v2M15 13v2" />
             <path className={styles.laughingEyes} d="m7.8 14.4 1.2-1.2 1.2 1.2m3.6 0 1.2-1.2 1.2 1.2" />

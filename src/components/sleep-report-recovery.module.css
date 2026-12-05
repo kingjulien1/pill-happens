@@ -15,25 +15,28 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 100%;
 }
 .robotStage::before {
   content: "";
   position: absolute;
-  inset: -25px;
+  bottom: -25px;
+  width: 114px;
+  height: 114px;
   pointer-events: none;
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--recovery-mark-fill) 17.5%, transparent), transparent 70%);
 }
 .robot {
+  position: relative;
   width: 64px;
   height: 64px;
   color: var(--recovery-mark-stroke);
   overflow: visible;
 }
 .antenna, .robotX { transform-box: view-box; }
-.laughingEyes, .radioWaves { opacity: 0; }
+.laughingEyes { opacity: 0; }
+.signalField { display: none; }
 .robotHead {
   fill: var(--recovery-mark-fill);
   fill-opacity: .39;
@@ -186,8 +189,35 @@
     --robot-entry: calc(850ms / var(--robot-rate));
     --robot-period: calc(2s / var(--robot-rate));
     --robot-loop: var(--robot-period) ease-in-out var(--robot-entry) infinite;
+    --signal-height: clamp(54px, 16vw, 82px);
+    padding-block-start: calc(var(--signal-height) * .72);
+    transform-origin: 50% calc(100% - 32px);
     animation: robot-arrival var(--robot-entry) cubic-bezier(.16, .86, .22, 1.13) both;
   }
+  /* The field starts at the raised antenna and ends inside the recovery card's right edge. */
+  .signalField {
+    display: block;
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 10px);
+    width: calc(50% - 18px);
+    height: var(--signal-height);
+    overflow: hidden;
+    pointer-events: none;
+    stroke: color-mix(in srgb, var(--recovery-mark-stroke) 58%, var(--recovery-mark-fill));
+    stroke-width: 2.8px;
+    stroke-linecap: round;
+  }
+  .signalField path {
+    --echo-delay: 0s;
+    opacity: 0;
+    transform-box: view-box;
+    transform-origin: 0% 72%;
+    animation: radio-propagate var(--robot-period) linear
+      calc(var(--robot-entry) + var(--robot-period) * .23 + var(--echo-delay)) infinite;
+  }
+  .signalField path:nth-child(2) { --echo-delay: .32s; }
+  .signalField path:nth-child(3) { --echo-delay: .68s; }
   .robotHead {
     stroke-dasharray: 100;
     animation: robot-outline var(--robot-entry) cubic-bezier(.2, .7, .2, 1) both, robot-fill var(--robot-entry) ease-out backwards;
@@ -199,9 +229,6 @@
   .laughingEyes { animation: robot-laugh var(--robot-loop); }
   .robotX { transform-origin: 21.8px 16.4px; animation: robot-x var(--robot-loop); }
   .antenna { transform-origin: 12px 4px; animation: robot-antenna var(--robot-loop); }
-  .radioWaves { animation: radio-visible var(--robot-loop); }
-  .radioInner, .radioOuter { stroke-dasharray: 8; stroke-dashoffset: 8; animation: radio-wave var(--robot-period) ease-out var(--robot-entry) infinite; }
-  .radioOuter { animation-delay: calc(var(--robot-entry) + 100ms / var(--robot-rate)); }
   .panel {
     animation: unfold 430ms cubic-bezier(0.16, 0.84, 0.22, 1) both;
   }
@@ -231,9 +258,12 @@
 @keyframes robot-fill { 0%, 20% { fill-opacity: 0; } 70% { fill-opacity: .45; } }
 @keyframes robot-glow-arrival { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 @keyframes robot-sway {
-  0%, 100% { transform: translateY(0); translate: 0 0; }
+  0%, 100% { transform: translateY(0); translate: 0 0; rotate: 0deg; }
+  19% { rotate: -.9deg; }
   25% { translate: .55px 0; }
+  32% { rotate: .45deg; }
   50% { transform: translateY(-2.5px); }
+  62% { rotate: 0deg; }
   75% { translate: -.55px 0; }
 }
 @keyframes robot-eye-bob {
@@ -260,22 +290,21 @@
   44% { transform: translate(.4px, .3px) scale(1.95) rotate(-4deg); }
   49% { transform: translate(1.4px, 1.4px) scale(2) rotate(4deg); }
   65% { transform: translate(.5px, .5px) scale(1.1) rotate(-1deg); }
+  74% { transform: translate(0, 0) scale(.96) rotate(.6deg); }
 }
 @keyframes robot-antenna {
-  /* Flip the arm to the right, then tilt it and its waves in screen space. */
-  0%, 8%, 100% { transform: rotate(0deg) scaleX(1); }
-  19%, 89% { transform: rotate(0deg) scaleX(0); }
-  31%, 78% { transform: rotate(0deg) scaleX(-1); }
-  40%, 68% { transform: rotate(-22.5deg) scaleX(-1); }
+  0%, 3%, 100% { transform: rotate(0deg) scaleX(1); }
+  8%, 94% { transform: rotate(0deg) scaleX(0); }
+  13%, 89% { transform: rotate(0deg) scaleX(-1); }
+  19% { transform: rotate(-26deg) scaleX(-1); }
+  23%, 81% { transform: rotate(-22.5deg) scaleX(-1); }
 }
-@keyframes radio-visible {
-  0%, 38%, 68%, 100% { opacity: 0; }
-  44%, 62% { opacity: 1; }
-}
-@keyframes radio-wave {
-  0%, 36% { stroke-dashoffset: 8; }
-  55%, 68% { stroke-dashoffset: 0; }
-  78%, 100% { stroke-dashoffset: -8; }
+@keyframes radio-propagate {
+  /* Each front travels for 2.5s of the robot's 2⅔s beat, then resets while invisible. */
+  0% { opacity: 1; transform: scale(.025); }
+  25% { opacity: .84; transform: scale(.32); }
+  60% { opacity: .46; transform: scale(.70); }
+  93.75%, 100% { opacity: 0; transform: scale(1); }
 }
 @keyframes unfold {
   from {
