@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { type AnimationEvent, useId, useRef } from "react";
 import {
   ArrowLeft,
   Aperture,
@@ -29,6 +29,30 @@ export function SleepReportRecovery({
 }) {
   const helpTitle = useId();
   const file = useRef<HTMLInputElement>(null);
+  const antenna = useRef<SVGPathElement>(null);
+
+  function launchRadioWave({ currentTarget: arc }: AnimationEvent<SVGPathElement>) {
+    const arm = antenna.current;
+    const field = arc.ownerSVGElement;
+    const armMatrix = arm?.getScreenCTM();
+    const fieldMatrix = field?.getScreenCTM();
+    if (!arm || !field || !armMatrix || !fieldMatrix) return;
+
+    // Capture the antenna's pose once. Each outgoing wave keeps its own launch ray.
+    const toField = fieldMatrix.inverse().multiply(armMatrix);
+    const length = arm.getTotalLength();
+    const joint = arm.getPointAtLength(0).matrixTransform(toField);
+    const tip = arm.getPointAtLength(length).matrixTransform(toField);
+    const dx = tip.x - joint.x;
+    const dy = tip.y - joint.y;
+    const cap = parseFloat(getComputedStyle(arm).strokeWidth) / (2 * length);
+    const x = tip.x + dx * cap;
+    const y = tip.y + dy * cap;
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    const reach = Math.max(0, (dx < 0 ? x : field.clientWidth - x) - 6);
+    arc.parentElement?.setAttribute("transform", `translate(${x} ${y}) rotate(${angle}) scale(${reach})`);
+  }
+
   return (
     <div className={styles.group} data-sleep-import-error>
       <span className={styles.robotStage} aria-hidden="true">
@@ -37,24 +61,18 @@ export function SleepReportRecovery({
           <span />
           <span />
         </span>
-        {["right", "left"].map((side) => (
-          <svg
-            key={side}
-            className={styles.signalField}
-            data-side={side}
-            viewBox="0 -72 100 100"
-            preserveAspectRatio="none"
-            fill="none"
-          >
-            {[0, 1, 2].map((pulse) => (
+        <svg className={styles.signalField} fill="none">
+          {[0, 1, 2].map((pulse) => (
+            <g key={pulse} transform="scale(0)">
               <path
-                key={pulse}
-                d="M72 -69C88 -54 98 -20 98 23"
+                d="M.8 -.6 A1 1 0 0 1 .8 .6"
                 vectorEffect="non-scaling-stroke"
+                onAnimationStart={launchRadioWave}
+                onAnimationIteration={launchRadioWave}
               />
-            ))}
-          </svg>
-        ))}
+            </g>
+          ))}
+        </svg>
         <svg
           className={styles.robot}
           viewBox="0 0 24 24"
@@ -77,7 +95,7 @@ export function SleepReportRecovery({
           <path d="M12 8V4M2 14h2M20 14h2" />
           <g transform="translate(12 4)">
             <g className={styles.antennaSwivel}>
-              <path className={styles.antenna} d="M0 0H-4" />
+              <path ref={antenna} className={styles.antenna} d="M0 0H-4" />
             </g>
           </g>
           <g className={styles.eyePair}>
