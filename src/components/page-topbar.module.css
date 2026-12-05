@@ -132,9 +132,9 @@
 
 .iconButton[data-slot="button"] {
   --header-button-surface: color-mix(
-    in srgb,
-    var(--color-purple-900) 50%,
-    var(--color-fuchsia-950)
+    in oklab,
+    var(--color-mauve-950) 83%,
+    transparent
   );
   position: relative;
   isolation: isolate;
@@ -144,9 +144,45 @@
   border: 0;
   border-radius: 14px;
   background: var(--header-button-surface);
+  -webkit-backdrop-filter: blur(64px);
+  backdrop-filter: blur(64px);
   color: var(--color-violet-200);
   box-shadow: none;
   cursor: pointer;
+}
+
+.iconButton::before,
+.iconButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Fade the complete root mesh once so its overlapping corners stay balanced. */
+.iconButton::before {
+  z-index: -2;
+  background: var(--app-canvas-accent);
+  opacity: 0.17;
+}
+
+.iconButton::after {
+  --violet-wash: color-mix(
+    in oklab,
+    var(--color-violet-500),
+    var(--color-fuchsia-600)
+  );
+  --sky-wash: color-mix(
+    in oklab,
+    var(--color-indigo-200),
+    var(--color-sky-200)
+  );
+  z-index: -1;
+  background-color: color-mix(in oklab, var(--violet-wash) 26%, transparent);
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--sky-wash) 14%, transparent) 0 0
+  );
 }
 
 .iconButton[data-slot="button"] > :is(svg, [data-brand-mark]) {
