@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { TodayPage } from "@/components/journal-pages";
+import { TodayPage } from "@/features/today/today-page";
 import { authenticatedJournal } from "@/lib/server/auth";
 import { journalRepository } from "@/lib/server/database";
 import { journalNeedsGettingStarted } from "@/lib/server/guide-onboarding";

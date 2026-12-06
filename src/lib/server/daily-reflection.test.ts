@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { emptyData } from "@/lib/domain";
-import { emptyMorningSleep } from "@/lib/morning-sleep";
-import type { DailyCheckIn } from "@/lib/daily-check-in";
+import { emptyMorningSleep } from "@/features/check-ins/sleep/lib/morning-sleep";
+import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 import { dailyCheckInSchema } from "./validation";
 import {
   dailyReflectionSchema,

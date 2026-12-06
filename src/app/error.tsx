@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ActionIcon } from "@/components/action-icon";
+import { ActionIcon } from "@/components/icons/action-icon";
 import { Button } from "@/components/ui/button";
-import { DialogPrimaryButton } from "@/components/dialog-primary-button";
-import { BrandMark } from "@/components/brand";
-import { PublicStatus } from "@/components/public-status";
+import { DialogPrimaryButton } from "@/components/buttons/dialog-primary-button";
+import { BrandMark } from "@/components/layout/brand";
+import { PublicStatus } from "@/components/layout/public-status";
 
 export default function ErrorPage({
   reset,

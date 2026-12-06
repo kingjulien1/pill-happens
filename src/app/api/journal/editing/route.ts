@@ -2,8 +2,8 @@ import { z } from "zod";
 import { api, ApiError, jsonBody } from "@/lib/server/api";
 import { mutateState } from "@/lib/server/store";
 import { isValidDayKey } from "@/lib/domain";
-import { DAILY_REFLECTION_MAX_LENGTH } from "@/lib/daily-check-in";
-import { JournalEnhancementValidationError } from "@/lib/journal-enhancement";
+import { DAILY_REFLECTION_MAX_LENGTH } from "@/features/check-ins/lib/daily-check-in";
+import { JournalEnhancementValidationError } from "@/features/journal/lib/journal-enhancement";
 import { JSON_BODY_LIMITS } from "@/lib/server/json-body";
 import {
   JournalEditingConflict,

@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { emptyData, type AppData } from "@/lib/domain";
-import { newJournalData } from "@/lib/guide-onboarding";
+import { newJournalData } from "@/features/guide/lib/guide-onboarding";
 import {
   createPostgresJournalRepository,
   type Query,

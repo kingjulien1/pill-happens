@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
-import { LoginForm } from "@/components/login-form";
-import { HeadingText } from "@/components/heading-text";
-import { Brand } from "@/components/brand";
-import { InstallAppButton } from "@/components/install-app-button";
+import { LoginForm } from "@/features/auth/login-form";
+import { HeadingText } from "@/components/layout/heading-text";
+import { Brand } from "@/components/layout/brand";
+import { InstallAppButton } from "@/features/pwa/install-app-button";
 import { configurationIssue, isAuthenticated } from "@/lib/server/auth";
-import topbarStyles from "@/components/page-topbar.module.css";
+import topbarStyles from "@/components/layout/page-topbar.module.css";
 
 export const metadata: Metadata = { title: "Your Private Space" };
 export const dynamic = "force-dynamic";

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ActionIcon } from "@/components/action-icon";
-import { BrandMark } from "@/components/brand";
-import { DialogPrimaryButton } from "@/components/dialog-primary-button";
-import { PublicStatus } from "@/components/public-status";
+import { ActionIcon } from "@/components/icons/action-icon";
+import { BrandMark } from "@/components/layout/brand";
+import { DialogPrimaryButton } from "@/components/buttons/dialog-primary-button";
+import { PublicStatus } from "@/components/layout/public-status";
 
 export default function NotFound() {
   return (

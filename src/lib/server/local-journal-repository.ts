@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { emptyData, type AppData } from "@/lib/domain";
-import { newJournalData } from "@/lib/guide-onboarding";
+import { newJournalData } from "@/features/guide/lib/guide-onboarding";
 import {
   JOURNAL_LIMIT,
   LEGACY_JOURNAL_ID,

@@ -1,4 +1,4 @@
-import { JournalLibraryPage } from "@/components/journal-library-page";
+import { JournalLibraryPage } from "@/features/journal/journal-library-page";
 
 export const metadata = { title: "Journal" };
 

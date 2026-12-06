@@ -1,30 +1,30 @@
-import { DAILY_JOURNAL_MAX_LENGTH } from "@/lib/daily-journal";
+import { DAILY_JOURNAL_MAX_LENGTH } from "@/features/journal/lib/daily-journal";
 import {
   getMorningSleepValidationError,
   groupNightSounds,
   hasMorningSleepData,
   recordedStageMinutes,
   sleepTargetMinutes,
-} from "@/lib/morning-sleep";
+} from "@/features/check-ins/sleep/lib/morning-sleep";
 import { z } from "zod";
 import { isValidDayKey } from "@/lib/domain";
-import { MEDICATION_TYPE_VALUES } from "@/lib/medication-types";
-import { INTAKE_ROUTE_VALUES } from "@/lib/intake-routes";
+import { MEDICATION_TYPE_VALUES } from "@/features/medications/lib/medication-types";
+import { INTAKE_ROUTE_VALUES } from "@/features/intakes/lib/intake-routes";
 import {
   MEDICATION_CATEGORY_VALUES,
   normalizeMedicationCategories,
-} from "@/lib/medication-categories";
+} from "@/features/medications/lib/medication-categories";
 import { resolveMedicationCategoryPatch } from "./medication-category-patch";
 import {
   DAILY_CHECK_IN_PERIODS,
   DAILY_MOOD_VALUES,
   DAILY_REFLECTION_MAX_LENGTH,
   WHAT_HELPED_MAX_LENGTH,
-} from "@/lib/daily-check-in";
+} from "@/features/check-ins/lib/daily-check-in";
 import {
   isMedicationIcon,
   MEDICATION_COLORS,
-} from "@/lib/medication-appearance";
+} from "@/features/medications/lib/medication-appearance";
 
 export const positiveAmount = z
   .number()

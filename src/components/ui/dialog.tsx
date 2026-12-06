@@ -5,13 +5,13 @@ import {
   getPageEntryReadiness,
   getServerPageEntryReadiness,
   subscribePageEntryReadiness,
-} from "@/lib/page-entry-readiness";
+} from "@/lib/navigation/page-entry-readiness";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
-import surfaceStyles from "../dialog-surface.module.css";
-import { useDialogOpeningFocus } from "@/components/use-dialog-opening-focus";
+import surfaceStyles from "@/components/dialogs/dialog-surface.module.css";
+import { useDialogOpeningFocus } from "@/components/dialogs/use-dialog-opening-focus";
 
 function Dialog({ modal = true, ...props }: DialogPrimitive.Root.Props) {
   const entryReady = React.useSyncExternalStore(

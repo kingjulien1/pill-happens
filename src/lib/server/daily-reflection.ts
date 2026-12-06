@@ -1,4 +1,4 @@
-import { DAILY_JOURNAL_MAX_LENGTH } from "@/lib/daily-journal";
+import { DAILY_JOURNAL_MAX_LENGTH } from "@/features/journal/lib/daily-journal";
 import { z } from "zod";
 import { dayKey, isValidDayKey, type AppData } from "@/lib/domain";
 import {
@@ -6,8 +6,8 @@ import {
   DAILY_REFLECTION_MAX_LENGTH,
   getCheckInPeriod,
   type DailyCheckIn,
-} from "@/lib/daily-check-in";
-import { hasMorningSleepData } from "@/lib/morning-sleep";
+} from "@/features/check-ins/lib/daily-check-in";
+import { hasMorningSleepData } from "@/features/check-ins/sleep/lib/morning-sleep";
 import { DAILY_CHECK_IN_LIMIT } from "./daily-check-ins";
 
 export const dailyReflectionSchema = z

@@ -15,8 +15,8 @@ import {
   checkInDefaults,
   checkInDraftKey,
   isCheckInDraft,
-} from "./check-in-draft";
-import { DAILY_REFLECTION_MAX_LENGTH } from "./daily-check-in";
+} from "@/features/check-ins/lib/check-in-draft";
+import { DAILY_REFLECTION_MAX_LENGTH } from "@/features/check-ins/lib/daily-check-in";
 
 function memoryStorage() {
   const entries = new Map<string, string>();
@@ -1418,7 +1418,7 @@ test("stack persistence commits final Fold intent before animation and reversal 
     foldIntakeStack,
     normalizeIntakeStackView,
     showIntakeStackChildren,
-  } = await import("./intake-stack-layout");
+  } = await import("@/features/intakes/lib/intake-stack-layout");
   const storage = memoryStorage();
   const workspace = createDraftWorkspace("journal_a");
   workspace.hydrate(storage);
@@ -1458,7 +1458,7 @@ test("stack persistence commits final Fold intent before animation and reversal 
 });
 
 test("saved stack IDs follow live grouping and never invent or reorder intake records", async () => {
-  const { normalizeIntakeStackView } = await import("./intake-stack-layout");
+  const { normalizeIntakeStackView } = await import("@/features/intakes/lib/intake-stack-layout");
   const storage = memoryStorage();
   const workspace = createDraftWorkspace("journal_a");
   workspace.hydrate(storage);
@@ -1489,7 +1489,7 @@ test("saved stack IDs follow live grouping and never invent or reorder intake re
 });
 
 test("legacy substack metadata becomes one stack without disturbing other groups or forms", async () => {
-  const { normalizeIntakeStackView } = await import("./intake-stack-layout");
+  const { normalizeIntakeStackView } = await import("@/features/intakes/lib/intake-stack-layout");
   const storage = memoryStorage();
   const workspace = createDraftWorkspace("journal_a");
   workspace.hydrate(storage);

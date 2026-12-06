@@ -2,7 +2,7 @@ import {
   medicationCategoryFlags,
   normalizeMedicationCategories,
   type MedicationCategory,
-} from "@/lib/medication-categories";
+} from "@/features/medications/lib/medication-categories";
 
 type CategoryMetadata = {
   categories?: readonly MedicationCategory[];

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { format } from "prettier";
-import { BRAND_LOBES, BRAND_VIEW_BOX } from "../src/lib/brand-artwork";
+import { BRAND_LOBES, BRAND_VIEW_BOX } from "../src/lib/design/brand-artwork";
 
 const require = createRequire(import.meta.url);
 const sharp = require("sharp") as typeof import("sharp").default;

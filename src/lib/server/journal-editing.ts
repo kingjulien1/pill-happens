@@ -1,31 +1,31 @@
-import { dailyJournalForDay, dailyJournalPages } from "@/lib/daily-journal";
+import { dailyJournalForDay, dailyJournalPages } from "@/features/journal/lib/daily-journal";
 import { saveDayWriting } from "./daily-journal";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { dayKey, isValidDayKey, type AppData } from "@/lib/domain";
-import { DAILY_REFLECTION_MAX_LENGTH, getCheckInPeriod, type DailyCheckIn } from "@/lib/daily-check-in";
+import { DAILY_REFLECTION_MAX_LENGTH, getCheckInPeriod, type DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 import type {
   JournalEditingReport,
   JournalEditingRevision,
-} from "@/lib/journal-editing";
+} from "@/features/journal/lib/journal-editing";
 import {
   createJournalReferenceAliases,
   findTypedJournalReferences,
-} from "@/lib/journal-reference-markdown";
+} from "@/features/journal/lib/journal-reference-markdown";
 import {
   journalCalendarHref,
   parseJournalCalendarReference,
-} from "@/lib/journal-mentions";
+} from "@/features/journal/lib/journal-mentions";
 import type {
   JournalEnhancementContent,
   JournalEnhancementInput,
   JournalEnhancementReference,
-} from "@/lib/journal-enhancement";
+} from "@/features/journal/lib/journal-enhancement";
 import {
   JournalEnhancementValidationError,
   validateJournalEnhancement,
   type JournalEnhancementCandidate,
-} from "@/lib/journal-enhancement";
-import { formatJournalEntryHeading } from "@/lib/journal-entry-template";
+} from "@/features/journal/lib/journal-enhancement";
+import { formatJournalEntryHeading } from "@/features/journal/lib/journal-entry-template";
 import type { JournalRepository } from "./journal-repository";
 import { isJournalId } from "./security";
 

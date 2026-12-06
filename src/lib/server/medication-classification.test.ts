@@ -8,7 +8,7 @@ import { emptyData, totalsForDay, type AppData } from "@/lib/domain";
 import {
   getMedicationClasses,
   getMedicationClassification,
-} from "@/lib/medication-classification";
+} from "@/features/medications/lib/medication-classification";
 import {
   createPostgresJournalRepository,
   type JournalRepository,

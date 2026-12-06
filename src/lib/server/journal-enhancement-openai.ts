@@ -5,7 +5,7 @@ import {
   validateJournalEnhancementInput,
   type JournalEnhancementContent,
   type JournalEnhancementInput,
-} from "../journal-enhancement";
+} from "@/features/journal/lib/journal-enhancement";
 
 export const JOURNAL_ENHANCEMENT_TIMEOUT_MS = 45_000;
 export const DEFAULT_JOURNAL_ENHANCEMENT_MODEL = "gpt-5.4-mini";

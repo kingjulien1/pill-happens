@@ -5,16 +5,16 @@ The library contains **21 tintable outline drawings** and **22 fixed-color medic
 ## Source and generated files
 
 ```text
-src/lib/tablet-icons/
+src/features/medications/lib/tablet-icons/
   geometry.ts                 Shared silhouettes, score lines, and vector imprints
   dispenser-geometry.ts       Separate pump-bottle and gel-dispenser silhouettes
   supplied-color-geometry.ts  Exact painted Levomethasan and Testavan artwork
   artwork.ts                  Names, aliases, relative sizes, and fixed palettes
-src/lib/icon-names.ts         Component-name search and display-label formatting
-src/lib/svg-icon-catalog.ts   Registered local artwork and searchable metadata
-src/components/tablet-icons.tsx
+src/features/medications/lib/icon-names.ts         Component-name search and display-label formatting
+src/features/medications/lib/svg-icon-catalog.ts   Registered local artwork and searchable metadata
+src/features/medications/tablet-icons.tsx
                              Native Lucide-compatible outline components
-src/components/medication-icon.tsx
+src/features/medications/medication-icon.tsx
                              Shared outline, color, legacy SVG, and emoji renderer
 scripts/generate-tablet-icons.ts
                              Deterministic generation and drift checking
@@ -85,7 +85,7 @@ The Levomethasan outline represents four raised wedge-shaped quarters with deep 
 The React outline exports use `createLucideIcon` and accept the same size, stroke, color, and other SVG props:
 
 ```tsx
-import { TabletMeridian, TabletBisect, Euthyrox } from "@/components/tablet-icons";
+import { TabletMeridian, TabletBisect, Euthyrox } from "@/features/medications/tablet-icons";
 
 <TabletMeridian size={24} strokeWidth={2} color="currentColor" />
 <TabletBisect size={48} strokeWidth={2.75} />

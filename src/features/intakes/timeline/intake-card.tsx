@@ -1,0 +1,146 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { IntakeCardShine } from "./intake-card-shine";
+import { MedicationCard } from "@/features/medications/cards/medication-card";
+import { MedicationCardDose } from "@/features/medications/cards/medication-card-dose";
+import {
+  getMedicationCategories,
+  getMedicationCategory,
+} from "@/features/medications/lib/medication-categories";
+import {
+  doseMg,
+  formatDose,
+  toLocalInput,
+  type Intake,
+  type Medication,
+} from "@/lib/domain";
+import {
+  getMedicationType,
+  isMeteredMedicationType,
+  MEDICATION_TYPE_VALUES,
+} from "@/features/medications/lib/medication-types";
+import styles from "./intake-card.module.css";
+
+/** An actual intake adds time, recorded amounts and its rare shine to the shared card. */
+export function IntakeCard({
+  entry,
+  medication,
+  day,
+  timeZone,
+  onEdit,
+  disabled = false,
+  shineEligible = true,
+  actionLabel,
+  controls,
+  expanded,
+}: {
+  entry: Intake;
+  medication?: Medication;
+  day: string;
+  timeZone: string;
+  onEdit: () => void;
+  disabled?: boolean;
+  shineEligible?: boolean;
+  actionLabel?: string;
+  controls?: string;
+  expanded?: boolean;
+}) {
+  const pathname = usePathname();
+  const linkMedication = pathname === "/" && medication !== undefined;
+  const type = entry.medicationForm ?? medication?.form;
+  const hasType = type !== undefined && MEDICATION_TYPE_VALUES.includes(type);
+  const units = getMedicationType(type) ?? getMedicationType();
+  const typeLabel = hasType ? units.label : "Medicine";
+  const localTime = toLocalInput(entry.takenAt, timeZone);
+  const time = localTime.slice(11);
+  const nextMorning = localTime.slice(0, 10) !== day;
+  const classes = getMedicationCategories(medication);
+  const ingredient = medication?.activeIngredient?.trim();
+  const totalMg = formatDose(doseMg(entry));
+  const calculation = `${formatDose(entry.quantity)}${
+    isMeteredMedicationType(type)
+      ? ` ${entry.quantity === 1 ? units.unit : units.units}`
+      : ""
+  } × ${formatDose(entry.strengthMg)} mg`;
+
+  return (
+    <MedicationCard
+      medication={medication}
+      name={entry.medicationName}
+      form={type}
+      formPresentation="icon"
+      intakeRoute={entry.route}
+      ingredient={ingredient}
+      quantity={entry.quantity}
+      onClick={onEdit}
+      disabled={disabled}
+      aria-label={
+        actionLabel ??
+        `Edit ${entry.medicationName}${classes.map((kind) => `, ${getMedicationCategory(kind).label.toLowerCase()}`).join("")}, ${hasType ? typeLabel : "medication type not set"}, ${ingredient ? `active ingredient ${ingredient}` : "active ingredient not set"}, ${calculation}, ${totalMg} milligrams total, ${time}${nextMorning ? ", next morning" : ""}`
+      }
+      aria-controls={controls}
+      aria-expanded={expanded}
+      data-intake-card={entry.id}
+      data-intake-card-action
+      data-shine-eligible={shineEligible}
+      decoration={<IntakeCardShine seed={entry.id} eligible={shineEligible} />}
+      artworkControls={
+        linkMedication ? (
+          <Link
+            href={`/medications/${encodeURIComponent(medication.id)}`}
+            prefetch={false}
+            className={styles.medicationLink}
+            aria-label={
+              expanded === false
+                ? `Reveal grouped intakes before viewing ${medication.name} medication`
+                : `View ${medication.name} medication`
+            }
+            aria-controls={expanded === false ? controls : undefined}
+            aria-expanded={expanded === false ? false : undefined}
+            aria-disabled={disabled || undefined}
+            tabIndex={disabled ? -1 : undefined}
+            data-intake-medication-link
+            onClick={(event) => {
+              if (disabled) {
+                event.preventDefault();
+                return;
+              }
+              // The first ordinary activation still reveals a folded group.
+              // Modified links retain their native new-tab/window behavior.
+              if (
+                expanded === false &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.shiftKey &&
+                !event.altKey
+              ) {
+                event.preventDefault();
+                onEdit();
+              }
+            }}
+          />
+        ) : undefined
+      }
+      leading={
+        <time
+          className="intake-card-time"
+          dateTime={entry.takenAt}
+          title={`${time}${nextMorning ? " · next morning" : ""}`}
+          data-intake-time
+        >
+          {time}
+          {nextMorning && <span className="sr-only">, next morning</span>}
+        </time>
+      }
+      trailing={
+        <MedicationCardDose
+          quantity={entry.quantity}
+          strengthMg={entry.strengthMg}
+          form={type}
+        />
+      }
+    />
+  );
+}

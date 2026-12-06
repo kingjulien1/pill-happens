@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { MedicationDetailPage } from "@/components/medication-detail-page";
-import { decodeJournalReferenceId } from "@/lib/journal-mentions";
+import { MedicationDetailPage } from "@/features/medications/medication-detail-page";
+import { decodeJournalReferenceId } from "@/features/journal/lib/journal-mentions";
 
 export const metadata = { title: "Medication" };
 

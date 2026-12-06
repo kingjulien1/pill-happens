@@ -1,4 +1,4 @@
-import { dailyJournalForDay } from "@/lib/daily-journal";
+import { dailyJournalForDay } from "@/features/journal/lib/daily-journal";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { isValidDayKey, type AppData } from "@/lib/domain";
@@ -6,7 +6,7 @@ import {
   DAILY_CHECK_IN_PERIODS,
   DAILY_REFLECTION_MAX_LENGTH,
   getCheckInPeriod,
-} from "@/lib/daily-check-in";
+} from "@/features/check-ins/lib/daily-check-in";
 import {
   parseReflectionInsightResponse,
   reflectionInsightEligible,
@@ -14,7 +14,7 @@ import {
   type ReflectionInsightReady,
   type ReflectionInsightRequest,
   type ReflectionInsightResponse,
-} from "@/lib/reflection-insights";
+} from "@/features/journal/lib/reflection-insights";
 import type { JournalRepository } from "./journal-repository";
 
 export const REFLECTION_INSIGHT_LEASE_MS = 45_000;

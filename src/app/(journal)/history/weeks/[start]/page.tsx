@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { HistoryWeekPage } from "@/components/history-week-page";
-import { isIsoWeekStart } from "@/lib/journal-reference-details";
+import { HistoryWeekPage } from "@/features/history/history-week-page";
+import { isIsoWeekStart } from "@/features/journal/lib/journal-reference-details";
 
 export const metadata = { title: "A week in your journal" };
 

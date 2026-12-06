@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { JournalEntryPage } from "@/components/journal-entry-page";
+import { JournalEntryPage } from "@/features/journal/journal-entry-page";
 import { isValidDayKey } from "@/lib/domain";
 
 export const metadata = { title: "Your daily journal" };

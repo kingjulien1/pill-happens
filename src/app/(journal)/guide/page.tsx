@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { GuidePage } from "@/components/guide-page";
-import { GuideOnboardingBoundary } from "@/components/guide-onboarding";
+import { GuidePage } from "@/features/guide/guide-page";
+import { GuideOnboardingBoundary } from "@/features/guide/guide-onboarding";
 import { authenticatedJournal } from "@/lib/server/auth";
 import { journalRepository } from "@/lib/server/database";
 import { journalNeedsGettingStarted } from "@/lib/server/guide-onboarding";

@@ -27,6 +27,12 @@ For authenticated local development, follow the environment setup in [README.md]
 
 Before changing a Next.js API, read the relevant installed guide in `node_modules/next/dist/docs/`, as required by [AGENTS.md](AGENTS.md).
 
+## Where To Put Code
+
+Keep route entry points in `src/app`. Put a screen, its components, and their CSS modules in `src/features/<feature>`. Keep feature rules in its `lib/` with the corresponding `.test.ts` files. For example, the intake editor and its controls live together in `src/features/intakes/form/`.
+
+Use `src/components/` for UI shared across features, `src/providers/` for application-wide React providers, and `src/lib/server/` for server code. Prefer relative imports for neighbors and the `@/` alias when crossing feature boundaries. The [source map](README.md#source-map) links to the main entry points.
+
 ## Work With The Design System
 
 Start with the actual role a color plays, then use the existing semantic token. The application palette is defined in `src/lib/app-theme.ts`; generated CSS belongs in `src/app/theme.css`. Medication swatches and fixed-color tablet artwork have their own registries.

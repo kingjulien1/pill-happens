@@ -1,11 +1,11 @@
-import type { MedicationColor } from "@/lib/medication-appearance";
-import type { MedicationType } from "@/lib/medication-types";
-import { goalPlanKey, type GoalTarget, type GoalMaximum } from "./goal-target";
-import type { DailyCheckIn } from "@/lib/daily-check-in";
-import type { MedicationCategory } from "@/lib/medication-categories";
-import type { IntakeRoute } from "@/lib/intake-routes";
-import type { ReflectionInsightCacheEntry } from "@/lib/reflection-insights";
-import type { JournalEditingState } from "@/lib/journal-editing";
+import type { MedicationColor } from "@/features/medications/lib/medication-appearance";
+import type { MedicationType } from "@/features/medications/lib/medication-types";
+import { goalPlanKey, type GoalTarget, type GoalMaximum } from "@/features/goals/lib/goal-target";
+import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
+import type { MedicationCategory } from "@/features/medications/lib/medication-categories";
+import type { IntakeRoute } from "@/features/intakes/lib/intake-routes";
+import type { ReflectionInsightCacheEntry } from "@/features/journal/lib/reflection-insights";
+import type { JournalEditingState } from "@/features/journal/lib/journal-editing";
 
 /** Shared data and calendar rules. All stored timestamps are UTC ISO strings. */
 export type Medication = {

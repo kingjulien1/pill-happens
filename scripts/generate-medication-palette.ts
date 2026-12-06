@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const themePath = require.resolve("tailwindcss/theme.css");
 const packagePath = require.resolve("tailwindcss/package.json");
 const outputPath = fileURLToPath(
-  new URL("../src/lib/medication-palette.ts", import.meta.url),
+  new URL("../src/features/medications/lib/medication-palette.ts", import.meta.url),
 );
 
 /** Convert the installed theme's OKLCH values to opaque, clipped sRGB hex. */

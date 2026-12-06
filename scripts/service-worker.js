@@ -49,7 +49,7 @@ self.addEventListener("message", (event) => {
 });
 
 // Shared report bytes stay in a separate short-lived inbox, never the public cache.
-// Keep this record contract aligned with src/lib/shared-sleep-image.ts.
+// Keep this record contract aligned with src/features/check-ins/sleep/lib/shared-sleep-image.ts.
 const SLEEP_IMAGE_DB = "pill-happens-sleep-image-inbox-v1";
 const SLEEP_IMAGE_STORE = "images";
 const SLEEP_IMAGE_LIMIT = 20 * 1024 * 1024;

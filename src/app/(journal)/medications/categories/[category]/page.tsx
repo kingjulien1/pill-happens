@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { MedicationCategoryPage } from "@/components/medication-category-page";
-import { MEDICATION_CATEGORIES } from "@/lib/medication-categories";
+import { MedicationCategoryPage } from "@/features/medications/medication-category-page";
+import { MEDICATION_CATEGORIES } from "@/features/medications/lib/medication-categories";
 
 export const metadata = { title: "Medication category" };
 

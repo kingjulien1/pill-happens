@@ -10,13 +10,13 @@ import {
 import {
   MEDICATION_COLORS,
   MEDICATION_ICON_NAMES,
-} from "../medication-appearance";
-import { SVG_ICON_CATALOG } from "../svg-icon-catalog";
+} from "@/features/medications/lib/medication-appearance";
+import { SVG_ICON_CATALOG } from "@/features/medications/lib/svg-icon-catalog";
 import {
   INTAKE_ROUTES,
   INTAKE_ROUTE_VALUES,
   isIntakeRoute,
-} from "../intake-routes";
+} from "@/features/intakes/lib/intake-routes";
 
 const medicationId = "6cfa88e7-8474-4b17-a148-545fb825785b";
 const intake = {

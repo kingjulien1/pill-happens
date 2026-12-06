@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { StreaksPage } from "@/components/streak-pages";
-import { parseStreakSpotlightTarget } from "@/lib/streak-spotlight";
+import { StreaksPage } from "@/features/streaks/streak-pages";
+import { parseStreakSpotlightTarget } from "@/features/streaks/lib/streak-spotlight";
 
 export const metadata: Metadata = { title: "Your Streaks" };
 

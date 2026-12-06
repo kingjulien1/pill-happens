@@ -5,7 +5,7 @@ import {
   generateOpenAIJournalEnhancement,
   parseOpenAIJournalEnhancement,
 } from "./journal-enhancement-openai";
-import type { JournalEnhancementInput } from "../journal-enhancement";
+import type { JournalEnhancementInput } from "@/features/journal/lib/journal-enhancement";
 
 const input: JournalEnhancementInput = {
   note: "i didnt sleep well. kinda tired lol.",

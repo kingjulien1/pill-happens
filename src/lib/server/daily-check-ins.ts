@@ -1,7 +1,7 @@
 import { dayKey, type AppData } from "@/lib/domain";
-import { getCheckInPeriod, type DailyCheckIn } from "@/lib/daily-check-in";
-import { groupNightSounds } from "@/lib/morning-sleep";
-import { EVENING_EFFORT_RATINGS } from "@/lib/check-in-rating";
+import { getCheckInPeriod, type DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
+import { groupNightSounds } from "@/features/check-ins/sleep/lib/morning-sleep";
+import { EVENING_EFFORT_RATINGS } from "@/features/check-ins/lib/check-in-rating";
 import type { DailyCheckInInput } from "./validation";
 
 export const DAILY_CHECK_IN_LIMIT = 50_000;

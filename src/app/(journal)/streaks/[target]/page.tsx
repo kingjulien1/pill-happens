@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { StreakMilestonePage } from "@/components/streak-pages";
-import { isStreakMilestoneTarget } from "@/lib/streak-milestones";
+import { StreakMilestonePage } from "@/features/streaks/streak-pages";
+import { isStreakMilestoneTarget } from "@/features/streaks/lib/streak-milestones";
 
 export const metadata: Metadata = { title: "Streak Milestone" };
 

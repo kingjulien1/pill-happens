@@ -14,8 +14,8 @@ import {
   getMedicationCategories,
   MEDICATION_CATEGORY_VALUES,
   type MedicationCategory,
-} from "@/lib/medication-categories";
-import { getMedicationClasses } from "@/lib/medication-classification";
+} from "@/features/medications/lib/medication-categories";
+import { getMedicationClasses } from "@/features/medications/lib/medication-classification";
 import { resolveMedicationCategoryPatch } from "./medication-category-patch";
 import { medicationPatchSchema, medicationSchema } from "./validation";
 import {

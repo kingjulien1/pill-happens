@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import { createHash } from "node:crypto";
 import { configurationReady, authenticatedJournal } from "@/lib/server/auth";
-import { JournalProvider } from "@/components/journal-provider";
-import { JournalTopbar } from "@/components/journal-topbar";
-import { AppShell } from "@/components/app-shell";
-import { PageRefreshProvider } from "@/components/page-refresh";
-import { JournalDraftProvider } from "@/components/journal-drafts";
+import { JournalProvider } from "@/providers/journal-provider";
+import { JournalTopbar } from "@/components/layout/journal-topbar";
+import { AppShell } from "@/components/layout/app-shell";
+import { PageRefreshProvider } from "@/components/layout/page-refresh";
+import { JournalDraftProvider } from "@/providers/journal-drafts";
 export const dynamic = "force-dynamic";
 export default async function JournalLayout({
   children,

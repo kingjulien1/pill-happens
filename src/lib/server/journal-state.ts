@@ -1,13 +1,13 @@
 import type { AppData } from "@/lib/domain";
-import { withCurrentMedicationDetails } from "@/lib/medication-history";
+import { withCurrentMedicationDetails } from "@/features/medications/lib/medication-history";
 import {
   applyCompensanIconUpdate,
   needsCompensanIconUpdate,
-} from "@/lib/compensan-appearance";
+} from "@/features/medications/lib/compensan-appearance";
 import {
   applyTramalIconUpdate,
   needsTramalIconUpdate,
-} from "@/lib/tramal-appearance";
+} from "@/features/medications/lib/tramal-appearance";
 import type { JournalRepository } from "./journal-repository";
 
 type StateRepository = Pick<JournalRepository, "readState" | "mutateState">;

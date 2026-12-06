@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { emptyData, type AppData, type Medication } from "@/lib/domain";
-import type { DailyCheckIn } from "@/lib/daily-check-in";
+import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 import type { JournalRepository } from "./journal-repository";
 import {
   createPostgresJournalRepository,

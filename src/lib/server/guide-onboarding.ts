@@ -1,4 +1,4 @@
-import { needsGettingStarted } from "@/lib/guide-onboarding";
+import { needsGettingStarted } from "@/features/guide/lib/guide-onboarding";
 import type { JournalRepository } from "./journal-repository";
 
 type GuideRepository = Pick<JournalRepository, "readState" | "mutateState">;

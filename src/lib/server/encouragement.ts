@@ -5,12 +5,12 @@ import { JOURNAL_ENCOURAGEMENTS } from "@/lib/server/encouragement-data";
 import type {
   JournalEncouragement,
   StreakIconName,
-} from "@/lib/streak-presentation";
+} from "@/features/streaks/lib/streak-presentation";
 
 export type {
   JournalEncouragement,
   StreakIconName,
-} from "@/lib/streak-presentation";
+} from "@/features/streaks/lib/streak-presentation";
 
 const STREAK_ICONS = [
   "fire",

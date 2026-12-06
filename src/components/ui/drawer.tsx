@@ -5,11 +5,11 @@ import {
   getPageEntryReadiness,
   getServerPageEntryReadiness,
   subscribePageEntryReadiness,
-} from "@/lib/page-entry-readiness";
+} from "@/lib/navigation/page-entry-readiness";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn } from "@/lib/utils";
-import { useDialogOpeningFocus } from "@/components/use-dialog-opening-focus";
-import surfaceStyles from "../dialog-surface.module.css";
+import { useDialogOpeningFocus } from "@/components/dialogs/use-dialog-opening-focus";
+import surfaceStyles from "@/components/dialogs/dialog-surface.module.css";
 
 type DrawerContextProps = {
   hasSnapPoints: boolean;

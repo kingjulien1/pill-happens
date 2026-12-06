@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { emptyData, type AppData } from "@/lib/domain";
-import type { DailyCheckIn } from "@/lib/daily-check-in";
+import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 import type {
   ReflectionInsightRequest,
   ReflectionInsightResponse,
-} from "@/lib/reflection-insights";
+} from "@/features/journal/lib/reflection-insights";
 import {
   createPostgresJournalRepository,
   type JournalRepository,

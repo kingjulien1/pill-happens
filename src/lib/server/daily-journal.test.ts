@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { emptyData } from "@/lib/domain";
-import { checkInForDay } from "@/lib/daily-check-in";
-import { dailyJournalForDay } from "@/lib/daily-journal";
+import { checkInForDay } from "@/features/check-ins/lib/daily-check-in";
+import { dailyJournalForDay } from "@/features/journal/lib/daily-journal";
 import { dailyCheckInSchema } from "./validation";
 import {
   dailyCheckInUndoTarget,

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "@/lib/utils";
-import { ActionIcon } from "@/components/action-icon";
+import { ActionIcon } from "@/components/icons/action-icon";
 
 const Select = SelectPrimitive.Root;
 

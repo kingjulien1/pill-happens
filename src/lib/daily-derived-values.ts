@@ -1,18 +1,18 @@
 import { dayKey, fromLocalInput, shiftDayKey, type AppData } from "./domain";
-import { getCheckInPeriod, type DailyCheckIn } from "./daily-check-in";
-import { intakeHistoryIndex } from "./intake-history-index";
+import { getCheckInPeriod, type DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
+import { intakeHistoryIndex } from "@/features/intakes/lib/intake-history-index";
 import {
   preferredIntakeRoute,
   sortIntakeRoutesByUsage,
   INTAKE_ROUTE_VALUES,
   isIntakeRoute,
   type IntakeRoute,
-} from "./intake-routes";
+} from "@/features/intakes/lib/intake-routes";
 import {
   rankedIntakeQuantities,
   MIN_EDITABLE_INTAKE_QUANTITY,
   MAX_INTAKE_QUANTITY,
-} from "./intake-quantity";
+} from "@/features/intakes/lib/intake-quantity";
 
 export type SleepAverage = Readonly<{ minutes: number | null; nights: number }>;
 export type DailyDerivedValues = {

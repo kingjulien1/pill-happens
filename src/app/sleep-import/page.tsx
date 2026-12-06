@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, ImageDown } from "lucide-react";
-import { PublicStatus } from "@/components/public-status";
-import { DialogPrimaryButton } from "@/components/dialog-primary-button";
+import { PublicStatus } from "@/components/layout/public-status";
+import { DialogPrimaryButton } from "@/components/buttons/dialog-primary-button";
 import {
   isSleepImageToken,
   rememberSleepImage,
-} from "@/lib/shared-sleep-image";
+} from "@/features/check-ins/sleep/lib/shared-sleep-image";
 
 /** Preserve the one-time token through the sign-in redirect, without storing image bytes in a URL. */
 export default function SleepImageLanding() {

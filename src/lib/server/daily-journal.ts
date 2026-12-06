@@ -3,11 +3,11 @@ import {
   getCheckInPeriod,
   type DailyCheckIn,
   type DailyCheckInPeriod,
-} from "@/lib/daily-check-in";
+} from "@/features/check-ins/lib/daily-check-in";
 import {
   dailyJournalForDay,
   dailyJournalFromPeriods,
-} from "@/lib/daily-journal";
+} from "@/features/journal/lib/daily-journal";
 import { dayKey, type AppData } from "@/lib/domain";
 import {
   DailyReflectionSaveError,

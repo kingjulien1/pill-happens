@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { isValidDayKey } from "@/lib/domain";
-import { DayPage } from "@/components/journal-pages";
+import { DayPage } from "@/features/history/history-day-page";
 export default async function Page({
   params,
 }: {

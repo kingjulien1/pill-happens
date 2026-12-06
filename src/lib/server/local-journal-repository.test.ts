@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { emptyData } from "@/lib/domain";
-import { newJournalData } from "@/lib/guide-onboarding";
+import { newJournalData } from "@/features/guide/lib/guide-onboarding";
 import { createJournalService, JournalCreationError } from "./journal-service";
 import { mutateJournalState, readJournalState } from "./journal-state";
 import { createLocalJournalRepository } from "./local-journal-repository";

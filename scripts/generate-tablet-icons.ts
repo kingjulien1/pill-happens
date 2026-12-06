@@ -2,12 +2,12 @@ import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { format } from "prettier";
-import { TABLET_ARTWORK } from "../src/lib/tablet-icons/artwork";
+import { TABLET_ARTWORK } from "../src/features/medications/lib/tablet-icons/artwork";
 import {
   TABLET_SHAPES,
   getTabletColorNodes,
   type TabletIconNode,
-} from "../src/lib/tablet-icons/geometry";
+} from "../src/features/medications/lib/tablet-icons/geometry";
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

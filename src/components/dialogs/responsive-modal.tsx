@@ -1,0 +1,165 @@
+"use client";
+
+import {
+  memo,
+  useImperativeHandle,
+  type ComponentProps,
+  type Ref,
+  type RefObject,
+  type ReactNode,
+} from "react";
+import { ResponsiveDialog, ResponsiveDialogSurface } from "./responsive-dialog";
+import { DialogFooterNavigation } from "./dialog-footer-navigation";
+import { ResponsiveDialogHeader } from "./responsive-dialog-header";
+import { cn } from "@/lib/utils";
+import { useDialogScrollMemory } from "./use-dialog-scroll-memory";
+import type { PublicDialogScrollKey } from "@/lib/dialog-scroll-memory";
+import styles from "./responsive-modal.module.css";
+import {
+  DialogResetSweep,
+  DialogSweepVeil,
+  useDialogResetSweep,
+} from "./dialog-reset-sweep";
+
+export type DialogScrollControls = { save: () => void };
+// Callers often release their form or selected record as soon as open becomes
+// false. Keep the last painted subtree until Base UI finishes the native exit.
+const ExitContent = memo(
+  function ExitContent({ children }: { open: boolean; children: ReactNode }) {
+    return children;
+  },
+  (previous, next) =>
+    !next.open || (previous.open && previous.children === next.children),
+);
+
+/** Standard form dialog with a shared header, one scrolling pane, optional
+ * footer navigation and guarded draft transitions. Use ResponsiveDialogSurface
+ * directly for workspaces that own their scrolling and header layout. */
+export function ResponsiveModal({
+  open,
+  onOpenChange,
+  onOpenChangeComplete,
+  surfaceClassName,
+  desktopWidth,
+  maxHeight,
+  swipeRegion,
+  closeLabel,
+  interactionLocked = false,
+  showFooterNavigation = true,
+  role = "dialog",
+  title,
+  headerVariant,
+  headerActions,
+  context,
+  contextDetail,
+  headerSeparator,
+  description,
+  scrollKey,
+  publicScrollKey,
+  restoreScroll = true,
+  returnFocus,
+  scrollControlsRef,
+  children,
+}: Pick<
+  ComponentProps<typeof ResponsiveDialogSurface>,
+  "desktopWidth" | "maxHeight" | "swipeRegion" | "closeLabel"
+> & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onOpenChangeComplete?: (open: boolean) => void;
+  surfaceClassName?: string;
+  interactionLocked?: boolean;
+  showFooterNavigation?: boolean;
+  role?: "dialog" | "alertdialog";
+  title: ReactNode;
+  headerVariant?: "medication" | "check-in" | "intake";
+  /** Native header controls share the close button’s action rail. */
+  headerActions?: ReactNode;
+  context?: ReactNode;
+  contextDetail?: ReactNode;
+  headerSeparator?: boolean;
+  description: string;
+  scrollKey?: string;
+  publicScrollKey?: PublicDialogScrollKey;
+  /** Pane positions are local to this opening; new popups always start at the top. */
+  restoreScroll?: boolean;
+  returnFocus?: RefObject<HTMLElement | null> | (() => HTMLElement | null);
+  scrollControlsRef?: Ref<DialogScrollControls>;
+  children: React.ReactNode;
+}) {
+  const { setScrollElement, save: saveScroll } =
+    useDialogScrollMemory<HTMLDivElement>({
+      open,
+      scrollKey,
+      publicScrollKey,
+      restorePosition: restoreScroll,
+    });
+  useImperativeHandle(scrollControlsRef, () => ({ save: saveScroll }), [
+    saveScroll,
+  ]);
+  const { phase, controls } = useDialogResetSweep();
+  const locked = interactionLocked || Boolean(phase);
+  const changeOpen = (next: boolean, details: { cancel: () => void }) => {
+    if (locked) {
+      details.cancel();
+      return;
+    }
+    if (!next) saveScroll();
+    onOpenChange(next);
+  };
+  const intake = headerVariant === "intake";
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={changeOpen}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
+      <ResponsiveDialogSurface
+        className={cn(
+          styles.surface,
+          (intake || headerVariant === "check-in") && styles.checkInSurface,
+          intake && styles.intakeSurface,
+          surfaceClassName,
+        )}
+        data-reset-phase={phase ?? undefined}
+        aria-busy={locked || undefined}
+        data-interaction-locked={locked ? "" : undefined}
+        role={role}
+        finalFocus={returnFocus}
+        closeDisabled={locked}
+        closeLabel={closeLabel}
+        desktopWidth={desktopWidth}
+        maxHeight={maxHeight}
+        swipeRegion={swipeRegion}
+      >
+        <ExitContent open={open}>
+          <div
+            ref={setScrollElement}
+            data-dialog-scroll
+            inert={locked}
+            className={styles.scrollBody}
+          >
+            <ResponsiveDialogHeader
+              title={title}
+              variant={headerVariant}
+              context={context}
+              detail={contextDetail}
+              description={description}
+              actions={headerActions}
+              separator={headerSeparator}
+            />
+            <div className={styles.body} data-modal-body>
+              <DialogResetSweep.Provider value={controls}>
+                {children}
+                {showFooterNavigation && role !== "alertdialog" && (
+                  <DialogFooterNavigation />
+                )}
+              </DialogResetSweep.Provider>
+            </div>
+          </div>
+        </ExitContent>
+        {phase && <DialogSweepVeil phase={phase} />}
+      </ResponsiveDialogSurface>
+    </ResponsiveDialog>
+  );
+}

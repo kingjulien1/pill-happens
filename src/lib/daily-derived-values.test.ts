@@ -8,17 +8,17 @@ import {
   type Intake,
   type Medication,
 } from "./domain";
-import { emptyMorningSleep } from "./morning-sleep";
-import type { DailyCheckIn } from "./daily-check-in";
+import { emptyMorningSleep } from "@/features/check-ins/sleep/lib/morning-sleep";
+import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 import {
   createDailyDerivedCache,
   derivedValuesWindow,
   recordedSleepAverage,
 } from "./daily-derived-values";
-import { getCheckInCardMetric } from "./check-in-card-metric";
-import { sortMedicationsByUsage } from "./medication-usage";
-import { preferredIntakeRoute, sortIntakeRoutesByUsage } from "./intake-routes";
-import { intakeQuantityShortcuts } from "./intake-quantity";
+import { getCheckInCardMetric } from "@/features/check-ins/lib/check-in-card-metric";
+import { sortMedicationsByUsage } from "@/features/medications/lib/medication-usage";
+import { preferredIntakeRoute, sortIntakeRoutesByUsage } from "@/features/intakes/lib/intake-routes";
+import { intakeQuantityShortcuts } from "@/features/intakes/lib/intake-quantity";
 const now = new Date("2026-11-21T05:59:00Z");
 const medication: Medication = {
   id: "m",

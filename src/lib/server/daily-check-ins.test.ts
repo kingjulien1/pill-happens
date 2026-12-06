@@ -1,4 +1,4 @@
-import { emptyMorningSleep } from "@/lib/morning-sleep";
+import { emptyMorningSleep } from "@/features/check-ins/sleep/lib/morning-sleep";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
@@ -9,7 +9,7 @@ import {
   DAILY_MOOD_VALUES,
   DAILY_REFLECTION_MAX_LENGTH,
   type DailyCheckIn,
-} from "@/lib/daily-check-in";
+} from "@/features/check-ins/lib/daily-check-in";
 import { emptyData, shiftDayKey, type AppData } from "@/lib/domain";
 import {
   DAILY_CHECK_IN_LIMIT,

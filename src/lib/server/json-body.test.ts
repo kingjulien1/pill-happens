@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DAILY_REFLECTION_MAX_LENGTH } from "@/lib/daily-check-in";
+import { DAILY_REFLECTION_MAX_LENGTH } from "@/features/check-ins/lib/daily-check-in";
 import { ApiError } from "./api-error";
 import { JSON_BODY_LIMITS, jsonBody } from "./json-body";
 import { dailyCheckInSchema } from "./validation";

@@ -1,5 +1,5 @@
 import { emptyData, type AppData } from "@/lib/domain";
-import { newJournalData } from "@/lib/guide-onboarding";
+import { newJournalData } from "@/features/guide/lib/guide-onboarding";
 import type { PasswordVerifier } from "./passwords";
 
 export const JOURNAL_LIMIT = 50;

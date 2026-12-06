@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DailyCheckInPeriod } from "@/lib/daily-check-in";
+import type { DailyCheckInPeriod } from "@/features/check-ins/lib/daily-check-in";
 import type { ReflectionInsightContent } from "./reflection-insights";
 
 export const REFLECTION_INSIGHT_TIMEOUT_MS = 25_000;

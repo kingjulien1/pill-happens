@@ -1,11 +1,11 @@
 import { isValidDayKey } from "@/lib/domain";
-import { MEDICATION_CATEGORIES } from "@/lib/medication-categories";
-import { decodeJournalReferenceId } from "@/lib/journal-mentions";
-import { isStreakMilestoneTarget } from "@/lib/streak-milestones";
-import type { IntakeStackView } from "@/lib/intake-stack-layout";
-import type { DailyCheckInPeriod } from "@/lib/daily-check-in";
-import { checkInDraftKey } from "@/lib/check-in-draft";
-import { isCheckInOpenedTimestamp } from "@/lib/check-in-logged-time";
+import { MEDICATION_CATEGORIES } from "@/features/medications/lib/medication-categories";
+import { decodeJournalReferenceId } from "@/features/journal/lib/journal-mentions";
+import { isStreakMilestoneTarget } from "@/features/streaks/lib/streak-milestones";
+import type { IntakeStackView } from "@/features/intakes/lib/intake-stack-layout";
+import type { DailyCheckInPeriod } from "@/features/check-ins/lib/daily-check-in";
+import { checkInDraftKey } from "@/features/check-ins/lib/check-in-draft";
+import { isCheckInOpenedTimestamp } from "@/features/check-ins/lib/check-in-logged-time";
 
 export type RememberedDialog = {
   kind:

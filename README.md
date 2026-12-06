@@ -92,7 +92,7 @@ current strength in mg per unit × logged quantity = dose in mg
 
 Individual dose records retain their medication and strength. A class goal can count matching intake records or sum their recorded milligrams. The milligram sum uses the amounts as logged, without converting between medications.
 
-Medication edits apply to every linked intake, including older records created before this policy. Names, strengths, and medication types follow the current medication; changing strength recalculates each dose and every daily total from its actual logged quantity. Quantity, intake time, creation time, notes, and chosen goal limits remain unchanged. Default-quantity changes only affect new-log prefills. The optional `categories` array stores stable IDs from the 19-label manual catalog in `src/lib/medication-categories.ts`. Labels are optional and can overlap; they organize the journal rather than infer a medical classification or change a medication’s dosage form. The catalog retains English/German aliases for shared lookup helpers; the Categories popup directly lists all labels and uses native keyboard typeahead. Explicit arrays are authoritative, deduplicated, and placed in a stable order; `categories: []` clears the selection, including the two priority flags. When categories are absent, earlier `isBenzodiazepine` and `isOpioid` markings remain readable as a compatibility fallback. Those strict optional booleans remain supported: a flag-only edit updates its priority category on an already categorized record without discarding other labels, while unrelated partial edits and archiving preserve metadata. The current form submits the complete category selection and keeps the priority flags in sync. Exports include categories and compatibility flags with medication details; no intake classification snapshot or storage migration is needed. State and backup reads reconcile old details immediately without writing to storage. Each successful mutation persists the reconciled history within the same atomic save, including concurrent-save retries; failed saves cannot partially update medication details or history. Entries without a linked medication retain their saved name, strength, and unit as a readable fallback. The intake editor also uses the current medication details, even when an open editor outlives an update in another window.
+Medication edits apply to every linked intake, including older records created before this policy. Names, strengths, and medication types follow the current medication; changing strength recalculates each dose and every daily total from its actual logged quantity. Quantity, intake time, creation time, notes, and chosen goal limits remain unchanged. Default-quantity changes only affect new-log prefills. The optional `categories` array stores stable IDs from the 19-label manual catalog in `src/features/medications/lib/medication-categories.ts`. Labels are optional and can overlap; they organize the journal rather than infer a medical classification or change a medication’s dosage form. The catalog retains English/German aliases for shared lookup helpers; the Categories popup directly lists all labels and uses native keyboard typeahead. Explicit arrays are authoritative, deduplicated, and placed in a stable order; `categories: []` clears the selection, including the two priority flags. When categories are absent, earlier `isBenzodiazepine` and `isOpioid` markings remain readable as a compatibility fallback. Those strict optional booleans remain supported: a flag-only edit updates its priority category on an already categorized record without discarding other labels, while unrelated partial edits and archiving preserve metadata. The current form submits the complete category selection and keeps the priority flags in sync. Exports include categories and compatibility flags with medication details; no intake classification snapshot or storage migration is needed. State and backup reads reconcile old details immediately without writing to storage. Each successful mutation persists the reconciled history within the same atomic save, including concurrent-save retries; failed saves cannot partially update medication details or history. Entries without a linked medication retain their saved name, strength, and unit as a readable fallback. The intake editor also uses the current medication details, even when an open editor outlives an update in another window.
 
 ### Goals are personal reference values
 
@@ -250,7 +250,7 @@ The appearance picker includes **57 custom SVG choices**: 16 original symbols, 2
 | Desloratadin | Round tablet with a centered `5`                  | Sky 400 `#00bcff`    |
 | Atarax       | Slender scored tablet                             | Zinc 300 `#D4D4D8`   |
 
-Each pair lives in `public/icons/medications/tablets/outline/{name}.svg` and `color/{name}.svg`, generated from `src/lib/tablet-icons/geometry.ts` and `artwork.ts`. Assets use Lucide’s 24×24 viewport, default 2px currentColor stroke, no fill and rounded line caps/joins. Imprints use fine vector paths; the filled versions use a single flat pigment with transparent cutouts, without fonts, bitmaps, gradients, shadows or highlights. `Xanax`, `Iserlohn`, `Desloratadin` and `Atarax` are also exported as Lucide-compatible components from `src/components/tablet-icons.tsx`.
+Each pair lives in `public/icons/medications/tablets/outline/{name}.svg` and `color/{name}.svg`, generated from `src/features/medications/lib/tablet-icons/geometry.ts` and `artwork.ts`. Assets use Lucide’s 24×24 viewport, default 2px currentColor stroke, no fill and rounded line caps/joins. Imprints use fine vector paths; the filled versions use a single flat pigment with transparent cutouts, without fonts, bitmaps, gradients, shadows or highlights. `Xanax`, `Iserlohn`, `Desloratadin` and `Atarax` are also exported as Lucide-compatible components from `src/features/medications/tablet-icons.tsx`.
 
 Search by the medication name, component name, imprint, shape or color. Both `svg:{name}` and `svg:color:{name}` are allowlisted saved values. Outline icons follow the chosen appearance tint; filled artwork retains its palette color. Both support saved rotation and use the normal picker, medication and intake rendering paths. Generate with `npm run icons:tablets`, then check with `npm run icons:tablets:check`; all existing SVG assets and saved IDs remain stable.
 
@@ -267,7 +267,7 @@ npm run icons:app
 npm run icons:app:check
 ```
 
-The theme check detects stale application and offline CSS. Five theme tests cover palette and role integrity, readable text/surface pairings, the literal background ramp, generated styles, and stable mixtures/alpha exports. The app-icon check verifies the standalone logo, favicon, offline artwork and installation icons against the four paths in `src/lib/brand-artwork.ts`. These commands do not recolor the medication catalog or flat-color medication artwork.
+The theme check detects stale application and offline CSS. Five theme tests cover palette and role integrity, readable text/surface pairings, the literal background ramp, generated styles, and stable mixtures/alpha exports. The app-icon check verifies the standalone logo, favicon, offline artwork and installation icons against the four paths in `src/lib/design/brand-artwork.ts`. These commands do not recolor the medication catalog or flat-color medication artwork.
 
 ### GitHub And Contributions
 
@@ -275,69 +275,19 @@ The repository is [kingjulien1/pill-happens](https://github.com/kingjulien1/pill
 
 ### Source map
 
-| Location                                       | Responsibility                                                                          |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `src/app/(journal)/`                           | Protected routes for today, history, medications, and goals.                            |
-| `src/app/login/`                               | Private sign-in and setup guidance.                                                     |
-| `src/components/login-form.tsx`                | Password lookup and explicit new-journal confirmation.                                  |
-| `src/components/journal-pages.tsx`             | Daily dashboard, history summaries, management pages, and preferences.                  |
-| `src/lib/journal-mentions.ts`                  | Trigger-aware local search, calendar resolution, strict hrefs and reference catalogues. |
-| `src/lib/journal-reference-markdown.ts`        | Render-only enrichment for exact typed medication/category and calendar references.     |
-| `src/components/journal-mention-menu.tsx`      | Debounced caret popup, separate child disclosure and keyboard/pointer interaction.      |
-| `src/components/journal-reference.tsx`         | Seven compact inline reference families shared by previews and readers.                 |
-| `src/components/journal-reference-arrival.tsx` | Live intake navigation, group reveal, record focus, scroll and transient highlight.     |
-| `src/lib/journal-reference-details.ts`         | Per-medication historical statistics, category membership and sparse ISO week models.   |
-| `src/components/medication-category-page.tsx`  | Category hero, sourced background, saved medications and connected ingredients.         |
-| `src/components/medication-detail-page.tsx`    | Saved definition, active-ingredient context, separate amounts and linked intakes.       |
-| `src/lib/history-card-cache.ts`                | Versioned private day-card summaries, fingerprints and newest-three live policy.        |
-| `src/components/use-history-card-summary.ts`   | Journal-scoped device cache integration with safe live-state fallback.                  |
-| `src/components/history-week-page.tsx`         | ISO week range, actual history cards and separate per-medication totals.                |
-| `src/components/journal-entry-page.tsx`        | Dated Morning/Evening reading without the main collection’s word-count threshold.       |
-| `src/components/medication-card.tsx`           | Shared intake/library card content, class markers, metadata slots and density.          |
-| `src/components/medication-card-base.tsx`      | Content-free selected-color and glyph frame shared by intake and library cards.         |
-| `src/components/medication-library-card.tsx`   | Full-card medication editor trigger and composed library details.                       |
-| `src/lib/journal-drafts.ts`                    | Versioned per-journal local draft workspace and safe route/dialog validation.           |
-| `src/components/journal-drafts.tsx`            | Draft hooks, storage status, and page/dialog resume lifecycle.                          |
-| `src/lib/intake-stack-layout.ts`               | Single-stack open/folded state, natural card geometry and staggered transitions.        |
-| `src/lib/intake-form-draft.ts`                 | Raw intake controls and timezone/DST-safe draft timestamps.                             |
-| `src/components/intake-form.tsx`               | Intake creation and correction.                                                         |
-| `src/components/manage-forms.tsx`              | Medication and goal forms.                                                              |
-| `src/components/responsive-modal.tsx`          | Mobile drawer and desktop dialog behavior.                                              |
-| `src/components/journal-background.tsx`        | The shared static CSS canvas, independent of panel appearance.                          |
-| `src/components/grainient.tsx`                 | Optional React Bits renderer; not mounted for the app canvas.                           |
-| `src/components/ui/`                           | Local shadcn/ui components.                                                             |
-| `src/lib/domain.ts`                            | Shared types, 06:00 calendar rules, totals, and goal selection.                         |
-| `src/lib/medication-categories.ts`             | Manual category catalog, aliases, search, and legacy priority-label compatibility.      |
-| `src/lib/streak-spotlight.ts`                  | Valid milestone targets and local spotlight links.                                      |
-| `src/lib/streak-spotlight-client.ts`           | Target-only browser-history replay markers and explicit replay events.                  |
-| `src/components/streak-spotlight.tsx`          | Visible-card focus/scroll and reduced-motion-aware spotlight animation.                 |
-| `src/lib/server/journal-repository.ts`         | Repeatable Postgres schema, atomic creation, and scoped persistence.                    |
-| `src/lib/server/journal-service.ts`            | Password lookup, duplicate detection, and journal creation policy.                      |
-| `src/lib/server/passwords.ts`                  | Exact-password validation and salted scrypt verifiers.                                  |
-| `src/lib/server/`                              | Authentication, validated API helpers, and storage.                                     |
-| `src/app/api/`                                 | Authenticated journal endpoints, export, and sign-in/out.                               |
-| `src/lib/app-theme.ts`                         | Canonical five-color palette, semantic roles, pairings, and CSS rendering.              |
-| `src/app/theme.css`                            | Generated system light/dark theme variables.                                            |
-| `src/lib/guide-colors.ts`                      | Registry-derived guide data, exports, and HEX/RGB presentation.                         |
-| `src/components/guide-colors.tsx`              | Theme previews, paired role tables, color inspector, and copy controls.                 |
-| `src/components/developer-guide-page.tsx`      | Dedicated design-system, implementation and contribution handbook.                      |
-| `src/lib/developer-guide.ts`                   | Shared source references, code recipes and developer-guide content.                     |
-| `src/components/guide-onboarding.tsx`          | First-visit acknowledgement and race-safe links to Today.                               |
-| `src/components/intake-medication-select.tsx`  | Enlarged intake medication options with metadata and native selection behavior.         |
-| `src/components/medication-indicator.tsx`      | Priority Brain / Skull / Zap glyphs and category lookup.                    |
-| `src/components/medication-indicator-mark.tsx` | Shared scaled Benzo, orange Opioid, cyan Stimulant and indigo pill-count tiles.         |
-| `src/components/medication-card-dose.tsx`      | Shared recorded/default quantity × strength and dose total.                             |
-| `src/components/accent-button.tsx`             | Reusable charcoal/Mint accent action and primitive API.                                 |
-| `src/components/accent-button.module.css`      | Shared pigment field, inward 3px rim and reduced-motion finish.                         |
-| `src/app/layout-spacing.css`                   | Three responsive minimum-clearance tiers.                                               |
-| `src/lib/layout-spacing.ts`                    | The documented clearance bands and their rationale.                                     |
-| `src/components/guide-content-spacing.tsx`     | Developer Guide reference and truncation examples.                                      |
-| `src/lib/server/guide-onboarding.ts`           | Journal-scoped pending-guide checks and atomic acknowledgement.                         |
-| `src/app/api/onboarding/guide/route.ts`        | Authenticated, idempotent guide acknowledgement endpoint.                               |
-| `scripts/generate-app-theme.ts`                | Generate/check application and offline theme styles.                                    |
-| `scripts/generate-app-icons.ts`                | Generate/check the canonical app SVG and installed PNG artwork.                         |
-| `src/app/globals.css`                          | Shared visual styles, fixed canvas host, and component animation.                       |
-| `public/offline.html`, `scripts/service-worker.js` | Public offline shell and the worker served at `/sw.js`. Production builds stamp the worker with the release ID so installed apps can offer the update. |
+| Location | What lives here |
+| --- | --- |
+| [App Router](src/app) | Layouts, route entry points, metadata and API handlers. The signed-in pages are in `(journal)`. |
+| [Features](src/features) | Each product area owns its screens, domain-specific components and CSS modules. Its `lib/` holds local rules and their tests. |
+| [Shared components](src/components) | UI primitives, responsive dialogs, buttons, layout, motion, icons and statistics used across features. |
+| [Providers](src/providers) and [hooks](src/hooks) | App-wide React state, draft storage bindings and reusable interaction hooks. |
+| [Shared libraries](src/lib) | Journal types, calendar rules, appearance, navigation and common design tokens. |
+| [Server](src/lib/server) | Authentication, validation, repositories and storage behind the API. |
+| [Scripts](scripts) and [public assets](public) | Artwork and theme generators, offline assets and the service worker. |
+
+For a change to the daily log, start with the [Today screen](src/features/today/today-page.tsx).
+The [intake form](src/features/intakes/form), [medication editor](src/features/medications/form)
+and [goal editor](src/features/goals/goal-form.tsx) each live with the feature they edit.
 
 The app starts with an empty journal. It includes no demo medication, suggested doses, medication equivalence calculations, automated reductions, or reminders to take medication.
 

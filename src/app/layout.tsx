@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { JournalBackground } from "@/components/journal-background";
-import { PwaProvider } from "@/components/pwa-provider";
-import { AppearanceHead } from "@/components/appearance-head";
+import { JournalBackground } from "@/components/layout/journal-background";
+import { PwaProvider } from "@/providers/pwa-provider";
+import { AppearanceHead } from "@/components/layout/appearance-head";
 import {
   AppearanceProvider,
   AppearanceToaster,
-} from "@/components/appearance-provider";
+} from "@/providers/appearance-provider";
 import { APP_CANVAS_BY_MODE } from "@/lib/app-theme";
-import { PAGE_REFRESH_BOOT_SCRIPT } from "@/lib/page-refresh-handoff";
+import { PAGE_REFRESH_BOOT_SCRIPT } from "@/lib/navigation/page-refresh-handoff";
 import "./globals.css";
 import "./brand-mark.css";
 import "./layout-spacing.css";

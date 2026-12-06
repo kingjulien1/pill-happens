@@ -7,9 +7,9 @@ import {
   type AppData,
   type Medication,
 } from "@/lib/domain";
-import type { DailyCheckIn } from "@/lib/daily-check-in";
-import type { JournalEnhancementInput } from "@/lib/journal-enhancement";
-import { formatJournalEntryHeading } from "@/lib/journal-entry-template";
+import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
+import type { JournalEnhancementInput } from "@/features/journal/lib/journal-enhancement";
+import { formatJournalEntryHeading } from "@/features/journal/lib/journal-entry-template";
 import {
   JOURNAL_EDITING_BATCH_SIZE,
   JOURNAL_EDITING_BUDGET_MS,
