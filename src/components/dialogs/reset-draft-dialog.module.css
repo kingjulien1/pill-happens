@@ -1,0 +1,99 @@
+.palette {
+  --themed-dialog-highlight: color-mix(
+    in srgb,
+    var(--neutral-focus-color) 38%,
+    var(--color-mauve-950)
+  );
+  --themed-dialog-base: color-mix(
+    in srgb,
+    var(--neutral-focus-color) 24%,
+    var(--color-mauve-950)
+  );
+  --themed-dialog-shade: color-mix(
+    in srgb,
+    var(--neutral-focus-color) 14%,
+    var(--color-indigo-950)
+  );
+  --section-content-bg: color-mix(
+    in srgb,
+    var(--neutral-focus-color) 7%,
+    var(--color-mauve-950)
+  );
+  --checkin-section-edge: color-mix(
+    in srgb,
+    var(--neutral-focus-color) 34%,
+    transparent
+  );
+  --reset-ink: color-mix(
+    in srgb,
+    var(--neutral-focus-color) 45%,
+    var(--color-mist-100)
+  );
+  --foreground: var(--color-mist-50);
+  --muted-foreground: var(--color-mist-300);
+}
+
+.draft {
+  color: var(--neutral-focus-color);
+}
+
+.content {
+  display: grid;
+  gap: 2rem;
+  margin-inline: 5px;
+}
+
+.preview {
+  display: grid;
+  margin: 0;
+  padding: 0.25rem 1rem;
+}
+
+.preview > div {
+  padding-block: 0.9rem;
+}
+.preview > div + div {
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--reset-ink) 18%, transparent);
+}
+
+.preview dt {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.preview dt svg {
+  color: var(--reset-ink);
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.preview dd {
+  margin: 0.25rem 0 0 1.55rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+.actions button {
+  min-height: 44px;
+}
+.actions .reset {
+  background: var(--reset-ink);
+  color: var(--color-mist-950);
+  border-color: var(--neutral-focus-color);
+}
+@media (hover: hover) {
+  .actions .reset:hover {
+    background: color-mix(in srgb, var(--reset-ink) 88%, white);
+  }
+}

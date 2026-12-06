@@ -14,6 +14,7 @@ import {
   FooterActionLink,
   useFooterGuide,
 } from "@/features/intakes/form/intake-footer-actions";
+import { ResetDraftDialog } from "./reset-draft-dialog";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { DialogResetSweep } from "./dialog-reset-sweep";
@@ -28,7 +29,8 @@ export type IntakeDeletionActions = {
 
 export function DraftResetFooter({
   saveLabel,
-  subject,
+  context,
+  detail,
   resetDetail,
   keptDetail,
   draft,
@@ -41,10 +43,14 @@ export function DraftResetFooter({
   fadeActionsUntilBottom = false,
 }: {
   saveLabel: string;
-  subject: string;
+  context: string;
+  detail?: string;
   resetDetail: string;
   keptDetail: string;
-  draft: Pick<ComponentProps<typeof DraftStatus>, "hasDraft" | "restored" | "status" | "copy">;
+  draft: Pick<
+    ComponentProps<typeof DraftStatus>,
+    "hasDraft" | "restored" | "status" | "copy"
+  >;
   canReset: boolean;
   busy: boolean;
   onReset: () => void;
@@ -133,6 +139,24 @@ export function DraftResetFooter({
       setApplying(false);
     }
   }
+  const reviewDialog = {
+    open: review,
+    onOpenChange(next: boolean) {
+      if (!next) cancel();
+    },
+    onOpenChangeComplete(open: boolean) {
+      if (open || !confirmed.current) return;
+      confirmed.current = false;
+      if (removing) deletion?.afterReview();
+      else sweep?.reveal();
+    },
+    returnFocus: () =>
+      button.current?.disabled
+        ? (button.current.form?.querySelector<HTMLElement>(
+            'button[type="submit"]',
+          ) ?? null)
+        : button.current,
+  };
   return (
     <>
       <DraftStatus {...draft} />
@@ -147,8 +171,9 @@ export function DraftResetFooter({
           <p className={styles.help}>
             {deletion ? (
               <>
-                Save Edits to keep changes, <FooterActionLink {...resetProps} /> to discard them,
-                or <FooterActionLink {...deleteProps} /> to remove this entry.
+                Save Edits to keep changes, <FooterActionLink {...resetProps} />{" "}
+                to discard them, or <FooterActionLink {...deleteProps} /> to
+                remove this entry.
               </>
             ) : (
               <>
@@ -163,86 +188,57 @@ export function DraftResetFooter({
             )}
           </p>
         </div>
-        <ResponsiveModal
-          showFooterNavigation={false}
-          open={review}
-          onOpenChange={(next) => {
-            if (!next) cancel();
-          }}
-          onOpenChangeComplete={(open) => {
-            if (!open && confirmed.current) {
-              confirmed.current = false;
-              if (removing) deletion?.afterReview();
-              else sweep?.reveal();
-            }
-          }}
-          returnFocus={() =>
-            button.current?.disabled
-              ? (button.current.form?.querySelector<HTMLElement>(
-                  'button[type="submit"]',
-                ) ?? null)
-              : button.current
-          }
-          surfaceClassName={
-            removing
-              ? `${reviewStyles.sheet} ${reviewStyles.remove}`
-              : reviewStyles.sheet
-          }
-          role={removing ? "alertdialog" : "dialog"}
-          title={<ReviewTitle action={removing ? "delete" : "reset"} />}
-          description={
-            removing
-              ? "Remove one dose from this day’s total."
-              : "Discard the edits waiting in this draft."
-          }
-        >
-          <div
-            className={reviewStyles.body}
-            data-reset-review={removing ? undefined : ""}
-            data-delete-review={removing ? "" : undefined}
+        {removing && deletion ? (
+          <ResponsiveModal
+            {...reviewDialog}
+            showFooterNavigation={false}
+            surfaceClassName={reviewStyles.sheet}
+            role="alertdialog"
+            title={<ReviewTitle />}
+            description="Remove one dose from this day’s total."
           >
-            {removing && deletion ? (
+            <div className={reviewStyles.body} data-delete-review>
               <ReviewDetails
                 intake={deletion.intake}
                 timezone={deletion.timezone}
               />
-            ) : (
-              <ReviewDetails
-                subject={subject}
-                resetDetail={resetDetail}
-                keptDetail={keptDetail}
-              />
-            )}
-            {error && (
-              <DialogErrorPanel
-                title={
-                  removing
-                    ? "Couldn’t delete this intake"
-                    : "Couldn’t reset the draft"
-                }
-                message={error}
-              />
-            )}
-            <div className={reviewStyles.buttons}>
-              <ReviewButton action="keep" disabled={applying} onClick={cancel}>
-                Keep editing
-              </ReviewButton>
-              <ReviewButton
-                action={removing ? "delete" : "reset"}
-                disabled={unavailable || applying}
-                onClick={() => void confirm()}
-              >
-                {removing
-                  ? applying
-                    ? "Deleting…"
-                    : "Delete Intake"
-                  : applying
-                    ? "Resetting…"
-                    : "Reset Draft"}
-              </ReviewButton>
+              {error && (
+                <DialogErrorPanel
+                  title="Couldn’t delete this intake"
+                  message={error}
+                />
+              )}
+              <div className={reviewStyles.buttons}>
+                <ReviewButton
+                  action="keep"
+                  disabled={applying}
+                  onClick={cancel}
+                >
+                  Keep editing
+                </ReviewButton>
+                <ReviewButton
+                  action="delete"
+                  disabled={unavailable || applying}
+                  onClick={confirm}
+                >
+                  {applying ? "Deleting…" : "Delete Intake"}
+                </ReviewButton>
+              </div>
             </div>
-          </div>
-        </ResponsiveModal>
+          </ResponsiveModal>
+        ) : (
+          <ResetDraftDialog
+            {...reviewDialog}
+            context={context}
+            detail={detail}
+            resetDetail={resetDetail}
+            keptDetail={keptDetail}
+            disabled={unavailable}
+            pending={applying}
+            error={error}
+            onConfirm={confirm}
+          />
+        )}
       </div>
     </>
   );

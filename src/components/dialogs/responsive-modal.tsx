@@ -5,7 +5,6 @@ import {
   useImperativeHandle,
   type ComponentProps,
   type Ref,
-  type RefObject,
   type ReactNode,
 } from "react";
 import { ResponsiveDialog, ResponsiveDialogSurface } from "./responsive-dialog";
@@ -40,6 +39,8 @@ export function ResponsiveModal({
   onOpenChange,
   onOpenChangeComplete,
   surfaceClassName,
+  id,
+  initialFocus,
   desktopWidth,
   maxHeight,
   swipeRegion,
@@ -62,7 +63,7 @@ export function ResponsiveModal({
   children,
 }: Pick<
   ComponentProps<typeof ResponsiveDialogSurface>,
-  "desktopWidth" | "maxHeight" | "swipeRegion" | "closeLabel"
+  "desktopWidth" | "maxHeight" | "swipeRegion" | "closeLabel" | "id" | "initialFocus"
 > & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -83,7 +84,7 @@ export function ResponsiveModal({
   publicScrollKey?: PublicDialogScrollKey;
   /** Pane positions are local to this opening; new popups always start at the top. */
   restoreScroll?: boolean;
-  returnFocus?: RefObject<HTMLElement | null> | (() => HTMLElement | null);
+  returnFocus?: ComponentProps<typeof ResponsiveDialogSurface>["finalFocus"];
   scrollControlsRef?: Ref<DialogScrollControls>;
   children: React.ReactNode;
 }) {
@@ -125,6 +126,8 @@ export function ResponsiveModal({
         aria-busy={locked || undefined}
         data-interaction-locked={locked ? "" : undefined}
         role={role}
+        id={id}
+        initialFocus={initialFocus}
         finalFocus={returnFocus}
         closeDisabled={locked}
         closeLabel={closeLabel}

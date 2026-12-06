@@ -377,19 +377,20 @@ export function IntakeForm({
   const footerActions = (
     <DraftResetFooter
       saveLabel={intake ? "Save Edits" : "Save Intake"}
-      subject={
-        medication?.name ?? fallbackIntake?.medicationName ?? "New intake"
-      }
+      context={intake ? "Edit intake" : "Log intake"}
+      detail={intake?.medicationName ?? medication?.name}
       resetDetail={[
         intake
-          ? "The medication, route and amount return to the saved entry."
-          : "Clears the medication, route and amount from this draft.",
+          ? "The medication, amount, route and time return to the values on the saved intake."
+          : reminderMedication
+            ? `The form returns to ${reminderMedication.name} with its usual amount selected.`
+            : "The medication, amount and route clear so you can start a new intake.",
         timing.pinned &&
           "Reset also releases the date and time pinned across both intake forms.",
       ]
         .filter(Boolean)
         .join(" ")}
-      keptDetail="Saved intakes and medication settings stay in your journal."
+      keptDetail="Previously logged doses still count toward your daily totals. Your medication settings stay saved."
       draft={draftFeedback}
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
       busy={busy || timingResetting}

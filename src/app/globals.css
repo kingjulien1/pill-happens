@@ -4,6 +4,11 @@
 @import "./dialog-shape.css";
 
 :root {
+  --neutral-focus-color: color-mix(
+    in srgb,
+    var(--color-mist-800) calc(100% / 2.8),
+    color-mix(in srgb, var(--color-teal-500), var(--color-cyan-500))
+  );
   --stat-blue: var(--color-sky-300);
   --stat-indigo: var(--color-indigo-400);
   --stat-violet: var(--color-violet-400);

@@ -12,11 +12,6 @@
 .action,
 .hint {
   /* The tooltip is portaled, so both surfaces declare the same palette. */
-  --neutral-focus-color: color-mix(
-    in srgb,
-    var(--color-mist-800) calc(100% / 2.8),
-    color-mix(in srgb, var(--color-teal-500), var(--color-cyan-500))
-  );
   --focus-base: #394157;
   --focus-rim: color-mix(
     in srgb,

@@ -1,17 +1,14 @@
 "use client";
 
 import { DialogErrorPanel } from "@/components/dialogs/dialog-error-panel";
-import {
-  ReviewButton,
-  ReviewDetails,
-  ReviewTitle,
-} from "@/components/dialogs/entry-action-review";
-import reviewStyles from "@/components/dialogs/entry-action-review.module.css";
-
+import { ResetDraftDialog } from "@/components/dialogs/reset-draft-dialog";
 import { useEffect, useId, useRef, useState } from "react";
 import { ActionIcon } from "@/components/icons/action-icon";
 import { Button } from "@/components/ui/button";
-import { ResponsiveDialog, ResponsiveDialogSurface } from "@/components/dialogs/responsive-dialog";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogSurface,
+} from "@/components/dialogs/responsive-dialog";
 import { ResponsiveDialogHeader } from "@/components/dialogs/responsive-dialog-header";
 import { DialogClose } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -48,11 +45,7 @@ export function MedicationDialogActions({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reset = confirmation === "reset";
-  const action = reset
-    ? "Reset Draft"
-    : archived
-      ? "Return to rotation"
-      : "Bench medication";
+  const action = archived ? "Return to rotation" : "Bench medication";
   const statusIcon = archived ? "restore" : "archive";
   const name = medicationName.trim() || "this medication";
 
@@ -166,106 +159,82 @@ export function MedicationDialogActions({
           <ActionIcon name={statusIcon} />
         </Button>
       )}
-      <ResponsiveDialog
-        open={open}
-        disablePointerDismissal={pending}
-        onOpenChange={(open, details) => {
-          if (!open && pendingRef.current) {
-            details.cancel();
-            return;
-          }
-          if (!open) {
-            setOpen(false);
-            setError(null);
-          }
-        }}
-      >
-        <ResponsiveDialogSurface
+      {reset ? (
+        <ResetDraftDialog
           id={confirmationId}
-          role="alertdialog"
-          closeDisabled={pending}
-          closeLabel="Close medication confirmation"
-          data-interaction-locked={pending ? "" : undefined}
-          initialFocus={cancelRef}
-          finalFocus={returnFocus}
-          className={reset ? reviewStyles.sheet : styles.confirmation}
-          data-medication-confirmation={
-            reset ? "reset" : archived ? "restore" : "archive"
+          open={open}
+          onOpenChange={(next) => {
+            if (!pendingRef.current) setOpen(next);
+          }}
+          returnFocus={returnFocus}
+          context={onArchive ? "Edit medication" : "Add medication"}
+          detail={onArchive ? name : undefined}
+          resetDetail={
+            onArchive
+              ? "The name, strength, usual amount and appearance return to the saved medication’s settings."
+              : "The name clears and the strength, usual amount and appearance return to their starting values."
           }
-          aria-busy={pending || undefined}
+          keptDetail="Your medication list and the doses already recorded in your journal stay as saved."
+          disabled={resetDisabled}
+          pending={pending}
+          error={error}
+          onConfirm={confirmAction}
+        />
+      ) : (
+        <ResponsiveDialog
+          open={open}
+          disablePointerDismissal={pending}
+          onOpenChange={(open, details) => {
+            if (!open && pendingRef.current) {
+              details.cancel();
+              return;
+            }
+            if (!open) {
+              setOpen(false);
+              setError(null);
+            }
+          }}
         >
-          <div className={styles.confirmScroll} data-dialog-scroll>
-            <ResponsiveDialogHeader
-              title={
-                reset ? (
-                  <ReviewTitle action="reset" />
-                ) : archived ? (
-                  "Return to Rotation?"
-                ) : (
-                  "Bench This Medication?"
-                )
-              }
-              description={
-                reset ? (
-                  "Discard the edits waiting in this draft."
-                ) : archived ? (
-                  <>
-                    Return <strong>{name}</strong> to your rotation so it can be
-                    selected for new intakes. Its details, past entries and any
-                    unsaved draft stay available.
-                  </>
-                ) : (
-                  <>
-                    Move <strong>{name}</strong> to the bench and hide it from
-                    the selector for new intakes. Past entries and this form’s
-                    unsaved draft stay available.
-                  </>
-                )
-              }
-            />
-
-            {reset && (
-              <ReviewDetails
-                subject={medicationName.trim() || "New medication"}
-                resetDetail="The medication form returns to its starting values."
-                keptDetail="Your saved medications and past intakes stay in your journal."
-              />
-            )}
-            {error && (
-              <DialogErrorPanel
+          <ResponsiveDialogSurface
+            id={confirmationId}
+            role="alertdialog"
+            closeDisabled={pending}
+            closeLabel="Close medication confirmation"
+            data-interaction-locked={pending ? "" : undefined}
+            initialFocus={cancelRef}
+            finalFocus={returnFocus}
+            className={styles.confirmation}
+            data-medication-confirmation={archived ? "restore" : "archive"}
+            aria-busy={pending || undefined}
+          >
+            <div className={styles.confirmScroll} data-dialog-scroll>
+              <ResponsiveDialogHeader
                 title={
-                  reset
-                    ? "Couldn’t reset the draft"
-                    : "Couldn’t change medication status"
+                  archived ? "Return to Rotation?" : "Bench This Medication?"
                 }
-                message={error}
+                description={
+                  archived ? (
+                    <>
+                      Return <strong>{name}</strong> to your rotation so it can
+                      be selected for new intakes. Its details, past entries and
+                      any unsaved draft stay available.
+                    </>
+                  ) : (
+                    <>
+                      Move <strong>{name}</strong> to the bench and hide it from
+                      the selector for new intakes. Past entries and this form’s
+                      unsaved draft stay available.
+                    </>
+                  )
+                }
               />
-            )}
-            {reset ? (
-              <div className={reviewStyles.buttons}>
-                <DialogClose
-                  disabled={pending}
-                  render={
-                    <ReviewButton
-                      action="keep"
-                      ref={cancelRef}
-                      disabled={pending}
-                      data-medication-confirm-cancel
-                    />
-                  }
-                >
-                  Keep editing
-                </DialogClose>
-                <ReviewButton
-                  action="reset"
-                  onClick={() => void confirmAction()}
-                  disabled={pending || resetDisabled}
-                  data-medication-confirm-action
-                >
-                  {pending ? "Resetting…" : "Reset Draft"}
-                </ReviewButton>
-              </div>
-            ) : (
+
+              {error && (
+                <DialogErrorPanel
+                  title="Couldn’t change medication status"
+                  message={error}
+                />
+              )}
               <div className={styles.footer}>
                 <DialogClose
                   disabled={pending}
@@ -297,10 +266,10 @@ export function MedicationDialogActions({
                   {pending ? "Working…" : action}
                 </Button>
               </div>
-            )}
-          </div>
-        </ResponsiveDialogSurface>
-      </ResponsiveDialog>
+            </div>
+          </ResponsiveDialogSurface>
+        </ResponsiveDialog>
+      )}
     </span>
   );
 }
