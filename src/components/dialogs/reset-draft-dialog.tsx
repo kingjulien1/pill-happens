@@ -2,7 +2,12 @@
 
 import { useId, useRef, type ComponentProps } from "react";
 import { BookCheck, CornerUpLeft, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
+import {
+  DialogFooterButton,
+  DialogFooterNavigation,
+} from "./dialog-footer-navigation";
+import { DraftMop } from "./draft-mop";
 import { DialogErrorPanel } from "./dialog-error-panel";
 import { DialogSubsection } from "./dialog-subsection";
 import { ThemedDialog } from "./themed-dialog";
@@ -47,6 +52,7 @@ export function ResetDraftDialog({
       paletteClassName={styles.palette}
       headerVariant="check-in"
       headerSeparator
+      headerIcon={<DraftMop />}
       title={
         <>
           Reset this <span className={styles.draft}>draft</span>?
@@ -80,27 +86,24 @@ export function ResetDraftDialog({
         {error && (
           <DialogErrorPanel title="Couldn’t reset the draft" message={error} />
         )}
-        <div className={styles.actions}>
-          <Button
+        <hr className={styles.separator} />
+        <DialogFooterNavigation disabled={pending}>
+          <DialogFooterButton
             ref={keepEditing}
-            type="button"
-            variant="outline"
+            icon={CornerUpLeft}
+            label="Keep Editing"
             disabled={pending}
             onClick={() => onOpenChange(false)}
-          >
-            <CornerUpLeft aria-hidden="true" /> Keep editing
-          </Button>
-          <Button
-            type="button"
-            className={styles.reset}
-            pending={pending}
-            disabled={disabled}
-            onClick={onConfirm}
-          >
-            <RotateCcw aria-hidden="true" />{" "}
-            {pending ? "Resetting…" : "Reset Draft"}
-          </Button>
-        </div>
+          />
+        </DialogFooterNavigation>
+        <SecondaryIntakeButton
+          leadingIcon={RotateCcw}
+          pending={pending}
+          disabled={disabled}
+          onClick={onConfirm}
+        >
+          {pending ? "Resetting…" : "Reset Draft"}
+        </SecondaryIntakeButton>
       </div>
     </ThemedDialog>
   );

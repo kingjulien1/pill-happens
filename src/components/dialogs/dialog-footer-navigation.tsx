@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { ArrowUpToLine, PanelsTopLeft, X, type LucideIcon } from "lucide-react";
 import { DialogClose } from "@/components/ui/dialog";
 import styles from "./dialog-footer-navigation.module.css";
 
 export function DialogFooterButton({
+  ref,
   icon: Icon,
   label,
   onClick,
   disabled = false,
 }: {
+  ref?: Ref<HTMLButtonElement>;
   icon: LucideIcon;
   label: string;
   onClick: () => void;
@@ -18,12 +20,15 @@ export function DialogFooterButton({
 }) {
   return (
     <button
+      ref={ref}
       type="button"
       className={`${styles.labeledControl} ${styles.control} ${styles.top}`}
       onClick={onClick}
       disabled={disabled}
     >
-      <span className={styles.face} aria-hidden="true"><Icon /></span>
+      <span className={styles.face} aria-hidden="true">
+        <Icon />
+      </span>
       <span>{label}</span>
     </button>
   );
@@ -45,7 +50,8 @@ export function DialogFooterNavigation({
     if (!fadeUntilBottom || !element || !scroller) return;
 
     const update = () => {
-      const remaining = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      const remaining =
+        scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
       element.toggleAttribute("data-at-bottom", remaining <= 1);
     };
 

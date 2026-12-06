@@ -152,6 +152,29 @@
   margin-block-start: -16px;
   padding-inline-end: 8px;
 }
+.withIcon {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.headingIcon {
+  grid-area: 1 / 1;
+}
+.withIcon:has(.fullContext) .headingIcon {
+  grid-row: 1 / 3;
+}
+.withIcon .headingCopy {
+  grid-area: 1 / 2;
+}
+.withIcon::after,
+.withIcon .headerActions {
+  grid-column: 3;
+}
+.withIcon .fullContext {
+  grid-area: 2 / 2 / 3 / -1;
+  overflow-wrap: anywhere;
+}
+.withIcon .fullContext small {
+  white-space: normal;
+}
 @media (min-width: 768px) {
   .checkInHeader {
     --check-in-title-size: 24px;

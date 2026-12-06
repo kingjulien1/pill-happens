@@ -2,7 +2,7 @@
 
 import { useId, type ComponentProps, type CSSProperties } from "react";
 import { Button } from "@base-ui/react/button";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowRight, LoaderCircle, type LucideIcon } from "lucide-react";
 import { CheckInCardBorder } from "@/features/check-ins/check-in-card-border";
 import { useVisibleMotion } from "@/hooks/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
@@ -13,12 +13,14 @@ import styles from "./secondary-intake-button.module.css";
 type SecondaryIntakeButtonProps = ComponentProps<typeof Button> & {
   face?: AppThemeHex;
   detail?: string;
+  leadingIcon?: LucideIcon;
   pending?: boolean;
 };
 
 export function SecondaryIntakeButton({
   children,
   detail,
+  leadingIcon: LeadingIcon,
   face,
   pending = false,
   disabled,
@@ -64,6 +66,8 @@ export function SecondaryIntakeButton({
       <CheckInCardBorder palette="violet-triad" />
       {pending ? (
         <LoaderCircle className={styles.spinner} aria-hidden="true" />
+      ) : LeadingIcon ? (
+        <LeadingIcon size={25} strokeWidth={2.5} aria-hidden="true" />
       ) : (
         <IntakeLogSymbol />
       )}

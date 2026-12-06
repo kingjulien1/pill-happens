@@ -79,21 +79,10 @@
   overflow-wrap: anywhere;
 }
 
-.actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.625rem;
-}
-.actions button {
-  min-height: 44px;
-}
-.actions .reset {
-  background: var(--reset-ink);
-  color: var(--color-mist-950);
-  border-color: var(--neutral-focus-color);
-}
-@media (hover: hover) {
-  .actions .reset:hover {
-    background: color-mix(in srgb, var(--reset-ink) 88%, white);
-  }
+.separator {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--reset-ink) 18%, transparent);
 }

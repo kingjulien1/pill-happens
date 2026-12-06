@@ -8,6 +8,7 @@ import styles from "./responsive-modal.module.css";
  * own their first separator keep it there; standalone headers can opt in. */
 export function ResponsiveDialogHeader({
   title,
+  icon,
   context,
   detail,
   description,
@@ -18,6 +19,7 @@ export function ResponsiveDialogHeader({
   titleRef,
 }: {
   title: ReactNode;
+  icon?: ReactNode;
   context?: ReactNode;
   detail?: ReactNode;
   description: ReactNode;
@@ -35,9 +37,18 @@ export function ResponsiveDialogHeader({
       className={cn(styles.header, className)}
     >
       <div
-        className={cn(styles.headingRow, checkIn && styles.checkInHeader)}
+        className={cn(
+          styles.headingRow,
+          checkIn && styles.checkInHeader,
+          icon && styles.withIcon,
+        )}
         data-modal-header
       >
+        {icon && (
+          <div className={styles.headingIcon} aria-hidden="true">
+            {icon}
+          </div>
+        )}
         <div className={styles.headingCopy}>
           <DialogTitle ref={titleRef} tabIndex={-1} className={styles.title}>
             {title}

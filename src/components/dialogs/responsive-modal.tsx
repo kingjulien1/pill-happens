@@ -50,6 +50,7 @@ export function ResponsiveModal({
   role = "dialog",
   title,
   headerVariant,
+  headerIcon,
   headerActions,
   context,
   contextDetail,
@@ -63,7 +64,12 @@ export function ResponsiveModal({
   children,
 }: Pick<
   ComponentProps<typeof ResponsiveDialogSurface>,
-  "desktopWidth" | "maxHeight" | "swipeRegion" | "closeLabel" | "id" | "initialFocus"
+  | "desktopWidth"
+  | "maxHeight"
+  | "swipeRegion"
+  | "closeLabel"
+  | "id"
+  | "initialFocus"
 > & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -74,6 +80,8 @@ export function ResponsiveModal({
   role?: "dialog" | "alertdialog";
   title: ReactNode;
   headerVariant?: "medication" | "check-in" | "intake";
+  /** Decorative artwork to the left of the title and context, above the description. */
+  headerIcon?: ReactNode;
   /** Native header controls share the close button’s action rail. */
   headerActions?: ReactNode;
   context?: ReactNode;
@@ -144,6 +152,7 @@ export function ResponsiveModal({
           >
             <ResponsiveDialogHeader
               title={title}
+              icon={headerIcon}
               variant={headerVariant}
               context={context}
               detail={contextDetail}
