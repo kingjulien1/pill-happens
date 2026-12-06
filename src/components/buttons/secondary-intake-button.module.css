@@ -8,27 +8,27 @@
   );
   --face-start: color-mix(
     in oklab,
-    var(--color-purple-200) 92%,
+    var(--color-violet-300) 94%,
     var(--secondary-face-tint, var(--color-violet-200))
   );
   --face-end: color-mix(
     in oklab,
-    var(--color-violet-300) 94%,
-    var(--color-pink-300)
+    var(--color-purple-400) 82%,
+    var(--color-indigo-400)
   );
   position: relative;
   display: grid;
-  grid-template-columns: 25px minmax(0, 1fr) 25px;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: calc(var(--draft-save-height, 80px) * 0.8);
-  padding: 10px clamp(14px, 4%, 22px);
+  padding: 8.84px clamp(14px, 4%, 22px);
   border: 0;
   border-radius: var(--entry-card-radius);
-  background: linear-gradient(110deg, var(--face-start), var(--face-end));
+  background: linear-gradient(90deg, var(--face-start), var(--face-end));
   color: color-mix(
     in oklab,
     var(--color-purple-950) 80%,
@@ -43,8 +43,28 @@
   touch-action: manipulation;
 }
 
-.button:has(> .copy[data-active="true"]) {
+.button:has(.copy[data-active="true"]) {
   --launch-motion: running;
+}
+
+.main {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+.leading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+.leading :global(.intake-log-symbol) {
+  transform: scale(0.88);
 }
 
 .copy {
@@ -80,14 +100,14 @@
 
 .arrow {
   justify-self: end;
-  width: 23px;
-  height: 23px;
+  width: 20.25px;
+  height: 20.25px;
   stroke-width: 2.4;
 }
 
 .spinner {
-  width: 25px;
-  height: 25px;
+  width: 22px;
+  height: 22px;
 }
 
 .button:focus-visible {

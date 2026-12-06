@@ -64,20 +64,24 @@ export function SecondaryIntakeButton({
       }
     >
       <CheckInCardBorder palette="violet-triad" />
-      {pending ? (
-        <LoaderCircle className={styles.spinner} aria-hidden="true" />
-      ) : LeadingIcon ? (
-        <LeadingIcon size={25} strokeWidth={2.5} aria-hidden="true" />
-      ) : (
-        <IntakeLogSymbol />
-      )}
-      <span className={styles.copy} ref={visibilityRef}>
-        <span id={id}>{children}</span>
-        {showDetail && (
-          <span className={styles.detail} id={id + "-detail"}>
-            {detail}
-          </span>
-        )}
+      <span className={styles.main}>
+        <span className={styles.leading} aria-hidden="true">
+          {pending ? (
+            <LoaderCircle className={styles.spinner} />
+          ) : LeadingIcon ? (
+            <LeadingIcon size={22} strokeWidth={2.5} />
+          ) : (
+            <IntakeLogSymbol />
+          )}
+        </span>
+        <span className={styles.copy} ref={visibilityRef}>
+          <span id={id}>{children}</span>
+          {showDetail && (
+            <span className={styles.detail} id={id + "-detail"}>
+              {detail}
+            </span>
+          )}
+        </span>
       </span>
       <ArrowRight className={styles.arrow} aria-hidden="true" />
     </Button>

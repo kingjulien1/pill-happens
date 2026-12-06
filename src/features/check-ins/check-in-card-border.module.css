@@ -152,20 +152,12 @@
 }
 
 .frame.violetTriad {
-  /* Two equal parts of the first mix plus one part violet gives each pigment a third. */
-  --rim-mid: color-mix(
-    in oklab,
-    color-mix(in oklab, var(--color-fuchsia-500), var(--color-purple-500)) calc(200% / 3),
-    var(--color-violet-500)
-  );
-  --rim-dark: color-mix(in oklab, var(--rim-mid) 69%, var(--color-purple-950));
-  --rim-shadow: color-mix(in oklab, var(--rim-mid) 30%, var(--color-purple-950));
-  --rim-light: color-mix(in oklab, var(--rim-mid) 64%, var(--color-violet-50));
-  --rim-shine: color-mix(in oklab, var(--rim-mid) 20%, var(--color-violet-50));
   --rim-stops:
-    var(--rim-mid) 0% 3%, var(--rim-dark) 11% 17%, var(--rim-shadow) 23% 27%,
-    var(--rim-dark) 33% 39%, var(--rim-mid) 47% 53%, var(--rim-light) 61% 67%,
-    var(--rim-shine) 73% 77%, var(--rim-light) 83% 89%, var(--rim-mid) 97% 100%;
+    var(--color-violet-700) 0%, var(--color-purple-700) 16%,
+    var(--color-fuchsia-500) 25%, var(--color-purple-700) 32%,
+    var(--color-indigo-800) 48%, var(--color-violet-700) 64%,
+    var(--color-sky-500) 75%, var(--color-indigo-700) 82%,
+    var(--color-violet-700) 100%;
   --rim-period: 8s;
   --rim-inset: 2.8333px;
   display: block;
@@ -180,19 +172,28 @@
 
 .frame.berry {
   display: block;
-  --rim-stops: var(--color-fuchsia-800), var(--color-purple-950) 30%, var(--color-violet-800) 58%, var(--color-purple-900) 78%, var(--color-fuchsia-800);
+  --rim-stops:
+    var(--color-fuchsia-800), var(--color-purple-950) 30%,
+    var(--color-violet-800) 58%, var(--color-purple-900) 78%,
+    var(--color-fuchsia-800);
 }
 
 .frame.amberCitrus {
   display: block;
   opacity: 1;
-  --rim-stops: var(--color-amber-500), var(--color-orange-600) 23%, var(--color-orange-300) 41%, var(--color-amber-200) 54%, var(--color-lime-200) 58%, var(--color-amber-400) 66%, var(--color-orange-500) 86%, var(--color-amber-500);
+  --rim-stops:
+    var(--color-amber-500), var(--color-orange-600) 23%,
+    var(--color-orange-300) 41%, var(--color-amber-200) 54%,
+    var(--color-lime-200) 58%, var(--color-amber-400) 66%,
+    var(--color-orange-500) 86%, var(--color-amber-500);
 }
 
 .frame.indigoBloom {
   display: block;
   opacity: 1;
-  --rim-stops: var(--color-pink-800), var(--color-pink-700) 22%,
+  --rim-stops:
+    var(--color-pink-800), var(--color-pink-700) 22%,
     var(--color-fuchsia-400) 37%, var(--color-fuchsia-500) 51%,
-    var(--color-fuchsia-600) 59%, var(--color-pink-700) 76%, var(--color-pink-800);
+    var(--color-fuchsia-600) 59%, var(--color-pink-700) 76%,
+    var(--color-pink-800);
 }
