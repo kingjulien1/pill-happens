@@ -13,6 +13,8 @@ import {
 } from "@/lib/navigation/page-entry-readiness";
 import topbarStyles from "./page-topbar.module.css";
 
+const scrollPixelsPerControlPixel = 2.7;
+
 /** An interacted control stays settled even after its menu closes or focus leaves. */
 function settleTopbarControl(event: SyntheticEvent<HTMLElement>) {
   if (!(event.target instanceof Element)) return;
@@ -43,7 +45,8 @@ export function JournalTopbar() {
   useEffect(() => {
     const header = topbar.current;
     const page = document.scrollingElement;
-    if (!header || !page) return;
+    const control = header?.querySelector<HTMLElement>("[data-topbar-entry]");
+    if (!header || !page || !control) return;
 
     // Ignore rubber-band overscroll at either end of the page.
     const scrollPosition = () =>
@@ -51,24 +54,40 @@ export function JournalTopbar() {
         0,
         Math.min(window.scrollY, page.scrollHeight - page.clientHeight),
       );
-    let anchor = scrollPosition();
-    let hidden = anchor > 4;
-    header.toggleAttribute("data-controls-hidden", hidden);
+    // Measure the resting frame, independently of its scroll or entrance transforms.
+    const travelDistance = () =>
+      parseFloat(getComputedStyle(control).top) + control.offsetHeight;
+    let travel = travelDistance();
+    let previousY = 0;
+    let offset = 0;
 
+    const setOffset = (next: number) => {
+      if (next === offset) return;
+      offset = next;
+      header.style.setProperty("--topbar-scroll-y", `${-offset}px`);
+    };
     const onScroll = () => {
       const position = scrollPosition();
-      // Measure from the last turning point so even a slow reversal reveals the buttons.
-      anchor = hidden ? Math.max(anchor, position) : Math.min(anchor, position);
-      if (position !== 0 && Math.abs(position - anchor) < 4) return;
-      const nextHidden = position > anchor;
-      if (nextHidden !== hidden) {
-        hidden = nextHidden;
-        header.toggleAttribute("data-controls-hidden", hidden);
-      }
-      anchor = position;
+      const delta = position - previousY;
+      previousY = position;
+      // Discard travel beyond either end so reversing anywhere responds immediately.
+      const next = offset + delta / scrollPixelsPerControlPixel;
+      setOffset(position === 0 ? 0 : Math.max(0, Math.min(travel, next)));
     };
+    const onResize = () => {
+      const wasHidden = offset === travel;
+      travel = travelDistance();
+      setOffset(wasHidden ? travel : Math.min(offset, travel));
+      onScroll();
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      header.style.removeProperty("--topbar-scroll-y");
+    };
   }, [path]);
 
   useEffect(() => {
