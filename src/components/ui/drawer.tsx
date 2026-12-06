@@ -84,7 +84,7 @@ function DrawerOverlay({
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
       className={cn(
-        "fixed inset-0 z-50 min-h-dvh touch-none dialog-backdrop opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 data-open:duration-540 data-open:data-swiping:duration-0 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute",
+        "fixed inset-0 z-50 min-h-dvh touch-none dialog-backdrop opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-[600ms] data-open:duration-[720ms] data-open:data-swiping:duration-0 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*600ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute",
         className,
       )}
       {...props}
@@ -109,13 +109,45 @@ function DrawerSwipeHandle({
   );
 }
 
+const defaultSwipeRegion = 1 / 3.35;
+const interactiveTarget =
+  'a[href], button, input, select, textarea, label, [contenteditable="true"], [role="button"], [role="slider"], [role="tab"], [role="switch"], [draggable="true"]';
+
+/** Decide once at contact. Base UI still arbitrates drag direction, native
+ * scrolling, velocity, cancellation and nested sheets throughout the gesture. */
+function markSwipeOrigin(
+  popup: HTMLElement,
+  target: EventTarget | null,
+  clientY: number,
+  fraction: number,
+) {
+  if (!(target instanceof Element) || !popup.contains(target)) return;
+  const bounds = popup.getBoundingClientRect();
+  const scroller = target.closest<HTMLElement>(
+    "[data-dialog-scroll], [data-writing-scroll], [data-navigation-scroll]",
+  );
+  const ignore =
+    popup.hasAttribute("data-interaction-locked") ||
+    clientY - bounds.top > bounds.height * fraction ||
+    Boolean(target.closest(interactiveTarget)) ||
+    (scroller?.scrollTop ?? 0) > 1;
+  popup.toggleAttribute("data-base-ui-swipe-ignore", ignore);
+}
+
 function DrawerContent({
   ref,
   initialFocus,
   className,
   children,
+  corner,
+  swipeRegion = defaultSwipeRegion,
+  onPointerDownCapture,
+  onTouchStartCapture,
   ...props
-}: DrawerPrimitive.Popup.Props) {
+}: DrawerPrimitive.Popup.Props & {
+  corner?: React.ReactNode;
+  swipeRegion?: number;
+}) {
   const { ref: popupRef, initialFocus: focusAtStart } = useDialogOpeningFocus(
     ref,
     initialFocus,
@@ -124,6 +156,9 @@ function DrawerContent({
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
 
+  const fraction = Number.isFinite(swipeRegion)
+    ? Math.min(1, Math.max(0, swipeRegion))
+    : defaultSwipeRegion;
   return (
     <DrawerPortal data-slot="drawer-portal">
       {modal === true && (
@@ -141,9 +176,9 @@ function DrawerContent({
           data-snap-points={hasSnapPoints ? "" : undefined}
           className={cn(
             // Base.
-            "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm text-popover-foreground transition-[transform,height,opacity,filter] duration-450 data-open:duration-540 data-open:data-swiping:duration-0 data-open:data-nested-drawer-swiping:duration-0 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=left]:border-r data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=right]:border-l data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b",
+            "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm text-popover-foreground transition-transform duration-[600ms] data-open:duration-[720ms] data-open:data-swiping:duration-0 data-open:data-nested-drawer-swiping:duration-0 ease-[cubic-bezier(0.22,0.8,0.2,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=left]:border-r data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=right]:border-l data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b",
             // Nested.
-            "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
+            "data-nested-drawer-open:overflow-hidden",
             // Bleed.
             "after:pointer-events-none after:absolute after:bg-(--drawer-bleed-background,var(--color-popover)) data-[swipe-axis=x]:after:inset-y-0 data-[swipe-axis=x]:after:w-(--bleed) data-[swipe-axis=y]:after:inset-x-0 data-[swipe-axis=y]:after:h-(--bleed) data-[swipe-direction=down]:after:top-full data-[swipe-direction=left]:after:right-full data-[swipe-direction=right]:after:left-full data-[swipe-direction=up]:after:bottom-full",
             // Sizing.
@@ -151,7 +186,7 @@ function DrawerContent({
             // Stack.
             "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
             // Transitions.
-            "data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-(--closed-transform) data-swiping:duration-0 data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]",
+            "data-ending-style:transform-(--closed-transform) data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*600ms)] data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength,1)*600ms)] data-starting-style:transform-(--closed-transform) data-swiping:duration-0 data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength,1)*600ms)]",
             // Axis: y.
             "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
             // Axis: x.
@@ -170,16 +205,38 @@ function DrawerContent({
           {...props}
           ref={popupRef}
           initialFocus={focusAtStart}
+          onPointerDownCapture={(event) => {
+            if (swipeDirection === "down" && event.pointerType !== "touch")
+              markSwipeOrigin(
+                event.currentTarget,
+                event.target,
+                event.clientY,
+                fraction,
+              );
+            onPointerDownCapture?.(event);
+          }}
+          onTouchStartCapture={(event) => {
+            const touch = event.touches[0];
+            if (swipeDirection === "down" && touch)
+              markSwipeOrigin(
+                event.currentTarget,
+                event.target,
+                touch.clientY,
+                fraction,
+              );
+            onTouchStartCapture?.(event);
+          }}
         >
           {showSwipeHandle && <DrawerSwipeHandle />}
-          <DrawerPrimitive.Content
+          <div
             data-slot="drawer-content"
             className={cn(
               "flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none",
             )}
           >
             {children}
-          </DrawerPrimitive.Content>
+          </div>
+          {corner}
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPortal>

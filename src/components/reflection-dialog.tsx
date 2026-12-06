@@ -47,16 +47,9 @@ import {
   Strikethrough,
   Sparkle,
 } from "lucide-react";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ResponsiveDialog, ResponsiveDialogSurface } from "./responsive-dialog";
+import { DialogDescription, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { Button } from "@/components/ui/button";
-import { DialogCornerClose } from "./dialog-corner-close";
 import { useDialogScrollMemory } from "@/components/use-dialog-scroll-memory";
 import type { ReflectionSaveControls } from "@/components/use-reflection-save";
 import { Textarea } from "@/components/ui/textarea";
@@ -429,7 +422,7 @@ export function ReflectionDialog({
     }
   }, [open, day, period]);
   const changeOpen: NonNullable<
-    Parameters<typeof Dialog>[0]["onOpenChange"]
+    Parameters<typeof ResponsiveDialog>[0]["onOpenChange"]
   > = (next, details) => {
     if (!next && completing.current) {
       details.cancel();
@@ -709,7 +702,7 @@ export function ReflectionDialog({
   };
 
   return (
-    <Dialog
+    <ResponsiveDialog
       open={open}
       onOpenChange={changeOpen}
       onOpenChangeComplete={(next) => {
@@ -743,11 +736,13 @@ export function ReflectionDialog({
           </>
         )}
       </DialogTrigger>
-      <DialogContent
+      <ResponsiveDialogSurface
         ref={setDialogNode}
         id={`${id}-workspace`}
         className={styles.dialog}
-        showCloseButton={false}
+        closeDisabled={finishing}
+        data-interaction-locked={finishing ? "" : undefined}
+        closeLabel="Close writing space"
         finalFocus={launcherRef}
         initialFocus={title}
         data-reflection-dialog
@@ -778,10 +773,6 @@ export function ReflectionDialog({
                     : "Evening Reflection"}
                 </span>
               </p>
-              <DialogClose
-                disabled={finishing}
-                render={<DialogCornerClose aria-label="Close writing space" />}
-              />
             </div>
             <DialogTitle
               ref={title}
@@ -1263,7 +1254,7 @@ export function ReflectionDialog({
             Writing saves separately. Save Check-In keeps the rest together.
           </p>
         </footer>
-      </DialogContent>
+      </ResponsiveDialogSurface>
       {open &&
         finishing &&
         createPortal(
@@ -1302,6 +1293,6 @@ export function ReflectionDialog({
           </div>,
           document.body,
         )}
-    </Dialog>
+    </ResponsiveDialog>
   );
 }

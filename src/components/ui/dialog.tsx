@@ -10,8 +10,6 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
-import { DialogCornerClose } from "../dialog-corner-close";
-import closeStyles from "../dialog-close.module.css";
 import surfaceStyles from "../dialog-surface.module.css";
 import { useDialogOpeningFocus } from "@/components/use-dialog-opening-focus";
 
@@ -51,7 +49,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 touch-none dialog-backdrop duration-100 data-open:duration-120 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 touch-none dialog-backdrop ease-[cubic-bezier(0.22,0.8,0.2,1)] duration-[135ms] data-open:duration-160 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -64,11 +62,8 @@ function DialogContent({
   initialFocus,
   className,
   children,
-  showCloseButton = true,
   ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean;
-}) {
+}: DialogPrimitive.Popup.Props) {
   const { ref: popupRef, initialFocus: focusAtStart } = useDialogOpeningFocus(
     ref,
     initialFocus,
@@ -80,9 +75,8 @@ function DialogContent({
         data-slot="dialog-content"
         data-dialog-surface
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overscroll-contain rounded-[var(--dialog-radius-surface)] bg-popover p-4 pt-[calc(16px*7/12)] text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:duration-120 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overscroll-contain rounded-[var(--dialog-radius-surface)] bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 ease-[cubic-bezier(0.22,0.8,0.2,1)] duration-[135ms] outline-none sm:max-w-sm data-open:duration-160 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.975] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.975]",
           surfaceStyles.surface,
-          showCloseButton && closeStyles.withDefaultClose,
           className,
         )}
         {...props}
@@ -90,12 +84,6 @@ function DialogContent({
         initialFocus={focusAtStart}
       >
         {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={<DialogCornerClose className={closeStyles.defaultPosition} />}
-          />
-        )}
       </DialogPrimitive.Popup>
     </DialogPortal>
   );

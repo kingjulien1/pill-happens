@@ -1,35 +1,19 @@
 "use client";
 
-import { DialogFooterNavigation } from "./dialog-footer-navigation";
-
 import {
+  memo,
   useImperativeHandle,
-  useSyncExternalStore,
+  type ComponentProps,
   type Ref,
   type RefObject,
   type ReactNode,
 } from "react";
-import { DialogCornerClose } from "./dialog-corner-close";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-  DrawerClose,
-} from "@/components/ui/drawer";
+import { ResponsiveDialog, ResponsiveDialogSurface } from "./responsive-dialog";
+import { DialogFooterNavigation } from "./dialog-footer-navigation";
+import { ResponsiveDialogHeader } from "./responsive-dialog-header";
 import { cn } from "@/lib/utils";
 import { useDialogScrollMemory } from "@/components/use-dialog-scroll-memory";
 import type { PublicDialogScrollKey } from "@/lib/dialog-scroll-memory";
-import closeStyles from "./dialog-close.module.css";
 import styles from "./responsive-modal.module.css";
 import {
   DialogResetSweep,
@@ -37,17 +21,29 @@ import {
   useDialogResetSweep,
 } from "./dialog-reset-sweep";
 
-const subscribe = (fn: () => void) => {
-  const query = window.matchMedia("(min-width: 768px)");
-  query.addEventListener("change", fn);
-  return () => query.removeEventListener("change", fn);
-};
 export type DialogScrollControls = { save: () => void };
+// Callers often release their form or selected record as soon as open becomes
+// false. Keep the last painted subtree until Base UI finishes the native exit.
+const ExitContent = memo(
+  function ExitContent({ children }: { open: boolean; children: ReactNode }) {
+    return children;
+  },
+  (previous, next) =>
+    !next.open || (previous.open && previous.children === next.children),
+);
+
+/** Standard form dialog with a shared header, one scrolling pane, optional
+ * footer navigation and guarded draft transitions. Use ResponsiveDialogSurface
+ * directly for workspaces that own their scrolling and header layout. */
 export function ResponsiveModal({
   open,
   onOpenChange,
   onOpenChangeComplete,
   surfaceClassName,
+  desktopWidth,
+  maxHeight,
+  swipeRegion,
+  closeLabel,
   interactionLocked = false,
   showFooterNavigation = true,
   role = "dialog",
@@ -55,6 +51,8 @@ export function ResponsiveModal({
   headerVariant,
   headerActions,
   context,
+  contextDetail,
+  headerSeparator,
   description,
   scrollKey,
   publicScrollKey,
@@ -62,7 +60,10 @@ export function ResponsiveModal({
   returnFocus,
   scrollControlsRef,
   children,
-}: {
+}: Pick<
+  ComponentProps<typeof ResponsiveDialogSurface>,
+  "desktopWidth" | "maxHeight" | "swipeRegion" | "closeLabel"
+> & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onOpenChangeComplete?: (open: boolean) => void;
@@ -75,6 +76,8 @@ export function ResponsiveModal({
   /** Native header controls share the close button’s action rail. */
   headerActions?: ReactNode;
   context?: ReactNode;
+  contextDetail?: ReactNode;
+  headerSeparator?: boolean;
   description: string;
   scrollKey?: string;
   publicScrollKey?: PublicDialogScrollKey;
@@ -84,17 +87,11 @@ export function ResponsiveModal({
   scrollControlsRef?: Ref<DialogScrollControls>;
   children: React.ReactNode;
 }) {
-  const desktop = useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia("(min-width: 768px)").matches,
-    () => false,
-  );
   const { setScrollElement, save: saveScroll } =
     useDialogScrollMemory<HTMLDivElement>({
       open,
       scrollKey,
       publicScrollKey,
-      layout: desktop,
       restorePosition: restoreScroll,
     });
   useImperativeHandle(scrollControlsRef, () => ({ save: saveScroll }), [
@@ -110,97 +107,18 @@ export function ResponsiveModal({
     if (!next) saveScroll();
     onOpenChange(next);
   };
-  const medicationHeader = headerVariant === "medication";
-  const intakeHeader = headerVariant === "intake";
-  const journalHeader = headerVariant === "check-in" || intakeHeader;
-  const headerContent = (
-    titleNode: ReactNode,
-    closeNode: ReactNode,
-    descriptionNode: ReactNode,
-  ) => (
-    <div
-      className={cn(
-        styles.headingRow,
-        journalHeader && styles.checkInHeader,
-      )}
-      data-modal-header
-    >
-      <div className={styles.headingCopy}>{titleNode}</div>
-      <div className={closeStyles.actions}>
-        {headerActions}
-        {closeNode}
-      </div>
-      {context && !medicationHeader && (
-        <p className={cn(styles.context, styles.fullContext)}>{context}</p>
-      )}
-      {descriptionNode}
-    </div>
-  );
-  const closeButton = <DialogCornerClose data-modal-close />;
-  if (desktop)
-    return (
-      <Dialog
-        open={open}
-        onOpenChange={changeOpen}
-        onOpenChangeComplete={onOpenChangeComplete}
-      >
-        <DialogContent
-          finalFocus={returnFocus}
-          ref={setScrollElement}
-          data-dialog-scroll
-          data-reset-phase={phase ?? undefined}
-          aria-busy={locked || undefined}
-          data-interaction-locked={locked ? "" : undefined}
-          role={role}
-          showCloseButton={false}
-          className={cn(
-            "max-h-[90dvh] overflow-y-auto overscroll-x-none rounded-[var(--dialog-radius-surface)] p-7 [--dialog-scroll-gutter:calc(var(--spacing)*7)] sm:max-w-[440px]",
-            styles.dialog,
-            styles.surface,
-            journalHeader && styles.checkInSurface,
-            intakeHeader && styles.intakeSurface,
-            surfaceClassName,
-          )}
-        >
-          <DialogHeader
-            inert={locked}
-            className={cn("mb-1 gap-1.5", medicationHeader && "mb-2")}
-          >
-            {headerContent(
-              <DialogTitle tabIndex={-1} className={styles.title}>
-                {title}
-              </DialogTitle>,
-              <DialogClose render={closeButton} />,
-              <DialogDescription className={styles.description}>
-                {description}
-              </DialogDescription>,
-            )}
-          </DialogHeader>
-          <DialogResetSweep.Provider value={controls}>
-            <div className={styles.contentGroup} inert={locked}>
-              {children}
-              {showFooterNavigation && role !== "alertdialog" && (
-                <DialogFooterNavigation />
-              )}
-            </div>
-          </DialogResetSweep.Provider>
-          {phase && <DialogSweepVeil phase={phase} />}
-        </DialogContent>
-      </Dialog>
-    );
+  const intake = headerVariant === "intake";
   return (
-    <Drawer
+    <ResponsiveDialog
       open={open}
       onOpenChange={changeOpen}
       onOpenChangeComplete={onOpenChangeComplete}
-      showSwipeHandle
     >
-      <DrawerContent
+      <ResponsiveDialogSurface
         className={cn(
-          "rounded-t-[var(--dialog-radius-surface)]",
           styles.surface,
-          journalHeader && styles.checkInSurface,
-          intakeHeader && styles.intakeSurface,
+          (intake || headerVariant === "check-in") && styles.checkInSurface,
+          intake && styles.intakeSurface,
           surfaceClassName,
         )}
         data-reset-phase={phase ?? undefined}
@@ -208,45 +126,40 @@ export function ResponsiveModal({
         data-interaction-locked={locked ? "" : undefined}
         role={role}
         finalFocus={returnFocus}
+        closeDisabled={locked}
+        closeLabel={closeLabel}
+        desktopWidth={desktopWidth}
+        maxHeight={maxHeight}
+        swipeRegion={swipeRegion}
       >
-        <div
-          ref={setScrollElement}
-          data-dialog-scroll
-          inert={locked}
-          data-base-ui-swipe-ignore={journalHeader ? "" : undefined}
-          className={cn(
-            "min-h-0 overflow-y-auto overscroll-contain overscroll-x-none px-6 pb-[max(24px,env(safe-area-inset-bottom))] [--dialog-scroll-gutter:calc(var(--spacing)*6)]",
-            styles.scrollBody,
-          )}
-        >
-          <DrawerHeader
-            className={cn(
-              "px-0 pb-4 text-left!",
-              styles.drawerHeader,
-              medicationHeader && "pb-3 min-[360px]:pb-5",
-            )}
+        <ExitContent open={open}>
+          <div
+            ref={setScrollElement}
+            data-dialog-scroll
+            inert={locked}
+            className={styles.scrollBody}
           >
-            {headerContent(
-              <DrawerTitle tabIndex={-1} className={styles.title}>
-                {title}
-              </DrawerTitle>,
-              <DrawerClose render={closeButton} />,
-              <DrawerDescription className={styles.description}>
-                {description}
-              </DrawerDescription>,
-            )}
-          </DrawerHeader>
-          <div className="pt-1" data-modal-body>
-            <DialogResetSweep.Provider value={controls}>
-              {children}
-              {showFooterNavigation && role !== "alertdialog" && (
-                <DialogFooterNavigation />
-              )}
-            </DialogResetSweep.Provider>
+            <ResponsiveDialogHeader
+              title={title}
+              variant={headerVariant}
+              context={context}
+              detail={contextDetail}
+              description={description}
+              actions={headerActions}
+              separator={headerSeparator}
+            />
+            <div className={styles.body} data-modal-body>
+              <DialogResetSweep.Provider value={controls}>
+                {children}
+                {showFooterNavigation && role !== "alertdialog" && (
+                  <DialogFooterNavigation />
+                )}
+              </DialogResetSweep.Provider>
+            </div>
           </div>
-        </div>
+        </ExitContent>
         {phase && <DialogSweepVeil phase={phase} />}
-      </DrawerContent>
-    </Drawer>
+      </ResponsiveDialogSurface>
+    </ResponsiveDialog>
   );
 }

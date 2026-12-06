@@ -25,7 +25,7 @@
   min-height: 0;
   flex-direction: column;
   gap: 0;
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
   padding: 0;
@@ -34,53 +34,18 @@
   color: var(--reader-ink);
   box-shadow: 0 24px 100px #1e123d40;
 }
-.dialog::-webkit-scrollbar {
-  display: none;
+.scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 .header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  flex: none;
-  align-items: center;
-  gap: 0 10px;
+  --dialog-scroll-gutter: 28px;
   padding: 28px 28px 24px;
 }
-.heading {
-  min-width: 0;
-}
-.title {
-  margin: 0;
-  outline: none;
-  color: var(--reader-ink);
-  font-size: var(--check-in-title-size);
-  font-weight: 650;
-  line-height: 30px;
-  letter-spacing: -0.025em;
-}
-.date {
-  grid-column: 1 / -1;
-  min-width: 0;
-  margin: -4px 0 0;
-}
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.checkIn {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-.description {
-  grid-column: 1 / -1;
-  min-width: 0;
-  margin: 24px 0 0;
-  color: var(--reader-muted);
-  opacity: 0.67;
-  font-size: 12px;
-  font-weight: 450;
-  line-height: 1.65;
-}
+.header > header { padding: 0; }
+.header [data-slot="dialog-description"] { opacity: .67; }
 .body {
   --foreground: var(--reader-ink);
   --muted-foreground: var(--reader-muted);
@@ -148,18 +113,13 @@
 @media (max-width: 767px) {
   .dialog[data-reflection-reader] {
     --check-in-title-size: 22px;
-    top: max(12px, env(safe-area-inset-top));
-    bottom: max(12px, env(safe-area-inset-bottom));
-    left: 50%;
-    width: calc(100vw - 28px);
-    max-height: none;
-    translate: -50% 0;
+    width: 100%;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+    border-radius: var(--dialog-radius-surface) var(--dialog-radius-surface) 0 0;
   }
   .header {
+    --dialog-scroll-gutter: 18px;
     padding: 20px 18px 24px;
-  }
-  .title {
-    line-height: 28px;
   }
   .body {
     margin-inline: 18px;

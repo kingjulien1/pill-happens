@@ -17,7 +17,11 @@ type FocusCallback = Exclude<
 >;
 
 function resetScroll(popup: HTMLElement) {
-  for (const element of [popup, ...popup.querySelectorAll<HTMLElement>("*")]) {
+  // Only actual scroll owners need resetting, even in a form with hundreds of fields.
+  const panes = popup.querySelectorAll<HTMLElement>(
+    "[data-dialog-scroll], [data-writing-scroll], [data-navigation-scroll]",
+  );
+  for (const element of [popup, ...panes]) {
     if (element.scrollTop) element.scrollTop = 0;
     if (element.scrollLeft) element.scrollLeft = 0;
   }
@@ -67,14 +71,13 @@ export function useDialogOpeningFocus(
           : typeof requestedFocus === "object"
             ? requestedFocus?.current
             : requestedFocus;
-      resetScroll(node);
       if (requested === false) return false;
       const candidate =
         requested instanceof HTMLElement && node.contains(requested)
           ? requested
           : node;
       const bounds = node.getBoundingClientRect();
-      const candidateBounds = candidate.getBoundingClientRect();
+      const candidateBounds = candidate === node ? bounds : candidate.getBoundingClientRect();
       const target =
         candidateBounds.top >= bounds.top &&
         candidateBounds.bottom <= bounds.bottom
@@ -83,7 +86,6 @@ export function useDialogOpeningFocus(
       // Base UI retains the focus trap and return focus. Handle this first focus
       // here so explicit heading/cancel targets also use preventScroll.
       target.focus({ preventScroll: true });
-      resetScroll(node);
       return false;
     },
     [requestedFocus],

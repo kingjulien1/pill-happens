@@ -32,7 +32,6 @@ import { usePersistentDraft } from "./journal-drafts";
 import styles from "./sleep-cycle-import.module.css";
 import reviewStyles from "./sleep-report-review.module.css";
 import checkInStyles from "./daily-check-in.module.css";
-import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { SleepCycleExportHelp } from "./sleep-cycle-export-help";
 import { SleepReportDraftCard } from "./sleep-report-draft-card";
 import { usePendingSleepImage } from "./use-pending-sleep-image";
@@ -317,12 +316,8 @@ export function SleepCycleImport({
         surfaceClassName={`${reviewStyles.sheet} ${checkInStyles.checkInDialog}`}
         title="Review your sleep report"
         headerVariant="check-in"
-        context={
-          <JournalDialogSubheading
-            title="Morning check-in"
-            detail="Sleep Cycle"
-          />
-        }
+        context="Morning check-in"
+        contextDetail="Sleep Cycle"
         description="Check the times and readings from your report. Apply the values you want to keep in this morning’s draft."
         returnFocus={returnFocus}
         restoreScroll={false}

@@ -5,45 +5,22 @@
 .sheet:has([data-statistics-loading]:not([data-phase="unfold"], [data-phase="interrupted"])) {
   height: min(var(--review-height), clamp(258px, 38svh, 350px));
 }
-.sheet:has([data-statistics-loading])
-  :is(
-    [data-slot="dialog-header"],
-    [data-slot="drawer-header"],
-    [data-slot="drawer-swipe-handle"]
-  ) {
+.sheet:has([data-statistics-loading]) :is([data-modal-close], [data-slot="drawer-swipe-handle"]) {
   display: none;
 }
 .sheet:has([data-sleep-import-error]) {
   height: min(var(--review-height), 80dvh);
 }
-.sheet:has([data-sleep-import-error]) :is([data-slot="dialog-header"], [data-slot="drawer-header"]) {
-  position: absolute;
-  inset: 14px 14px auto auto;
-  z-index: 5;
-  padding: 0;
-  margin: 0;
-}
-.sheet:has([data-sleep-import-error]) [data-modal-header] {
-  display: flex;
-  margin: 0;
-}
-.sheet:has([data-sleep-import-error]) [data-modal-header]::before { display: none; }
-/* Preserve the modal's accessible title and description while showing only Close. */
-.sheet:has([data-sleep-import-error]) [data-modal-header] > :is(:first-child, p) {
+/* Status-only views retain their accessible dialog name and description. */
+.sheet:has([data-statistics-loading], [data-sleep-import-error]) [data-slot="dialog-header"] {
   position: absolute;
   width: 1px;
   height: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
-}
-.sheet[data-slot="dialog-content"]:has([data-sleep-import-error]) {
-  display: grid;
-  align-content: safe center;
-  padding-block: 64px 24px;
 }
 .sheet:has([data-sleep-import-error]) [data-dialog-scroll] {
   flex: 1;
@@ -65,12 +42,13 @@
     transition: height 580ms cubic-bezier(0.26, 0.03, 0.13, 1);
   }
   .sheet[data-slot="drawer-popup"][data-open]:not(
-      [data-swiping],
+      [data-swiping], [data-nested-drawer-swiping],
       [data-ending-style]
     ) {
-    transition-duration: 540ms, 580ms, 540ms, 540ms;
+    transition-property: transform, height;
+    transition-duration: 720ms, 580ms;
     transition-timing-function:
-      ease-out, cubic-bezier(0.26, 0.03, 0.13, 1), ease, ease;
+      cubic-bezier(.22,.8,.2,1), cubic-bezier(.26,.03,.13,1);
   }
   .sheet:has(.reveal, [data-sleep-import-error]) [data-modal-header] {
     animation: reveal 340ms ease-out both;

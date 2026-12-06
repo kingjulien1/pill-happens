@@ -10,7 +10,6 @@ import {
   Images,
   ListChecks,
 } from "lucide-react";
-import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogSubsection } from "./check-in-section";
 import { SquareArrowDownExit } from "./square-arrow-down-exit-icon";
@@ -42,12 +41,8 @@ export function SleepCycleExportHelp({
       surfaceClassName={checkInStyles.checkInDialog}
       title="Skip the screenshot séance."
       headerVariant="check-in"
-      context={
-        <JournalDialogSubheading
-          title="One whole night"
-          detail="One intact image"
-        />
-      }
+      context="One whole night"
+      contextDetail="One intact image"
       description="Sleep Cycle can share a complete portrait report, already arranged for you. Copy it for the quickest import, or save the image for later—no stitching, cropping or midnight arts and crafts."
       returnFocus={returnFocus}
     >

@@ -30,13 +30,13 @@ export function useDialogScrollMemory<T extends HTMLElement>({
   const elementRef = useRef<T | null>(null);
   const lastElementRef = useRef<T | null>(null);
   const [revision, setRevision] = useState(0);
-  const memory = useRef(createDialogScrollSession());
+  const [memory] = useState(createDialogScrollSession);
   const capture = useRef<() => void>(() => {});
   const key = `${scrollKey ?? publicScrollKey ?? "local"}:${pane}`;
 
   useLayoutEffect(() => {
-    memory.current.setOpen(sessionOpen);
-  }, [sessionOpen]);
+    memory.setOpen(sessionOpen);
+  }, [memory, sessionOpen]);
 
   useLayoutEffect(() => {
     const element = elementRef.current;
@@ -44,12 +44,10 @@ export function useDialogScrollMemory<T extends HTMLElement>({
     // Reset after the outgoing effect has captured its last position, so a
     // replacement popup cannot accidentally restore that outgoing offset.
     if (element !== lastElementRef.current) {
-      memory.current.reset();
+      memory.reset();
       lastElementRef.current = element;
     }
-    const initial = restorePosition
-      ? memory.current.get(key)
-      : { top: 0, left: 0 };
+    const initial = restorePosition ? memory.get(key) : { top: 0, left: 0 };
     let target = initial;
     let applied = target;
     let last = target;
@@ -69,7 +67,7 @@ export function useDialogScrollMemory<T extends HTMLElement>({
     const persist = (sample = true) => {
       if (!settled) return;
       last = sample && visible() ? position() : last;
-      memory.current.set(key, last);
+      memory.set(key, last);
     };
     const flush = () => {
       clearTimeout(timer);
@@ -97,14 +95,16 @@ export function useDialogScrollMemory<T extends HTMLElement>({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(restore);
     };
+    let observer: ResizeObserver | undefined;
+    let mutations: MutationObserver | undefined;
     const intent = () => {
       touched = true;
       settled = true;
       restoring = false;
       // Once the person takes control, layout/content changes must no longer
       // observe the editor or do any work attempting to restore its position.
-      observer.disconnect();
-      mutations.disconnect();
+      observer?.disconnect();
+      mutations?.disconnect();
     };
     const scroll = () => {
       if (!visible() || restoring || !settled) return;
@@ -117,19 +117,22 @@ export function useDialogScrollMemory<T extends HTMLElement>({
     };
     // Opening focus and delayed layout must not move a fresh dialog away from its top.
     restore();
-    // Section shortcuts own any subsequent programmatic scroll, not this hook.
-    frame = requestAnimationFrame(scheduleRestore);
-    const observer = new ResizeObserver(scheduleRestore);
-    observer.observe(element);
-    for (const child of element.children) observer.observe(child);
-    const mutations = new MutationObserver(scheduleRestore);
-    mutations.observe(element, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
+    // Only a nonzero saved offset can become reachable as fonts or content load.
+    // Fresh sheets never need to observe their entire form during entrance.
+    if (initial.top || initial.left) {
+      frame = requestAnimationFrame(scheduleRestore);
+      observer = new ResizeObserver(scheduleRestore);
+      observer.observe(element);
+      for (const child of element.children) observer.observe(child);
+      mutations = new MutationObserver(scheduleRestore);
+      mutations.observe(element, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+      void document.fonts?.ready.then(scheduleRestore);
+    }
     if (!restorePosition) intent();
-    void document.fonts?.ready.then(scheduleRestore);
     element.addEventListener("scroll", scroll, { passive: true });
     element.addEventListener("wheel", intent, { passive: true });
     element.addEventListener("touchstart", intent, { passive: true });
@@ -143,15 +146,15 @@ export function useDialogScrollMemory<T extends HTMLElement>({
       capture.current = () => {};
       cancelAnimationFrame(frame);
       cancelAnimationFrame(settleFrame);
-      observer.disconnect();
-      mutations.disconnect();
+      observer?.disconnect();
+      mutations?.disconnect();
       element.removeEventListener("scroll", scroll);
       element.removeEventListener("wheel", intent);
       element.removeEventListener("touchstart", intent);
       element.removeEventListener("pointerdown", intent);
       element.removeEventListener("keydown", intent);
     };
-  }, [revision, key, layout, open, sessionOpen, restorePosition]);
+  }, [memory, revision, key, layout, open, sessionOpen, restorePosition]);
 
   const setScrollElement = useCallback((node: T | null) => {
     elementRef.current = node;

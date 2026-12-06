@@ -5,7 +5,6 @@ import { useId, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, BookOpenText, Download, FileUp, NotebookPen, Sparkles } from "lucide-react";
 import { CheckInSection } from "./check-in-section";
 import { CheckInTrigger } from "./check-in-trigger";
-import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { JournalWritingActivity } from "./journal-writing-activity";
 import { ResponsiveModal } from "./responsive-modal";
 import { SecondaryIntakeButton } from "./secondary-intake-button";
@@ -93,9 +92,9 @@ export function JournalCheckIn({ data, day, onOpenLibrary }: {
       onOpenChange={setOpen}
       returnFocus={() => trigger.current}
       headerVariant="intake"
-      surfaceClassName={styles.journalSurface}
       title={<span className={styles.title}><NotebookPen aria-hidden="true" /> Journal Check-In</span>}
-      context={<JournalDialogSubheading title={formatDay(day, { weekday: "long", month: undefined, day: undefined })} detail={formatDay(day, { weekday: undefined, month: "long", year: isToday ? undefined : "numeric" })} />}
+      context={formatDay(day, { weekday: "long", month: undefined, day: undefined })}
+      contextDetail={formatDay(day, { weekday: undefined, month: "long", year: isToday ? undefined : "numeric" })}
       description="Your words, your pace. Pick up this page, revisit a moment, or see how your writing has grown."
     >
       <div className={styles.body}>

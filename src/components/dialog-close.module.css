@@ -45,9 +45,9 @@
   place-items: center;
   justify-self: end;
   padding: 0;
-  border: 2px solid color-mix(in srgb, var(--color-violet-300) 22%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-violet-300) 15.43%, transparent);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--color-violet-400) 11%, transparent);
+  background: color-mix(in srgb, var(--color-violet-400) 8.25%, transparent);
   color: var(--foreground);
   cursor: pointer;
   touch-action: manipulation;
@@ -82,26 +82,11 @@
   .cornerClose { transition: none; }
 }
 
-.headingRow {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 10px;
-}
 .cornerClose.defaultPosition {
   position: absolute;
-  inset-block-start: 16px;
-  inset-inline-end: 16px;
-}
-.withDefaultClose[data-slot] {
-  padding-block-start: 16px;
-}
-.withDefaultClose :global([data-slot="dialog-title"]) {
-  display: flex;
-  min-height: 38px;
-  align-items: center;
-  padding-inline-end: 48px;
+  z-index: 12;
+  inset-block-start: var(--dialog-corner-inset);
+  inset-inline-end: var(--dialog-corner-inset);
 }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .control:hover:not(:disabled) {

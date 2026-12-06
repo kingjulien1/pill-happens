@@ -51,7 +51,6 @@ import { IntakeDeletionExit } from "./intake-deletion-exit";
 import deletionStyles from "./intake-deletion-exit.module.css";
 import { ResponsiveModal } from "@/components/responsive-modal";
 import { PageEmptyState } from "@/components/page-heading";
-import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { GoalDashboard } from "./goal-dashboard";
 import { IntakeReminders } from "./intake-reminders";
 import {
@@ -184,6 +183,7 @@ function EntryEditor({ entry, close }: { entry?: Intake; close: () => void }) {
     data: AppData;
     phase: "pending" | "returning" | "settling" | "shredding";
   } | null>(null);
+  const [editorOpen, setEditorOpen] = useState(true);
   const intake = deletion?.intake ?? entry;
   const mounted = useRef(false);
   const receipt = useRef<(() => void) | null>(null);
@@ -300,7 +300,7 @@ function EntryEditor({ entry, close }: { entry?: Intake; close: () => void }) {
   if (!intake) return null;
   return (
     <ResponsiveModal
-      open
+      open={editorOpen}
       interactionLocked={Boolean(deletion)}
       surfaceClassName={
         deletion?.phase === "shredding" ? deletionStyles.shredding : undefined
@@ -310,34 +310,33 @@ function EntryEditor({ entry, close }: { entry?: Intake; close: () => void }) {
           ? () => document.querySelector<HTMLElement>("[data-logged-intakes]")
           : undefined
       }
-      onOpenChange={(v) => !v && close()}
+      onOpenChange={setEditorOpen}
+      onOpenChangeComplete={(open) => {
+        if (!open) close();
+      }}
       scrollKey={`intake:edit:${intake.id}`}
       title="Edit Intake"
       headerVariant="intake"
       showFooterNavigation={false}
-      context={
-        <JournalDialogSubheading
-          title={intake.medicationName}
-          detail={
-            <time dateTime={intake.takenAt}>
-              {new Intl.DateTimeFormat("en-GB", {
-                timeZone: data?.settings.timezone,
-                day: "numeric",
-                month: "short",
-                hour: "2-digit",
-                minute: "2-digit",
-                hourCycle: "h23",
-              }).format(new Date(intake.takenAt))}
-            </time>
-          }
-        />
+      context={intake.medicationName}
+      contextDetail={
+        <time dateTime={intake.takenAt}>
+          {new Intl.DateTimeFormat("en-GB", {
+            timeZone: data?.settings.timezone,
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          }).format(new Date(intake.takenAt))}
+        </time>
       }
       description="Adjust the medication, route or amount to match what you took. The date and time determine which tracking day this entry belongs to."
     >
       <IntakeForm
         intake={intake}
         deletionSnapshot={deletion?.data}
-        onSaved={close}
+        onSaved={() => setEditorOpen(false)}
         onDelete={{ remove, afterReview }}
       />
       {deletion?.phase === "shredding" && <IntakeDeletionExit />}
@@ -563,19 +562,15 @@ function LogIntakeDialog({
       headerVariant="intake"
       showFooterNavigation={false}
       context={
-        <JournalDialogSubheading
-          title={
-            <time dateTime={day}>
-              {formatDay(day, {
-                weekday: "long",
-                month: undefined,
-                day: undefined,
-              })}
-            </time>
-          }
-          detail={formatDay(day, { weekday: undefined, month: "long" })}
-        />
+        <time dateTime={day}>
+          {formatDay(day, {
+            weekday: "long",
+            month: undefined,
+            day: undefined,
+          })}
+        </time>
       }
+      contextDetail={formatDay(day, { weekday: undefined, month: "long" })}
       description={
         historical
           ? "Choose the medication, route and amount for the intake you missed. Enter the time you took it so it appears on the correct tracking day."

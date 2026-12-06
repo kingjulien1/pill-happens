@@ -8,10 +8,9 @@
   --print-muted: #695050;
   --fold: #e0b785;
   --review-shadow: #190e1b80;
-  --dialog-surface-paint: var(--base);
   --drawer-bleed-background: var(--base);
   color: var(--ink);
-  background:
+  --dialog-surface-paint:
     radial-gradient(
       ellipse at 84% 4%,
       color-mix(in srgb, var(--accent) 12%, transparent),
@@ -29,10 +28,9 @@
   width: min(460px, calc(100% - 32px));
   max-width: 460px;
   max-height: min(90dvh, 780px);
+}
+.sheet[data-slot="dialog-content"] [data-dialog-scroll] {
   padding: 24px;
-  gap: 16px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 .sheet [data-modal-header] {
   margin: 0;

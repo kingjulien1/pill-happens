@@ -320,12 +320,14 @@
   border: 0;
   border-block-start: 1px solid var(--rule);
   border-radius: 23px 23px 0 0;
-  background: var(--nav-paint);
+  --dialog-surface-paint: var(--nav-paint);
+  background: transparent;
 }
 .mobileDialog .scrollArea {
   padding-bottom: max(18px, env(safe-area-inset-bottom));
 }
 .mobileDialog .masthead {
+  padding-inline-end: calc(var(--dialog-corner-inset) + 48px);
   padding-top: 12px;
 }
 @media (prefers-color-scheme: light) {

@@ -36,7 +36,6 @@ import {
 } from "@/lib/goal-progress";
 import { getMedicationCategories } from "@/lib/medication-categories";
 import { journalDashboardPaint } from "@/lib/today-control-paint";
-import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogFooterNavigation } from "./dialog-footer-navigation";
 import { getMedicationOutlineIcon } from "@/lib/medication-appearance";
@@ -404,19 +403,15 @@ function GoalCheckInDialog({
           </span>
         }
         context={
-          <JournalDialogSubheading
-            title={
-              <time dateTime={day}>
-                {header ? formatDay(day, { weekday: "short", month: "short", day: "numeric" }) : formatDay(day, {
-                  weekday: "long",
-                  month: undefined,
-                  day: undefined,
-                })}
-              </time>
-            }
-            detail={header?.detail ?? formatDay(day, { weekday: undefined, month: "long" })}
-          />
+          <time dateTime={day}>
+            {header ? formatDay(day, { weekday: "short", month: "short", day: "numeric" }) : formatDay(day, {
+              weekday: "long",
+              month: undefined,
+              day: undefined,
+            })}
+          </time>
         }
+        contextDetail={header?.detail ?? formatDay(day, { weekday: undefined, month: "long" })}
         description={header?.description ?? "See how each saved total compares with its daily maximum. Open Details for the entries behind a goal."}
       >
         {target ? (

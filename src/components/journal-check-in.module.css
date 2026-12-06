@@ -1,8 +1,4 @@
 .triggerSpacing { margin:8px 0 16px; }
-.journalSurface [data-modal-close] {
-  inset-block-start: -14px;
-  margin-inline-end: 10px;
-}
 .title { display:flex; align-items:center; gap:.45em; }
 .title svg { color:#a5c9ff; width:1.1em; height:1.1em; }
 .body {

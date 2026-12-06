@@ -26,6 +26,7 @@ import {
   Braces,
 } from "lucide-react";
 import { ActionIcon } from "@/components/action-icon";
+import { ResponsiveDialog, ResponsiveDialogSurface } from "./responsive-dialog";
 import { AppearanceDialog } from "@/components/appearance-menu";
 import { BrandMark } from "@/components/brand";
 import { NavigationMenuMark } from "@/components/navigation-menu-mark";
@@ -43,9 +44,6 @@ import closeStyles from "./dialog-close.module.css";
 import topbarStyles from "./page-topbar.module.css";
 import { Button } from "@/components/ui/button";
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
   DrawerDescription,
   DrawerTitle,
   DrawerTrigger,
@@ -331,14 +329,7 @@ function NavigationContents({
               {lightSwitch}
             </Menu.Item>
           )}
-          {mobile ? (
-            <DrawerClose
-              render={<DialogCornerClose />}
-              aria-label="Close navigation"
-              title="Close navigation"
-              data-navigation-close
-            />
-          ) : (
+          {!mobile && (
             <Menu.Item
               render={<DialogCornerClose />}
               nativeButton
@@ -621,11 +612,10 @@ function NavigationMenu({
   return (
     <>
       {mobile ? (
-        <Drawer
+        <ResponsiveDialog
           open={open}
           onOpenChange={changeOpen}
           onOpenChangeComplete={focusAppearance}
-          showSwipeHandle
         >
           <DrawerTrigger
             {...triggerProps}
@@ -633,7 +623,8 @@ function NavigationMenu({
           >
             {triggerContent}
           </DrawerTrigger>
-          <DrawerContent
+          <ResponsiveDialogSurface
+            closeLabel="Close navigation"
             finalFocus={returnFocus}
             className={cn(styles.popup, styles.navigation, styles.mobileDialog)}
             data-navigation-menu
@@ -642,8 +633,8 @@ function NavigationMenu({
             <nav className={styles.navigationBody} aria-label="Main navigation">
               {contents}
             </nav>
-          </DrawerContent>
-        </Drawer>
+          </ResponsiveDialogSurface>
+        </ResponsiveDialog>
       ) : (
         <Menu.Root
           open={open}

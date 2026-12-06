@@ -3,7 +3,11 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import styles from "./dialog-close.module.css";
 
-export function DialogCornerClose({ className, ...props }: ComponentProps<"button">) {
+/** Shared close face with an expanded touch target and an accessible name. */
+export function DialogCornerClose({
+  className,
+  ...props
+}: ComponentProps<"button">) {
   return (
     <button
       type="button"

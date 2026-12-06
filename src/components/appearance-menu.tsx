@@ -6,7 +6,6 @@ import { useAppearance } from "./appearance-provider";
 import { SaveStatusLine } from "./save-status-line";
 import { ResponsiveModal } from "./responsive-modal";
 import { DialogSubsection } from "./check-in-section";
-import { JournalDialogSubheading } from "./journal-dialog-subheading";
 import { APP_FOUNDATION } from "@/lib/app-theme";
 import styles from "./appearance-menu.module.css";
 
@@ -66,9 +65,8 @@ export function AppearanceDialog({
       }}
       headerVariant="check-in"
       title="Appearance"
-      context={
-        <JournalDialogSubheading title="Reading light" detail="This device" />
-      }
+      context="Reading light"
+      contextDetail="This device"
       description="Choose a palette for your journal. Follow your device to switch automatically when its light or dark setting changes."
     >
       <div data-appearance-menu className={styles.body}>
