@@ -235,7 +235,6 @@
 }
 .savedReport .resumeButton {
   --draft-save-height: 64px;
-  max-width: 17rem;
   margin: 14px auto 8px;
 }
 .savedReport p {

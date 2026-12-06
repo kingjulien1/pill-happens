@@ -145,10 +145,37 @@
     var(--color-indigo-400, #7c86ff) 88%, var(--color-sky-500, #00a6f4) 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.skyIndigo, .indigoBloom, .berry, .amberCitrus)::after {
-    animation: specular-card-rim-turn 5.46s linear infinite;
+  :is(.skyIndigo, .indigoBloom, .berry, .amberCitrus, .violetTriad)::after {
+    animation: specular-card-rim-turn var(--rim-period, 5.46s) linear infinite;
     animation-play-state: var(--launch-motion, paused);
   }
+}
+
+.frame.violetTriad {
+  /* Two equal parts of the first mix plus one part violet gives each pigment a third. */
+  --rim-mid: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-fuchsia-500), var(--color-purple-500)) calc(200% / 3),
+    var(--color-violet-500)
+  );
+  --rim-dark: color-mix(in oklab, var(--rim-mid) 69%, var(--color-purple-950));
+  --rim-shadow: color-mix(in oklab, var(--rim-mid) 30%, var(--color-purple-950));
+  --rim-light: color-mix(in oklab, var(--rim-mid) 64%, var(--color-violet-50));
+  --rim-shine: color-mix(in oklab, var(--rim-mid) 20%, var(--color-violet-50));
+  --rim-stops:
+    var(--rim-mid) 0% 3%, var(--rim-dark) 11% 17%, var(--rim-shadow) 23% 27%,
+    var(--rim-dark) 33% 39%, var(--rim-mid) 47% 53%, var(--rim-light) 61% 67%,
+    var(--rim-shine) 73% 77%, var(--rim-light) 83% 89%, var(--rim-mid) 97% 100%;
+  --rim-period: 8s;
+  --rim-inset: 2.8333px;
+  display: block;
+  inset: var(--rim-inset);
+  border-radius: calc(var(--rim-radius) - var(--rim-inset));
+  opacity: 1;
+}
+
+.violetTriad::before {
+  content: none;
 }
 
 .frame.berry {

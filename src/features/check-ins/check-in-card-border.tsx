@@ -8,7 +8,8 @@ export function CheckInCardBorder({
   palette,
 }: {
   desktop?: boolean;
-  palette?: "sky-indigo" | "indigo-bloom" | "berry" | "amber-citrus";
+  palette?:
+    "sky-indigo" | "indigo-bloom" | "berry" | "amber-citrus" | "violet-triad";
 }) {
   if (palette)
     return (
@@ -21,6 +22,7 @@ export function CheckInCardBorder({
             berry: styles.berry,
             "sky-indigo": styles.skyIndigo,
             "amber-citrus": styles.amberCitrus,
+            "violet-triad": styles.violetTriad,
           }[palette],
         )}
         aria-hidden="true"
