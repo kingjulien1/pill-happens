@@ -53,6 +53,12 @@
   background-attachment: scroll;
 }
 
+/* The mobile grip and the pane below it share this one surface-sized paint.
+   A fade on the scrolling header would start again at the edge of the grip. */
+.surface[data-slot="drawer-popup"] {
+  --dialog-header-fade: none;
+}
+
 .surface[data-reflection-dialog],
 .surface[data-reflection-reader],
 .surface[data-writing-help] {

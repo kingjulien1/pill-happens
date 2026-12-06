@@ -161,8 +161,8 @@
 .checkInSurface[data-slot] {
   --dialog-surface-paint: var(--navigation-paint);
 }
-.surface[data-slot] {
-  /* Responsive headers size their own fade to the actual wrapped copy. */
+.surface[data-slot="dialog-content"] {
+  /* Centered desktop dialogs can size their fade to the wrapped header. */
   --dialog-top-fade-opacity: 0%;
 }
 .headingRow::before {
@@ -188,26 +188,6 @@
 .checkInSurface[data-slot="drawer-popup"] .scrollBody {
   --dialog-scroll-gutter: 14px;
   padding-inline: var(--dialog-scroll-gutter);
-}
-
-/* Start the scroll surface at the drawer edge so its header fade also paints
-   behind the handle. Reserve the handle's original space inside that surface. */
-.checkInSurface[data-slot="drawer-popup"]:has(
-    [data-check-in-form],
-    [data-goal-recap],
-    [data-intake-form]
-  )
-  > [data-slot="drawer-swipe-handle"] {
-  position: absolute;
-  inset: 0 0 auto;
-}
-.checkInSurface[data-slot="drawer-popup"]:has(
-    [data-check-in-form],
-    [data-goal-recap],
-    [data-intake-form]
-  )
-  .scrollBody {
-  padding-top: calc(3 * var(--spacing));
 }
 
 /* Form footers own the safe area while the surface paints behind them. */
