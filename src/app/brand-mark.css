@@ -13,7 +13,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .brand-knot {
-    animation: brand-knot-breathe var(--brand-loop, 4.8s) ease-in-out infinite;
+    animation: brand-knot-breathe var(--brand-loop, 8.4s) ease-in-out
+      var(--glyph-idle-delay, 0s) infinite;
+    animation-play-state: var(--page-entry-play-state, running);
   }
   .brand-mark[data-brand-paused="true"] .brand-knot {
     animation-play-state: paused;
@@ -25,10 +27,10 @@
   100% {
     transform: none;
   }
-  46% {
-    transform: rotate(4deg) scale(0.96);
+  40% {
+    transform: rotate(7deg) scale(0.985);
   }
-  72% {
-    transform: rotate(-1.5deg) scale(1.015);
+  76% {
+    transform: rotate(-3deg) scale(1.008);
   }
 }

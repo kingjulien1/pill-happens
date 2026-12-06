@@ -592,9 +592,6 @@ export function CompactRefreshBrand() {
     }
   };
 
-  // Reuse the threshold's rings, rays and particles for Today's one-shot arrival.
-  const visibleBurst =
-    burst ?? (path === "/" ? { kind: "arrival", sequence: 1 } : null);
   const goToToday = () => {
     if (unavailable || pendingRelease.current) return;
     workspace.rememberDestination("/");
@@ -801,11 +798,11 @@ export function CompactRefreshBrand() {
           </svg>
         </span>
       </Button>
-      {visibleBurst && (
+      {burst && (
         <span
-          key={`${visibleBurst.kind}-${visibleBurst.sequence}`}
+          key={`${burst.kind}-${burst.sequence}`}
           className={styles.burst}
-          data-kind={visibleBurst.kind}
+          data-kind={burst.kind}
           data-brand-pull-burst
           aria-hidden="true"
         >
@@ -829,7 +826,7 @@ export function CompactRefreshBrand() {
           </svg>
           {Array.from({ length: 18 }, (_, index) => {
             const angle =
-              ((index * 20 + visibleBurst.sequence * 13) * Math.PI) / 180;
+              ((index * 20 + burst.sequence * 13) * Math.PI) / 180;
             const reach = 44 + (index % 4) * 9;
             return (
               <span

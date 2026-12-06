@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode, Ref } from "react";
-import { BRAND_LOBES, BRAND_VIEW_BOX } from "@/lib/design/brand-artwork";
+import { useId, type ComponentProps, type ReactNode, type Ref } from "react";
+import { BrandArtwork } from "@/lib/design/brand-artwork";
 import { cn } from "@/lib/utils";
 import { getBrandThemeStyle } from "@/lib/design/action-button-system";
 
@@ -11,6 +11,7 @@ export function BrandMark({
   className?: string;
   ref?: Ref<HTMLSpanElement>;
 }) {
+  const id = useId();
   return (
     <span
       ref={ref}
@@ -18,11 +19,7 @@ export function BrandMark({
       data-brand-mark
       className={cn("brand-mark size-6 shrink-0", className)}
     >
-      <svg viewBox={BRAND_VIEW_BOX} className="brand-knot" focusable="false">
-        {BRAND_LOBES.map(({ corner, ink, path }) => (
-          <path key={corner} fill={ink} d={path} />
-        ))}
-      </svg>
+      <BrandArtwork idPrefix={`brand-${id}`} className="brand-knot" />
     </span>
   );
 }

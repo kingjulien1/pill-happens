@@ -1,7 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { format } from "prettier";
-import { BRAND_LOBES, BRAND_VIEW_BOX } from "../src/lib/design/brand-artwork";
+import { BrandArtwork } from "../src/lib/design/brand-artwork";
 
 const require = createRequire(import.meta.url);
 const sharp = require("sharp") as typeof import("sharp").default;
@@ -9,23 +11,13 @@ const check = process.argv.includes("--check");
 const appIcons = new URL("../public/icons/app/", import.meta.url);
 
 function artwork(tile?: { inset: number; radius: number }) {
-  const paths = BRAND_LOBES.map(
-    (lobe) => `  <path fill="${lobe.ink}" d="${lobe.path}" />`,
+  return renderToStaticMarkup(
+    createElement(BrandArtwork, {
+      idPrefix: "brand",
+      label: "Pill happens",
+      tile,
+    }),
   );
-  // The header button's 50/50 sRGB mix of purple-900 and fuchsia-950.
-  const face = "#520b6d";
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${BRAND_VIEW_BOX}" role="img" aria-label="Pill happens">`,
-    ...(tile
-      ? [
-          `  <rect width="128" height="128" rx="${tile.radius}" fill="${face}" />`,
-          `  <g transform="translate(${tile.inset} ${tile.inset}) scale(${(128 - 2 * tile.inset) / 128})">`,
-        ]
-      : []),
-    ...paths,
-    ...(tile ? ["  </g>"] : []),
-    "</svg>",
-  ].join("\n");
 }
 
 async function emit(file: URL, contents: string | Buffer) {

@@ -260,54 +260,6 @@
 .root[data-ready="true"] .burst {
   scale: 1.25;
 }
-.burst[data-kind="arrival"] {
-  display: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-topbar-entrance="today"]
-    [data-topbar-entry]:not([data-brand-entry-interrupted])
-    .pills {
-    /* Individual transforms compose with the pull controller's transform. */
-    animation: pills-arrive 1800ms cubic-bezier(0.32, 0.08, 0.25, 1) 60ms
-      backwards;
-    animation-play-state: var(--page-entry-play-state, running);
-  }
-  [data-topbar-entrance="today"]
-    [data-topbar-entry]:not([data-topbar-settled])
-    .burst[data-kind="arrival"] {
-    display: block;
-    scale: 1.25;
-  }
-  .root .burst[data-kind="arrival"] > * {
-    animation-duration: 490ms;
-    animation-delay: calc(350ms + var(--particle-delay, 0ms));
-    animation-play-state: var(--page-entry-play-state, running);
-  }
-}
-@keyframes pills-arrive {
-  0% {
-    opacity: 0;
-    rotate: -310deg;
-    scale: 0.25;
-  }
-  84% {
-    opacity: 1;
-    rotate: 0deg;
-    scale: 1;
-  }
-  89% {
-    rotate: 0deg;
-    scale: 1.22;
-  }
-  95% {
-    rotate: 0deg;
-    scale: 0.955;
-  }
-  100% {
-    rotate: 0deg;
-    scale: 1;
-  }
-}
 .wave,
 .echo,
 .shock {

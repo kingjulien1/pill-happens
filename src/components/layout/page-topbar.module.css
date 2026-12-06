@@ -224,55 +224,52 @@
   --topbar-entry-order: 3;
 }
 
-/* Entrance lives outside the trigger, pull gesture and the pills' looped motion. */
+/* Keep frame, glyph entrance and idle motion on separate elements. A pull
+   can take over immediately without seeking or restarting the idle loop. */
 @media (prefers-reduced-motion: no-preference) {
-  .header[data-topbar-entrance="shared"] .control:not([data-topbar-settled]) {
-    animation: topbar-control-arrive 1280ms cubic-bezier(0.22, 1, 0.36, 1)
-      calc(var(--topbar-entry-order) * 200ms) backwards;
+  .control {
+    --frame-duration: 1280ms;
+    --frame-delay: calc(var(--topbar-entry-order) * 200ms);
+    --glyph-delay: calc(var(--frame-duration) + var(--frame-delay) + 400ms);
+    --glyph-duration: 840ms;
+    --glyph-idle-delay: calc(var(--glyph-delay) + var(--glyph-duration));
+  }
+  .header[data-topbar-entrance="today"] .control {
+    --frame-duration: 940ms;
+    --frame-delay: 0ms;
+  }
+  .control:not([data-topbar-settled]) {
+    animation: topbar-control-arrive var(--frame-duration)
+      cubic-bezier(0.22, 1, 0.36, 1) var(--frame-delay) backwards;
     animation-play-state: var(--page-entry-play-state, running);
   }
-  .header[data-topbar-entrance="shared"]
-    .control:not([data-topbar-settled])
-    .iconButton
-    > svg,
-  .header[data-topbar-entrance="shared"]
-    .control:not([data-topbar-settled])
-    :global(.header-refresh-button)
-    > :global(.brand-mark) {
-    animation: topbar-glyph-arrive 1080ms cubic-bezier(0.22, 1, 0.36, 1)
-      calc(var(--topbar-entry-order) * 200ms + 120ms) backwards;
-    animation-play-state: var(--page-entry-play-state, running);
-  }
-  .control[data-topbar-settled],
-  .control:focus-within,
-  .control:has([data-popup-open]),
-  .control:has([data-dragging="true"]) {
-    animation: none;
-  }
-  .control[data-topbar-settled] .iconButton > svg,
-  .control[data-topbar-settled]
-    :global(.header-refresh-button)
-    > :global(.brand-mark),
-  .control:focus-within .iconButton > svg,
-  .control:focus-within :global(.header-refresh-button) > :global(.brand-mark),
-  .control:has([data-popup-open]) .iconButton > svg,
-  .control:has([data-dragging="true"])
-    :global(.header-refresh-button)
-    > :global(.brand-mark) {
-    animation: none;
-  }
-
   .header[data-topbar-entrance="today"] .control:not([data-topbar-settled]) {
-    animation: today-frame-arrive 940ms cubic-bezier(0.2, 0.82, 0.22, 1)
-      backwards;
+    animation-name: today-frame-arrive;
+  }
+  .control:not([data-glyph-entry-interrupted])
+    :is([data-brand-mark], [data-menu-mark]) {
+    animation: glyph-arrive var(--glyph-duration)
+      cubic-bezier(0.22, 0.76, 0.24, 1) var(--glyph-delay) backwards;
     animation-play-state: var(--page-entry-play-state, running);
   }
-  .header[data-topbar-entrance="today"]
-    .control:not([data-topbar-settled])
-    [data-menu-mark] {
-    animation: today-menu-arrive 555ms cubic-bezier(0.22, 0.85, 0.2, 1) 100ms
-      backwards;
-    animation-play-state: var(--page-entry-play-state, running);
+  .control [data-menu-mark] {
+    --glyph-angle: 8deg;
+    --glyph-settle: -1deg;
+  }
+}
+
+@keyframes glyph-arrive {
+  from {
+    rotate: var(--glyph-angle, -30deg);
+    scale: 0.82;
+  }
+  70% {
+    rotate: var(--glyph-settle, 2deg);
+    scale: 1.025;
+  }
+  to {
+    rotate: 0deg;
+    scale: 1;
   }
 }
 
@@ -298,23 +295,6 @@
     scale: 1;
   }
 }
-@keyframes today-menu-arrive {
-  0% {
-    opacity: 0;
-    scale: 0.1 0.32;
-  }
-  64% {
-    opacity: 1;
-    scale: 1.065 0.97;
-  }
-  83% {
-    scale: 0.988 1.012;
-  }
-  100% {
-    scale: 1;
-  }
-}
-
 @keyframes topbar-control-arrive {
   0% {
     opacity: 0;
@@ -329,24 +309,6 @@
   }
   90% {
     transform: translate3d(0, -0.3px, 0) rotate(0.7deg) scale(1.008);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes topbar-glyph-arrive {
-  0% {
-    opacity: 0;
-    transform: translateY(3px) rotate(-92deg) scale(0.28);
-  }
-  58% {
-    opacity: 1;
-    transform: translateY(-1px) rotate(14deg) scale(1.18);
-  }
-  82% {
-    transform: translateY(0.5px) rotate(-4deg) scale(0.96);
   }
   100% {
     opacity: 1;

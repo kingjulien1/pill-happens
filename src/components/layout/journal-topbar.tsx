@@ -19,7 +19,7 @@ function settleTopbarControl(event: SyntheticEvent<HTMLElement>) {
   const control = event.target.closest<HTMLElement>("[data-topbar-entry]");
   if (control && event.currentTarget.contains(control)) {
     control.dataset.topbarSettled = "true";
-    control.dataset.brandEntryInterrupted = "true";
+    control.dataset.glyphEntryInterrupted = "true";
   }
 }
 
@@ -78,7 +78,7 @@ export function JournalTopbar() {
       topbar.current
         ?.querySelectorAll<HTMLElement>("[data-topbar-entry]")
         .forEach((control) => {
-          control.dataset.brandEntryInterrupted = "true";
+          control.dataset.glyphEntryInterrupted = "true";
           control.dataset.topbarSettled = "true";
         });
     };
