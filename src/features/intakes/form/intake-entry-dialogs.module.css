@@ -1,0 +1,17 @@
+.intakePalette {
+  --themed-dialog-highlight: color-mix(
+    in srgb,
+    var(--color-purple-500) 50%,
+    var(--color-violet-500)
+  );
+  --themed-dialog-base: color-mix(
+    in srgb,
+    var(--color-purple-950) 50%,
+    var(--color-violet-950)
+  );
+  --themed-dialog-shade: color-mix(
+    in srgb,
+    var(--color-purple-900) 50%,
+    var(--color-violet-900)
+  );
+}

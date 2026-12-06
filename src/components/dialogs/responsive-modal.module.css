@@ -166,7 +166,7 @@
   --dialog-top-fade-opacity: 0%;
 }
 .headingRow::before {
-  content: "";
+  content: var(--dialog-header-fade, "");
   position: absolute;
   grid-column: 1 / -1;
   inset-inline: calc(-1 * var(--dialog-scroll-gutter));
@@ -210,69 +210,18 @@
   padding-top: calc(3 * var(--spacing));
 }
 
-/* The faded footer owns the bottom safe area on both dialog layouts. */
-.checkInSurface[data-dialog-scroll]:has([data-dialog-fade-footer]),
-.checkInSurface .scrollBody:has([data-dialog-fade-footer]) {
+/* Form footers own the safe area while the surface paints behind them. */
+.checkInSurface .scrollBody:has([data-form-footer]) {
   padding-bottom: 0;
   overscroll-behavior-y: none;
 }
-
-.checkInSurface [data-dialog-fade-footer] {
+.checkInSurface [data-form-footer] {
   margin-inline: calc(-1 * var(--dialog-scroll-gutter));
   padding-inline: var(--dialog-scroll-gutter);
   padding-bottom: max(24px, env(safe-area-inset-bottom));
-  background:
-    linear-gradient(
-      to top,
-      color-mix(
-        in srgb,
-        var(--color-violet-400)
-          calc(
-            var(--footer-violet, 34%) * var(--dialog-bottom-fade-strength, 0.79)
-          ),
-        transparent
-      ),
-      transparent 76%
-    ),
-    linear-gradient(
-      to top,
-      color-mix(
-        in srgb,
-        var(
-            --checkin-line,
-            color-mix(
-              in srgb,
-              var(--color-fuchsia-500) 65%,
-              var(--color-violet-400)
-            )
-          )
-          calc(
-            var(--footer-base, 44%) * var(--dialog-bottom-fade-strength, 0.79)
-          ),
-        transparent
-      ),
-      color-mix(
-          in srgb,
-          var(
-              --checkin-line,
-              color-mix(
-                in srgb,
-                var(--color-fuchsia-500) 65%,
-                var(--color-violet-400)
-              )
-            )
-            calc(
-              var(--footer-middle, 21%) *
-                var(--dialog-bottom-fade-strength, 0.79)
-            ),
-          transparent
-        )
-        43%,
-      transparent calc(100% - 18px)
-    );
 }
 @media (min-width: 768px) {
-  .checkInSurface [data-dialog-fade-footer] {
+  .checkInSurface [data-form-footer] {
     padding-bottom: var(--dialog-scroll-gutter);
   }
 }
@@ -286,62 +235,8 @@
   overflow: hidden;
 }
 
-.checkInSurface [data-intake-form] [data-dialog-fade-footer] {
+.checkInSurface [data-intake-form] [data-form-footer] {
   padding-bottom: max(10px, env(safe-area-inset-bottom));
-  background: none;
-}
-.checkInSurface [data-intake-form] [data-intake-rim-fade] {
-  --intake-rim-strength: calc(
-    var(--dialog-bottom-fade-strength, 0.79) * var(--intake-rim-gain, 1)
-  );
-  --outer-rim-color: var(
-    --checkin-line,
-    color-mix(in srgb, var(--color-fuchsia-500) 65%, var(--color-violet-400))
-  );
-  --inner-rim-color: var(--color-violet-400, #a78bfa);
-  background:
-    linear-gradient(
-      to top,
-      color-mix(
-        in srgb,
-        var(--inner-rim-color) calc(14% * var(--intake-rim-strength)),
-        transparent
-      ),
-      color-mix(
-          in srgb,
-          var(--inner-rim-color) calc(5.6% * var(--intake-rim-strength)),
-          transparent
-        )
-        19%,
-      transparent 42%
-    ),
-    linear-gradient(
-      to top,
-      color-mix(
-        in srgb,
-        var(--outer-rim-color) calc(18.2% * var(--intake-rim-strength)),
-        transparent
-      ),
-      color-mix(
-          in srgb,
-          var(--outer-rim-color) calc(11.2% * var(--intake-rim-strength)),
-          transparent
-        )
-        38%,
-      color-mix(
-          in srgb,
-          var(--outer-rim-color) calc(2.8% * var(--intake-rim-strength)),
-          transparent
-        )
-        76%,
-      transparent
-    );
-}
-
-.checkInSurface [data-check-in-form] [data-dialog-fade-footer] {
-  --footer-violet: 13.6%;
-  --footer-base: 17.6%;
-  --footer-middle: 8.4%;
 }
 
 .checkInSurface:has([data-check-in-form])
@@ -363,9 +258,9 @@
   opacity: 0.48;
 }
 
-/* Keep the navigation inside the same painted safe area as the form footer. */
+/* Keep the navigation inside the same safe area as the form footer. */
 .checkInSurface
   [data-intake-form]
-  [data-dialog-fade-footer]:has([data-dialog-footer-navigation]) {
+  [data-form-footer]:has([data-dialog-footer-navigation]) {
   padding-bottom: max(27px, env(safe-area-inset-bottom));
 }

@@ -36,7 +36,7 @@ import {
 } from "@/providers/journal-drafts";
 import type { WorkspaceSnapshot } from "@/lib/journal-drafts";
 import { shallowEqual } from "@/lib/external-store-selector";
-import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
+import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { DraftResetFooter } from "@/components/dialogs/draft-reset-footer";
 import dynamic from "next/dynamic";
 import { CheckInSection } from "@/components/dialogs/dialog-subsection";
@@ -349,7 +349,7 @@ export function DailyCheckInSection({
         </MedicationCardBase>
       </div>
       {intakeSpacing === "after" && intakeSpacer}
-      <ResponsiveModal
+      <ThemedDialog
         showFooterNavigation={false}
         open={open}
         onOpenChange={(next) => {
@@ -365,7 +365,7 @@ export function DailyCheckInSection({
         }}
         scrollKey={checkInDraftKey(targetDay, period)}
         returnFocus={returnToCard}
-        surfaceClassName={styles.checkInDialog}
+        paletteClassName={styles.checkInDialog}
         headerVariant="check-in"
         title={checkInHeading(targetDay, period)}
         context={
@@ -395,7 +395,7 @@ export function DailyCheckInSection({
             onSaved={closeCheckIn}
           />
         )}
-      </ResponsiveModal>
+      </ThemedDialog>
     </section>
   );
 }
@@ -758,7 +758,7 @@ function CheckInForm({
       )}
       <div
         className={styles.submitArea}
-        data-dialog-fade-footer
+        data-form-footer
         data-check-in-submit
       >
         <div className="flex w-full flex-col" data-draft-action-footer>

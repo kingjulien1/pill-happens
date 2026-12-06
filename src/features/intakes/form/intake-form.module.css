@@ -85,26 +85,6 @@
   font-weight: 600;
 }
 
-.closingSurface {
-  --mauve: var(--dialog-mauve, var(--color-mauve-950, #0c090c));
-  --mauve-mid: color-mix(in srgb, var(--mauve) 44%, transparent);
-  --mauve-bottom: color-mix(in srgb, var(--mauve) 88%, transparent);
-  --mauve-base: linear-gradient(to top, var(--mauve), transparent);
-  margin-inline: calc(-1 * var(--dialog-scroll-gutter));
-  padding-inline: var(--dialog-scroll-gutter);
-  background: var(--mauve-base);
-}
-.emptySurface {
-  /* With no medication library, the introductory prompt is the upper landmark. */
-  background:
-    linear-gradient(
-      to top,
-      var(--mauve-bottom),
-      var(--mauve-mid) 50%,
-      transparent 75%
-    ),
-    var(--mauve-base);
-}
 .receiptBody {
   --summary-type: 15.5px;
   --summary-copy-size: calc(var(--summary-type) * 0.75);
@@ -121,22 +101,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   margin-block-start: 8px;
-  background:
-    linear-gradient(
-      to top,
-      var(--mauve-bottom),
-      var(--mauve-mid) 48%,
-      transparent 68%
-    ),
-    var(--mauve-base);
-}
-.editBottomFade {
-  /* Span the separator, card, actions and safe area as one continuous wash. */
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  --intake-rim-gain: 1.125;
 }
 .previewDivider {
   /* The receipt region also supplies 8px of space above its divider. */

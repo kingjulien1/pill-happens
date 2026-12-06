@@ -11,8 +11,9 @@ import {
   DELETE_EXIT_MS,
 } from "@/components/dialogs/use-dialog-sweep-frame";
 import { IntakeDeletionExit } from "./intake-deletion-exit";
+import styles from "./intake-entry-dialogs.module.css";
 import deletionStyles from "./intake-deletion-exit.module.css";
-import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
+import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { reminderDraftKey } from "../lib/intake-reminders";
 import { formatDay, formatDose, type AppData, type Intake } from "@/lib/domain";
 
@@ -153,7 +154,8 @@ export function EntryEditor({
   }
   if (!intake) return null;
   return (
-    <ResponsiveModal
+    <ThemedDialog
+      paletteClassName={styles.intakePalette}
       open={editorOpen}
       interactionLocked={Boolean(deletion)}
       surfaceClassName={
@@ -194,7 +196,7 @@ export function EntryEditor({
         onDelete={{ remove, afterReview }}
       />
       {deletion?.phase === "shredding" && <IntakeDeletionExit />}
-    </ResponsiveModal>
+    </ThemedDialog>
   );
 }
 
@@ -212,7 +214,8 @@ export function LogIntakeDialog({
   onClose: () => void;
 }) {
   return (
-    <ResponsiveModal
+    <ThemedDialog
+      paletteClassName={styles.intakePalette}
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();
@@ -249,6 +252,6 @@ export function LogIntakeDialog({
           onSaved={onClose}
         />
       )}
-    </ResponsiveModal>
+    </ThemedDialog>
   );
 }

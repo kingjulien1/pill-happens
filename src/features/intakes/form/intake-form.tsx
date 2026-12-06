@@ -406,7 +406,7 @@ export function IntakeForm({
       <form
         id={formId}
         data-intake-form="new"
-        className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing} ${styles.closingSurface} ${styles.emptySurface}`}
+        className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing}`}
       >
         <DialogSubsectionHeader
           caption="Medication"
@@ -422,8 +422,7 @@ export function IntakeForm({
         />
         <div
           className={styles.footer}
-          data-dialog-fade-footer
-          data-intake-rim-fade
+          data-form-footer
           data-draft-action-footer
         >
           <SecondaryIntakeButton
@@ -821,14 +820,7 @@ export function IntakeForm({
         />
       </fieldset>
 
-      <div className={`${styles.closingSurface} ${styles.closingRegion}`}>
-        {intake && (
-          <div
-            className={styles.editBottomFade}
-            data-intake-rim-fade
-            aria-hidden="true"
-          />
-        )}
+      <div className={styles.closingRegion}>
         <div
           className={`${checkStyles.sectionDivider} ${styles.previewDivider}`}
           role="separator"
@@ -966,8 +958,7 @@ export function IntakeForm({
           )}
         <div
           className={styles.footer}
-          data-dialog-fade-footer
-          data-intake-rim-fade={intake ? undefined : ""}
+          data-form-footer
           data-draft-action-footer
         >
           <IntakeSaveButton

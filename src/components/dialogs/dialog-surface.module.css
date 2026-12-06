@@ -3,7 +3,6 @@
   --dialog-corner-inset: 18px;
   --dialog-top-fade-opacity: 67%;
   --dialog-top-fade-end: min(55%, 180px);
-  --dialog-bottom-fade-strength: 0.79;
 }
 
 /* Paint belongs to the popup itself: it covers the handle, padding and every
@@ -18,7 +17,7 @@
   --drawer-bleed-background: color-mix(
     in srgb,
     var(--dialog-mauve) var(--dialog-mauve-opacity),
-    var(--navigation-surface, var(--popover))
+    var(--dialog-bleed-base, var(--navigation-surface, var(--popover)))
   );
   isolation: isolate;
   background: transparent;
@@ -37,14 +36,17 @@
   border-radius: inherit;
   opacity: 0.94;
   background:
-    linear-gradient(
-      to bottom,
-      color-mix(
-        in srgb,
-        var(--dialog-mauve) var(--dialog-top-fade-opacity),
-        transparent
-      ),
-      transparent var(--dialog-top-fade-end)
+    var(
+      --dialog-edge-paint,
+      linear-gradient(
+        to bottom,
+        color-mix(
+          in srgb,
+          var(--dialog-mauve) var(--dialog-top-fade-opacity),
+          transparent
+        ),
+        transparent var(--dialog-top-fade-end)
+      )
     ),
     linear-gradient(var(--dialog-mauve-wash), var(--dialog-mauve-wash)),
     var(--dialog-surface-paint);

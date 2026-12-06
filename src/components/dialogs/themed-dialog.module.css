@@ -1,0 +1,63 @@
+.themed[data-slot][data-dialog-surface] {
+  --theme-paint-edge-depth: min(50%, var(--themed-dialog-edge-depth, 13rem));
+  --theme-paint-corner: color-mix(
+    in srgb,
+    var(--themed-dialog-highlight, #2f4a77) 51%,
+    transparent
+  );
+  --theme-paint-corner-size: ellipse var(--themed-dialog-highlight-width, 85%)
+    100%;
+  --theme-paint-field-start: color-mix(
+    in srgb,
+    var(--themed-dialog-base, #0c284e) 57%,
+    var(--dialog-mauve)
+  );
+  --theme-paint-field-end: color-mix(
+    in srgb,
+    var(--themed-dialog-shade, #393052) 63%,
+    var(--dialog-mauve)
+  );
+  --theme-paint-edge-ink: color-mix(
+    in srgb,
+    var(--dialog-mauve) 67%,
+    transparent
+  );
+
+  /* The same cut of the diagonal meets at the center. A vertical reflection
+     preserves the left-hand highlight and changes 120deg into 60deg. */
+  --dialog-surface-paint:
+    radial-gradient(
+        var(--theme-paint-corner-size) at top left,
+        var(--theme-paint-corner),
+        transparent
+      )
+      top / 100% var(--theme-paint-edge-depth) no-repeat,
+    radial-gradient(
+        var(--theme-paint-corner-size) at bottom left,
+        var(--theme-paint-corner),
+        transparent
+      )
+      bottom / 100% var(--theme-paint-edge-depth) no-repeat,
+    linear-gradient(
+        120deg,
+        var(--theme-paint-field-start),
+        var(--theme-paint-field-end)
+      )
+      top / 100% 50% no-repeat,
+    linear-gradient(
+        60deg,
+        var(--theme-paint-field-start),
+        var(--theme-paint-field-end)
+      )
+      bottom / 100% 50% no-repeat,
+    var(--theme-paint-field-start);
+  --dialog-edge-paint: linear-gradient(
+    to bottom,
+    var(--theme-paint-edge-ink),
+    transparent var(--theme-paint-edge-depth),
+    transparent calc(100% - var(--theme-paint-edge-depth)),
+    var(--theme-paint-edge-ink)
+  );
+  --dialog-header-fade: none;
+  --dialog-bleed-base: var(--theme-paint-field-start);
+}

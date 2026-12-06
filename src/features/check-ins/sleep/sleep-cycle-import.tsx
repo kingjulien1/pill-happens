@@ -21,7 +21,7 @@ import {
   readSleepImageClipboard,
 } from "./lib/sleep-image-clipboard";
 import { Button } from "@/components/ui/button";
-import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
+import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
 import {
   isSleepReportDraft,
@@ -308,12 +308,13 @@ export function SleepCycleImport({
           {message}
         </p>
       )}
-      <ResponsiveModal
+      <ThemedDialog
         open={source !== null}
         onOpenChange={(next) => {
           if (!next) close();
         }}
-        surfaceClassName={`${reviewStyles.sheet} ${checkInStyles.checkInDialog}`}
+        paletteClassName={checkInStyles.checkInDialog}
+        surfaceClassName={reviewStyles.sheet}
         title="Review your sleep report"
         headerVariant="check-in"
         context="Morning check-in"
@@ -353,7 +354,7 @@ export function SleepCycleImport({
             }}
           />
         )}
-      </ResponsiveModal>
+      </ThemedDialog>
       <SleepCycleExportHelp
         open={exportHelpOpen}
         onOpenChange={setExportHelpOpen}

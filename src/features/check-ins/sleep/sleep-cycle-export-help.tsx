@@ -10,7 +10,7 @@ import {
   Images,
   ListChecks,
 } from "lucide-react";
-import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
+import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { SquareArrowDownExit } from "@/components/icons/square-arrow-down-exit-icon";
 import { Button } from "@/components/ui/button";
@@ -35,10 +35,10 @@ export function SleepCycleExportHelp({
 }) {
   const id = useId();
   return (
-    <ResponsiveModal
+    <ThemedDialog
       open={open}
       onOpenChange={onOpenChange}
-      surfaceClassName={checkInStyles.checkInDialog}
+      paletteClassName={checkInStyles.checkInDialog}
       title="Skip the screenshot séance."
       headerVariant="check-in"
       context="One whole night"
@@ -173,6 +173,6 @@ export function SleepCycleExportHelp({
           </Button>
         </footer>
       </div>
-    </ResponsiveModal>
+    </ThemedDialog>
   );
 }

@@ -410,9 +410,9 @@
 }
 
 .checkInDialog[data-slot][data-dialog-surface] {
-  --dialog-surface-paint:
-    radial-gradient(ellipse 85% 13rem at top left, color-mix(in srgb, var(--check-in-start) 51%, transparent), transparent),
-    linear-gradient(120deg, color-mix(in srgb, var(--check-in-icon-background) 57%, var(--color-mauve-950)), color-mix(in srgb, var(--check-in-middle) 63%, var(--color-mauve-950)));
+  --themed-dialog-highlight: var(--check-in-start);
+  --themed-dialog-base: var(--check-in-icon-background);
+  --themed-dialog-shade: var(--check-in-middle);
   --foreground: var(--check-in-ink);
   --popover-foreground: var(--check-in-ink);
   --muted-foreground: color-mix(in srgb, var(--check-in-ink) 76%, var(--check-in-middle));
