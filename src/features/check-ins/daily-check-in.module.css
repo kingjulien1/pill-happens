@@ -368,6 +368,9 @@
 .submitArea {
   --draft-action-leading-gap: var(--form-row-gap);
 }
+.submitArea [data-draft-action-footer] > [data-check-in-trigger] {
+  margin-block-end: clamp(14px, 2vw, 18px);
+}
 .form[data-check-in-form="morning"] .submitArea::before {
   border-top: 0;
 }

@@ -1,118 +1,208 @@
 .import {
   container: report-import / inline-size;
   min-width: 0;
-  padding: 18px 14px 20px;
+  padding: 13px 14px 20px;
 }
-/* A 32px version of the shared 46px icon shell, with a 44px touch target. */
-.headingHelp[data-slot="button"] {
-  --help-unit: calc(32px / 46);
-  --help-radius: calc(14 * var(--help-unit));
-  --help-rim: calc(1.42 * var(--help-unit));
-  --help-inset: calc(6.75 * var(--help-unit) - var(--help-rim));
-  width: 44px;
-  height: 44px;
-  flex: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-violet-50);
+.brandDetail,
+.trackerLinks,
+.intro a:not(.trackerLink) {
+  display: inline-flex;
+  align-items: center;
 }
-.helpShell {
-  position: relative;
-  display: block;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--help-radius);
-  background: color-mix(
-    in srgb,
-    var(--color-violet-900) 55%,
-    var(--color-mauve-800)
-  );
-  box-shadow: inset 0 0 0 var(--help-rim) var(--color-violet-400);
+.brandDetail {
+  gap: 5px;
 }
-.helpFace {
-  position: absolute;
-  inset: var(--help-inset);
+.intro {
   display: grid;
-  place-items: center;
-  border-radius: calc(var(--help-radius) - var(--help-inset));
-  background: color-mix(
-    in srgb,
-    var(--color-violet-900) 55%,
-    var(--color-mauve-800)
-  );
-  box-shadow: inset 0 0 0 var(--help-rim)
-    color-mix(in srgb, var(--color-violet-400) 64%, var(--color-violet-900));
-}
-.headingHelp[data-slot="button"] .helpIcon {
-  width: calc(23 * var(--help-unit));
-  height: calc(23 * var(--help-unit));
-  stroke-width: 2;
-}
-.notice {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--color-sky-300) 32%, transparent);
-  border-radius: 15px;
-  background:
-    radial-gradient(
-      ellipse at top left,
-      color-mix(in srgb, var(--color-sky-400) 15%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      130deg,
-      color-mix(in srgb, var(--color-indigo-900) 44%, transparent),
-      color-mix(in srgb, var(--color-violet-950) 35%, transparent)
-    );
-  box-shadow: inset 0 1px 0
-    color-mix(in srgb, var(--color-sky-200) 12%, transparent);
-}
-.noticeIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border: 1px solid color-mix(in srgb, var(--color-sky-300) 35%, transparent);
-  border-radius: 11px;
-  color: var(--color-sky-200);
-  background: color-mix(in srgb, var(--color-indigo-950) 70%, transparent);
-}
-.noticeIcon svg {
-  width: 18px;
-  height: 18px;
-}
-.notice > div {
-  flex: 1;
+  gap: 16px;
   min-width: 0;
 }
-.noticeHeading {
+.intro :is(h4, p) {
+  margin: 0;
+}
+.compatibility {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(
+    in srgb,
+    var(--check-in-middle) 62%,
+    var(--color-slate-950)
+  );
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.compatibility > svg {
+  margin-top: 1px;
+  color: var(--color-sky-200);
+}
+.compatibility strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--foreground);
+  font-weight: 650;
+}
+.intro a:not(.trackerLink) {
+  gap: 3px;
+  min-height: 24px;
+  color: var(--color-indigo-200);
+  font-size: 11.5px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.compatibility a {
+  margin-top: 3px;
+}
+.readGuide {
+  min-width: 0;
+}
+.guideHeader {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 34px;
+  gap: 10px;
 }
-.notice .headingHelp {
-  margin: -5px -6px -5px 0;
+.headingHelp[data-slot="button"] {
+  position: relative;
+  width: 37.33px;
+  height: 37.33px;
+  flex: none;
+  padding: 0;
+  border: 1.2px solid var(--color-violet-400);
+  border-radius: 11px;
+  background: var(--color-violet-950);
+  color: var(--color-violet-100);
 }
-.notice strong {
+.headingHelp::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+}
+.headingHelp[data-slot="button"] .helpIcon {
+  width: 18.67px;
+  height: 18.67px;
+  stroke-width: 2.33;
+}
+.guideTitles {
+  min-width: 0;
+  color: color-mix(in srgb, var(--foreground) 83%, var(--check-in-middle));
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.guideTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.guideTitleRow h4 {
   color: var(--foreground);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 17.5px;
+  font-weight: 810;
 }
-.notice p {
-  margin: 4px 0 0;
+.guideTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.guideTag::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.guideTitles p {
+  margin-top: 2px;
+}
+.readGuide .guideCopy {
+  margin-top: 11px;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 480;
+  line-height: 1.5;
+}
+.tracker {
+  min-width: 0;
+}
+.tracker h4 {
+  margin-bottom: 6px;
   color: var(--muted-foreground);
   font-size: 11px;
-  line-height: 1.55;
+  font-weight: 650;
+}
+.trackerLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 12px 6px 7px;
+  border: 1px solid var(--color-slate-600);
+  border-inline-start: 3px solid var(--color-indigo-300);
+  border-radius: 5px 13px 5px 13px;
+  color: var(--color-slate-100);
+  background: var(--color-slate-900);
+}
+.trackerMark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--color-slate-50);
+  background: var(--color-slate-950);
+}
+.trackerCopy {
+  display: grid;
+  line-height: 1.25;
+}
+.trackerCopy strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+.trackerCopy small {
+  color: var(--color-slate-300);
+  font-size: 11px;
+}
+.trackerLink > svg {
+  color: var(--color-indigo-200);
+}
+.tracker p {
+  margin-top: 7px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.trackerLinks {
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 2px;
+}
+@media (hover: hover) {
+  .trackerLink:hover {
+    border-color: var(--color-indigo-300);
+  }
+  .intro a:not(.trackerLink):hover {
+    color: var(--foreground);
+    text-decoration-color: currentColor;
+  }
+}
+.introDivider {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--input);
 }
 .importActions {
   display: grid;
-  margin-top: 24px;
 }
 .option {
   display: grid;
@@ -150,13 +240,18 @@
 }
 .importAction {
   --report-accent: var(--color-sky-300);
+  --report-face: color-mix(
+    in srgb,
+    var(--color-indigo-950) 64%,
+    var(--color-sky-950)
+  );
   position: relative;
   width: 100%;
   min-width: 0;
   min-height: 70px;
   border: 1px solid color-mix(in srgb, var(--report-accent) 46%, transparent);
   border-radius: 22px;
-  background: transparent;
+  background: var(--color-slate-950);
   color: var(--check-in-ink);
   font-size: 13px;
   text-align: center;
@@ -164,6 +259,11 @@
 }
 .importAction[data-sleep-choose] {
   --report-accent: var(--color-fuchsia-300);
+  --report-face: color-mix(
+    in srgb,
+    var(--color-fuchsia-950) 58%,
+    var(--color-indigo-950)
+  );
 }
 .actionFace {
   position: relative;
@@ -176,56 +276,8 @@
   padding: 10px 15px;
   border: 3px solid color-mix(in srgb, var(--report-accent) 46%, transparent);
   border-radius: 18px;
-  background:
-    linear-gradient(
-      to bottom right,
-      color-mix(in srgb, var(--muted-foreground) 20%, transparent),
-      transparent 65%
-    ),
-    linear-gradient(
-      115deg,
-      color-mix(
-        in srgb,
-        var(--muted-foreground) 16.67%,
-        color-mix(
-          in srgb,
-          var(--report-accent) 13%,
-          var(--check-in-icon-background)
-        )
-      ),
-      color-mix(
-        in srgb,
-        var(--muted-foreground) 16.67%,
-        color-mix(in srgb, var(--report-accent) 9%, var(--check-in-middle))
-      )
-    );
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 24%);
+  background: var(--report-face);
   line-height: 1.2;
-}
-.importAction[data-sleep-choose] .actionFace {
-  background:
-    linear-gradient(
-      to top left,
-      color-mix(in srgb, var(--muted-foreground) 20%, transparent),
-      transparent 65%
-    ),
-    linear-gradient(
-      115deg,
-      color-mix(
-        in srgb,
-        var(--muted-foreground) 16.67%,
-        color-mix(
-          in srgb,
-          var(--report-accent) 13%,
-          var(--check-in-icon-background)
-        )
-      ),
-      color-mix(
-        in srgb,
-        var(--muted-foreground) 16.67%,
-        color-mix(in srgb, var(--report-accent) 9%, var(--check-in-middle))
-      )
-    );
 }
 .actionMain {
   grid-column: 1;
@@ -292,7 +344,7 @@
   height: 1px;
   background: var(--foreground);
 }
-:is(.import :is(button, summary), .headingHelp):focus-visible {
+.import :is(button, a, summary):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }

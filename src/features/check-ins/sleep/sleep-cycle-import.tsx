@@ -10,8 +10,6 @@ import {
 } from "react";
 import {
   ArrowUpRight,
-  BookOpenText,
-  ScanLine,
   FolderOpen,
   Import,
   Paperclip,
@@ -22,7 +20,6 @@ import {
   isSleepImagePasteTarget,
   readSleepImageClipboard,
 } from "./lib/sleep-image-clipboard";
-import { Button } from "@/components/ui/button";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
@@ -36,6 +33,7 @@ import styles from "./sleep-cycle-import.module.css";
 import reviewStyles from "./sleep-report-review.module.css";
 import checkInStyles from "../daily-check-in.module.css";
 import { SleepCycleExportHelp } from "./sleep-cycle-export-help";
+import { SleepCycleMark, SleepImportIntro } from "./sleep-import-intro";
 import { SleepReportDraftCard } from "./sleep-report-draft-card";
 import { usePendingSleepImage } from "./use-pending-sleep-image";
 import {
@@ -211,7 +209,11 @@ export function SleepCycleImport({
   return (
     <DialogSubsection
       caption="Import a sleep report"
-      detail="Sleep Cycle"
+      detail={
+        <span className={styles.brandDetail}>
+          <SleepCycleMark size={14} /> Sleep Cycle
+        </span>
+      }
       headingId={`${id}-heading`}
       description="Share the full night from Sleep Cycle, then review and edit the readings before applying them."
     >
@@ -236,40 +238,11 @@ export function SleepCycleImport({
           if (!disabled && !source && !exportHelpOpen) void load(file);
         }}
       >
-        <div className={styles.notice}>
-          <span className={styles.noticeIcon}>
-            <ScanLine aria-hidden="true" />
-          </span>
-          <div>
-            <div className={styles.noticeHeading}>
-              <strong>A clearer read</strong>
-              <Button
-                ref={helpButton}
-                type="button"
-                variant="ghost"
-                size="icon"
-                className={styles.headingHelp}
-                onClick={() => setExportHelpOpen(true)}
-                aria-label="How to export the full report"
-                aria-haspopup="dialog"
-                aria-expanded={exportHelpOpen}
-                title="How to export the full report"
-                data-sleep-export-help
-              >
-                <span className={styles.helpShell} aria-hidden="true">
-                  <span className={styles.helpFace}>
-                    <BookOpenText className={styles.helpIcon} />
-                  </span>
-                </span>
-              </Button>
-            </div>
-            <p>
-              Use the full portrait report, including the score and all tiles.
-              Check any missing or uncertain readings before applying; your
-              review draft can be resumed later.
-            </p>
-          </div>
-        </div>
+        <SleepImportIntro
+          helpButton={helpButton}
+          helpOpen={exportHelpOpen}
+          onOpenHelp={() => setExportHelpOpen(true)}
+        />
         <input
           ref={input}
           hidden
@@ -288,6 +261,7 @@ export function SleepCycleImport({
             } else if (file) load(file);
           }}
         />
+        <hr className={styles.introDivider} />
         <div
           className={styles.importActions}
           role="group"

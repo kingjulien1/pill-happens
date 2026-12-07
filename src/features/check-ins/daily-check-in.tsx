@@ -721,8 +721,6 @@ function CheckInForm({
           </CheckInSection>
         </div>
       )}
-      {data && <GoalCheckIn data={data} day={day} onNavigateAway={onSaved} />}
-
       {issue === "empty" && !hasContent && (
         <DialogErrorPanel
           title="One detail is enough"
@@ -762,6 +760,9 @@ function CheckInForm({
         data-check-in-submit
       >
         <div className="flex w-full flex-col" data-draft-action-footer>
+          {data && (
+            <GoalCheckIn data={data} day={day} onNavigateAway={onSaved} />
+          )}
           <IntakeLaunchButton
             action="check-in"
             face="#c9e6ff"

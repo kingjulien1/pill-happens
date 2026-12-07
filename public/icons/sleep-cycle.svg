@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Sleep Cycle</title>
+  <g id="mark" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.8 5.3a11.8 11.8 0 0 1 3.35-2.7m11.7 0a11.8 11.8 0 0 1 3.35 2.7"/>
+    <circle cx="12" cy="13.8" r="8.8"/>
+    <path d="m8.65 11.65 3.55 3.35 4.65-4.9"/>
+  </g>
+</svg>
