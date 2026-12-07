@@ -426,18 +426,20 @@ export function GuidePage() {
             </GuideDetail>
             <GuideDetail
               title="How The Stacks Work"
-              context="Daily Intake Stack"
+              context="Rolling 13-Minute Windows"
               icon="history"
             >
               <p>
                 Entries appear from earliest to latest by Date &amp; Time Taken.
-                All intakes for the tracking day form one compact stack,
-                including entries you add later.
+                Intakes form a compact stack when each is no more than 13
+                minutes after the previous one. Each intake extends the window
+                by another 13 minutes, even when you entered it later.
               </p>
               <div className={styles.example}>
                 <span>A Quick Example</span>
                 <p>
-                  Intakes at 08:00, 12:00, and 18:00 share the day’s stack.
+                  08:00, 08:12, and 08:25 share a stack. An 08:39 intake starts
+                  a new one.
                 </p>
               </div>
               <p>
@@ -449,7 +451,7 @@ export function GuidePage() {
                 <strong>Show Intakes</strong> reveals the whole group.
                 <strong> Fold Intakes</strong> brings its cards back into one
                 compact stack. These views never change recorded times,
-                quantities, or which entries belong to the day.
+                quantities, or which entries belong to the 13-minute group.
               </p>
               <p>
                 Each stack’s open or folded state is remembered for each day on

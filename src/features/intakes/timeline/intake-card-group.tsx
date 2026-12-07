@@ -406,7 +406,7 @@ export function IntakeCardGroup({
               className="intake-group-toggle"
               aria-expanded={open}
               aria-controls={cardsId}
-              aria-label={`${open ? "Collapse" : "Reveal"} ${count} intakes for this day${classificationContext}`}
+              aria-label={`${open ? "Collapse" : "Reveal"} ${count} intakes grouped by consecutive gaps of 13 minutes or less${classificationContext}`}
               onClick={(event) => {
                 const showing = !open;
                 changeOpen(showing);

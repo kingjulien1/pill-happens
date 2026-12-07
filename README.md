@@ -32,7 +32,7 @@ Collection and guide titles share `--page-heading-size` (22–26px on phones, 28
 
   Intake card faces use one 96px backdrop-blur pane, an 8% Pink200 wash and a 6% selected-medication tint above it. Canvas-paired text stays crisp over the glass in both appearances. Reduced transparency or unavailable blur substitutes a paired opaque reading base; library and Past Days surfaces keep their own existing paint.
 
-- **Groups:** intakes for each tracking day share a stack. A folded stack shows one main face and up to six complete rear faces; revealing it exposes every original card at full size. A second card activation edits that intake. Cards stay mounted; disclosure state is remembered for the day and journal. Weekly history reuses the same stack behavior and visual frame.
+- **Groups:** consecutive taken times within a rolling 13-minute gap share a stack. Each taken time extends the window. A folded stack shows one main face and up to six complete rear faces; revealing it exposes every original card at full size. A second card activation edits that intake. Cards stay mounted; disclosure state is remembered for the day and journal. Weekly history reuses the same stack behavior and visual frame.
 - **Goals & streaks:** daily goals track logged milligrams or intake counts for a medication or a medication class. Logging streaks count consecutive recorded tracking days, independent of dose-goal compliance. Earned milestones remain unlocked after a gap; `/streaks` and milestone pages are reached through the Getting Started guide. Comparisons use existing records and leave missing values unknown.
 
 ### Morning and Evening
@@ -80,7 +80,7 @@ Times are stored as UTC timestamps and interpreted using the journal's IANA time
 
 The date/time field opens at the current time for a new log. When adding a missed intake from a past day's page, it starts at noon on that day. The form shows which tracking day will receive the entry. Future intake times are rejected. A nonexistent local time during the spring clock change is rejected; a manually entered repeated time during the autumn clock change selects its earlier occurrence. An unchanged time field preserves the original instant and seconds, including entries from the second occurrence of a repeated hour.
 
-The timeline is ordered by **Date & Time Taken**, from earliest to latest. Backdated entries appear at their recorded time in that day’s stack. Creation timestamps remain saved but do not determine the displayed order.
+The timeline is ordered by **Date & Time Taken**, from earliest to latest. Backdated entries appear at their recorded time and join the appropriate rolling 13-minute group, extending or bridging stacks when the consecutive gaps allow it. Creation timestamps remain saved but do not determine the displayed order.
 
 ### Each medication stays separate
 
