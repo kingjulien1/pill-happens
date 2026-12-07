@@ -68,7 +68,7 @@ const library = [
     page: "journal",
     label: "Journal",
     icon: NotebookPen,
-    hint: "Writing & reflections",
+    hint: "Writing and reflections",
   },
   {
     href: "/history",
@@ -82,7 +82,7 @@ const library = [
     page: "medications",
     label: "Medications",
     icon: PillBottle,
-    hint: "Strengths & forms",
+    hint: "Strengths and forms",
   },
   {
     href: "/goals",
@@ -96,16 +96,20 @@ const library = [
     page: "streaks",
     label: "Streaks",
     icon: Sparkles,
-    hint: "Milestones & momentum",
+    hint: "Milestones and momentum",
   },
 ] as const;
 
-function countCaption(
-  value: number,
-  singular: string,
-  plural = `${singular}s`,
-) {
-  return `${value.toLocaleString("en")} ${value === 1 ? singular : plural}`;
+function amount(value: number) {
+  return <b className={styles.amount}>{value.toLocaleString("en")}</b>;
+}
+
+function countCaption(value: number, singular: string, plural = singular) {
+  return (
+    <>
+      {amount(value)} {value === 1 ? singular : plural}
+    </>
+  );
 }
 
 const desktopQuery = "(min-width: 768px)";
@@ -284,18 +288,18 @@ function NavigationContents({
       intakes: dayIntakes(data, today).length,
       checkIns,
       journal: {
-        count: countCaption(pages.length, "page"),
-        detail: countCaption(words, "word"),
+        count: countCaption(pages.length, "page", "pages"),
+        detail: countCaption(words, "word", "words"),
       },
       history: {
-        count: countCaption(history.length, "day"),
+        count: countCaption(history.length, "day", "days"),
         detail:
           history[0] &&
-          `Last ${formatDay(history[0], { weekday: undefined, month: "short" })}`,
+          `Last ${formatDay(history[0], { weekday: undefined })}`,
       },
       medications: {
-        count: `${active.length} in rotation`,
-        detail: `${archived} benched`,
+        count: countCaption(active.length, "in rotation"),
+        detail: countCaption(archived, "benched"),
       },
       goals: {
         count: countCaption(
@@ -303,8 +307,9 @@ function NavigationContents({
             (g) => goalForDay(data, goalPlanKey(g), today)?.id === g.id,
           ).length,
           "active goal",
+          "active goals",
         ),
-        detail: `${upcoming} upcoming`,
+        detail: countCaption(upcoming, "upcoming"),
       },
     };
   }, [data, today]);
@@ -405,21 +410,28 @@ function NavigationContents({
                 <span className={styles.todayTitle}>
                   <strong>Today</strong>
                   {today && (
-                    <time dateTime={today}>
-                      {formatDay(today, { month: "short" })}
-                    </time>
+                    <>
+                      <span className={styles.dateSeparator} aria-hidden="true">
+                        ·
+                      </span>
+                      <time dateTime={today}>{formatDay(today)}</time>
+                    </>
                   )}
                 </span>
                 <span className={styles.entryDetail}>
                   <span>
                     {summaries
-                      ? countCaption(summaries.intakes, "intake")
+                      ? countCaption(summaries.intakes, "intake", "intakes")
                       : "Intakes"}
                   </span>
                   <span>
-                    {summaries
-                      ? `${summaries.checkIns}/2 check-ins`
-                      : "Daily check-ins"}
+                    {summaries ? (
+                      <>
+                        {amount(summaries.checkIns)} of {amount(2)} check-ins
+                      </>
+                    ) : (
+                      "Daily check-ins"
+                    )}
                   </span>
                 </span>
               </span>
@@ -482,7 +494,7 @@ function NavigationContents({
           data-navigation-footer
         >
           <div className={styles.sectionLabel} aria-hidden="true">
-            Help &amp; tools
+            Help and tools
           </div>
           <div className={styles.tools} data-navigation-footer-links>
             <NavigationLink
@@ -510,13 +522,13 @@ function NavigationContents({
               aria-current={
                 pathname === "/guide" && backups ? "location" : undefined
               }
-              title="Backups & Export"
+              title="Backups and Export"
               onFollow={followLink}
               className={styles.footerLink}
               data-navigation-backups
             >
               <CloudDownload aria-hidden="true" strokeWidth={2} />
-              <span>Backups &amp; export</span>
+              <span>Backups and export</span>
             </NavigationLink>
             <NavigationLink
               mobile={mobile}

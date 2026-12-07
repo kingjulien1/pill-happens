@@ -143,9 +143,9 @@
   display: grid;
   grid-template-columns: 31px minmax(0, 1fr) 20px;
   align-items: center;
-  gap: 11px;
-  min-height: 63px;
-  padding: 10px 13px;
+  gap: 13px;
+  min-height: 70px;
+  padding: 12px 15px;
   border: 1px solid var(--nav-edge);
   border-radius: 15px;
   background: var(--nav-card);
@@ -172,6 +172,7 @@
 .rowCopy {
   display: grid;
   min-width: 0;
+  row-gap: 3.75px;
 }
 .rowCopy strong {
   color: var(--nav-ink);
@@ -180,28 +181,37 @@
   line-height: 1.3;
 }
 .todayTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
 }
+.dateSeparator,
 .todayTitle time {
   color: var(--nav-muted);
-  font-size: 10px;
+  font-size: 11.25px;
+  font-weight: 445;
+  line-height: 1.3;
+}
+.todayTitle time {
+  text-wrap: balance;
 }
 .entryDetail {
   display: flex;
   flex-wrap: wrap;
   gap: 0 5px;
-  margin-top: 3px;
   color: var(--nav-muted);
   font-size: 11px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
-.entryDetail span + span::before {
+.entryDetail > span + span::before {
   content: "·";
   margin-inline-end: 5px;
+}
+.amount {
+  font-size: 1.167em;
+  font-weight: 480;
 }
 .todayArrow {
   display: grid;
@@ -210,35 +220,43 @@
 }
 .todayArrow svg,
 .direction {
-  width: 16px;
-  height: 16px;
+  width: 19.4px;
+  height: 19.4px;
   justify-self: center;
   color: var(--nav-muted);
 }
 .today[aria-current],
 .entry[aria-current] {
-  border-color: color-mix(
-    in srgb,
-    var(--color-fuchsia-300) 60%,
-    var(--color-violet-400)
-  );
   background: linear-gradient(
     115deg,
     color-mix(in srgb, var(--color-violet-600) 30%, var(--nav-card)),
     color-mix(in srgb, var(--color-indigo-800) 28%, var(--nav-card))
   );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-violet-300) 27%, transparent),
-    0 0 16px color-mix(in srgb, var(--color-fuchsia-500) 12%, transparent);
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--color-fuchsia-500) 12%, transparent);
 }
-.today[aria-current]::before,
-.entry[aria-current]::before {
+.navigation :is(.today, .entry, .footerLink)[aria-current]::before {
   position: absolute;
   content: "";
-  inset: 9px auto 9px 0;
-  width: 3px;
-  border-radius: 0 4px 4px 0;
-  background: linear-gradient(var(--color-sky-300), var(--color-fuchsia-300));
+  inset: -1px;
+  border: 3px solid var(--color-violet-300);
+  border-radius: inherit;
+  pointer-events: none;
+}
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .navigation :is(.today, .entry, .footerLink)[aria-current]::before {
+    border: 0;
+    padding: 3px;
+    background: linear-gradient(var(--color-sky-300), var(--color-fuchsia-300));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
 }
 .today[aria-current] .todayArrow,
 .entry[aria-current] .direction {
@@ -255,9 +273,9 @@
 .footerLink {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 49px;
-  padding: 9px 10px;
+  gap: 10.5px;
+  min-height: 54px;
+  padding: 10.5px 12px;
   border: 1px solid var(--nav-edge);
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-indigo-950) 24%, transparent);
@@ -273,8 +291,8 @@
   color: var(--nav-ink);
 }
 .footerLink .external {
-  width: 12px;
-  height: 12px;
+  width: 14.55px;
+  height: 14.55px;
   margin-inline-start: auto;
   color: var(--nav-muted);
 }
@@ -309,6 +327,10 @@
   outline: 2px solid var(--color-violet-300);
   outline-offset: -3px;
 }
+.navigation
+  :is(.today, .entry, .footerLink)[aria-current]:is(:focus-visible, [data-highlighted]) {
+  outline-offset: -6px;
+}
 .popup.navigation.mobileDialog {
   position: fixed;
   inset-inline: 0;
@@ -336,7 +358,7 @@
   }
   .today,
   .entry {
-    padding-inline: 10px;
+    padding-inline: 12px;
   }
 }
 @media (max-height: 470px) {
