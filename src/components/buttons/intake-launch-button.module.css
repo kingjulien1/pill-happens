@@ -115,7 +115,7 @@
   height: auto;
 }
 .frame[data-heart-action] .arrow svg {
-  width: calc(var(--launch-heart-size) * .8);
+  width: calc(var(--launch-heart-size) * .8 * 8.7 / 7.7);
   stroke-width: 3.08;
 }
 .frame .button[data-dark-face] {

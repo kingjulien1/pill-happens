@@ -3,10 +3,7 @@
 import type { ReactNode } from "react";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { Input } from "@/components/ui/input";
-import {
-  CheckInRating,
-  CheckInRatingsSection,
-} from "../check-in-rating";
+import { CheckInRating, CheckInRatingsSection } from "../check-in-rating";
 import { Label } from "@/components/ui/label";
 import {
   withSleepStageTotals,
@@ -203,6 +200,7 @@ export function SleepReadingSections({
 
   return (
     <>
+      {reportTools}
       <DialogSubsection
         caption="Where the Night Went"
         detail="Hours & minutes"
@@ -218,7 +216,6 @@ export function SleepReadingSections({
           aria-labelledby={`${id}-duration-heading`}
           data-check-in-section="morning-duration"
         >
-          {reportTools}
           <div className={styles.durations}>
             {duration("fallAsleepMinutes", "Asleep After", "-rest")}
             {duration("lightMinutes", "Light Sleep")}

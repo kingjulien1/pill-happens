@@ -165,7 +165,7 @@
   --entry-surface-paint:
     linear-gradient(
       to top left,
-      color-mix(in srgb, var(--entry-wash-pigment) 18.5%, transparent),
+      color-mix(in srgb, var(--entry-wash-pigment) 23.94%, transparent),
       transparent 55%
     ),
     var(--entry-horizontal-wash);

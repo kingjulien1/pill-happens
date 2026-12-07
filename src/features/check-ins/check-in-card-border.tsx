@@ -9,7 +9,12 @@ export function CheckInCardBorder({
 }: {
   desktop?: boolean;
   palette?:
-    "sky-indigo" | "indigo-bloom" | "berry" | "amber-citrus" | "violet-triad";
+    | "sky-indigo"
+    | "sky-indigo-fuchsia"
+    | "indigo-bloom"
+    | "berry"
+    | "amber-citrus"
+    | "violet-triad";
 }) {
   if (palette)
     return (
@@ -21,6 +26,7 @@ export function CheckInCardBorder({
             "indigo-bloom": styles.indigoBloom,
             berry: styles.berry,
             "sky-indigo": styles.skyIndigo,
+            "sky-indigo-fuchsia": cn(styles.skyIndigo, styles.skyIndigoFuchsia),
             "amber-citrus": styles.amberCitrus,
             "violet-triad": styles.violetTriad,
           }[palette],

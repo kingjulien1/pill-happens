@@ -1,247 +1,298 @@
 .import {
   container: report-import / inline-size;
   min-width: 0;
-  margin-bottom: 4px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 18px 14px 20px;
 }
-.heading {
+/* A 32px version of the shared 46px icon shell, with a 44px touch target. */
+.headingHelp[data-slot="button"] {
+  --help-unit: calc(32px / 46);
+  --help-radius: calc(14 * var(--help-unit));
+  --help-rim: calc(1.42 * var(--help-unit));
+  --help-inset: calc(6.75 * var(--help-unit) - var(--help-rim));
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-violet-50);
+}
+.helpShell {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--help-radius);
+  background: color-mix(
+    in srgb,
+    var(--color-violet-900) 55%,
+    var(--color-mauve-800)
+  );
+  box-shadow: inset 0 0 0 var(--help-rim) var(--color-violet-400);
+}
+.helpFace {
+  position: absolute;
+  inset: var(--help-inset);
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--help-radius) - var(--help-inset));
+  background: color-mix(
+    in srgb,
+    var(--color-violet-900) 55%,
+    var(--color-mauve-800)
+  );
+  box-shadow: inset 0 0 0 var(--help-rim)
+    color-mix(in srgb, var(--color-violet-400) 64%, var(--color-violet-900));
+}
+.headingHelp[data-slot="button"] .helpIcon {
+  width: calc(23 * var(--help-unit));
+  height: calc(23 * var(--help-unit));
+  stroke-width: 2;
+}
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-sky-300) 32%, transparent);
+  border-radius: 15px;
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--color-sky-400) 15%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      130deg,
+      color-mix(in srgb, var(--color-indigo-900) 44%, transparent),
+      color-mix(in srgb, var(--color-violet-950) 35%, transparent)
+    );
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--color-sky-200) 12%, transparent);
+}
+.noticeIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--color-sky-300) 35%, transparent);
+  border-radius: 11px;
+  color: var(--color-sky-200);
+  background: color-mix(in srgb, var(--color-indigo-950) 70%, transparent);
+}
+.noticeIcon svg {
+  width: 18px;
+  height: 18px;
+}
+.notice > div {
+  flex: 1;
+  min-width: 0;
+}
+.noticeHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px;
+  min-height: 34px;
 }
-.heading h4 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 650;
+.notice .headingHelp {
+  margin: -5px -6px -5px 0;
+}
+.notice strong {
   color: var(--foreground);
+  font-size: 12px;
+  font-weight: 700;
 }
-.import .headingHelp {
-  width: 32px;
-  height: 32px;
-  flex: none;
-  border: 1px solid var(--input);
-  border-radius: var(--dialog-radius-control);
-  background: color-mix(in srgb, var(--check-in-start) 42%, transparent);
-  color: var(--color-sky-200);
-}
-.instructions,
-.savedReport p {
+.notice p {
   margin: 4px 0 0;
   color: var(--muted-foreground);
   font-size: 11px;
   line-height: 1.55;
 }
-.instructions strong {
-  color: var(--foreground);
-  font-weight: 600;
-}
 .importActions {
   display: grid;
-  justify-items: center;
-  margin-top: 12px;
+  margin-top: 24px;
+}
+.option {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+}
+.optionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 1.3;
+}
+.optionHeading strong {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 650;
+}
+.optionHeading span {
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+}
+.optionHint {
+  margin: 0;
+  color: var(--foreground);
+  opacity: 0.76;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.optionHint strong {
+  font-weight: 600;
 }
 .importAction {
   --report-accent: var(--color-sky-300);
-  --action-scale: 0.72;
-  display: grid;
-  align-items: center;
-  width: calc(100% * var(--action-scale));
-  min-height: 44px;
-  font-size: calc(1rem * var(--action-scale));
-  text-align: start;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 70px;
+  border: 1px solid color-mix(in srgb, var(--report-accent) 46%, transparent);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--check-in-ink);
+  font-size: 13px;
+  text-align: center;
   cursor: pointer;
 }
 .importAction[data-sleep-choose] {
   --report-accent: var(--color-fuchsia-300);
 }
 .actionFace {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px;
   align-items: center;
-  justify-content: center;
-  gap: 0.75em;
-  padding: 0.5em 0.9em;
-  border: 1px solid color-mix(in srgb, var(--report-accent) 46%, transparent);
-  border-radius: 0.9em;
-  background: linear-gradient(
-    115deg,
-    color-mix(
-      in srgb,
-      var(--report-accent) 13%,
-      var(--check-in-icon-background)
+  gap: 10px;
+  min-height: 64px;
+  margin: 2px;
+  padding: 10px 15px;
+  border: 3px solid color-mix(in srgb, var(--report-accent) 46%, transparent);
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      to bottom right,
+      color-mix(in srgb, var(--muted-foreground) 20%, transparent),
+      transparent 65%
     ),
-    color-mix(in srgb, var(--report-accent) 9%, var(--check-in-middle))
-  );
-  color: var(--check-in-ink);
+    linear-gradient(
+      115deg,
+      color-mix(
+        in srgb,
+        var(--muted-foreground) 16.67%,
+        color-mix(
+          in srgb,
+          var(--report-accent) 13%,
+          var(--check-in-icon-background)
+        )
+      ),
+      color-mix(
+        in srgb,
+        var(--muted-foreground) 16.67%,
+        color-mix(in srgb, var(--report-accent) 9%, var(--check-in-middle))
+      )
+    );
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 24%);
   line-height: 1.2;
 }
-.actionFace svg {
-  flex: none;
+.importAction[data-sleep-choose] .actionFace {
+  background:
+    linear-gradient(
+      to top left,
+      color-mix(in srgb, var(--muted-foreground) 20%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      115deg,
+      color-mix(
+        in srgb,
+        var(--muted-foreground) 16.67%,
+        color-mix(
+          in srgb,
+          var(--report-accent) 13%,
+          var(--check-in-icon-background)
+        )
+      ),
+      color-mix(
+        in srgb,
+        var(--muted-foreground) 16.67%,
+        color-mix(in srgb, var(--report-accent) 9%, var(--check-in-middle))
+      )
+    );
+}
+.actionMain {
+  grid-column: 1;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.actionMain > svg,
+.actionFace > svg {
+  width: 21px;
+  height: 21px;
   color: var(--report-accent);
+  flex: none;
 }
-.actionFace strong,
-.actionFace small {
-  display: block;
+.actionFace .actionArrow {
+  color: var(--check-in-ink);
+  justify-self: end;
 }
-.actionFace strong {
+.actionCopy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px 5px;
+  min-width: 0;
+}
+.actionCopy strong {
+  font-weight: 700;
+}
+.actionCopy small {
+  font-size: 0.88em;
   font-weight: 650;
-}
-.actionFace small {
-  margin-top: 0.12em;
-  font-size: 0.83em;
   color: color-mix(in srgb, var(--report-accent) 50%, var(--muted-foreground));
+}
+.actionDot {
+  color: var(--muted-foreground);
 }
 .choiceDivider {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.65em;
-  width: calc(100% + 12px);
-  margin-block: clamp(26px, 8cqi, 32px);
-  font-size: 0.875rem;
-  font-weight: 725;
-  line-height: 1.2;
-  color: color-mix(
-    in oklab,
-    var(--muted-foreground) 33%,
-    color-mix(
-      in oklab,
-      var(--color-blue-300) 48%,
-      color-mix(in oklab, var(--color-indigo-300), var(--color-purple-300))
-    )
-  );
-  filter: drop-shadow(
-    0 0 5px color-mix(in srgb, var(--color-indigo-500) 56%, transparent)
-  );
+  gap: 10px;
+  margin: 30px -8px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 650;
 }
 .choiceDivider span {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
-  opacity: 0.72;
+  gap: 7px;
+  white-space: nowrap;
 }
 .choiceDivider svg {
-  width: 1.2em;
-  height: 1.2em;
-  stroke-width: 2.45;
+  width: 17px;
+  height: 17px;
 }
 .choiceDivider::before,
 .choiceDivider::after {
   content: "";
   flex: 1;
-  height: 4px;
-  background: linear-gradient(
-    to right,
-    transparent 2%,
-    var(--color-indigo-500) 34%,
-    var(--color-blue-500) 76%,
-    var(--color-sky-300)
-  );
-  clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 85%);
-}
-.choiceDivider::after {
-  transform: scaleX(-1);
-}
-.draftDivider {
+  min-width: 0;
   height: 1px;
-  margin: 24px 0 22px;
-  border: 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--input) 12% 88%,
-    transparent
-  );
+  background: var(--foreground);
 }
-.savedReport {
-  padding: 14px;
-  border: 1px solid
-    color-mix(in srgb, var(--check-in-outer-color) 45%, transparent);
-  border-radius: var(--dialog-radius-control);
-  background:
-    radial-gradient(ellipse at top left, #60a5fa24, transparent 68%),
-    linear-gradient(
-      130deg,
-      var(--check-in-icon-background),
-      var(--check-in-middle)
-    );
-  box-shadow: inset 0 1px 0 #c4b5fd18;
-}
-.draftHeading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-sky-200);
-}
-.draftHeading h4 {
-  color: var(--check-in-ink);
-  font-size: 14px;
-  font-weight: 650;
-}
-.draftHeading time {
-  font-size: 10px;
-  color: var(--muted-foreground);
-}
-.storage {
-  margin-inline-start: auto;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--check-in-key) 9%, transparent);
-  color: var(--check-in-key);
-  text-align: center;
-  font-size: 10px;
-}
-.readings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
-  gap: 9px;
-  padding-top: 11px;
-  margin-top: 11px;
-  border-top: 1px solid var(--border);
-}
-.readings dt {
-  font-size: 10px;
-  color: var(--muted-foreground);
-}
-.readings dd {
-  margin: 2px 0 0;
-  color: var(--check-in-ink);
-  font-size: 12px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.moreReadings summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
-  margin-top: 6px;
-  font-size: 11px;
-  font-weight: 550;
-  color: var(--color-sky-200);
-  cursor: pointer;
-  list-style: none;
-}
-.moreReadings summary::-webkit-details-marker {
-  display: none;
-}
-.moreReadings[open] summary svg {
-  transform: rotate(180deg);
-}
-.moreReadings .readings {
-  margin-top: 0;
-}
-.savedReport .resumeButton {
-  --draft-save-height: 64px;
-  margin: 14px auto 8px;
-}
-.savedReport p {
-  text-align: center;
-  text-wrap: pretty;
-}
-.import :is(button, summary):focus-visible {
+:is(.import :is(button, summary), .headingHelp):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }

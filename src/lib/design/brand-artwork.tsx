@@ -7,7 +7,7 @@ const indigo = "#7c86ff";
 const violet = "#a684ff";
 const fuchsia = "#ed6bff";
 const pink = "#fb91cb";
-const violet50 = "#f5f3ff";
+const outline = "#2b233e";
 
 const lobes = [
   {
@@ -68,7 +68,7 @@ export function BrandArtwork({
           </linearGradient>
         ))}
       </defs>
-      <g stroke={violet50} strokeWidth="2.1" strokeLinejoin="round">
+      <g stroke={outline} strokeWidth="2.1" strokeLinejoin="round">
         {lobes.map(({ corner, path }) => (
           <path key={corner} fill={`url(#${idPrefix}-${corner})`} d={path} />
         ))}

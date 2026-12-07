@@ -80,7 +80,7 @@ function PrimaryIntakeButton({
   const ink = intakeLaunchInk(face);
   return (
     <div className={styles.frame} ref={ref} data-heart-action="">
-      <CheckInCardBorder palette="sky-indigo" />
+      <CheckInCardBorder palette="sky-indigo-fuchsia" />
       <button
         className={cn(
           "intake-log-card",

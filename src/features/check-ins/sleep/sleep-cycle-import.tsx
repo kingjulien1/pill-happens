@@ -9,7 +9,9 @@ import {
   useState,
 } from "react";
 import {
+  ArrowUpRight,
   BookOpenText,
+  ScanLine,
   FolderOpen,
   Import,
   Paperclip,
@@ -21,6 +23,7 @@ import {
   readSleepImageClipboard,
 } from "./lib/sleep-image-clipboard";
 import { Button } from "@/components/ui/button";
+import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
 import {
@@ -58,11 +61,17 @@ function ReportAction({
       {...props}
     >
       <span className={styles.actionFace}>
-        <Icon aria-hidden="true" size="1.45em" strokeWidth={2.2} />
-        <span>
-          <strong>{label}</strong>
-          <small>{aside}</small>
+        <span className={styles.actionMain}>
+          <Icon aria-hidden="true" size="1.45em" strokeWidth={2.2} />
+          <span className={styles.actionCopy}>
+            <strong>{label}</strong>
+            <span className={styles.actionDot} aria-hidden="true">
+              ·
+            </span>
+            <small>{aside}</small>
+          </span>
         </span>
+        <ArrowUpRight className={styles.actionArrow} aria-hidden="true" />
       </span>
     </button>
   );
@@ -200,100 +209,133 @@ export function SleepCycleImport({
   }, [disabled, source, exportHelpOpen, load]);
 
   return (
-    <section
-      ref={section}
-      className={styles.import}
-      data-sleep-cycle-import
-      aria-labelledby={`${id}-heading`}
-      onDragOver={(event) => {
-        if (
-          !exportHelpOpen &&
-          Array.from(event.dataTransfer.items).some(
-            (item) => item.kind === "file" && item.type.startsWith("image/"),
-          )
-        )
-          event.preventDefault();
-      }}
-      onDrop={(event) => {
-        const file = pastedSleepImage(event.dataTransfer);
-        if (!file) return;
-        event.preventDefault();
-        if (!disabled && !source && !exportHelpOpen) void load(file);
-      }}
+    <DialogSubsection
+      caption="Import a sleep report"
+      detail="Sleep Cycle"
+      headingId={`${id}-heading`}
+      description="Share the full night from Sleep Cycle, then review and edit the readings before applying them."
     >
-      <div className={styles.heading}>
-        <h4 id={`${id}-heading`}>Import a sleep report</h4>
-        <Button
-          ref={helpButton}
-          type="button"
-          variant="ghost"
-          size="icon"
-          className={styles.headingHelp}
-          onClick={() => setExportHelpOpen(true)}
-          aria-label="How to import a Sleep Cycle report"
-          aria-haspopup="dialog"
-          aria-expanded={exportHelpOpen}
-          title="How to export the full report"
-          data-sleep-export-help
-        >
-          <BookOpenText size={17} aria-hidden="true" />
-        </Button>
-      </div>
-      <p className={styles.instructions} id={`${id}-instructions`}>
-        Share the full night from Sleep Cycle. Choose{" "}
-        <strong>Copy Image</strong> to paste it here, or{" "}
-        <strong>Save Image</strong> to open a file. You can edit the readings
-        before applying them.
-      </p>
-      <input
-        ref={input}
-        hidden
-        type="file"
-        accept="image/*"
-        aria-label="Choose a saved Sleep Cycle report image"
-        data-sleep-report-file
-        disabled={disabled}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (picker.current) {
-            picker.current(file ?? null);
-            picker.current = null;
-            if (!file) close();
-          } else if (file) load(file);
-        }}
-      />
-      <div
-        className={styles.importActions}
-        role="group"
+      <section
+        ref={section}
+        className={styles.import}
+        data-sleep-cycle-import
         aria-labelledby={`${id}-heading`}
-        aria-describedby={`${id}-instructions`}
+        onDragOver={(event) => {
+          if (
+            !exportHelpOpen &&
+            Array.from(event.dataTransfer.items).some(
+              (item) => item.kind === "file" && item.type.startsWith("image/"),
+            )
+          )
+            event.preventDefault();
+        }}
+        onDrop={(event) => {
+          const file = pastedSleepImage(event.dataTransfer);
+          if (!file) return;
+          event.preventDefault();
+          if (!disabled && !source && !exportHelpOpen) void load(file);
+        }}
       >
-        <ReportAction
-          icon={Import}
-          label="Paste Report"
-          aside="Clipboard"
-          disabled={disabled || source !== null}
-          onClick={() => pasteImage()}
-          data-sleep-paste
-        />
-        <div className={styles.choiceDivider}>
-          <span>
-            <FolderOpen aria-hidden="true" /> Already saved it?
+        <div className={styles.notice}>
+          <span className={styles.noticeIcon}>
+            <ScanLine aria-hidden="true" />
           </span>
+          <div>
+            <div className={styles.noticeHeading}>
+              <strong>A clearer read</strong>
+              <Button
+                ref={helpButton}
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={styles.headingHelp}
+                onClick={() => setExportHelpOpen(true)}
+                aria-label="How to export the full report"
+                aria-haspopup="dialog"
+                aria-expanded={exportHelpOpen}
+                title="How to export the full report"
+                data-sleep-export-help
+              >
+                <span className={styles.helpShell} aria-hidden="true">
+                  <span className={styles.helpFace}>
+                    <BookOpenText className={styles.helpIcon} />
+                  </span>
+                </span>
+              </Button>
+            </div>
+            <p>
+              Use the full portrait report, including the score and all tiles.
+              Check any missing or uncertain readings before applying; your
+              review draft can be resumed later.
+            </p>
+          </div>
         </div>
-        <ReportAction
-          icon={Paperclip}
-          label="Bring Receipts"
-          aside="Photos or Files"
-          disabled={disabled || source !== null}
-          onClick={chooseFile}
-          data-sleep-choose
+        <input
+          ref={input}
+          hidden
+          type="file"
+          accept="image/*"
+          aria-label="Choose a saved Sleep Cycle report image"
+          data-sleep-report-file
+          disabled={disabled}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (picker.current) {
+              picker.current(file ?? null);
+              picker.current = null;
+              if (!file) close();
+            } else if (file) load(file);
+          }}
         />
-      </div>
-      {saved && (
-        <>
-          <hr className={styles.draftDivider} />
+        <div
+          className={styles.importActions}
+          role="group"
+          aria-labelledby={`${id}-heading`}
+        >
+          <div className={styles.option}>
+            <div className={styles.optionHeading}>
+              <strong>From your clipboard</strong>
+              <span>Quickest way in</span>
+            </div>
+            <ReportAction
+              icon={Import}
+              label="Paste Report"
+              aside="Clipboard"
+              disabled={disabled || source !== null}
+              onClick={() => pasteImage()}
+              data-sleep-paste
+            />
+            <p className={styles.optionHint}>
+              Choose <strong>Copy Image</strong> in Sleep Cycle’s share menu,
+              then paste it here.
+            </p>
+          </div>
+          <div className={styles.choiceDivider}>
+            <span>
+              <FolderOpen aria-hidden="true" /> Already saved it?
+            </span>
+          </div>
+          <div className={styles.option}>
+            <div className={styles.optionHeading}>
+              <strong>From Photos or Files</strong>
+              <span>Same report, saved</span>
+            </div>
+            <ReportAction
+              icon={Paperclip}
+              label="Bring Receipts"
+              aside="Photos or Files"
+              disabled={disabled || source !== null}
+              onClick={chooseFile}
+              data-sleep-choose
+            />
+            <p className={styles.optionHint}>
+              Choose the full portrait report you saved, with the score, graph
+              and tiles visible.
+            </p>
+          </div>
+        </div>
+        {saved && (
           <SleepReportDraftCard
             day={day}
             values={saved.values}
@@ -301,65 +343,65 @@ export function SleepCycleImport({
             disabled={disabled || source !== null}
             onResume={resume}
           />
-        </>
-      )}
-      {message && (
-        <p role="status" className={styles.status}>
-          {message}
-        </p>
-      )}
-      <ThemedDialog
-        open={source !== null}
-        onOpenChange={(next) => {
-          if (!next) close();
-        }}
-        paletteClassName={checkInStyles.checkInDialog}
-        surfaceClassName={reviewStyles.sheet}
-        title="Review your sleep report"
-        headerVariant="check-in"
-        context="Morning check-in"
-        contextDetail="Sleep Cycle"
-        description="Check the times and readings from your report. Apply the values you want to keep in this morning’s draft."
-        returnFocus={returnFocus}
-        restoreScroll={false}
-        showFooterNavigation={false}
-      >
-        {source && (
-          <SleepReportReview
-            key={attempt}
-            source={source}
-            initial={value}
-            draft={saved}
-            storageStatus={report.status}
-            onDraft={report.setValue}
-            onClose={close}
-            onPaste={() => pasteImage(true)}
-            onFile={(file) => open({ retry: true, image: async () => file })}
-            disabled={disabled}
-            onDiscard={() => {
-              returnFocus.current =
-                section.current?.querySelector("[data-sleep-paste]") ?? null;
-              report.clearDraft();
-              close();
-            }}
-            onApply={(values) => {
-              onChange(values);
-              returnFocus.current =
-                section.current?.querySelector("[data-sleep-paste]") ?? null;
-              report.clearDraft();
-              close();
-              setMessage(
-                "Report applied to your draft. Save Check-In to keep it.",
-              );
-            }}
-          />
         )}
-      </ThemedDialog>
-      <SleepCycleExportHelp
-        open={exportHelpOpen}
-        onOpenChange={setExportHelpOpen}
-        returnFocus={helpButton}
-      />
-    </section>
+        {message && (
+          <p role="status" className={styles.status}>
+            {message}
+          </p>
+        )}
+        <ThemedDialog
+          open={source !== null}
+          onOpenChange={(next) => {
+            if (!next) close();
+          }}
+          paletteClassName={checkInStyles.checkInDialog}
+          surfaceClassName={reviewStyles.sheet}
+          title="Review your sleep report"
+          headerVariant="check-in"
+          context="Morning check-in"
+          contextDetail="Sleep Cycle"
+          description="Check the times and readings from your report. Apply the values you want to keep in this morning’s draft."
+          returnFocus={returnFocus}
+          restoreScroll={false}
+          showFooterNavigation={false}
+        >
+          {source && (
+            <SleepReportReview
+              key={attempt}
+              source={source}
+              initial={value}
+              draft={saved}
+              storageStatus={report.status}
+              onDraft={report.setValue}
+              onClose={close}
+              onPaste={() => pasteImage(true)}
+              onFile={(file) => open({ retry: true, image: async () => file })}
+              disabled={disabled}
+              onDiscard={() => {
+                returnFocus.current =
+                  section.current?.querySelector("[data-sleep-paste]") ?? null;
+                report.clearDraft();
+                close();
+              }}
+              onApply={(values) => {
+                onChange(values);
+                returnFocus.current =
+                  section.current?.querySelector("[data-sleep-paste]") ?? null;
+                report.clearDraft();
+                close();
+                setMessage(
+                  "Report applied to your draft. Save Check-In to keep it.",
+                );
+              }}
+            />
+          )}
+        </ThemedDialog>
+        <SleepCycleExportHelp
+          open={exportHelpOpen}
+          onOpenChange={setExportHelpOpen}
+          returnFocus={helpButton}
+        />
+      </section>
+    </DialogSubsection>
   );
 }

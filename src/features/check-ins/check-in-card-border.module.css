@@ -144,6 +144,16 @@
     var(--color-blue-600, #155dfc) 57%, var(--color-indigo-500, #615fff) 75%,
     var(--color-indigo-400, #7c86ff) 88%, var(--color-sky-500, #00a6f4) 100%;
 }
+.frame.skyIndigoFuchsia {
+  --rim-stops:
+    var(--color-sky-500) 0%, var(--color-sky-300) 14%,
+    color-mix(in oklab, var(--color-sky-300), var(--color-fuchsia-300)) 21%,
+    var(--color-fuchsia-300) 25%,
+    color-mix(in oklab, var(--color-fuchsia-300), var(--color-blue-400)) 31%,
+    var(--color-blue-400) 43%, var(--color-blue-600) 57%,
+    var(--color-indigo-500) 75%, var(--color-indigo-400) 88%,
+    var(--color-sky-500) 100%;
+}
 @media (prefers-reduced-motion: no-preference) {
   :is(.skyIndigo, .indigoBloom, .berry, .amberCitrus, .violetTriad)::after {
     animation: specular-card-rim-turn var(--rim-period, 5.46s) linear infinite;
@@ -154,7 +164,7 @@
 .frame.violetTriad {
   --rim-stops:
     var(--color-violet-700) 0%, var(--color-purple-700) 16%,
-    var(--color-fuchsia-500) 25%, var(--color-purple-700) 32%,
+    var(--color-fuchsia-300) 25%, var(--color-purple-700) 32%,
     var(--color-indigo-800) 48%, var(--color-violet-700) 64%,
     var(--color-sky-500) 75%, var(--color-indigo-700) 82%,
     var(--color-violet-700) 100%;

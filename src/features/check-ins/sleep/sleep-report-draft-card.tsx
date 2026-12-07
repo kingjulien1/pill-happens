@@ -1,13 +1,19 @@
-import { ChevronDown, FileClock } from "lucide-react";
+import { useId } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  FileClock,
+  Sparkles,
+} from "lucide-react";
 import { formatDay } from "@/lib/domain";
 import {
   recordedStageMinutes,
   type MorningSleepDraft,
 } from "./lib/morning-sleep";
 import { reportLabels } from "./lib/sleep-cycle-report";
-import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
 import { sleepRatings } from "./sleep-reading-sections";
-import styles from "./sleep-cycle-import.module.css";
+import styles from "./sleep-report-draft-card.module.css";
 
 type Reading = { label: string; value: string };
 
@@ -37,12 +43,13 @@ export function SleepReportDraftCard({
   disabled: boolean;
   onResume: () => void;
 }) {
+  const headingId = useId();
   const highlights: Reading[] = [];
   const details: Reading[] = [];
   const total = recordedStageMinutes(values);
   if (total !== null && Number.isFinite(total)) {
     highlights.push({
-      label: "Recorded sleep",
+      label: "Recorded stages",
       value:
         total < 60
           ? `${total} min`
@@ -85,43 +92,68 @@ export function SleepReportDraftCard({
   highlights.push(...details.splice(0, 3 - highlights.length));
 
   return (
-    <section className={styles.savedReport} aria-label="Report draft">
-      <header className={styles.draftHeading}>
-        <FileClock size={22} strokeWidth={1.8} aria-hidden="true" />
-        <div>
-          <h4>Report draft</h4>
-          <time dateTime={day}>
-            {formatDay(day, { weekday: "short", month: "short" })}
-          </time>
-        </div>
-        <span className={styles.storage}>
-          {durable ? "On this device" : "This visit only"}
+    <section className={styles.savedReport} aria-labelledby={headingId}>
+      <div className={styles.eyebrow}>
+        <span>
+          <Sparkles size={14} aria-hidden="true" /> Your review
         </span>
-      </header>
-      {highlights.length > 0 && <Readings items={highlights} />}
-      {details.length > 0 && (
-        <details className={styles.moreReadings}>
-          <summary>
-            {details.length} more{" "}
-            {details.length === 1 ? "reading" : "readings"}
-            <ChevronDown size={14} aria-hidden="true" />
-          </summary>
-          <Readings items={details} />
-        </details>
-      )}
-      <SecondaryIntakeButton
-        className={styles.resumeButton}
-        face="#c9e6ff"
-        aria-haspopup="dialog"
-        disabled={disabled}
-        onClick={onResume}
-      >
-        Resume review
-      </SecondaryIntakeButton>
-      <p>
-        Apply the readings to this morning’s check-in when you’re ready.
-        Importing another report replaces this draft.
-      </p>
+        <span className={styles.eyebrowLine} aria-hidden="true" />
+        <span>Pick up where you left off</span>
+      </div>
+      <div className={styles.card}>
+        <header className={styles.header}>
+          <span className={styles.icon}>
+            <FileClock size={23} strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <div className={styles.title}>
+            <h4 id={headingId}>Sleep report draft</h4>
+            <time dateTime={day}>
+              {formatDay(day, { weekday: "short", month: "short" })}
+            </time>
+          </div>
+        </header>
+        <div className={styles.status} data-durable={durable}>
+          <span className={styles.statusIcon} aria-hidden="true">
+            {durable ? <Check size={12} /> : "!"}
+          </span>
+          <span>
+            {durable ? "Saved on this device" : "Available for this visit only"}
+          </span>
+        </div>
+        {highlights.length > 0 ? (
+          <Readings items={highlights} />
+        ) : (
+          <p className={styles.empty}>
+            Your review is ready to continue. Add any readings you know.
+          </p>
+        )}
+        {details.length > 0 && (
+          <details className={styles.moreReadings}>
+            <summary>
+              <span>
+                {details.length} more{" "}
+                {details.length === 1 ? "reading" : "readings"}
+              </span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <Readings items={details} />
+          </details>
+        )}
+        <button
+          type="button"
+          className={styles.resumeButton}
+          aria-haspopup="dialog"
+          disabled={disabled}
+          onClick={onResume}
+        >
+          <span>Resume review</span>
+          <ArrowUpRight size={19} aria-hidden="true" />
+        </button>
+        <p className={styles.footnote}>
+          Not applied to your check-in yet. Importing another report replaces
+          this review draft.
+        </p>
+      </div>
     </section>
   );
 }

@@ -2755,9 +2755,8 @@ export function DeveloperGuidePage() {
                   intakes or change the 06:00 boundary.
                 </li>
                 <li>
-                  Consecutive intakes within a rolling 13-minute gap share a
-                  stack. Each intake extends the window; creation time does not
-                  decide membership.
+                  Intakes for a tracking day share a stack, ordered by taken
+                  time. Creation time does not decide their order.
                 </li>
                 <li>
                   Dose is recorded quantity multiplied by the medication’s

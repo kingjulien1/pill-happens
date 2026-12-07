@@ -17,30 +17,43 @@ import {
   BookOpenText,
   ArrowRight,
   ArrowUpRight,
-  CalendarDays,
+  ArrowUpToLine,
   CircleCheck,
+  Hourglass,
+  NotebookPen,
+  PanelsTopLeft,
+  PillBottle,
+  Sparkles,
+  Sunrise,
+  Telescope,
+  X,
   Sun,
   Moon,
   CloudDownload,
   BugPlay,
   Braces,
 } from "lucide-react";
-import { ActionIcon } from "@/components/icons/action-icon";
-import { ResponsiveDialog, ResponsiveDialogSurface } from "@/components/dialogs/responsive-dialog";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogSurface,
+} from "@/components/dialogs/responsive-dialog";
 import { AppearanceDialog } from "./appearance-menu";
-import { BrandMark } from "./brand";
 import { NavigationMenuMark } from "./navigation-menu-mark";
 import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { goalPlanKey } from "@/features/goals/lib/goal-target";
 import { dayIntakes, dayKey, formatDay, goalForDay } from "@/lib/domain";
-import { checkInForDay, journalDays } from "@/features/check-ins/lib/daily-check-in";
+import {
+  checkInForDay,
+  journalDays,
+} from "@/features/check-ins/lib/daily-check-in";
 import { journalLibraryEntries } from "@/features/journal/lib/journal-library";
 import { cn } from "@/lib/utils";
 import styles from "./navigation-panel.module.css";
 import menuStyles from "./header-menus.module.css";
 import { DialogCornerClose } from "@/components/dialogs/dialog-corner-close";
 import closeStyles from "@/components/dialogs/dialog-close.module.css";
+import footerStyles from "@/components/dialogs/dialog-footer-navigation.module.css";
 import topbarStyles from "./page-topbar.module.css";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,29 +67,36 @@ const library = [
     href: "/journal",
     page: "journal",
     label: "Journal",
-    icon: "record",
+    icon: NotebookPen,
     hint: "Writing & reflections",
   },
   {
     href: "/history",
     page: "history",
     label: "Past Days",
-    icon: "navHistory",
+    icon: Hourglass,
     hint: "Daily timelines",
   },
   {
     href: "/medications",
     page: "medications",
     label: "Medications",
-    icon: "navMedications",
+    icon: PillBottle,
     hint: "Strengths & forms",
   },
   {
     href: "/goals",
     page: "goals",
     label: "Goals",
-    icon: "navGoals",
+    icon: Telescope,
     hint: "Your daily limits",
+  },
+  {
+    href: "/streaks",
+    page: "streaks",
+    label: "Streaks",
+    icon: Sparkles,
+    hint: "Milestones & momentum",
   },
 ] as const;
 
@@ -202,15 +222,31 @@ function NavigationContents({
   mobile,
   pathname,
   followLink,
+  closeNavigation,
   appearanceTrigger,
   showAppearance,
 }: {
   mobile: boolean;
   pathname: string;
   followLink: () => void;
+  closeNavigation: () => void;
   appearanceTrigger: RefObject<HTMLButtonElement | null>;
   showAppearance: () => void;
 }) {
+  const scrollArea = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
+  const goToTop = () => {
+    scrollArea.current?.scrollTo({
+      top: 0,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+    if (mobile)
+      heading.current
+        ?.querySelector<HTMLElement>("[data-navigation-title]")
+        ?.focus({ preventScroll: true });
+  };
   const { data, now } = useJournal();
   const workspace = useJournalWorkspace();
   const backups = useSyncExternalStore(
@@ -293,16 +329,14 @@ function NavigationContents({
   return (
     <>
       <div className={styles.masthead} data-navigation-masthead>
-        <div>
-          <span className={styles.wordmark}>
-            <BrandMark />
-            Pill Happens
-          </span>
-          <Title className={styles.title}>Journal index</Title>
+        <div ref={heading} className={styles.headingCopy}>
+          <Title data-navigation-title tabIndex={-1} className={styles.title}>
+            Journal index
+          </Title>
+          <Description className={styles.subtitle}>
+            Your days, details and discoveries.
+          </Description>
         </div>
-        <Description className="sr-only">
-          Open today’s log, browse journal pages, or find help.
-        </Description>
         <div
           className={closeStyles.actions}
           role="group"
@@ -342,7 +376,12 @@ function NavigationContents({
           )}
         </div>
       </div>
-      <div className={styles.scrollArea} data-navigation-scroll>
+      <div
+        ref={scrollArea}
+        className={styles.scrollArea}
+        data-navigation-scroll
+        data-dialog-scroll
+      >
         <Group aria-label="Journal library" data-navigation-section="daily">
           <div className={styles.sectionLabel} aria-hidden="true">
             Library
@@ -359,28 +398,15 @@ function NavigationContents({
               data-page="today"
               data-active={pathname === "/"}
             >
-              <span className={styles.dateLeaf} aria-hidden="true">
-                {today ? (
-                  <>
-                    <span>
-                      {formatDay(today, {
-                        weekday: undefined,
-                        month: "short",
-                        day: undefined,
-                      })}
-                    </span>
-                    <strong>{Number(today.slice(-2))}</strong>
-                  </>
-                ) : (
-                  <CalendarDays />
-                )}
+              <span className={styles.tabIcon} aria-hidden="true">
+                <Sunrise />
               </span>
               <span className={styles.rowCopy}>
                 <span className={styles.todayTitle}>
                   <strong>Today</strong>
                   {today && (
-                    <time dateTime={today} aria-label={formatDay(today)}>
-                      {formatDay(today, { month: undefined, day: undefined })}
+                    <time dateTime={today}>
+                      {formatDay(today, { month: "short" })}
                     </time>
                   )}
                 </span>
@@ -401,10 +427,11 @@ function NavigationContents({
                 {pathname === "/" ? <CircleCheck /> : <ArrowRight />}
               </span>
             </NavigationLink>
-            {library.map(({ href, label, page, icon, hint }) => {
+            {library.map(({ href, label, page, icon: Icon, hint }) => {
               const active =
                 pathname === href || pathname.startsWith(`${href}/`);
-              const summary = summaries?.[page];
+              const summary =
+                page === "streaks" ? undefined : summaries?.[page];
               return (
                 <NavigationLink
                   key={href}
@@ -424,7 +451,7 @@ function NavigationContents({
                   className={styles.entry}
                 >
                   <span className={styles.tabIcon} aria-hidden="true">
-                    <ActionIcon name={icon} weight="duotone" />
+                    <Icon strokeWidth={1.8} />
                   </span>
                   <span className={styles.rowCopy}>
                     <strong>{label}</strong>
@@ -525,6 +552,86 @@ function NavigationContents({
             </NavigationLink>
           </div>
         </Group>
+        <p className={styles.footerNote}>
+          A little space for the whole picture. Come back to any day, follow
+          your progress, and make it your own.
+        </p>
+        <div className={styles.footerControls} data-dialog-footer-navigation>
+          {mobile ? (
+            <>
+              <button
+                type="button"
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.close,
+                )}
+                onClick={closeNavigation}
+                aria-label="Close navigation"
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <PanelsTopLeft className={footerStyles.window} />
+                  <X className={footerStyles.cross} />
+                </span>
+                <span>Close</span>
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.top,
+                )}
+                onClick={goToTop}
+                aria-label="Back to top"
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <ArrowUpToLine className={footerStyles.arrow} />
+                </span>
+                <span>To Top</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Menu.Item
+                render={<button type="button" />}
+                nativeButton
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.close,
+                )}
+                label="Close navigation"
+                aria-label="Close navigation"
+                onClick={closeNavigation}
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <PanelsTopLeft className={footerStyles.window} />
+                  <X className={footerStyles.cross} />
+                </span>
+                <span>Close</span>
+              </Menu.Item>
+              <Menu.Item
+                render={<button type="button" />}
+                nativeButton
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.top,
+                )}
+                label="Back to top"
+                aria-label="Back to top"
+                closeOnClick={false}
+                onClick={goToTop}
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <ArrowUpToLine className={footerStyles.arrow} />
+                </span>
+                <span>To Top</span>
+              </Menu.Item>
+            </>
+          )}
+        </div>
       </div>
     </>
   );
@@ -593,6 +700,10 @@ function NavigationMenu({
       mobile={mobile}
       pathname={pathname}
       followLink={followLink}
+      closeNavigation={() => {
+        followingLink.current = false;
+        setOpen(false);
+      }}
       showAppearance={showAppearance}
       appearanceTrigger={appearanceTrigger}
     />
