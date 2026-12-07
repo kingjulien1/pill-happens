@@ -1,6 +1,10 @@
 .button {
   --entry-card-radius: 22px;
-  --check-in-outer-width: 2.75px;
+  --sky-wash: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-sky-300) 50%, var(--color-sky-200)) 25%,
+    transparent
+  );
   --secondary-cool: color-mix(
     in oklab,
     var(--color-indigo-900),
@@ -18,17 +22,23 @@
   );
   position: relative;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(20.25px, 1fr);
   align-items: center;
-  gap: 8px;
+  column-gap: 4px;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: calc(var(--draft-save-height, 80px) * 0.8 - 4.42px);
-  padding: 6.63px clamp(14px, 4%, 22px);
+  /* Scale the space above and below the 22px row, including in the taller draft state. */
+  min-height: calc(
+    22px + (var(--draft-save-height, 80px) * 0.8 - 26.42px) * 1.125
+  );
+  padding: 7.46px clamp(12px, 4%, 22px);
   border: 0;
   border-radius: var(--entry-card-radius);
-  background: linear-gradient(90deg, var(--face-start), var(--face-end));
+  background:
+    linear-gradient(var(--sky-wash), var(--sky-wash)),
+    linear-gradient(90deg, var(--face-start), var(--face-end));
   color: color-mix(
     in oklab,
     var(--color-purple-950) 80%,
@@ -47,12 +57,23 @@
   --launch-motion: running;
 }
 
-.label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
+.rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.outline {
+  /* Center the 2.75px stroke on the original inset rim. */
+  x: 4.2083px;
+  y: 4.2083px;
+  width: calc(100% - 8.4166px);
+  height: calc(100% - 8.4166px);
+  rx: calc(var(--entry-card-radius) - 4.2083px);
+}
+.bands {
+  filter: blur(2px);
 }
 .leading {
   display: flex;
@@ -62,22 +83,21 @@
   width: 22px;
   height: 22px;
 }
-.leading :global(.intake-log-symbol) {
-  transform: scale(0.88);
-}
 
 .copy {
   grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
+  display: inline-flex;
   justify-content: center;
-  align-items: baseline;
-  gap: 2px 0.48em;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  align-items: center;
+  gap: clamp(4px, 2cqi, 8px);
+  white-space: nowrap;
+  font-size: clamp(0.8125rem, 6cqi, 1rem);
 }
 
 .detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.59em;
   color: color-mix(
     in oklab,
     var(--secondary-cool) 80%,
@@ -89,13 +109,21 @@
 
 .detail::before {
   content: "";
-  display: inline-block;
-  vertical-align: 0.18em;
   width: 0.27em;
   height: 0.27em;
-  margin-inline-end: 0.59em;
   border-radius: 50%;
   background: currentColor;
+}
+
+/* Import review can sit inside a second pair of dialog gutters. */
+@container (max-width: 225px) {
+  .copy {
+    gap: 3px;
+    font-size: 0.75rem;
+  }
+  .detail {
+    gap: 0.3em;
+  }
 }
 
 .arrow {
@@ -134,6 +162,16 @@
     animation: arrow-heartbeat 7.4s cubic-bezier(0.22, 0.71, 0.28, 1) infinite;
     animation-play-state: var(--launch-motion, paused);
   }
+  .bands {
+    animation: rim-travel 8s linear infinite;
+    animation-play-state: var(--launch-motion, paused);
+  }
+}
+
+@keyframes rim-travel {
+  to {
+    stroke-dashoffset: -38;
+  }
 }
 
 @keyframes arrow-heartbeat {
@@ -163,6 +201,9 @@
 }
 
 @media (forced-colors: active) {
+  .rim {
+    display: none;
+  }
   .button {
     border: 2px solid ButtonText;
   }

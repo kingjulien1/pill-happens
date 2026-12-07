@@ -13,8 +13,7 @@ export function CheckInCardBorder({
     | "sky-indigo-fuchsia"
     | "indigo-bloom"
     | "berry"
-    | "amber-citrus"
-    | "violet-triad";
+    | "amber-citrus";
 }) {
   if (palette)
     return (
@@ -28,7 +27,6 @@ export function CheckInCardBorder({
             "sky-indigo": styles.skyIndigo,
             "sky-indigo-fuchsia": cn(styles.skyIndigo, styles.skyIndigoFuchsia),
             "amber-citrus": styles.amberCitrus,
-            "violet-triad": styles.violetTriad,
           }[palette],
         )}
         aria-hidden="true"

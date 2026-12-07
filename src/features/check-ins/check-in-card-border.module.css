@@ -155,29 +155,10 @@
     var(--color-sky-500) 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.skyIndigo, .indigoBloom, .berry, .amberCitrus, .violetTriad)::after {
+  :is(.skyIndigo, .indigoBloom, .berry, .amberCitrus)::after {
     animation: specular-card-rim-turn var(--rim-period, 5.46s) linear infinite;
     animation-play-state: var(--launch-motion, paused);
   }
-}
-
-.frame.violetTriad {
-  --rim-stops:
-    var(--color-violet-700) 0%, var(--color-purple-700) 16%,
-    var(--color-fuchsia-300) 25%, var(--color-purple-700) 32%,
-    var(--color-indigo-800) 48%, var(--color-violet-700) 64%,
-    var(--color-sky-500) 75%, var(--color-indigo-700) 82%,
-    var(--color-violet-700) 100%;
-  --rim-period: 8s;
-  --rim-inset: 2.8333px;
-  display: block;
-  inset: var(--rim-inset);
-  border-radius: calc(var(--rim-radius) - var(--rim-inset));
-  opacity: 1;
-}
-
-.violetTriad::before {
-  content: none;
 }
 
 .frame.berry {
