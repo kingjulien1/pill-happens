@@ -125,6 +125,44 @@ export function hasIntakeQuantityEditorPrecisionLoss(raw: string): boolean {
   );
 }
 
+/** Use the same amount in an editor and in a preview of its saved draft. */
+export function resolveIntakeQuantity(
+  raw: string,
+  original?: number,
+  reminder?: number,
+) {
+  const unchanged =
+    original !== undefined &&
+    (raw === String(original) || parseIntakeQuantity(raw) === original);
+  const exactReminder = reminder !== undefined && raw === String(reminder);
+  const normalized = normalizeIntakeQuantityForEditor(raw);
+  const editorQuantity = exactReminder
+    ? raw
+    : (normalized ??
+      (unchanged && original < MIN_EDITABLE_INTAKE_QUANTITY ? "0" : ""));
+  const visibleQuantity = parseIntakeQuantity(editorQuantity);
+  const originalQuantityPreserved =
+    unchanged &&
+    (normalized === null || hasIntakeQuantityEditorPrecisionLoss(raw));
+  const effectiveQuantity = originalQuantityPreserved
+    ? original
+    : visibleQuantity;
+  const validQuantity =
+    effectiveQuantity !== null &&
+    effectiveQuantity > 0 &&
+    (originalQuantityPreserved ||
+      exactReminder ||
+      effectiveQuantity >= MIN_EDITABLE_INTAKE_QUANTITY) &&
+    effectiveQuantity <= MAX_INTAKE_QUANTITY;
+  return {
+    editorQuantity,
+    visibleQuantity,
+    effectiveQuantity,
+    validQuantity,
+    originalQuantityPreserved,
+  };
+}
+
 /**
  * Keep the general legacy stepper above lossless. Only this editor variant
  * rounds its result to hundredths and uses the editor's representable bounds.

@@ -86,13 +86,9 @@ import {
 } from "../lib/intake-routes";
 import { IntakeRouteSelect } from "./intake-route-select";
 import {
-  MIN_EDITABLE_INTAKE_QUANTITY,
-  MAX_INTAKE_QUANTITY,
-  parseIntakeQuantity,
+  resolveIntakeQuantity,
   stepEditableIntakeQuantity,
   intakeQuantityShortcuts,
-  normalizeIntakeQuantityForEditor,
-  hasIntakeQuantityEditorPrecisionLoss,
   formatQuantityShortcut,
 } from "../lib/intake-quantity";
 
@@ -257,39 +253,19 @@ export function IntakeForm({
       ? (derived.intakePreferences[medicationId]?.quantities ?? [])
       : undefined,
   );
-  // Keep the raw draft intact until a quantity interaction explicitly replaces it.
-  const unchangedOriginalQuantity = Boolean(
-    intake &&
-    medicationId === intake.medicationId &&
-    (quantity === String(intake.quantity) ||
-      parseIntakeQuantity(quantity) === intake.quantity),
+  const {
+    editorQuantity,
+    visibleQuantity,
+    effectiveQuantity,
+    validQuantity,
+    originalQuantityPreserved,
+  } = resolveIntakeQuantity(
+    quantity,
+    fallbackIntake?.quantity,
+    reminderMedication?.id === medicationId
+      ? (reminderMedication.defaultQuantity ?? 1)
+      : undefined,
   );
-  const exactReminderAmount =
-    reminderMedication?.id === medicationId &&
-    quantity === String(reminderMedication.defaultQuantity ?? 1);
-  const normalizedQuantity = normalizeIntakeQuantityForEditor(quantity);
-  const editorQuantity = exactReminderAmount
-    ? quantity
-    : (normalizedQuantity ??
-      (unchangedOriginalQuantity &&
-      intake!.quantity < MIN_EDITABLE_INTAKE_QUANTITY
-        ? "0"
-        : ""));
-  const visibleQuantity = parseIntakeQuantity(editorQuantity);
-  const originalQuantityPreserved =
-    unchangedOriginalQuantity &&
-    (normalizedQuantity === null ||
-      hasIntakeQuantityEditorPrecisionLoss(quantity));
-  const effectiveQuantity = originalQuantityPreserved
-    ? intake!.quantity
-    : visibleQuantity;
-  const validQuantity =
-    effectiveQuantity !== null &&
-    effectiveQuantity > 0 &&
-    (originalQuantityPreserved ||
-      exactReminderAmount ||
-      effectiveQuantity >= MIN_EDITABLE_INTAKE_QUANTITY) &&
-    effectiveQuantity <= MAX_INTAKE_QUANTITY;
   const rawDose = validQuantity ? strength * effectiveQuantity! : null;
   const calculatedDose =
     rawDose !== null && rawDose > 0 && rawDose < 0.01

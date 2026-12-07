@@ -5,6 +5,7 @@ export const statisticColors = {
   violet: "var(--stat-violet)",
   fuchsia: "var(--stat-fuchsia)",
   pink: "var(--stat-pink)",
+  remaining: "rgb(255 255 255 / 85%)",
 } as const;
 
 export const statisticStops = [

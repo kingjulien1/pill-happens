@@ -8,7 +8,9 @@ import {
 } from "react";
 import {
   ArrowUpRight,
-  CalendarDays,
+  CalendarRange,
+  ListChecks,
+  NotebookPen,
   ChartNoAxesCombined,
   ChevronDown,
   Layers2,
@@ -18,6 +20,7 @@ import {
 } from "lucide-react";
 import {
   dayIntakes,
+  dayKey,
   doseMg,
   formatDay,
   formatDose,
@@ -29,7 +32,6 @@ import { goalHref, goalLimit, goalUnit, unitLabel } from "./lib/goal-target";
 import {
   goalDayReadings,
   goalDaySummary,
-  percentOfGoal,
   shortGoalDate,
   seriesSubject,
   type DayGoalReading,
@@ -43,12 +45,15 @@ import { MedicationGlyph } from "@/features/medications/medication-icon";
 import { MedicationCategoryGlyph } from "@/features/medications/medication-category-glyph";
 import { GoalOrbit } from "./goal-orbit";
 import { CheckInTrigger } from "@/components/buttons/check-in-trigger";
-import { GoalMeter } from "./goal-meter";
 import { StatisticBar } from "@/components/statistics/statistic-bar";
 import { DialogSubsectionHeader } from "@/components/dialogs/dialog-subsection";
 export { GoalMeter } from "./goal-meter";
 import { GoalSubjectDetail } from "./medication-goal-detail";
 import { GoalBadge } from "./goal-progress";
+import { GoalRecapOverview } from "./goal-recap-overview";
+import { goalRecapDrafts, noDraftContribution } from "./lib/goal-recap-drafts";
+import { useJournalWorkspace, useWorkspaceSnapshot } from "@/providers/journal-drafts";
+import { useJournal } from "@/providers/journal-provider";
 import styles from "./day-goals.module.css";
 
 function GoalCard({
@@ -56,27 +61,43 @@ function GoalCard({
   reading,
   day,
   entries,
-  timezone,
+  draft,
+  now,
   onNavigate,
 }: {
   data: AppData;
   reading: DayGoalReading;
   day: string;
   entries: Intake[];
-  timezone: string;
+  draft: typeof noDraftContribution;
+  now: Date | null;
   onNavigate: () => void;
 }) {
   const { goal, amount, name, status } = reading;
   const unit = goalUnit(goal);
   const limit = goalLimit(goal);
   const format = (n: number) => formatDose(n) + " " + unitLabel(unit, n);
+  const formattedAmount = (n: number) => (
+    <>
+      <b className={styles.number}>{formatDose(n)}</b>{" "}
+      <small>{unitLabel(unit, n)}</small>
+    </>
+  );
   const subject = goal.category
     ? "/medications/categories/" + goal.category
     : reading.medication
       ? "/medications/" + encodeURIComponent(reading.medication.id)
       : null;
-  const share = percentOfGoal(amount, limit);
+  const logged = amount ?? 0;
+  const unchanged = Math.max(0, Number((logged - draft.replaced).toFixed(8)));
+  const projected = Number((unchanged + draft.drafts).toFixed(8));
+  const remaining = Math.max(0, Number((limit - projected).toFixed(8)));
+  const timezone = data.settings.timezone;
   const latest = entries[0];
+  const elapsed =
+    latest && now
+      ? Math.floor((now.getTime() - Date.parse(latest.takenAt)) / 60000)
+      : null;
   const detailsId = useId();
   const [expanded, setExpanded] = useState(false);
   return (
@@ -88,103 +109,214 @@ function GoalCard({
       <header className={styles.cardHead}>
         <div className={styles.identity}>
           <span className={styles.glyph} aria-hidden="true">
-            {goal.category
-              ? <MedicationCategoryGlyph category={goal.category} size={20} />
-              : <MedicationGlyph icon={reading.medication?.icon} className="size-5" />}
+            {goal.category ? (
+              <MedicationCategoryGlyph category={goal.category} size={15} />
+            ) : (
+              <MedicationGlyph
+                icon={reading.medication?.icon}
+                className={styles.medIcon}
+              />
+            )}
           </span>
-          <div className={styles.name}>
-            <h4>{subject
-              ? <Link href={subject} onNavigate={onNavigate}>{name} <ArrowUpRight size={12} aria-hidden="true" /></Link>
-              : name}</h4>
-            <small>{unit === "intakes" ? "Intake count" : "Logged dose"}</small>
-          </div>
+          <h4 title={name}>
+            {subject ? (
+              <Link href={subject} onNavigate={onNavigate}>
+                {name}
+              </Link>
+            ) : (
+              name
+            )}
+          </h4>
+          <span className={styles.goalUnit}>
+            {unit === "intakes" ? "Count" : "Dose"}
+          </span>
         </div>
         <GoalBadge status={status} />
       </header>
-      <div className={styles.figures}>
-        <div>
-          <strong className={styles.amount}>
-            {amount === null ? "—" : formatDose(amount)}
-            <small>{unitLabel(unit, amount)}</small>
-          </strong>
-          <span className={styles.limit}>of {format(limit)} daily maximum</span>
-        </div>
-        {share && <b className={styles.share}>{share}</b>}
-      </div>
-      <GoalMeter amount={amount} limit={limit} />
-      <div className={styles.cardFoot}>
-        <span>
-          {entries.length} {entries.length === 1 ? "entry" : "entries"}
-          {latest && <> · Last <time dateTime={latest.takenAt}>{toLocalInput(latest.takenAt, timezone).slice(-5)}</time></>}
-        </span>
-        <button
-          type="button"
-          className={styles.tool}
-          aria-expanded={expanded}
-          aria-controls={detailsId}
-          aria-label={`${expanded ? "Hide" : "Show"} details for ${name} in ${unit}`}
-          onClick={() => setExpanded(!expanded)}
+      <StatisticBar
+        label={name + ", projected daily total"}
+        maximum={limit}
+        marker={projected > limit ? limit : undefined}
+        segments={[
+          {
+            label: "Entries",
+            value: unchanged,
+            display: formattedAmount(unchanged),
+            tone: "blue",
+          },
+          {
+            label: "Drafts",
+            value: draft.drafts,
+            display: formattedAmount(draft.drafts),
+            tone: "violet",
+          },
+          {
+            label: "Left",
+            value: remaining,
+            display: formattedAmount(remaining),
+            tone: "remaining",
+          },
+        ]}
+      />
+      <div className={styles.stats}>
+        <span
+          title="Logged / daily maximum"
+          aria-label={format(logged) + " logged of " + format(limit)}
         >
-          Details <ChevronDown aria-hidden="true" size={14} />
-        </button>
+          <b>{formatDose(logged)}</b>
+          <span className={styles.slash}>/</span>
+          <b>{formatDose(limit)}</b> {unitLabel(unit, limit)}
+        </span>
+        <span>
+          <b>{entries.length}</b> {entries.length === 1 ? "entry" : "entries"}
+        </span>
+        {latest && (
+          <span>
+            Last{" "}
+            <time dateTime={latest.takenAt}>
+              <b>{toLocalInput(latest.takenAt, timezone).slice(-5)}</b>
+            </time>
+          </span>
+        )}
+        {elapsed !== null && elapsed >= 0 && (
+          <span>
+            {elapsed >= 60 && (
+              <>
+                <b>{Math.floor(elapsed / 60)}</b>h{" "}
+              </>
+            )}
+            <b>{elapsed % 60}</b>m ago
+          </span>
+        )}
       </div>
+      <button
+        type="button"
+        className={styles.tool}
+        aria-expanded={expanded}
+        aria-controls={detailsId}
+        aria-label={`${expanded ? "Hide" : "Show"} details for ${name} in ${unit}`}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? "Hide details" : "Details"}{" "}
+        <ChevronDown aria-hidden="true" size={13} />
+      </button>
       <div id={detailsId} hidden={!expanded} className={styles.details}>
         {expanded && (
           <>
-            <div className={styles.detailHead}>
-              <strong>Daily checkpoint</strong>
-              <span>
-                From {shortGoalDate(goal.startsOn)}
-                {goal.endsOn && " to " + shortGoalDate(goal.endsOn)}
-              </span>
+            <div className={styles.plan}>
+              <CalendarRange size={19} aria-hidden="true" />
+              <div>
+                <h5>{name}</h5>
+                <p>
+                  From{" "}
+                  <time dateTime={goal.startsOn}>
+                    {shortGoalDate(goal.startsOn)}
+                  </time>
+                  {goal.endsOn && (
+                    <>
+                      {" "}
+                      to{" "}
+                      <time dateTime={goal.endsOn}>
+                        {shortGoalDate(goal.endsOn)}
+                      </time>
+                    </>
+                  )}
+                </p>
+              </div>
             </div>
-            {amount !== null && (
-              <p>
-                {amount === limit
-                  ? "The logged total matches your goal."
-                  : format(Math.abs(Number((amount - limit).toFixed(8)))) +
-                    (amount > limit ? " above" : " below") +
-                    " your goal."}
+            <dl className={styles.balance}>
+              <div>
+                <dt>Logged</dt>
+                <dd>{formattedAmount(logged)}</dd>
+              </div>
+              <div>
+                <dt>After drafts</dt>
+                <dd>{formattedAmount(projected)}</dd>
+              </div>
+              <div>
+                <dt>{projected > limit ? "Over goal" : "Left"}</dt>
+                <dd>
+                  {formattedAmount(
+                    Math.abs(Number((limit - projected).toFixed(8))),
+                  )}
+                </dd>
+              </div>
+            </dl>
+            {draft.replaced > 0 && (
+              <p className={styles.note}>
+                The preview replaces {format(draft.replaced)} from edited
+                entries. Your logged total changes when you save.
               </p>
             )}
-            {goal.note && <blockquote>{goal.note}</blockquote>}
+            {draft.incomplete > 0 && (
+              <p className={styles.note}>
+                {draft.incomplete} unfinished{" "}
+                {draft.incomplete === 1 ? "draft is" : "drafts are"} waiting for
+                a quantity.
+              </p>
+            )}
+            {goal.note && (
+              <blockquote>
+                <NotebookPen size={14} aria-hidden="true" />
+                {goal.note}
+              </blockquote>
+            )}
             {goal.category && unit === "mg" && (
-              <p>
-                Class totals add the milligrams recorded for each medication.
-                Their strengths can differ.
+              <p className={styles.note}>
+                Class totals add each medication’s recorded milligrams using its
+                strength at the time.
               </p>
             )}
             <div className={styles.detailHead}>
-              <strong>Log entries</strong>
-              <span>{entries.length}</span>
+              <h5>
+                <ListChecks size={15} aria-hidden="true" />
+                Logged entries
+              </h5>
+              <span>Newest first</span>
             </div>
-            {entries.slice(0, 4).map((entry) => (
-              <Link
-                key={entry.id}
-                className={styles.record}
-                href={`/history/${day}?intake=${encodeURIComponent(entry.id)}`}
-                onNavigate={onNavigate}
-              >
-                <time dateTime={entry.takenAt}>
-                  {toLocalInput(entry.takenAt, timezone).slice(-5)}
-                </time>
-                <span>{entry.medicationName}</span>
-                <b>{format(unit === "intakes" ? entry.quantity : doseMg(entry))}</b>
-                <ArrowUpRight />
-              </Link>
-            ))}
-            {!entries.length && <p>No matching intake logged this day.</p>}
-            <SubjectGoalCheckIn data={data} day={day} subject={seriesSubject(reading.key)} onNavigateAway={onNavigate} />
+            {entries.length ? (
+              <ul className={styles.records}>
+                {entries.slice(0, 4).map((entry) => (
+                  <li key={entry.id}>
+                    <Link
+                      className={styles.record}
+                      href={`/history/${day}?intake=${encodeURIComponent(entry.id)}`}
+                      onNavigate={onNavigate}
+                    >
+                      <time dateTime={entry.takenAt}>
+                        {toLocalInput(entry.takenAt, timezone).slice(-5)}
+                      </time>
+                      <span>{entry.medicationName}</span>
+                      <strong>
+                        {format(
+                          unit === "intakes" ? entry.quantity : doseMg(entry),
+                        )}
+                      </strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.noEntries}>
+                Your first matching log for this day will appear here.
+              </p>
+            )}
+            <SubjectGoalCheckIn
+              data={data}
+              day={day}
+              subject={seriesSubject(reading.key)}
+              onNavigateAway={onNavigate}
+            />
             <div className={styles.moreLinks}>
               <Link href={goalHref(reading.key, day)} onNavigate={onNavigate}>
-                <ChartNoAxesCombined />
-                Goal history
+                <ChartNoAxesCombined /> Goal history
               </Link>
-              {entries.length > 4 && (
-                <Link href={`/history/${day}`} onNavigate={onNavigate}>
-                  All {entries.length} entries <ArrowUpRight />
-                </Link>
-              )}
+              <Link href={`/history/${day}`} onNavigate={onNavigate}>
+                {entries.length > 4
+                  ? `All ${entries.length} entries`
+                  : "Day log"}{" "}
+                <ArrowUpRight />
+              </Link>
             </div>
           </>
         )}
@@ -224,7 +356,14 @@ function GoalRecap({
     }
     return groups;
   }, [data, day]);
-  const summary = goalDaySummary(rows);
+  const { now } = useJournal();
+  const { store } = useJournalWorkspace();
+  const drafts = useWorkspaceSnapshot(store, (snapshot) => snapshot.drafts);
+  const today = now ? dayKey(now, data.settings.timezone) : day;
+  const contributions = useMemo(
+    () => goalRecapDrafts(data, day, drafts, today),
+    [data, day, drafts, today],
+  );
   const headingId = useId();
   return (
     <div
@@ -232,27 +371,7 @@ function GoalRecap({
       style={journalDashboardPaint(data.medications)}
       data-goal-recap
     >
-      {rows.length > 0 && (
-        <section className={styles.overview} aria-label="Daily overview">
-          <div className={styles.overviewHead}>
-            <div>
-              <h3>Daily overview</h3>
-              <p>Entries logged for {summary.assessed} of {rows.length} {rows.length === 1 ? "goal" : "goals"}</p>
-            </div>
-            <Link href={`/history/${day}`} onNavigate={onNavigate}>
-              <CalendarDays size={14} aria-hidden="true" /> Day log
-            </Link>
-          </div>
-          <StatisticBar
-            label="Share of this day’s goals by status"
-            segments={[
-              { label: "Within goal", value: summary.within, tone: "blue" },
-              { label: "Above goal", value: summary.above, tone: "fuchsia" },
-              { label: "Unlogged", value: summary.unlogged, tone: "violet" },
-            ]}
-          />
-        </section>
-      )}
+      {rows.length > 0 && <GoalRecapOverview rows={rows} />}
       {[false, true].map((byClass) => {
         const group = rows.filter((r) => Boolean(r.goal.category) === byClass);
         if (!group.length) return null;
@@ -265,7 +384,19 @@ function GoalRecap({
           >
             <DialogSubsectionHeader
               headingId={headingId + (byClass ? "-classes" : "-medications")}
-              caption={byClass ? <><Layers2 />Class goals</> : <><Pill />Medication goals</>}
+              caption={
+                byClass ? (
+                  <>
+                    <Layers2 />
+                    Class goals
+                  </>
+                ) : (
+                  <>
+                    <Pill />
+                    Medication goals
+                  </>
+                )
+              }
               detail={group.length + (group.length === 1 ? " goal" : " goals")}
             />
             {group.map((reading) => (
@@ -281,7 +412,8 @@ function GoalRecap({
                       : reading.goal.medicationId,
                   ) ?? []
                 }
-                timezone={data.settings.timezone}
+                draft={contributions.get(reading.key) ?? noDraftContribution}
+                now={now}
                 onNavigate={onNavigate}
               />
             ))}
@@ -289,7 +421,10 @@ function GoalRecap({
         );
       })}
       {!rows.length && (
-        <p className={styles.empty}>No goals were set for this tracking day. Open Manage goals to choose a medication or class and set a daily maximum.</p>
+        <p className={styles.empty}>
+          No goals were set for this tracking day. Open Manage goals to choose a
+          medication or class and set a daily maximum.
+        </p>
       )}
       <DialogFooterNavigation>
         <Link className={styles.allGoals} href="/goals" onNavigate={onNavigate}>

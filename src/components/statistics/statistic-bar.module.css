@@ -63,8 +63,8 @@
 .percentage {
   bottom: calc(var(--thickness) + var(--offset) + 3px);
   translate: -50%;
-  font-weight: 720;
-  font-size: 0.79rem;
+  font-weight: var(--stat-percent-weight, 720);
+  font-size: var(--stat-percent-size, 0.79rem);
   line-height: 1;
 }
 .percentage small {
