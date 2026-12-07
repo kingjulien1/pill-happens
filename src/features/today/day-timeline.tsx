@@ -20,6 +20,7 @@ import { DailyCheckInSection } from "@/features/check-ins/daily-check-in";
 import { DayTimeMarker } from "./day-time-marker";
 import { cn } from "@/lib/utils";
 import { groupIntakes } from "@/features/intakes/lib/intake-groups";
+import { TimelineTimingRules } from "@/features/timing-rules/timing-status";
 import {
   canCheckIn,
   checkInForDay,
@@ -79,20 +80,22 @@ function IntakeTimeline({
           <EmptyIntakeStack onLog={onLog} />
         ) : (
           <IntakeStackControllerProvider key={day} day={day}>
-            <div className="intake-timeline">
-              {groups.map((group) => (
-                <IntakeCardGroup
-                  key={group.id}
-                  group={group}
-                  medications={data.medications}
-                  day={day}
-                  timeZone={data.settings.timezone}
-                  onEdit={(entry) =>
-                    openDialog({ kind: "intake-edit", id: entry.id })
-                  }
-                />
-              ))}
-            </div>
+            <TimelineTimingRules data={data}>
+              <div className="intake-timeline">
+                {groups.map((group) => (
+                  <IntakeCardGroup
+                    key={group.id}
+                    group={group}
+                    medications={data.medications}
+                    day={day}
+                    timeZone={data.settings.timezone}
+                    onEdit={(entry) =>
+                      openDialog({ kind: "intake-edit", id: entry.id })
+                    }
+                  />
+                ))}
+              </div>
+            </TimelineTimingRules>
           </IntakeStackControllerProvider>
         )}
       </div>

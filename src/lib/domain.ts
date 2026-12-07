@@ -1,4 +1,5 @@
 import type { MedicationColor } from "@/features/medications/lib/medication-appearance";
+import type { TimingRule } from "@/features/timing-rules/timing-rules";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
 import { goalPlanKey, type GoalTarget, type GoalMaximum } from "@/features/goals/lib/goal-target";
 import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
@@ -67,6 +68,7 @@ export type AppData = {
   appearanceUpdates?: string[];
   medications: Medication[];
   intakes: Intake[];
+  timingRules?: TimingRule[];
   goals: Goal[];
   /** Missing in older journals; one personal reflection per tracking day. */
   dailyCheckIns?: DailyCheckIn[];

@@ -1,0 +1,96 @@
+import { z } from "zod";
+import type { AppData, Intake } from "@/lib/domain";
+import { MEDICATION_TYPE_VALUES } from "@/features/medications/lib/medication-types";
+import { MEDICATION_CATEGORY_VALUES } from "@/features/medications/lib/medication-categories";
+import {
+  timingIndex,
+  sameIntakeTiming,
+  assessTiming,
+  intervalText,
+  ruleLabel,
+  type TimingRule,
+} from "@/features/timing-rules/timing-rules";
+import { ApiError } from "./api-error";
+
+const minutes = z
+  .number()
+  .int()
+  .positive("Enter at least one minute.")
+  .max(525_600_000);
+export const timingRuleInput = z.discriminatedUnion("scope", [
+  z.object({
+    scope: z.literal("medication"),
+    target: z.string().min(1),
+    minutes,
+  }),
+  z.object({
+    scope: z.literal("type"),
+    target: z.enum(MEDICATION_TYPE_VALUES),
+    minutes,
+  }),
+  z.object({
+    scope: z.literal("category"),
+    target: z.enum(MEDICATION_CATEGORY_VALUES),
+    minutes,
+  }),
+]);
+
+export function saveTimingRule(
+  state: AppData,
+  rule: TimingRule,
+  editing: boolean,
+) {
+  const rules = state.timingRules ?? [];
+  const original = rules.find((r) => r.id === rule.id);
+  if (editing && !original)
+    throw new ApiError(404, "This timing rule was removed.");
+  if (
+    rule.scope === "medication" &&
+    !(original?.scope === rule.scope && original.target === rule.target) &&
+    !state.medications.some((m) => m.id === rule.target && !m.archived)
+  )
+    throw new ApiError(400, "Choose a medication in rotation.");
+  if (
+    rules.some(
+      (r) =>
+        r.id !== rule.id && r.scope === rule.scope && r.target === rule.target,
+    )
+  )
+    throw new ApiError(
+      409,
+      "A rule already covers this selection. Open it to change the interval.",
+    );
+  state.timingRules = editing
+    ? rules.map((r) => (r.id === rule.id ? rule : r))
+    : [...rules, rule];
+}
+
+export function checkIntakeTiming(
+  state: AppData,
+  input: Pick<Intake, "medicationId" | "takenAt">,
+  original?: Intake,
+) {
+  if (!state.timingRules?.length) return;
+  const at = Date.parse(input.takenAt);
+  if (sameIntakeTiming(original, input.medicationId, at)) return;
+  const index = timingIndex(state, original?.id);
+  const check = assessTiming(
+    index.forMedication(
+      input.medicationId,
+      original?.medicationId === input.medicationId
+        ? original.medicationForm
+        : undefined,
+    ),
+    at,
+  );
+  if (check.blocked) {
+    const rule = (check.next ?? check.prior)!.rule;
+    throw new ApiError(
+      409,
+      ruleLabel(rule, state.medications) +
+        " requires " +
+        intervalText(rule.minutes) +
+        " between logged intakes. Check Time Taken and nearby entries.",
+    );
+  }
+}

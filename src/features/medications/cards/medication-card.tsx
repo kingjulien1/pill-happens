@@ -57,6 +57,7 @@ type MedicationCardProps = Omit<
   leading?: ReactNode;
   /** A recorded or default dose in the shared second-row amount region. */
   trailing?: ReactNode;
+  status?: ReactNode;
   decoration?: ReactNode;
   artworkFeedback?: ReactNode;
   /** Recorded routes remain distinct from a medication's physical form. */
@@ -86,6 +87,7 @@ export function MedicationCard({
   quantity = medication?.defaultQuantity ?? 1,
   leading,
   trailing,
+  status,
   decoration,
   formPresentation = "text",
   artworkFeedback,
@@ -267,6 +269,7 @@ export function MedicationCard({
           </div>
           {trailing}
         </div>
+        {status}
       </div>
     </MedicationCardBase>
   );

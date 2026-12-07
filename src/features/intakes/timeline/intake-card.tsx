@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useId } from "react";
 import { usePathname } from "next/navigation";
 import { IntakeCardShine } from "./intake-card-shine";
 import { MedicationCard } from "@/features/medications/cards/medication-card";
@@ -22,6 +23,7 @@ import {
   MEDICATION_TYPE_VALUES,
 } from "@/features/medications/lib/medication-types";
 import styles from "./intake-card.module.css";
+import { IntakeTimingBadge, useIntakeTimingWindow } from "@/features/timing-rules/timing-status";
 
 /** An actual intake adds time, recorded amounts and its rare shine to the shared card. */
 export function IntakeCard({
@@ -48,6 +50,8 @@ export function IntakeCard({
   expanded?: boolean;
 }) {
   const pathname = usePathname();
+  const interval = useIntakeTimingWindow(entry.id);
+  const intervalId = useId();
   const linkMedication = pathname === "/" && medication !== undefined;
   const type = entry.medicationForm ?? medication?.form;
   const hasType = type !== undefined && MEDICATION_TYPE_VALUES.includes(type);
@@ -83,6 +87,8 @@ export function IntakeCard({
       aria-controls={controls}
       aria-expanded={expanded}
       data-intake-card={entry.id}
+      aria-describedby={interval ? intervalId : undefined}
+      status={interval && <IntakeTimingBadge id={intervalId} window={interval} />}
       data-intake-card-action
       data-shine-eligible={shineEligible}
       decoration={<IntakeCardShine seed={entry.id} eligible={shineEligible} />}

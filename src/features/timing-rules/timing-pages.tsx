@@ -1,0 +1,530 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Hourglass,
+  Layers3,
+  Pencil,
+  PillBottle,
+  Plus,
+  Shapes,
+  TimerReset,
+  Trash2,
+} from "lucide-react";
+import { useJournal } from "@/providers/journal-provider";
+import { MEDICATION_CATEGORIES } from "@/features/medications/lib/medication-categories";
+import { MEDICATION_TYPES } from "@/features/medications/lib/medication-types";
+import { dayKey, formatDay, toLocalInput, type AppData } from "@/lib/domain";
+import {
+  intervalText,
+  latestWindow,
+  ruleLabel,
+  timingIndex,
+  timingScopes,
+  type TimingRule,
+  type TimingScope,
+  type TimingWindow,
+} from "./timing-rules";
+import { remainingText, useRuleClock } from "./timing-status";
+import styles from "./timing-pages.module.css";
+
+const scopes = Object.keys(timingScopes) as TimingScope[];
+const glyphs = { medication: PillBottle, type: Shapes, category: Layers3 };
+
+function ScopeIcon({ scope }: { scope: TimingScope }) {
+  const Icon = glyphs[scope];
+  return (
+    <span aria-hidden="true" className={styles.emblem} data-scope={scope}>
+      <Icon strokeWidth={1.6} />
+    </span>
+  );
+}
+
+function RuleEditor({
+  data,
+  rule,
+  onClose,
+  onSaved,
+}: {
+  data: AppData;
+  rule?: TimingRule;
+  onClose: () => void;
+  onSaved: (id: string) => void;
+}) {
+  const { mutate, busy } = useJournal();
+  const [scope, setScope] = useState<TimingScope>(rule?.scope ?? "medication");
+  const [target, setTarget] = useState(rule?.target ?? "");
+  const [hours, setHours] = useState(
+    rule ? String(Math.floor(rule.minutes / 60)) : "",
+  );
+  const [minutes, setMinutes] = useState(rule ? String(rule.minutes % 60) : "");
+  const [error, setError] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  const choices =
+    scope === "category"
+      ? MEDICATION_CATEGORIES
+      : scope === "type"
+        ? MEDICATION_TYPES
+        : data.medications
+            .filter(
+              (m) =>
+                !m.archived ||
+                (rule?.scope === "medication" && m.id === rule.target),
+            )
+            .map((m) => ({ value: m.id, label: m.name }))
+            .sort((a, b) => a.label.localeCompare(b.label));
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    const duration = Number(hours) * 60 + Number(minutes);
+    if (!target || duration < 1 || !Number.isSafeInteger(duration)) {
+      setError("Choose a target and enter at least one minute.");
+      return;
+    }
+    try {
+      setError("");
+      const result = await mutate(
+        rule ? "timing-rules/" + rule.id : "timing-rules",
+        { scope, target, minutes: duration },
+        rule ? "PATCH" : "POST",
+        false,
+      );
+      const saved = result.data.timingRules?.find(
+        (r) => r.scope === scope && r.target === target,
+      );
+      if (saved) onSaved(saved.id);
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "The rule could not be saved.",
+      );
+    }
+  }
+  return (
+    <form
+      className={styles.editor}
+      onSubmit={save}
+      aria-labelledby="timing-editor-title"
+    >
+      <h2 id="timing-editor-title" tabIndex={-1} ref={heading}>
+        {rule ? "Edit timing rule" : "New timing rule"}
+      </h2>
+      <fieldset disabled={busy}>
+        <legend>Apply the interval to</legend>
+        <div className={styles.scopeChoices}>
+          {scopes.map((value) => {
+            const Icon = glyphs[value];
+            return (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name="scope"
+                  value={value}
+                  checked={scope === value}
+                  onChange={() => {
+                    setScope(value);
+                    setTarget("");
+                    setError("");
+                  }}
+                />
+                <Icon />
+                <span>{timingScopes[value]}</span>
+              </label>
+            );
+          })}
+        </div>
+        <label className={styles.field}>
+          {timingScopes[scope]}
+          <select
+            required
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+          >
+            <option value="">
+              Choose{" "}
+              {scope === "medication"
+                ? "a medication"
+                : scope === "type"
+                  ? "a type"
+                  : "a category"}
+            </option>
+            {choices.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+            {rule &&
+              rule.scope === scope &&
+              !choices.some((c) => c.value === rule.target) && (
+                <option value={rule.target}>Removed medication</option>
+              )}
+          </select>
+        </label>
+        {scope === "medication" && !choices.length && (
+          <Link href="/medications" className={styles.textLink}>
+            Open medications <ArrowUpRight />
+          </Link>
+        )}
+        <div className={styles.durationFields}>
+          <label className={styles.field}>
+            Hours
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputMode="numeric"
+              placeholder="0"
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+            />
+          </label>
+          <label className={styles.field}>
+            Minutes
+            <input
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              inputMode="numeric"
+              placeholder="0"
+              value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+            />
+          </label>
+        </div>
+        <p className={styles.helper}>
+          Count from Time Taken on the most recent matching entry. Overlapping
+          rules clear when the last interval ends.
+        </p>
+        {error && (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+        <div className={styles.actions}>
+          <button type="submit" className={styles.primary}>
+            <Check />
+            {busy ? "Saving…" : "Save rule"}
+          </button>
+          <button type="button" className={styles.secondary} onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
+export function TimingRulesPage() {
+  const { data } = useJournal();
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  if (!data) return null;
+  const rules = data.timingRules ?? [];
+  const start = (
+    <button
+      ref={trigger}
+      type="button"
+      className={styles.primary}
+      onClick={() => setEditing(true)}
+    >
+      <Plus />
+      Create rule
+    </button>
+  );
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.headerLine}>
+          <h1>Timing rules</h1>
+          {rules.length > 0 && !editing && start}
+        </div>
+        <p>
+          Set the minimum time between journal entries for a medication, type,
+          or category.
+        </p>
+      </header>
+      {editing && (
+        <RuleEditor
+          data={data}
+          onClose={() => {
+            setEditing(false);
+            requestAnimationFrame(() => trigger.current?.focus());
+          }}
+          onSaved={(id) => {
+            setEditing(false);
+            router.push("/timing-rules/" + id);
+          }}
+        />
+      )}
+      {!rules.length && !editing && (
+        <section className={styles.empty}>
+          <div className={styles.dial} aria-hidden="true">
+            <TimerReset strokeWidth={1.45} />
+          </div>
+          <h2>No timing rules yet</h2>
+          <p>
+            Choose what to track and set an interval. Your latest matching
+            intake will show the countdown.
+          </p>
+          {start}
+        </section>
+      )}
+      {scopes.map((scope) => {
+        const group = rules
+          .filter((r) => r.scope === scope)
+          .sort((a, b) =>
+            ruleLabel(a, data.medications).localeCompare(
+              ruleLabel(b, data.medications),
+            ),
+          );
+        if (!group.length) return null;
+        return (
+          <section className={styles.group} key={scope}>
+            <h2>
+              {timingScopes[scope]} <span>{group.length}</span>
+            </h2>
+            <div className={styles.cards}>
+              {group.map((rule) => (
+                <Link
+                  className={styles.card}
+                  key={rule.id}
+                  href={"/timing-rules/" + rule.id}
+                >
+                  <ScopeIcon scope={scope} />
+                  <div className={styles.cardCopy}>
+                    <h3>{ruleLabel(rule, data.medications)}</h3>
+                    <span>
+                      <Hourglass />
+                      {intervalText(rule.minutes)} minimum
+                    </span>
+                  </div>
+                  <ChevronRight className={styles.chevron} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Activity({
+  latest,
+  zone,
+  now,
+}: {
+  latest?: TimingWindow;
+  zone: string;
+  now: number;
+}) {
+  const clock = useRuleClock(latest?.clears ?? 0, now);
+  if (!latest)
+    return (
+      <p className={styles.helper}>
+        The first matching entry starts this clock.
+      </p>
+    );
+  const active = clock < latest.clears;
+  const stamp = (at: number) => {
+    const local = toLocalInput(new Date(at), zone);
+    return (
+      formatDay(local.slice(0, 10), { weekday: undefined }) +
+      " · " +
+      local.slice(11)
+    );
+  };
+  return (
+    <div className={styles.activity}>
+      <div className={styles.activityState} data-cleared={!active}>
+        {active ? <Hourglass /> : <Check />}
+        {active
+          ? remainingText(latest.clears - clock) + " remaining"
+          : "Logging interval cleared"}
+      </div>
+      <dl>
+        <div>
+          <dt>Latest matching log</dt>
+          <dd>
+            <Link
+              href={
+                "/history/" +
+                dayKey(latest.entry.takenAt, zone) +
+                "?intake=" +
+                encodeURIComponent(latest.entry.id)
+              }
+            >
+              {stamp(latest.at)} <ArrowUpRight />
+            </Link>
+          </dd>
+        </div>
+        <div>
+          <dt>{active ? "Clears" : "Cleared"}</dt>
+          <dd>{stamp(latest.clears)}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+export function TimingRuleDetail({ id }: { id: string }) {
+  const { data, now, mutate, busy } = useJournal();
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState("");
+  const edit = useRef<HTMLButtonElement>(null);
+  const index = useMemo(() => (data ? timingIndex(data) : null), [data]);
+  if (!data || !now || !index) return null;
+  const rule = data.timingRules?.find((r) => r.id === id);
+  const back = (
+    <Link className={styles.back} href="/timing-rules">
+      <ArrowLeft />
+      Timing rules
+    </Link>
+  );
+  if (!rule)
+    return (
+      <div className={styles.page}>
+        {back}
+        <header className={styles.header}>
+          <h1>Rule unavailable</h1>
+          <p>This rule is no longer in this journal.</p>
+        </header>
+      </div>
+    );
+  const latest = latestWindow(index.series.get(rule.scope + ":" + rule.target));
+  const members = data.medications.filter((m) =>
+    index.forMedication(m.id).some((s) => s.rule.id === rule.id),
+  );
+  const closeEditor = () => {
+    setEditing(false);
+    requestAnimationFrame(() => edit.current?.focus());
+  };
+  async function remove() {
+    try {
+      setError("");
+      await mutate("timing-rules/" + id, undefined, "DELETE", false);
+      router.replace("/timing-rules");
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "The rule could not be removed.",
+      );
+    }
+  }
+  return (
+    <div className={styles.page}>
+      {back}
+      <header className={styles.header}>
+        <div className={styles.identity}>
+          <ScopeIcon scope={rule.scope} />
+          <div>
+            <p>{timingScopes[rule.scope]}</p>
+            <h1>{ruleLabel(rule, data.medications)}</h1>
+          </div>
+        </div>
+      </header>
+      <section className={styles.profile}>
+        <div className={styles.interval}>
+          <div>
+            <h2>Minimum logging interval</h2>
+            <strong>{intervalText(rule.minutes)}</strong>
+          </div>
+          <TimerReset aria-hidden="true" />
+        </div>
+        <Activity
+          latest={latest}
+          zone={data.settings.timezone}
+          now={now.getTime()}
+        />
+      </section>
+      <section className={styles.group}>
+        <h2>
+          Covered medications <span>{members.length}</span>
+        </h2>
+        <div className={styles.members}>
+          {members.map((m) => (
+            <Link href={"/medications/" + encodeURIComponent(m.id)} key={m.id}>
+              {m.name}
+              {m.archived && " · Benched"} <ArrowUpRight />
+            </Link>
+          ))}
+          {!members.length && <p>No medications currently match this rule.</p>}
+        </div>
+      </section>
+      {editing ? (
+        <RuleEditor
+          data={data}
+          rule={rule}
+          onClose={closeEditor}
+          onSaved={closeEditor}
+        />
+      ) : (
+        <div className={styles.actions}>
+          <button
+            ref={edit}
+            className={styles.primary}
+            disabled={busy}
+            onClick={() => {
+              setConfirm(false);
+              setEditing(true);
+            }}
+          >
+            <Pencil />
+            Edit rule
+          </button>
+          {!confirm && (
+            <button
+              className={styles.secondary}
+              disabled={busy}
+              onClick={() => setConfirm(true)}
+            >
+              <Trash2 />
+              Remove rule
+            </button>
+          )}
+        </div>
+      )}
+      {confirm && (
+        <section className={styles.editor} aria-label="Confirm removal">
+          <h2>Remove this rule?</h2>
+          <p>
+            Its interval will stop applying. Your saved intakes stay in the
+            journal.
+          </p>
+          <div className={styles.actions}>
+            <button
+              className={styles.secondary}
+              disabled={busy}
+              onClick={() => setConfirm(false)}
+            >
+              Keep rule
+            </button>
+            <button className={styles.primary} disabled={busy} onClick={remove}>
+              Remove rule
+            </button>
+          </div>
+        </section>
+      )}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

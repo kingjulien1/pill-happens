@@ -26,6 +26,7 @@ import {
   Sparkles,
   Sunrise,
   Telescope,
+  TimerReset,
   X,
   Sun,
   Moon,
@@ -90,6 +91,13 @@ const library = [
     label: "Goals",
     icon: Telescope,
     hint: "Your daily limits",
+  },
+  {
+    href: "/timing-rules",
+    page: "timing-rules",
+    label: "Timing rules",
+    icon: TimerReset,
+    hint: "Intervals between logs",
   },
   {
     href: "/streaks",
@@ -287,6 +295,10 @@ function NavigationContents({
     return {
       intakes: dayIntakes(data, today).length,
       checkIns,
+      "timing-rules": {
+        count: countCaption(data.timingRules?.length ?? 0, "rule", "rules"),
+        detail: "Logging intervals",
+      },
       journal: {
         count: countCaption(pages.length, "page", "pages"),
         detail: countCaption(words, "word", "words"),

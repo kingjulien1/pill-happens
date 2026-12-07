@@ -104,6 +104,7 @@ const ordinaryPaths = new Set([
   "/history",
   "/journal",
   "/goals",
+  "/timing-rules",
   "/streaks",
   "/guide",
   "/developer-guide",
@@ -112,6 +113,8 @@ const ordinaryPaths = new Set([
 export function safeWorkspacePath(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 2048) return null;
   if (ordinaryPaths.has(value)) return value;
+  const timingRule = /^\/timing-rules\/([^/]+)$/.exec(value)?.[1];
+  if (timingRule && idPattern.test(timingRule)) return value;
   const day = /^\/history\/(\d{4}-\d{2}-\d{2})$/.exec(value)?.[1];
   if (day && isValidDayKey(day)) return value;
   const week = /^\/history\/weeks\/(\d{4}-\d{2}-\d{2})$/.exec(value)?.[1];

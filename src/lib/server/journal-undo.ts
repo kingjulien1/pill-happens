@@ -304,7 +304,8 @@ function restoreRecord(state: AppData, target: UndoTarget, before: UndoRecord) {
     if (
       !before &&
       (state.intakes.some((entry) => entry.medicationId === target.id) ||
-        state.goals.some((entry) => entry.medicationId === target.id))
+        state.goals.some((entry) => entry.medicationId === target.id) ||
+        state.timingRules?.some((rule) => rule.scope === "medication" && rule.target === target.id))
     )
       conflict(
         "This medication now has linked records. Archive it instead of undoing its creation.",

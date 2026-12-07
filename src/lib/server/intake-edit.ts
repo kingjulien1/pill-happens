@@ -1,5 +1,6 @@
 import type { AppData, Intake } from "@/lib/domain";
 import { ApiError } from "./api-error";
+import { checkIntakeTiming } from "./timing-rules";
 import type { UndoTarget } from "./journal-undo";
 
 type IntakeEdit = Pick<
@@ -27,6 +28,7 @@ export function intakeEditMutation(
     mutate(state: AppData) {
       const intake = current(state);
       const takenAt = new Date(input.takenAt).toISOString();
+      checkIntakeTiming(state, input, intake);
       if (intake.medicationId === input.medicationId) {
         Object.assign(intake, input, { takenAt });
         return;

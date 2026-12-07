@@ -20,6 +20,15 @@ import Link from "next/link";
 import { intakeLaunchFace } from "@/lib/design/today-control-paint";
 import { IntakeSaveButton } from "@/components/buttons/intake-launch-button";
 import { IntakeMedicationSelect } from "./intake-medication-select";
+import {
+  assessTiming,
+  intervalText,
+  ruleLabel,
+  sameIntakeTiming,
+} from "@/features/timing-rules/timing-rules";
+import { LockHint, TimingReadout } from "@/features/timing-rules/timing-status";
+import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
+import timingStyles from "@/features/timing-rules/timing-status.module.css";
 import { MedicationPreview } from "@/features/notifications/notification-change-preview";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
@@ -106,7 +115,7 @@ export function IntakeForm({
   onDelete?: IntakeDeletionActions;
   deletionSnapshot?: AppData;
 }) {
-  const { data: liveData, mutate, busy, derived, now } = useJournal();
+  const { data: liveData, mutate, busy, derived, now, refresh } = useJournal();
   const data = deletionSnapshot ?? liveData;
   const formId = useId();
   const submitPending = useRef(false);
@@ -230,6 +239,10 @@ export function IntakeForm({
     intake?.medicationId === medicationId ? intake : undefined;
   const strength = medication?.strengthMg ?? fallbackIntake?.strengthMg ?? 0;
   const medicationForm = medication?.form ?? fallbackIntake?.medicationForm;
+  const logging = useIntakeRule(
+    data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now,
+  );
+  const { applicable, governing, locked } = logging;
   const type = getMedicationType(medicationForm);
   const { increment, presets: fallbackPresets } = medicationQuantityControls(
     medicationForm,
@@ -485,9 +498,17 @@ export function IntakeForm({
         return;
       }
       // The draft stores its original instant and the zone of any edited field.
-      const timestamp = intakeDraftTimestamp(timing.draft);
+      const submitTime = new Date();
+      const timestamp = applicable.length && timing.followsClock
+        ? submitTime.toISOString()
+        : intakeDraftTimestamp(timing.draft);
+      const selectedAt = Date.parse(timestamp);
+      if (
+        !sameIntakeTiming(intake, medicationId, selectedAt) &&
+        assessTiming(applicable, selectedAt).blocked
+      ) return;
       // This runs only from onSubmit, so it must check the actual submit time.
-      if (new Date(timestamp).getTime() > Date.now()) {
+      if (selectedAt > submitTime.getTime()) {
         setError(
           fieldIssue(
             "Choose a time that has already happened.",
@@ -620,6 +641,7 @@ export function IntakeForm({
       draft.clearDraft();
       onSaved();
     } catch (err) {
+      if (submitPending.current) void refresh();
       setError({
         message:
           err instanceof Error ? err.message : "Unable to save. Try again.",
@@ -703,6 +725,14 @@ export function IntakeForm({
                     }));
                   }}
                 />
+                {governing && (
+                  <p className={timingStyles.selection}>
+                    <Link href={"/timing-rules/" + governing.id} onClick={onSaved}>
+                      {intervalText(governing.minutes)} logging interval
+                    </Link>
+                    <span>· {ruleLabel(governing, data!.medications)}</span>
+                  </p>
+                )}
               </div>
               <div className="form-field min-w-0">
                 <Label htmlFor="intake-route">Intake route</Label>
@@ -962,11 +992,26 @@ export function IntakeForm({
           data-form-footer
           data-draft-action-footer
         >
+          {logging.prior && (
+            <TimingReadout
+              prior={logging.prior}
+              now={logging.clock}
+              zone={timezone}
+              ownAnchor={logging.ownAnchor}
+            />
+          )}
+          {locked && governing && (
+            <LockHint
+              key={governing.id + logging.anchorId}
+              message={logging.message}
+              id={formId + "-lock"}
+            />
+          )}
           <IntakeSaveButton
             action={intake ? "edit" : "create"}
             face={launchFace}
-            describedBy={previewHintId}
-            disabled={busy || timingResetting}
+            describedBy={locked ? formId + "-lock" : previewHintId}
+            disabled={busy || timingResetting || locked}
             pending={busy}
           />
           {footerActions}

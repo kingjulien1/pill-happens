@@ -3,6 +3,7 @@ import { api, ApiError, jsonBody } from "@/lib/server/api";
 import { mutateStateWithUndo } from "@/lib/server/store";
 import { dayKey } from "@/lib/domain";
 import { createIntakeSchema } from "@/lib/server/validation";
+import { checkIntakeTiming } from "@/lib/server/timing-rules";
 
 export const runtime = "nodejs";
 
@@ -40,6 +41,7 @@ export function POST(request: Request) {
             400,
             "Your journal has reached its limit. Export a backup before continuing.",
           );
+        checkIntakeTiming(state, input);
         state.intakes.push({
           ...input,
           id,

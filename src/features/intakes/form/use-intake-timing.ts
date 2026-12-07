@@ -80,6 +80,7 @@ export function useIntakeTiming({
 
   return {
     draft: effectiveDraft,
+    followsClock: followClock && preference.mode === "automatic" && editingAt === null,
     pinned: preference.mode === "pinned",
     // Refreshing the clock can also change an edit (or a historical form) for this visit.
     followingCurrentTime:
