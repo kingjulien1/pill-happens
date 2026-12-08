@@ -87,14 +87,6 @@
   gap: 5px 8px;
   padding: 16px var(--header-inset) 17px;
 }
-.masthead::after {
-  content: "";
-  position: absolute;
-  inset-inline: var(--header-inset);
-  bottom: 0;
-  height: 2px;
-  background: linear-gradient(to right, var(--color-violet-300) 0 1.8rem, var(--nav-edge) 1.8rem, transparent);
-}
 .masthead .title {
   display: flex;
   align-items: center;
@@ -185,21 +177,29 @@
 .today,
 .entry {
   display: grid;
-  grid-template-columns: 31px minmax(0, 1fr) 20px;
+  grid-template-columns: 31px minmax(0, 1fr) 31px;
   align-items: center;
   gap: 13px;
   min-height: 70px;
   padding: 12px 15px;
-  border: 1px solid var(--nav-edge);
-  border-radius: 15px;
-  background: var(--nav-card);
+  border: 1px solid transparent;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 0% 5%, #7752ac48, transparent 53%) padding-box,
+    linear-gradient(115deg, #28203f, #191a32 58%, #222039) padding-box,
+    linear-gradient(115deg, #9373b9, #594c75 22%, #423951 68%, #746389) border-box;
+  box-shadow: inset 0 1px #e8ddff0d, 0 3px 8px #08071828;
 }
-.today {
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--color-violet-700) 22%, var(--nav-card)),
-    var(--nav-card)
-  );
+.today:not([aria-current])::after,
+.entry:not([aria-current])::after {
+  /* Two fine arcs catch the light at the trailing edge of the card. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 66px 97px at calc(100% + 28px) 118%,
+    transparent 74%, #b79ae51f 75%, transparent 77% 86%, #baa5ef24 87%, transparent 89%);
 }
 .tabIcon {
   display: grid;
@@ -217,6 +217,8 @@
   display: grid;
   min-width: 0;
   row-gap: 3.75px;
+  justify-items: center;
+  text-align: center;
 }
 .rowCopy strong {
   color: var(--nav-ink);
@@ -226,7 +228,8 @@
 }
 .todayTitle {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, auto);
+  justify-content: center;
   align-items: center;
   column-gap: 6px;
 }
@@ -242,6 +245,8 @@
 }
 .entryDetail {
   display: flex;
+  align-items: baseline;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0 5px;
   color: var(--nav-muted);
@@ -339,22 +344,6 @@
 .footerLink[aria-current] .toolFace {
   background: color-mix(in srgb, var(--color-violet-500) 25%, var(--nav-card));
 }
-.backupRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  margin-inline: 3px;
-  color: var(--nav-muted);
-  font-size: 12px;
-}
-.download {
-  padding-block: 9px;
-  color: var(--color-sky-200);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .footerNote {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -451,8 +440,9 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .today:hover,
-  .entry:hover,
+  :is(.today, .entry):hover {
+    border-color: color-mix(in srgb, var(--color-violet-300) 60%, transparent);
+  }
   .footerLink:hover .toolFace {
     background-color: color-mix(
       in srgb,

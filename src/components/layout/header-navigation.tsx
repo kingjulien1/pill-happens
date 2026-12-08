@@ -394,16 +394,6 @@ function NavigationContents({
       <Moon className={menuStyles.darkIcon} strokeWidth={2.5} />
     </>
   );
-  const backupDownload = (
-    <a
-      className={styles.download}
-      href="/api/export"
-      download
-      aria-label="Download JSON backup"
-    >
-      Download JSON
-    </a>
-  );
   const toolLinks = (
     <>
       <NavigationLink
@@ -661,18 +651,6 @@ function NavigationContents({
             data-navigation-help-label
           >
             Help and tools
-          </div>
-          <div className={styles.backupRow}>
-            <span>Keep a copy of your journal</span>
-            {mobile ? (
-              backupDownload
-            ) : (
-              <Menu.LinkItem
-                render={backupDownload}
-                label="Download JSON backup"
-                closeOnClick={false}
-              />
-            )}
           </div>
           <div className={styles.footerControls} data-dialog-footer-navigation>
             {mobile ? (
