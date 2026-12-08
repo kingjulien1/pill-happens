@@ -1,4 +1,5 @@
 import { KeyRound, LockKeyhole, LockKeyholeOpen } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   MedicationGlyph,
@@ -10,6 +11,7 @@ import type { MedicationCategory } from "@/features/medications/lib/medication-c
 import type { MedicationType } from "@/features/medications/lib/medication-types";
 import { intervalText, type TimingRule } from "./timing-rules";
 import styles from "./timing-status.module.css";
+import motion from "./lock-release.module.css";
 
 export function LockHint({
   id,
@@ -30,6 +32,25 @@ export function LockHint({
   disabled: boolean;
   onUnlock: () => void;
 }) {
+  const lockIcon = useRef<SVGSVGElement>(null);
+  const release = useRef<HTMLSpanElement>(null);
+  const launch = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    const anchor = release.current;
+    const start = launch.current;
+    if (!unlocked || !anchor || !start) return;
+    // The new tooltip copy can rewrap. Start from the lock's pre-click position.
+    const center = anchor.getBoundingClientRect();
+    anchor.style.setProperty("--from-x", `${start.left - center.left}px`);
+    anchor.style.setProperty("--from-y", `${start.top - center.top}px`);
+  }, [unlocked]);
+
+  function unlock() {
+    if (unlocked || disabled) return;
+    launch.current = lockIcon.current?.getBoundingClientRect() ?? null;
+    onUnlock();
+  }
+
   const Lock = unlocked ? LockKeyholeOpen : LockKeyhole;
   const interval = (
     <strong className={styles.interval}>{intervalText(rule.minutes)}</strong>
@@ -54,7 +75,28 @@ export function LockHint({
   const action = unlocked ? "Unlocked for this entry" : "Unlock for this entry";
   return (
     <div className={styles.hint} data-intake-lock-hint data-unlocked={unlocked}>
-      <Lock className={styles.lockIcon} aria-hidden="true" />
+      <Lock
+        ref={lockIcon}
+        className={`${styles.lockIcon} ${unlocked ? motion.open : ""}`}
+        aria-hidden="true"
+      />
+      {unlocked && (
+        <span ref={release} aria-hidden="true" className={motion.release}>
+          <span className={motion.flight}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="10" width="18" height="12" rx="2" />
+              <circle cx="12" cy="16" r="1" />
+              <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+            </svg>
+          </span>
+        </span>
+      )}
       <span
         role="tooltip"
         id={id}
@@ -89,7 +131,7 @@ export function LockHint({
         aria-describedby={id}
         disabled={disabled}
         aria-disabled={unlocked || undefined}
-        onClick={onUnlock}
+        onClick={unlock}
       >
         <KeyRound aria-hidden="true" />
       </Button>

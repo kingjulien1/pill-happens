@@ -1,0 +1,146 @@
+.release {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .release,
+  .open {
+    --release-time: 1440ms;
+  }
+  .release {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    left: calc(50% - 9px);
+    top: -34px;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+  .flight {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation:
+      across var(--release-time) both,
+      altitude var(--release-time) both,
+      disappear var(--release-time) linear both;
+  }
+  .flight svg {
+    /* Draw at the largest size so the flip keeps a sharp silhouette. */
+    position: absolute;
+    left: -21px;
+    top: -21px;
+    width: 60px;
+    height: 60px;
+    overflow: visible;
+    filter: drop-shadow(0 1px 1px #2212328c);
+    animation: turn var(--release-time) both;
+  }
+  .flight rect {
+    fill: #2b193c;
+    animation: face var(--release-time) both;
+  }
+  .flight path {
+    transform-origin: 7px 10px;
+    stroke-dasharray: 22;
+    animation: shackle var(--release-time) both;
+  }
+  .open {
+    animation: settle var(--release-time) linear both;
+  }
+}
+
+@keyframes across {
+  0% {
+    transform: translateX(var(--from-x));
+    animation-timing-function: cubic-bezier(.27, .05, .2, 1);
+  }
+  40%, 70% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(.33333, .38, .66667, .71333);
+  }
+  100% { transform: translateX(min(18vw, 88px)); }
+}
+
+@keyframes altitude {
+  0% {
+    translate: 0 var(--from-y);
+    animation-timing-function: cubic-bezier(.16, .6, .22, 1);
+  }
+  40%, 70% {
+    translate: 0 0;
+    /* A quadratic ascent and descent share the same constant acceleration. */
+    animation-timing-function: cubic-bezier(.33333, .66667, .66667, 1);
+  }
+  82% {
+    translate: 0 -20px;
+    animation-timing-function: cubic-bezier(.33333, 0, .66667, .33333);
+  }
+  100% { translate: 0 25px; }
+}
+
+@keyframes turn {
+  0% {
+    color: #f2ecff;
+    stroke-width: 2.4;
+    transform: perspective(220px) rotateZ(0deg) rotateX(0deg) scale(.3);
+    animation-timing-function: cubic-bezier(.22, .45, .26, 1);
+  }
+  40% {
+    color: #da4fff;
+    stroke-width: 1.8;
+    transform: perspective(220px) rotateZ(0deg) rotateX(360deg) scale(1);
+  }
+  69% {
+    color: #d260ff;
+    stroke-width: 1.8;
+    transform: perspective(220px) rotateZ(-6deg) rotateX(360deg) scale(1);
+    animation-timing-function: linear;
+  }
+  100% {
+    color: #bd68ff;
+    stroke-width: 1.8;
+    transform: perspective(220px) rotateZ(35deg) rotateX(374deg) scale(.84);
+  }
+}
+
+@keyframes face {
+  0% { fill-opacity: 0; }
+  30%, 100% { fill-opacity: .92; }
+}
+
+@keyframes shackle {
+  0%, 40% {
+    transform: scaleY(1);
+    stroke-dashoffset: 0;
+  }
+  50% {
+    transform: scaleY(.63);
+    stroke-dashoffset: 0;
+    animation-timing-function: cubic-bezier(.12, .68, .2, 1);
+  }
+  58% {
+    transform: rotate(-12deg) scaleY(1.19);
+    stroke-dashoffset: 9.2;
+  }
+  /* The visible arc ends at the same angle as Lucide's open lock. */
+  66%, 100% {
+    transform: rotate(0deg) scaleY(1);
+    stroke-dashoffset: 8.5;
+  }
+}
+
+@keyframes disappear {
+  0%, 70% { opacity: 1; }
+  82% { opacity: .94; }
+  94% { opacity: .81; }
+  97% { opacity: .56; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes settle {
+  0%, 94% { opacity: 0; }
+  100% { opacity: 1; }
+}
