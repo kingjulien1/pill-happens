@@ -79,6 +79,16 @@ const library = [
     hint: "Daily timelines",
   },
   {
+    href: "/guide#start",
+    page: "guide",
+    label: "Getting started",
+    icon: BookOpenText,
+    hint: "A walkthrough of your first journal day",
+  },
+] as const;
+
+const tracking = [
+  {
     href: "/medications",
     page: "medications",
     label: "Medications",
@@ -106,6 +116,11 @@ const library = [
     icon: Sparkles,
     hint: "Milestones and momentum",
   },
+] as const;
+
+const cardGroups = [
+  { title: "Library", section: "daily", links: library },
+  { title: "Tracking", section: "tracking", links: tracking },
 ] as const;
 
 function amount(value: number) {
@@ -346,8 +361,7 @@ function NavigationContents({
       history: {
         count: countCaption(history.length, "day", "days"),
         detail:
-          history[0] &&
-          `Last ${formatDay(history[0], { weekday: undefined })}`,
+          history[0] && `Last ${formatDay(history[0], { weekday: undefined })}`,
       },
       medications: {
         count: countCaption(active.length, "in rotation"),
@@ -378,6 +392,70 @@ function NavigationContents({
     <>
       <Sun className={menuStyles.lightIcon} strokeWidth={2.5} />
       <Moon className={menuStyles.darkIcon} strokeWidth={2.5} />
+    </>
+  );
+  const backupDownload = (
+    <a
+      className={styles.download}
+      href="/api/export"
+      download
+      aria-label="Download JSON backup"
+    >
+      Download JSON
+    </a>
+  );
+  const toolLinks = (
+    <>
+      <NavigationLink
+        mobile={mobile}
+        href="/guide#history"
+        prefetch={false}
+        label="Backups and Export"
+        aria-label="Read about backups and export"
+        aria-current={pathname === "/guide" && backups ? "location" : undefined}
+        title="Backups and Export"
+        onFollow={followLink}
+        className={styles.footerLink}
+        data-navigation-backups
+      >
+        <span className={styles.toolFace}>
+          <CloudDownload aria-hidden="true" strokeWidth={2} />
+        </span>
+        <span>Backups</span>
+      </NavigationLink>
+      <NavigationLink
+        mobile={mobile}
+        href="https://github.com/kingjulien1/pill-happens/issues/new?template=bug_report.yml"
+        external
+        label="Report a Bug"
+        aria-label="Report a Bug (opens in a new tab)"
+        title="Report a Bug"
+        onFollow={followLink}
+        className={styles.footerLink}
+        data-navigation-report-bug
+      >
+        <span className={styles.toolFace}>
+          <BugPlay aria-hidden="true" strokeWidth={2} />
+        </span>
+        <span>Report bug</span>
+      </NavigationLink>
+      <NavigationLink
+        mobile={mobile}
+        href="/developer-guide"
+        prefetch={false}
+        label="Developer Guide"
+        aria-label="Developer Guide"
+        title="Developer Guide"
+        onFollow={followLink}
+        aria-current={pathname === "/developer-guide" ? "page" : undefined}
+        className={styles.footerLink}
+        data-navigation-developer-guide
+      >
+        <span className={styles.toolFace}>
+          <Braces aria-hidden="true" strokeWidth={2} />
+        </span>
+        <span>Dev guide</span>
+      </NavigationLink>
     </>
   );
   const Title = mobile ? DrawerTitle : "p";
@@ -439,107 +517,124 @@ function NavigationContents({
         data-navigation-scroll
         data-dialog-scroll
       >
-        <Group aria-label="Journal library" data-navigation-section="daily">
-          <div className={styles.sectionLabel} aria-hidden="true">
-            Library
-          </div>
-          <div className={styles.directory}>
-            <NavigationLink
-              mobile={mobile}
-              href="/"
-              label="Today"
-              onFollow={followLink}
-              aria-current={pathname === "/" ? "page" : undefined}
-              className={styles.today}
-              data-navigation-link
-              data-page="today"
-              data-active={pathname === "/"}
-            >
-              <span className={styles.tabIcon} aria-hidden="true">
-                <Sunrise />
-              </span>
-              <span className={styles.rowCopy}>
-                <span className={styles.todayTitle}>
-                  <strong>Today</strong>
-                  {today && (
-                    <>
-                      <span className={styles.dateSeparator} aria-hidden="true">
-                        ·
-                      </span>
-                      <time dateTime={today}>{formatDay(today)}</time>
-                    </>
-                  )}
-                </span>
-                <span className={styles.entryDetail}>
-                  <span>
-                    {summaries
-                      ? countCaption(summaries.intakes, "intake", "intakes")
-                      : "Intakes"}
-                  </span>
-                  <span>
-                    {summaries ? (
-                      <>
-                        {amount(summaries.checkIns)} of {amount(2)} check-ins
-                      </>
-                    ) : (
-                      "Daily check-ins"
-                    )}
-                  </span>
-                </span>
-              </span>
-              <span className={styles.todayArrow} aria-hidden="true">
-                {pathname === "/" ? <CircleCheck /> : <ArrowRight />}
-              </span>
-            </NavigationLink>
-            {library.map(({ href, label, page, icon: Icon, hint }) => {
-              const active =
-                pathname === href || pathname.startsWith(`${href}/`);
-              const summary =
-                page === "streaks" ? undefined : summaries?.[page];
-              return (
+        {cardGroups.map(({ title, section, links }) => (
+          <Group
+            key={section}
+            aria-label={title}
+            data-navigation-section={section}
+          >
+            <div className={styles.sectionLabel} aria-hidden="true">
+              {title}
+            </div>
+            <div className={styles.directory}>
+              {section === "daily" && (
                 <NavigationLink
-                  key={href}
                   mobile={mobile}
-                  href={href}
-                  label={label}
+                  href="/"
+                  label="Today"
                   onFollow={followLink}
-                  onNavigate={
-                    page === "journal"
-                      ? () => workspace.rememberDestination(href)
-                      : undefined
-                  }
-                  aria-current={active ? "page" : undefined}
-                  data-active={active}
-                  data-page={page}
+                  aria-current={pathname === "/" ? "page" : undefined}
+                  className={styles.today}
                   data-navigation-link
-                  className={styles.entry}
+                  data-page="today"
+                  data-active={pathname === "/"}
                 >
                   <span className={styles.tabIcon} aria-hidden="true">
-                    <Icon strokeWidth={1.8} />
+                    <Sunrise />
                   </span>
                   <span className={styles.rowCopy}>
-                    <strong>{label}</strong>
+                    <span className={styles.todayTitle}>
+                      <strong>Today</strong>
+                      {today && (
+                        <>
+                          <span
+                            className={styles.dateSeparator}
+                            aria-hidden="true"
+                          >
+                            ·
+                          </span>
+                          <time dateTime={today}>{formatDay(today)}</time>
+                        </>
+                      )}
+                    </span>
                     <span className={styles.entryDetail}>
-                      <span>{summary?.count ?? hint}</span>
-                      {summary?.detail && <span>{summary.detail}</span>}
+                      <span>
+                        {summaries
+                          ? countCaption(summaries.intakes, "intake", "intakes")
+                          : "Intakes"}
+                      </span>
+                      <span>
+                        {summaries ? (
+                          <>
+                            {amount(summaries.checkIns)} of {amount(2)}{" "}
+                            check-ins
+                          </>
+                        ) : (
+                          "Daily check-ins"
+                        )}
+                      </span>
                     </span>
                   </span>
-                  {active ? (
-                    <CircleCheck
-                      aria-hidden="true"
-                      className={styles.direction}
-                    />
-                  ) : (
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className={styles.direction}
-                    />
-                  )}
+                  <span className={styles.todayArrow} aria-hidden="true">
+                    {pathname === "/" ? <CircleCheck /> : <ArrowRight />}
+                  </span>
                 </NavigationLink>
-              );
-            })}
-          </div>
-        </Group>
+              )}
+              {links.map(({ href, label, page, icon: Icon, hint }) => {
+                const active =
+                  page === "guide"
+                    ? pathname === "/guide" && !backups
+                    : pathname === href || pathname.startsWith(`${href}/`);
+                const summary =
+                  page === "streaks" || page === "guide"
+                    ? undefined
+                    : summaries?.[page];
+                return (
+                  <NavigationLink
+                    key={href}
+                    prefetch={page === "guide" ? false : undefined}
+                    mobile={mobile}
+                    href={href}
+                    label={label}
+                    onFollow={followLink}
+                    onNavigate={
+                      page === "journal"
+                        ? () => workspace.rememberDestination(href)
+                        : undefined
+                    }
+                    aria-current={active ? "page" : undefined}
+                    data-active={active}
+                    data-page={page}
+                    data-navigation-link
+                    className={styles.entry}
+                  >
+                    <span className={styles.tabIcon} aria-hidden="true">
+                      <Icon strokeWidth={1.8} />
+                    </span>
+                    <span className={styles.rowCopy}>
+                      <strong>{label}</strong>
+                      <span className={styles.entryDetail}>
+                        <span>{summary?.count ?? hint}</span>
+                        {summary?.detail && <span>{summary.detail}</span>}
+                      </span>
+                    </span>
+                    {active ? (
+                      <CircleCheck
+                        aria-hidden="true"
+                        className={styles.direction}
+                      />
+                    ) : (
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className={styles.direction}
+                      />
+                    )}
+                  </NavigationLink>
+                );
+              })}
+            </div>
+          </Group>
+        ))}
         <Group
           aria-label="Help and tools"
           data-navigation-section="resources"
@@ -552,154 +647,102 @@ function NavigationContents({
           >
             Help and tools
           </div>
-          <div className={styles.tools} data-navigation-footer-links>
-            <NavigationLink
-              mobile={mobile}
-              href="/guide#start"
-              prefetch={false}
-              label="Getting Started Guide"
-              onFollow={followLink}
-              aria-current={
-                pathname === "/guide" && !backups ? "page" : undefined
-              }
-              data-page="guide"
-              data-navigation-link
-              className={styles.footerLink}
-            >
-              <BookOpenText aria-hidden="true" />
-              <span>Getting started</span>
-            </NavigationLink>
-            <NavigationLink
-              mobile={mobile}
-              href="/guide#history"
-              prefetch={false}
-              label="Backups and Export"
-              aria-label="Read about backups and export"
-              aria-current={
-                pathname === "/guide" && backups ? "location" : undefined
-              }
-              title="Backups and Export"
-              onFollow={followLink}
-              className={styles.footerLink}
-              data-navigation-backups
-            >
-              <CloudDownload aria-hidden="true" strokeWidth={2} />
-              <span>Backups and export</span>
-            </NavigationLink>
-            <NavigationLink
-              mobile={mobile}
-              href="https://github.com/kingjulien1/pill-happens/issues/new?template=bug_report.yml"
-              external
-              label="Report a Bug"
-              aria-label="Report a Bug (opens in a new tab)"
-              title="Report a Bug"
-              onFollow={followLink}
-              className={styles.footerLink}
-              data-navigation-report-bug
-            >
-              <BugPlay aria-hidden="true" strokeWidth={2} />
-              <span>Report a bug</span>
-              <ArrowUpRight className={styles.external} aria-hidden="true" />
-            </NavigationLink>
-            <NavigationLink
-              mobile={mobile}
-              href="/developer-guide"
-              prefetch={false}
-              label="Developer Guide"
-              aria-label="Developer Guide"
-              title="Developer Guide"
-              onFollow={followLink}
-              aria-current={
-                pathname === "/developer-guide" ? "page" : undefined
-              }
-              className={styles.footerLink}
-              data-navigation-developer-guide
-            >
-              <Braces aria-hidden="true" strokeWidth={2} />
-              <span>Developer guide</span>
-            </NavigationLink>
-          </div>
-        </Group>
-        <p className={styles.footerNote}>
-          A little space for the whole picture. Come back to any day, follow
-          your progress, and make it your own.
-        </p>
-        <div className={styles.footerControls} data-dialog-footer-navigation>
-          {mobile ? (
-            <>
-              <button
-                type="button"
-                className={cn(
-                  footerStyles.labeledControl,
-                  footerStyles.control,
-                  footerStyles.close,
-                )}
-                onClick={closeNavigation}
-                aria-label="Close navigation"
-              >
-                <span className={footerStyles.face} aria-hidden="true">
-                  <PanelsTopLeft className={footerStyles.window} />
-                  <X className={footerStyles.cross} />
-                </span>
-                <span>Close</span>
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  footerStyles.labeledControl,
-                  footerStyles.control,
-                  footerStyles.top,
-                )}
-                onClick={goToTop}
-                aria-label="Back to top"
-              >
-                <span className={footerStyles.face} aria-hidden="true">
-                  <ArrowUpToLine className={footerStyles.arrow} />
-                </span>
-                <span>To Top</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <Menu.Item
-                render={<button type="button" />}
-                nativeButton
-                className={cn(
-                  footerStyles.labeledControl,
-                  footerStyles.control,
-                  footerStyles.close,
-                )}
-                label="Close navigation"
-                aria-label="Close navigation"
-                onClick={closeNavigation}
-              >
-                <span className={footerStyles.face} aria-hidden="true">
-                  <PanelsTopLeft className={footerStyles.window} />
-                  <X className={footerStyles.cross} />
-                </span>
-                <span>Close</span>
-              </Menu.Item>
-              <Menu.Item
-                render={<button type="button" />}
-                nativeButton
-                className={cn(
-                  footerStyles.labeledControl,
-                  footerStyles.control,
-                  footerStyles.top,
-                )}
-                label="Back to top"
-                aria-label="Back to top"
+          <div className={styles.backupRow}>
+            <span>Keep a copy of your journal</span>
+            {mobile ? (
+              backupDownload
+            ) : (
+              <Menu.LinkItem
+                render={backupDownload}
+                label="Download JSON backup"
                 closeOnClick={false}
-                onClick={goToTop}
-              >
-                <span className={footerStyles.face} aria-hidden="true">
-                  <ArrowUpToLine className={footerStyles.arrow} />
-                </span>
-                <span>To Top</span>
-              </Menu.Item>
-            </>
-          )}
-        </div>
+              />
+            )}
+          </div>
+          <div className={styles.footerControls} data-dialog-footer-navigation>
+            {mobile ? (
+              <>
+                <button
+                  type="button"
+                  className={cn(
+                    footerStyles.labeledControl,
+                    footerStyles.control,
+                    footerStyles.close,
+                  )}
+                  onClick={closeNavigation}
+                  aria-label="Close navigation"
+                >
+                  <span className={footerStyles.face} aria-hidden="true">
+                    <PanelsTopLeft className={footerStyles.window} />
+                    <X className={footerStyles.cross} />
+                  </span>
+                  <span>Close</span>
+                </button>
+                {toolLinks}
+                <button
+                  type="button"
+                  className={cn(
+                    footerStyles.labeledControl,
+                    footerStyles.control,
+                    footerStyles.top,
+                  )}
+                  onClick={goToTop}
+                  aria-label="Back to top"
+                >
+                  <span className={footerStyles.face} aria-hidden="true">
+                    <ArrowUpToLine className={footerStyles.arrow} />
+                  </span>
+                  <span>To Top</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Menu.Item
+                  render={<button type="button" />}
+                  nativeButton
+                  className={cn(
+                    footerStyles.labeledControl,
+                    footerStyles.control,
+                    footerStyles.close,
+                  )}
+                  label="Close navigation"
+                  aria-label="Close navigation"
+                  onClick={closeNavigation}
+                >
+                  <span className={footerStyles.face} aria-hidden="true">
+                    <PanelsTopLeft className={footerStyles.window} />
+                    <X className={footerStyles.cross} />
+                  </span>
+                  <span>Close</span>
+                </Menu.Item>
+                {toolLinks}
+                <Menu.Item
+                  render={<button type="button" />}
+                  nativeButton
+                  className={cn(
+                    footerStyles.labeledControl,
+                    footerStyles.control,
+                    footerStyles.top,
+                  )}
+                  label="Back to top"
+                  aria-label="Back to top"
+                  closeOnClick={false}
+                  onClick={goToTop}
+                >
+                  <span className={footerStyles.face} aria-hidden="true">
+                    <ArrowUpToLine className={footerStyles.arrow} />
+                  </span>
+                  <span>To Top</span>
+                </Menu.Item>
+              </>
+            )}
+          </div>
+          <p className={styles.footerNote}>
+            {mobile
+              ? "Backups explains the export file. Report bug opens GitHub in a new tab."
+              : "Use the arrow keys to browse, or type the first letters of a page. Escape closes the index."}
+          </p>
+        </Group>
       </div>
     </>
   );
