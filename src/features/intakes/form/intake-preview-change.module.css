@@ -1,15 +1,4 @@
 .row {
-  --reading-ink: color-mix(
-    in srgb,
-    var(--summary-ink-base) 82%,
-    var(--foreground)
-  );
-  --projected-ink: color-mix(
-    in srgb,
-    var(--reading-ink) 69%,
-    var(--color-emerald-300)
-  );
-  --crest: var(--color-teal-500);
   --glyph-unit: calc(var(--summary-copy-size) * 1.22);
   --number-size: calc(var(--glyph-unit) * 1.225);
   --label-size: calc(var(--number-size) * 0.7);
@@ -77,17 +66,13 @@
 .projected {
   min-width: 0;
   font-size: var(--label-size);
-  color: var(--rest-ink);
+  color: var(--foreground);
 }
 .prior {
-  --rest-ink: var(--foreground);
-  --peak-ink: color-mix(in srgb, var(--rest-ink) 78%, var(--crest));
   font-weight: 550;
 }
 .projected {
-  --rest-ink: var(--projected-ink);
-  --peak-ink: color-mix(in srgb, var(--rest-ink) 65%, var(--crest));
-  --beat-delay: 520ms;
+  color: var(--color-emerald-600);
   font-weight: 725;
 }
 .amount {
@@ -95,70 +80,9 @@
   max-width: 100%;
   overflow-wrap: break-word;
   font-size: var(--number-size);
-  transform-origin: center bottom;
 }
 .transfer {
-  --rest-ink: var(--foreground);
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  font-size: var(--glyph-unit);
-}
-.transfer svg {
-  flex: none;
-  width: calc(8em / 7);
-  height: calc(8em / 7);
-  stroke-width: 3.75;
-}
-.transfer svg:first-child {
-  --beat-delay: 180ms;
-  --peak-ink: color-mix(in srgb, var(--rest-ink) 28%, var(--crest));
-  --travel-x: 0.045em;
-  width: 1.2em;
-  height: 1.2em;
-  stroke-width: 4.05;
-}
-.transfer svg:last-child {
-  --beat-delay: 340ms;
-  --peak-ink: var(--crest);
-  --travel-x: 0.075em;
-  /* Overlap the empty SVG margins so the painted gap is ~1.4× the double chevron's gap. */
-  margin-inline-start: -0.59em;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .row {
-    --pulse-play: paused;
-  }
-  .row[data-active="true"] {
-    --pulse-play: running;
-  }
-  .prior .amount {
-    --lift-y: -0.035em;
-    --pulse-scale: 1.035;
-  }
-  .projected .amount {
-    --lift-y: -0.055em;
-    --pulse-scale: 1.065;
-    --peak-ink: var(--crest);
-  }
-  .prior > span,
-  .projected > span,
-  .transfer svg {
-    animation: receipt-pulse 7.6s ease-in-out var(--beat-delay, 0s) infinite
-      both;
-    animation-play-state: var(--pulse-play);
-  }
-}
-@keyframes receipt-pulse {
-  0%,
-  34%,
-  100% {
-    color: var(--rest-ink);
-    transform: none;
-  }
-  27% {
-    color: var(--peak-ink);
-    transform: translate(var(--travel-x, 0), var(--lift-y, 0))
-      scale(var(--pulse-scale, 1));
-  }
+  width: 1em;
+  height: 1em;
 }

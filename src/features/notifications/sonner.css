@@ -1855,6 +1855,23 @@
   text-align: center;
   text-wrap: pretty;
 }
+[data-has-intake-receipt] .journal-notification-details-inner::before {
+  margin-bottom: 6px;
+}
+[data-has-intake-receipt] .journal-notification-footer-copy {
+  margin-top: 6px;
+  color: color-mix(in srgb, var(--toast-soft) 67%, var(--toast-ink));
+  font-size: 10.25px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+[data-has-intake-receipt] .journal-notification-footer-copy svg {
+  display: block;
+  width: 0.84em;
+  height: 0.84em;
+  margin: 0 auto 4px;
+}
 .journal-notification-footer-note a {
   color: inherit;
   text-decoration: underline;

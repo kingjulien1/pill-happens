@@ -1,10 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronRight, ChevronsRight, Stamp } from "lucide-react";
+import { MoveRight, Stamp } from "lucide-react";
 import { formatDay, formatDose, type Medication } from "@/lib/domain";
 import { InlineMedicationMark } from "@/features/medications/cards/medication-card-icon";
-import { useVisibleMotion } from "@/hooks/use-visible-motion";
 import styles from "./intake-form.module.css";
 import change from "./intake-preview-change.module.css";
 
@@ -17,21 +16,14 @@ const ordinalSuffix = (count: number) => {
   );
 };
 
-export function IntakeReceiptStamp({ showHint }: { showHint: boolean }) {
+export function IntakeReceiptStamp() {
   return (
-    <>
-      <Stamp
-        aria-hidden="true"
-        className={styles.receiptStamp}
-        size="1em"
-        strokeWidth={2.1}
-      />
-      {showHint && (
-        <strong className={styles.hintLead}>
-          To edit later, reopen this intake from your day.
-        </strong>
-      )}
-    </>
+    <Stamp
+      aria-hidden="true"
+      className={styles.receiptStamp}
+      size="1em"
+      strokeWidth={2.1}
+    />
   );
 }
 
@@ -74,7 +66,6 @@ export function IntakePreviewChangeRow({
   priorMg: number;
   projectedMg: number;
 }) {
-  const row = useVisibleMotion<HTMLDListElement>(true);
   const readings = [
     {
       label: "Intakes",
@@ -86,7 +77,6 @@ export function IntakePreviewChangeRow({
   ];
   return (
     <dl
-      ref={row}
       className={change.row}
       aria-label={
         saved
@@ -101,10 +91,7 @@ export function IntakePreviewChangeRow({
             <span className="sr-only">From </span>
             <ChangeReading value={before} dosage={dosage} />
             <span className={change.destination}>
-              <span className={change.transfer} aria-hidden="true">
-                <ChevronRight />
-                <ChevronsRight />
-              </span>
+              <MoveRight className={change.transfer} aria-hidden="true" />
               <span className="sr-only"> to </span>
               <ChangeReading value={after} dosage={dosage} projected />
             </span>

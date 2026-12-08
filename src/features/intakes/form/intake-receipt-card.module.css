@@ -1,0 +1,91 @@
+.stage {
+  --change-paper: color-mix(
+    in srgb,
+    var(--color-emerald-200) 57.143%,
+    var(--color-emerald-300)
+  );
+  --change-ink: color-mix(
+    in srgb,
+    var(--color-emerald-700),
+    var(--color-emerald-800)
+  );
+  --change-edge: color-mix(
+    in srgb,
+    var(--color-emerald-800),
+    var(--color-emerald-900)
+  );
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.changed {
+  --medication-detail-ink: var(--change-ink);
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 4px;
+  background: var(--change-paper);
+  color: var(--change-ink) !important;
+  box-shadow: 0 0 0 3px var(--change-paper);
+}
+.changed :global(.intake-card-amount),
+.changed :global(.intake-card-total) {
+  color: inherit;
+}
+.changed:focus-visible {
+  outline: 2px solid var(--change-ink);
+  outline-offset: 3px;
+}
+.stage :global(.intake-card-title-group),
+.stage :global(.intake-card-tags) {
+  overflow: visible;
+}
+.tip {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--change-edge);
+  border-radius: 8px;
+  background: var(--change-paper);
+  /* The mint surface uses the journal's normal dark text for light surfaces. */
+  color: #35233f;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.tip svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.tip strong {
+  color: var(--change-ink);
+  font-weight: 700;
+}
+.tip::after {
+  content: "";
+  position: absolute;
+  left: clamp(7px, var(--pointer, 50%), calc(100% - 7px));
+  width: 7px;
+  height: 7px;
+  background: inherit;
+  border: solid var(--change-edge);
+  border-width: 0 1px 1px 0;
+}
+.tip[data-side="top"]::after {
+  bottom: -1px;
+  transform: translate(-50%, 50%) rotate(45deg);
+}
+.tip[data-side="bottom"]::after {
+  top: -1px;
+  transform: translate(-50%, -50%) rotate(225deg);
+}

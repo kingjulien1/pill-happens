@@ -33,6 +33,7 @@ import {
   PillBottle,
   RefreshCcw,
   ShieldCheck,
+  Stamp,
   Target,
   Undo2,
   X,
@@ -1311,6 +1312,7 @@ export function JournalNotification({
       data-notification-id={id}
       data-notification-host-id={nativeHostId}
       data-kind={kind}
+      data-has-intake-receipt={intakeReceipt || undefined}
       data-medication-policy={medicationPolicy || undefined}
       data-variant={variant}
       data-expanded={expanded}
@@ -1682,6 +1684,7 @@ export function JournalNotification({
             </div>
             {(medicationPolicy || kind === "update" || intakeReceipt) && (
               <span className="journal-notification-footer-copy">
+                {intakeReceipt && <Stamp aria-hidden="true" />}
                 {footerCopy}
               </span>
             )}

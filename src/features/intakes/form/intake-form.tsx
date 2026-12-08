@@ -31,7 +31,7 @@ import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-status";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import timingStyles from "@/features/timing-rules/timing-status.module.css";
-import { MedicationPreview } from "@/features/notifications/notification-change-preview";
+import { IntakeReceiptCard } from "./intake-receipt-card";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
 import { IntakeGoalProjection } from "@/features/goals/intake-goal-projection";
@@ -75,8 +75,6 @@ import {
   dayIntakes,
   doseMg,
   formatDay,
-  fromLocalInput,
-
   totalsForDay,
   type AppData,
   type Intake,
@@ -286,15 +284,8 @@ export function IntakeForm({
         delta < 0 && Number(next) < increment ? String(increment) : next,
       );
   };
-  const { previewTime, belongsTo } = useMemo(() => {
-    try {
-      const timestamp = fromLocalInput(takenAt, timezone);
-      return { previewTime: timestamp, belongsTo: dayKey(timestamp, timezone) };
-    } catch {
-      return { previewTime: "", belongsTo: "" };
-    }
-  }, [takenAt, timezone]);
-
+  const previewTime = contextTime;
+  const belongsTo = previewTime ? dayKey(previewTime, timezone) : "";
   const hasPreview = Boolean(
     belongsTo &&
     validQuantity &&
@@ -903,8 +894,14 @@ export function IntakeForm({
               effectiveQuantity !== null &&
               route !== undefined &&
               (medication || fallbackIntake) ? (
-                <MedicationPreview
-                  record={{
+                <IntakeReceiptCard
+                  before={
+                    fallbackIntake
+                      ? intakeNotificationSnapshot(fallbackIntake, medication, timezone)
+                      : undefined
+                  }
+                  medicationChanged={false}
+                  after={{
                     kind: "intake",
                     name: medication?.name ?? fallbackIntake!.medicationName,
                     medication: medication
@@ -940,7 +937,7 @@ export function IntakeForm({
                   : styles.previewHint
               }
             >
-              <IntakeReceiptStamp showHint={hasPreview && !intake} />
+              <IntakeReceiptStamp />
               <span className={hasPreview ? styles.saveCaption : undefined}>
                 {previewHint}
               </span>

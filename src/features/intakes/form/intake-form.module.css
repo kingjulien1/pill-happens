@@ -149,7 +149,7 @@
   opacity: calc(11 / 18);
 }
 .preview
-  > :is([data-notification-snapshot-card], [data-intake-preview-skeleton]) {
+  > :is([data-notification-snapshot-card], [data-intake-change-stage], [data-intake-preview-skeleton]) {
   min-width: 0;
   width: auto;
   max-width: none;
@@ -269,25 +269,10 @@
   padding-inline: clamp(4px, 1.5vw, 10px);
   color: color-mix(in srgb, var(--stamp-ink) 67%, var(--foreground));
 }
-.savePreviewHint:not(:has(.hintLead)) {
-  color: var(--input);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-.savePreviewHint:not(:has(.hintLead)) .saveCaption {
-  color: inherit;
-  opacity: 1;
-}
 .savePreviewHint .receiptStamp {
-  width: 2.5em;
-  height: 2.5em;
-  margin-block-end: 8px;
-}
-.savePreviewHint:not(:has(.hintLead)) .receiptStamp {
-  width: 1.45em;
-  height: 1.45em;
-  stroke-width: 2.5;
+  width: 0.84em;
+  height: 0.84em;
+  margin-block-end: 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .savePreviewHint .receiptStamp {
@@ -332,22 +317,8 @@
     opacity: 1;
   }
 }
-.hintLead {
-  display: block;
-  margin-block-end: 6px;
-  font-weight: 600;
-}
 .saveCaption {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  color: var(--foreground);
-  opacity: 0.37;
-}
-.hintLead + .saveCaption {
-  color: color-mix(in srgb, currentColor, var(--color-violet-100) 33.333%);
-  opacity: 0.47;
+  font-weight: 600;
 }
 
 .preview[data-preview-empty="true"] [data-preview-title-pill] {
