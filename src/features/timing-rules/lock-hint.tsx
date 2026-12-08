@@ -1,4 +1,4 @@
-import { KeyRound, LockKeyhole, LockKeyholeOpen } from "lucide-react";
+import { KeyRound, TicketCheck } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +10,7 @@ import { getMedicationOutlineIcon } from "@/features/medications/lib/medication-
 import type { MedicationCategory } from "@/features/medications/lib/medication-categories";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
 import { intervalText, type TimingRule } from "./timing-rules";
-import styles from "./timing-status.module.css";
-import motion from "./lock-release.module.css";
+import styles from "./lock-hint.module.css";
 
 export function LockHint({
   id,
@@ -32,26 +31,12 @@ export function LockHint({
   disabled: boolean;
   onUnlock: () => void;
 }) {
-  const lockIcon = useRef<SVGSVGElement>(null);
-  const release = useRef<HTMLSpanElement>(null);
-  const launch = useRef<DOMRect | null>(null);
+  const nextFocus = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    const anchor = release.current;
-    const start = launch.current;
-    if (!unlocked || !anchor || !start) return;
-    // The new tooltip copy can rewrap. Start from the lock's pre-click position.
-    const center = anchor.getBoundingClientRect();
-    anchor.style.setProperty("--from-x", `${start.left - center.left}px`);
-    anchor.style.setProperty("--from-y", `${start.top - center.top}px`);
+    if (unlocked) nextFocus.current?.focus({ preventScroll: true });
+    nextFocus.current = null;
   }, [unlocked]);
 
-  function unlock() {
-    if (unlocked || disabled) return;
-    launch.current = lockIcon.current?.getBoundingClientRect() ?? null;
-    onUnlock();
-  }
-
-  const Lock = unlocked ? LockKeyholeOpen : LockKeyhole;
   const interval = (
     <strong className={styles.interval}>{intervalText(rule.minutes)}</strong>
   );
@@ -72,66 +57,75 @@ export function LockHint({
       <span>{subjectName}</span>
     </strong>
   );
-  const action = unlocked ? "Unlocked for this entry" : "Unlock for this entry";
   return (
     <div className={styles.hint} data-intake-lock-hint data-unlocked={unlocked}>
-      <Lock
-        ref={lockIcon}
-        className={`${styles.lockIcon} ${unlocked ? motion.open : ""}`}
-        aria-hidden="true"
-      />
-      {unlocked && (
-        <span ref={release} aria-hidden="true" className={motion.release}>
-          <span className={motion.flight}>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="10" width="18" height="12" rx="2" />
-              <circle cx="12" cy="16" r="1" />
-              <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-            </svg>
-          </span>
-        </span>
-      )}
-      <span
+      <div
         role="tooltip"
         id={id}
         aria-live="polite"
         aria-atomic="true"
-        className={styles.hintCopy}
+        className={styles.surfaces}
       >
-        {unlocked ? (
-          <>
-            The {interval} logging interval for {subject} is unlocked for this
-            entry.
-          </>
-        ) : beforeNext ? (
-          <>
-            Time Taken is too close to the next {subject} entry. Leave{" "}
-            {interval} between logs. Unlock once.
-          </>
-        ) : (
-          <>
-            Time Taken falls inside the {interval} logging interval for{" "}
-            {subject}. Unlock once.
-          </>
-        )}
+        <div className={styles.lockedFace} aria-hidden={unlocked}>
+          <span>
+            Less than {interval}{" "}
+            {beforeNext ? "before the next" : "since the last"} {subject} log.
+            Use the key to unlock this entry.
+          </span>
+        </div>
+        <div className={styles.infoFace} aria-hidden={!unlocked}>
+          <span>
+            One-time pass! The {interval} lock for {subject} is off for this
+            entry only. Save when you’re ready.
+          </span>
+          <TicketCheck className={styles.ticket} aria-hidden="true" />
+        </div>
+      </div>
+      <span className={styles.badge} aria-hidden="true">
+        <svg
+          className={styles.badgeLock}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="3" y="10" width="18" height="12" rx="2" />
+          <circle cx="12" cy="16" r="1" />
+          <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+        </svg>
+        <svg
+          className={styles.badgeInfo}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        >
+          <path d="M10 11.5h2v6m-2 0h4" />
+          <circle cx="12" cy="7" r="1.25" fill="currentColor" stroke="none" />
+        </svg>
       </span>
       <Button
         type="button"
         variant="outline"
         size="icon"
         className={styles.unlockKey}
-        aria-label={action}
-        title={action}
+        aria-label="Unlock for this entry"
+        title="Unlock for this entry"
         aria-describedby={id}
-        disabled={disabled}
-        aria-disabled={unlocked || undefined}
-        onClick={unlock}
+        disabled={disabled || unlocked}
+        aria-hidden={unlocked}
+        onClick={(event) => {
+          const key = event.currentTarget;
+          if (key === document.activeElement) {
+            nextFocus.current =
+              key.form?.querySelector<HTMLButtonElement>(
+                "[data-intake-submit]",
+              ) ?? null;
+          }
+          onUnlock();
+        }}
       >
         <KeyRound aria-hidden="true" />
       </Button>

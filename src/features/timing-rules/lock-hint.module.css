@@ -1,0 +1,412 @@
+.hint {
+  --hint-layer: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-zinc-600) 50%, var(--color-zinc-700)) 14%,
+    transparent
+  );
+  --handoff: 1250ms;
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  inline-size: min(100%, 32rem);
+  margin-block-start: 22px;
+  color: #dcd1e6;
+  font-variant-numeric: tabular-nums;
+  font-size: calc(12px * (1 + 1 / 7.6));
+  font-weight: 442;
+  line-height: 1.45;
+  text-align: start;
+}
+/* Both messages size one grid cell, including when a long name wraps. */
+.surfaces {
+  display: grid;
+}
+.lockedFace,
+.infoFace {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  padding: 14px 10px 12px 14px;
+  min-block-size: 64px;
+  border: 2.25px solid var(--rim);
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--hint-layer) 0 0),
+    linear-gradient(110deg, var(--surface), var(--far));
+  box-shadow:
+    inset 0 1px var(--gleam),
+    0 3px 8px #100d221c;
+  -webkit-backdrop-filter: blur(64px);
+  backdrop-filter: blur(64px);
+  overflow-wrap: anywhere;
+}
+.lockedFace {
+  --surface: rgb(52 36 68 / 94%);
+  --far: rgb(34 28 54 / 93%);
+  --tip: #2a203b;
+  --rim: #a585bc99;
+  --gleam: #e5c4ff15;
+  --emphasis: #fff0ff;
+}
+.infoFace {
+  --surface: rgb(37 42 79 / 94%);
+  --far: rgb(23 44 66 / 93%);
+  --tip: #1e2b47;
+  --rim: #829dd2a6;
+  --gleam: #c3edff1c;
+  --emphasis: #effaff;
+  color: #d2ddec;
+}
+.lockedFace::after,
+.infoFace::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  bottom: -6px;
+  left: calc(50% - 5px);
+  transform: rotate(45deg);
+  background: linear-gradient(var(--hint-layer) 0 0), var(--tip);
+  border-right: 2.25px solid var(--rim);
+  border-bottom: 2.25px solid var(--rim);
+  pointer-events: none;
+}
+.surfaces [aria-hidden="true"]:is(.lockedFace, .infoFace) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.subject,
+.interval {
+  color: var(--emphasis);
+  font-size: calc(1em * (1 + 1 / 11));
+  font-weight: 615;
+}
+.interval {
+  white-space: nowrap;
+}
+.subject {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  align-items: center;
+  vertical-align: middle;
+}
+.subject > :last-child {
+  min-width: 0;
+}
+.glyph {
+  display: inline-flex;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.glyph :is(span, svg) {
+  width: 100%;
+  height: 100%;
+}
+.glyph svg {
+  stroke-width: 2.35;
+}
+.ticket {
+  justify-self: center;
+  width: 25px;
+  height: 25px;
+  color: #b7d9ff;
+  stroke-width: 1.7;
+  transform: rotate(-12deg);
+}
+.unlockKey[data-slot="button"] {
+  position: absolute;
+  top: calc(50% - 17px);
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ad8cc5;
+  border-radius: 11px;
+  background: #483252;
+  color: #f9e3ff;
+  box-shadow: inset 0 1px #ffedff22;
+}
+.unlockKey[data-slot="button"] svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+.unlockKey[data-slot="button"]:enabled:hover {
+  background: #593f67;
+}
+.unlockKey[data-slot="button"]:focus-visible {
+  outline: 2px solid #f6d5ff;
+  outline-offset: 2px;
+}
+.hint[data-unlocked="true"] .unlockKey {
+  visibility: hidden;
+  pointer-events: none;
+}
+.badge {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 1px;
+  translate: -50% -50%;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #b695c9;
+  border-radius: 50%;
+  background: #36263f;
+  box-shadow:
+    inset 0 1px #ebceff26,
+    0 2px 4px #17102144;
+  color: #f3d9ff;
+  pointer-events: none;
+}
+.hint[data-unlocked="true"] .badge {
+  border-color: #9dbcec;
+  background: #233750;
+  color: #d6f1ff;
+}
+.badgeLock,
+.badgeInfo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.badgeLock {
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+  transform: scale(0.29);
+  stroke-width: 2.3;
+}
+.badgeInfo {
+  width: 21px;
+  height: 21px;
+  visibility: hidden;
+}
+.badgeLock rect {
+  fill: #36263f;
+}
+.hint[data-unlocked="true"] .badgeLock {
+  visibility: hidden;
+}
+.hint[data-unlocked="true"] .badgeInfo {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hint[data-unlocked="true"] {
+    .lockedFace {
+      animation: fold var(--handoff) both;
+    }
+    .lockedFace > span {
+      animation: read-out var(--handoff) both;
+    }
+    .infoFace {
+      animation: unfold var(--handoff) both;
+    }
+    .infoFace > span {
+      animation: read-in var(--handoff) both;
+    }
+    .ticket {
+      animation: stamp var(--handoff) both;
+    }
+    .unlockKey {
+      animation: turn-key var(--handoff) both;
+    }
+    .badgeLock {
+      animation: open-lock var(--handoff) both;
+    }
+    .badgeLock path {
+      transform-origin: 7px 10px;
+      stroke-dasharray: 22;
+      animation: shackle var(--handoff) both;
+    }
+    .badgeInfo {
+      animation: ink var(--handoff) both;
+    }
+    .badge::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border: 1.5px solid #bcceff;
+      border-radius: 50%;
+      animation: ripple var(--handoff) both;
+    }
+    .badge {
+      transition:
+        background-color 240ms 560ms,
+        border-color 240ms 560ms;
+    }
+  }
+}
+
+/* The violet panel folds into the badge. The blue panel opens from the same seam. */
+@keyframes fold {
+  0%,
+  19% {
+    visibility: visible;
+    opacity: 1;
+    clip-path: inset(-12px -16px -16px round 14px);
+  }
+  37% {
+    opacity: 0.9;
+    clip-path: inset(-3px 4% 28% round 14px);
+  }
+  54%,
+  100% {
+    visibility: hidden;
+    opacity: 0;
+    clip-path: inset(0 49% calc(100% - 2px) round 5px);
+  }
+}
+@keyframes unfold {
+  0%,
+  51% {
+    opacity: 0;
+    clip-path: inset(0 49% calc(100% - 2px) round 5px);
+  }
+  65% {
+    opacity: 1;
+    clip-path: inset(-3px 6% 65% round 12px);
+  }
+  88%,
+  100% {
+    opacity: 1;
+    clip-path: inset(-12px -16px -16px round 14px);
+  }
+}
+@keyframes read-out {
+  0%,
+  15% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes read-in {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  90%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes turn-key {
+  0% {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  14% {
+    opacity: 1;
+    transform: rotate(-24deg) scale(0.93);
+  }
+  30%,
+  100% {
+    visibility: hidden;
+    opacity: 0;
+    transform: rotate(-32deg) scale(0.72);
+  }
+}
+@keyframes open-lock {
+  0% {
+    visibility: visible;
+    opacity: 1;
+    color: #f3d9ff;
+    transform: translateY(0) perspective(180px) rotateX(0deg) scale(0.29);
+  }
+  29% {
+    opacity: 1;
+    color: #e879f9;
+    transform: translateY(-12px) perspective(180px) rotateX(360deg) scale(0.91);
+  }
+  43% {
+    opacity: 1;
+    color: #e1a3ff;
+    transform: translateY(-12px) perspective(180px) rotateX(360deg) scale(0.91);
+  }
+  58%,
+  100% {
+    visibility: hidden;
+    opacity: 0;
+    color: #b7d9ff;
+    transform: translateY(0) perspective(180px) rotateX(360deg) scale(0.13);
+  }
+}
+@keyframes shackle {
+  0%,
+  24% {
+    transform: scaleY(1);
+    stroke-dashoffset: 0;
+  }
+  32% {
+    transform: scaleY(0.65);
+    stroke-dashoffset: 0;
+  }
+  40% {
+    transform: rotate(-12deg) scaleY(1.18);
+    stroke-dashoffset: 9.2;
+  }
+  45%,
+  100% {
+    transform: none;
+    stroke-dashoffset: 8.5;
+  }
+}
+@keyframes ripple {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.63);
+  }
+  56% {
+    opacity: 0.72;
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(1.62);
+  }
+}
+@keyframes ink {
+  0%,
+  54% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  71% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  82%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes stamp {
+  0%,
+  71% {
+    opacity: 0;
+    transform: translateY(-4px) rotate(-23deg) scale(1.25);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(1px) rotate(-9deg) scale(0.96);
+  }
+  95%,
+  100% {
+    opacity: 1;
+    transform: rotate(-12deg);
+  }
+}
