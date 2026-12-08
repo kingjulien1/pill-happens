@@ -1,0 +1,139 @@
+.sky {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  --day: 9s;
+}
+.sky > svg { grid-area: 1 / 1; }
+.sun, .moon, .dust, .tip, .sand { opacity: 0; }
+.orbit { color: var(--color-violet-200); }
+.tick { stroke-dasharray: 1; }
+.forward { --dy: 0px; }
+.diagonal { --dy: -1.35px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky { animation: arrive 420ms ease-out both; }
+  .twilight { animation: twilight var(--day) ease-in-out infinite; }
+  .sun { animation: daylight var(--day) ease-in-out infinite; }
+  .moon { animation: night var(--day) ease-in-out infinite; }
+  .dust { opacity: 1; color: var(--color-violet-200); }
+  .flare, .grain {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dusk-sparks var(--day) ease-in-out infinite;
+  }
+  .grain { animation-delay: 160ms; animation-fill-mode: both; }
+  .grain:last-child { animation-delay: 330ms; }
+
+  .orbit { transform-origin: 12px 12px; animation: circuit 6.4s ease-in-out infinite; }
+  .tick { animation: confirm 6.4s ease-in-out infinite; }
+  .tip {
+    color: var(--color-fuchsia-200);
+    transform-origin: 18px 6px;
+    animation: glint 6.4s ease-out infinite;
+  }
+
+  /* Only the nib moves on the journal. Both halves of the hourglass turn together. */
+  .journal path:last-of-type { animation: write 6.7s ease-in-out .55s infinite; }
+  .history { transform-origin: center; animation: invert 7.5s ease-in-out 2s infinite; }
+  .sand { animation: trickle 7.5s ease-in 2s infinite; }
+  /* The two lines on the book's right page catch up to the left page. */
+  .guide path:is(:nth-child(2), :nth-child(3)) {
+    stroke-dasharray: 3;
+    animation: read 6s ease-in-out 3s infinite;
+  }
+  .guide path:nth-child(2) { animation-delay: 3.25s; }
+  .medications rect { transform-origin: 12px 6px; animation: uncap 6.8s ease-in-out 1s infinite; }
+  /* The telescope's barrel turns on the joint while its tripod stays planted. */
+  .goals path:is(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(5)) {
+    transform-origin: 12px 13px;
+    animation: sight 8s ease-in-out 2.4s infinite;
+  }
+  .timing-rules path:nth-child(2) {
+    transform-origin: 12px 14px;
+    animation: reset-hand 6s ease-in-out 1.7s infinite;
+  }
+  .streaks path:first-child {
+    transform-origin: 12px 12px;
+    animation: kindle 5.7s ease-in-out 3.2s infinite;
+  }
+  .forward, .diagonal { animation: point 10s ease-in-out infinite; }
+  /* Space the arrow cues out down the list. */
+  :global([data-navigation-link]):nth-child(2n) .diagonal { animation-delay: .6s; }
+  :global([data-navigation-link]):nth-child(3n) .diagonal { animation-delay: 1.2s; }
+}
+
+@keyframes arrive {
+  from { opacity: .35; transform: translateY(2px) scale(.85); }
+}
+@keyframes twilight {
+  0%, 9%, 46%, 54%, 96%, 100% { opacity: 1; transform: none; }
+  21%, 37% { opacity: 0; transform: translate(-2px,2px) scale(.82); }
+  65%, 86% { opacity: 0; transform: translate(2px,-2px) scale(.82); }
+}
+@keyframes daylight {
+  0%, 9%, 47%, 100% { opacity: 0; transform: translate(3px,-3px) rotate(-18deg) scale(.65); }
+  21% { opacity: 1; transform: none; }
+  36% { opacity: 1; transform: rotate(22.5deg); }
+}
+@keyframes night {
+  0%, 53%, 96%, 100% { opacity: 0; transform: translate(-3px,3px) rotate(-12deg) scale(.68); }
+  67% { opacity: 1; transform: none; }
+  84% { opacity: 1; transform: translateY(-.6px) rotate(6deg); }
+}
+@keyframes dusk-sparks {
+  0%, 40%, 61%, 83%, 98%, 100% { opacity: 0; transform: translate(-1px,1px) scale(.35); }
+  52%, 92% { opacity: .92; transform: none; }
+}
+@keyframes circuit {
+  0%, 12% { transform: rotate(0deg); }
+  52%, 100% { transform: rotate(360deg); }
+}
+@keyframes confirm {
+  0%, 12%, 53%, 100% { stroke-dashoffset: 0; opacity: 1; }
+  30% { stroke-dashoffset: .77; opacity: .6; }
+}
+@keyframes glint {
+  0%, 44%, 66%, 100% { opacity: 0; transform: scale(.35); }
+  53% { opacity: 1; transform: scale(1.13); }
+}
+@keyframes write {
+  0%, 27%, 100% { transform: none; }
+  8%, 18% { transform: translate(-1.4px,1px); }
+  13% { transform: translate(.35px,1.35px); }
+}
+@keyframes invert {
+  0%, 25% { transform: rotate(0deg); }
+  44%, 100% { transform: rotate(180deg); }
+}
+@keyframes trickle {
+  0%, 22%, 100% { opacity: 0; transform: translateY(0); }
+  5% { opacity: .9; }
+  20% { opacity: .75; transform: translateY(6px); }
+}
+@keyframes read {
+  0%, 29%, 100% { stroke-dashoffset: 0; }
+  12% { stroke-dashoffset: 3; }
+}
+@keyframes uncap {
+  0%, 28%, 100% { transform: none; }
+  12%, 17% { transform: translateY(-1.6px) rotate(-6deg); }
+}
+@keyframes sight {
+  0%, 40%, 100% { transform: none; }
+  17%, 25% { transform: rotate(-10deg); }
+}
+@keyframes reset-hand {
+  0%, 10% { transform: rotate(0deg); }
+  35%, 100% { transform: rotate(360deg); }
+}
+@keyframes kindle {
+  0%, 36%, 100% { transform: none; }
+  15% { transform: scale(.8) rotate(-8deg); }
+  24% { transform: scale(1.06) rotate(3deg); }
+}
+@keyframes point {
+  0%, 91%, 100% { transform: none; }
+  95% { transform: translate(1.35px,var(--dy)); }
+}

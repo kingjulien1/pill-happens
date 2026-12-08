@@ -18,13 +18,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   ArrowUpToLine,
-  CircleCheck,
   Hourglass,
   NotebookPen,
   PanelsTopLeft,
   PillBottle,
   Sparkles,
-  Sunrise,
   Telescope,
   TimerReset,
   X,
@@ -39,6 +37,8 @@ import {
   ResponsiveDialogSurface,
 } from "@/components/dialogs/responsive-dialog";
 import { AppearanceDialog } from "./appearance-menu";
+import { CurrentPageMark, TodayMark } from "./navigation-card-marks";
+import marks from "./navigation-card-marks.module.css";
 import { NavigationMenuMark } from "./navigation-menu-mark";
 import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
@@ -509,8 +509,9 @@ function NavigationContents({
           )}
         </div>
         <Description className={styles.subtitle}>
-          Find today’s logs and past journal entries in <strong>Library</strong>.
-          Open <strong>Tracking</strong> for medications, timing rules, and goals.
+          Find today’s logs and past journal entries in <strong>Library</strong>
+          . Open <strong>Tracking</strong> for medications, timing rules, and
+          goals.
         </Description>
       </div>
       <div
@@ -542,7 +543,7 @@ function NavigationContents({
                   data-active={pathname === "/"}
                 >
                   <span className={styles.tabIcon} aria-hidden="true">
-                    <Sunrise />
+                    <TodayMark />
                   </span>
                   <span className={styles.rowCopy}>
                     <span className={styles.todayTitle}>
@@ -578,7 +579,11 @@ function NavigationContents({
                     </span>
                   </span>
                   <span className={styles.todayArrow} aria-hidden="true">
-                    {pathname === "/" ? <CircleCheck /> : <ArrowRight />}
+                    {pathname === "/" ? (
+                      <CurrentPageMark />
+                    ) : (
+                      <ArrowRight className={marks.forward} />
+                    )}
                   </span>
                 </NavigationLink>
               )}
@@ -611,7 +616,18 @@ function NavigationContents({
                     className={styles.entry}
                   >
                     <span className={styles.tabIcon} aria-hidden="true">
-                      <Icon strokeWidth={1.8} />
+                      <Icon className={marks[page]} strokeWidth={1.8}>
+                        {page === "history" && (
+                          <circle
+                            className={marks.sand}
+                            cx="12"
+                            cy="12"
+                            r=".8"
+                            fill="currentColor"
+                            stroke="none"
+                          />
+                        )}
+                      </Icon>
                     </span>
                     <span className={styles.rowCopy}>
                       <strong>{label}</strong>
@@ -621,14 +637,11 @@ function NavigationContents({
                       </span>
                     </span>
                     {active ? (
-                      <CircleCheck
-                        aria-hidden="true"
-                        className={styles.direction}
-                      />
+                      <CurrentPageMark className={styles.direction} />
                     ) : (
                       <ArrowUpRight
                         aria-hidden="true"
-                        className={styles.direction}
+                        className={cn(styles.direction, marks.diagonal)}
                       />
                     )}
                   </NavigationLink>
