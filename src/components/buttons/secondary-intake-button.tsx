@@ -1,6 +1,12 @@
 "use client";
 
-import { useId, type ComponentProps, type CSSProperties } from "react";
+import {
+  isValidElement,
+  useId,
+  type ReactElement,
+  type ComponentProps,
+  type CSSProperties,
+} from "react";
 import { Button } from "@base-ui/react/button";
 import { ArrowRight, LoaderCircle, Stamp, type LucideIcon } from "lucide-react";
 import { useVisibleMotion } from "@/hooks/use-visible-motion";
@@ -11,7 +17,7 @@ import styles from "./secondary-intake-button.module.css";
 type SecondaryIntakeButtonProps = ComponentProps<typeof Button> & {
   face?: AppThemeHex;
   detail?: string;
-  leadingIcon?: LucideIcon;
+  leadingIcon?: LucideIcon | ReactElement;
   pending?: boolean;
 };
 
@@ -119,6 +125,8 @@ export function SecondaryIntakeButton({
         <span className={styles.leading} aria-hidden="true">
           {pending ? (
             <LoaderCircle className={styles.spinner} />
+          ) : isValidElement(LeadingIcon) ? (
+            LeadingIcon
           ) : LeadingIcon ? (
             <LeadingIcon size={22} strokeWidth={2.5} />
           ) : (

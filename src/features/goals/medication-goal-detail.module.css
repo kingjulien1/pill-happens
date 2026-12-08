@@ -9,13 +9,6 @@
   text-align: start;
 }
 .detail > [role="separator"] { margin-block: calc((5 * var(--spacing) + var(--form-row-gap, 20px)) * .4) calc(var(--form-row-gap, 20px) * .4); }
-.history {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--color-violet-200);
-  font-size: .75rem;
-}
 .farewell {
   --launch-heart-size: 1.15em;
   --launch-secondary: currentColor;

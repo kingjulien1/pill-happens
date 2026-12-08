@@ -232,7 +232,6 @@
 .tool,
 .moreLinks,
 .moreLinks a,
-.allGoals,
 .detailHead,
 .detailHead h5 {
   display: flex;
@@ -541,8 +540,7 @@
   flex-wrap: wrap;
   gap: 6px 12px;
 }
-.moreLinks a,
-.allGoals {
+.moreLinks a {
   gap: 5px;
   font-size: 12px;
   font-weight: 640;
@@ -557,20 +555,6 @@
 }
 .groups [data-dialog-footer-navigation] {
   margin-inline: 0;
-}
-.allGoals {
-  align-self: start;
-  justify-content: center;
-  min-height: 35px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--goal-face);
-  color: var(--goal-ink);
-}
-.allGoals svg {
-  width: 14px;
-  height: 14px;
-  color: var(--goal-secondary);
 }
 .empty {
   margin: 0;

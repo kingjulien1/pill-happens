@@ -1,62 +1,117 @@
 .palette {
+  /* The rim pigment is brighter than the old teal, so use less of it in
+     each paint stop to keep the highlights and shadows at the same depth. */
+  --reset-pigment: var(--intake-section-pigment);
   --themed-dialog-highlight: color-mix(
     in srgb,
-    var(--neutral-focus-color) 38%,
+    var(--reset-pigment) 32%,
     var(--color-mauve-950)
   );
   --themed-dialog-base: color-mix(
     in srgb,
-    var(--neutral-focus-color) 24%,
+    var(--reset-pigment) 20%,
     var(--color-mauve-950)
   );
   --themed-dialog-shade: color-mix(
     in srgb,
-    var(--neutral-focus-color) 14%,
-    var(--color-indigo-950)
-  );
-  --section-content-bg: color-mix(
-    in srgb,
-    var(--neutral-focus-color) 7%,
+    var(--reset-pigment) 12%,
     var(--color-mauve-950)
-  );
-  --checkin-section-edge: color-mix(
-    in srgb,
-    var(--neutral-focus-color) 34%,
-    transparent
   );
   --reset-ink: color-mix(
     in srgb,
-    var(--neutral-focus-color) 45%,
+    var(--intake-section-pigment) 42%,
     var(--color-mist-100)
   );
   --foreground: var(--color-mist-50);
   --muted-foreground: var(--color-mist-300);
 }
-
-.draft {
-  color: var(--neutral-focus-color);
+.palette [data-slot="dialog-header"] {
+  padding-bottom: 4px;
 }
-
+.palette [data-modal-header] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  padding-inline-end: max(
+    42px,
+    calc(var(--dialog-corner-inset) + 48px - var(--dialog-scroll-gutter))
+  );
+}
+.palette [data-modal-header]::after {
+  content: none;
+}
+.palette [data-modal-header] > :has(> [data-slot="dialog-title"]) {
+  grid-area: 1 / 1;
+  min-height: 0;
+}
+.palette [data-modal-header] [data-slot="dialog-title"] {
+  color: var(--foreground);
+  font-size: calc(var(--check-in-title-size) * 7.6 / 8.6);
+  line-height: 1.18;
+}
+.palette [data-modal-header] [data-slot="dialog-description"] {
+  grid-area: 2 / 1;
+  display: block;
+  padding: 0;
+  line-height: 1.45;
+}
+.palette [data-modal-header] [data-header-artwork] {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+}
+.palette [data-slot="dialog-header"] hr {
+  margin-block: 18px 10px;
+}
 .content {
   display: grid;
   gap: 2rem;
   margin-inline: 5px;
 }
-
-.preview {
-  display: grid;
-  margin: 0;
-  padding: 0.25rem 1rem;
+.outcome {
+  border: 2px solid;
+  border-color: color-mix(in srgb, var(--reset-pigment) 34%, transparent);
+  border-radius: var(--dialog-radius-surface);
+  background: color-mix(
+    in srgb,
+    var(--reset-pigment) 7%,
+    var(--color-mauve-950)
+  );
+  padding: 1rem;
 }
-
+.outcomeHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+}
+.outcomeHeading svg {
+  width: 18px;
+  height: 18px;
+  color: var(--reset-ink);
+}
+.outcomeHeading h3 {
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 680;
+}
+.outcomeHeading > span {
+  margin-inline-start: auto;
+  color: var(--reset-ink);
+  font-size: 0.7rem;
+}
+.preview {
+  margin: 0;
+}
 .preview > div {
-  padding-block: 0.9rem;
+  padding-block: 0.75rem;
+}
+.preview > div:last-child {
+  padding-bottom: 0;
 }
 .preview > div + div {
   border-block-start: 1px solid
     color-mix(in srgb, var(--reset-ink) 18%, transparent);
 }
-
 .preview dt {
   display: flex;
   align-items: center;
@@ -78,7 +133,6 @@
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
-
 .separator {
   width: 100%;
   margin: 0;

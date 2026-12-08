@@ -2,20 +2,23 @@ import styles from "./draft-mop.module.css";
 
 /** Lucide's Mop, articulated at its socket so the handle can lead each stroke.
  * The expanded viewBox reserves the entire sweep before the animation starts. */
-export function DraftMop() {
+export function DraftMop({ compact = false }: { compact?: boolean }) {
   return (
     <svg
       className={styles.mop}
-      viewBox="-3 -2 31 28"
+      data-compact={compact || undefined}
+      viewBox={compact ? "0 0 24 24" : "-4 -3 32 31"}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.85"
+      strokeWidth={compact ? 2.3125 : 1.85}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
     >
-      <path className={styles.trail} d="M1 22.8q6 .5 13.5 0" />
+      {!compact && (
+        <path className={styles.trail} d="M1.5 22q6 1.7 16 0" pathLength="1" />
+      )}
       <g className={styles.pass}>
         <path
           className={styles.cloth}

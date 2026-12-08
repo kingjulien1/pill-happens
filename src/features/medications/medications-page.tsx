@@ -436,6 +436,7 @@ export function MedicationsPage() {
           <MedicationDialogActions
             key={formDraftKey}
             medicationName={editing?.name ?? "New Medication"}
+            draftName={formDraft?.draftKey === formDraftKey ? formDraft.name : undefined}
             resetDisabled={busy || !canResetDraft}
             archiveDisabled={busy}
             archived={editing?.archived}

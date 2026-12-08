@@ -45,7 +45,7 @@ export function ResponsiveDialogHeader({
         data-modal-header
       >
         {icon && (
-          <div className={styles.headingIcon} aria-hidden="true">
+          <div className={styles.headingIcon} data-header-artwork aria-hidden="true">
             {icon}
           </div>
         )}

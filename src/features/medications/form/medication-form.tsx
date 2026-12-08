@@ -146,6 +146,7 @@ export type MedicationFormControls = {
 };
 
 export type MedicationDraftAvailability = {
+  name?: string;
   draftKey: string;
   hasDraft: boolean;
 };
@@ -215,9 +216,9 @@ export function MedicationForm({
   // Header controls use this form's live draft; they never create a second store.
   useImperativeHandle(controlsRef, () => ({ draftKey, resetDraft: reset }));
   useEffect(() => {
-    onDraftAvailabilityChange?.({ draftKey, hasDraft: draft.hasDraft });
+    onDraftAvailabilityChange?.({ draftKey, hasDraft: draft.hasDraft, name });
     return () => onDraftAvailabilityChange?.({ draftKey, hasDraft: false });
-  }, [draftKey, draft.hasDraft, onDraftAvailabilityChange]);
+  }, [draftKey, draft.hasDraft, name, onDraftAvailabilityChange]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

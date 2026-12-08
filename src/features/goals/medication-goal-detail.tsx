@@ -9,7 +9,7 @@ import { MAX_INTAKE_QUANTITY } from "@/features/intakes/lib/intake-quantity";
 import { useJournalWorkspace, useWorkspaceSnapshot } from "@/providers/journal-drafts";
 import { goalHref, goalPlanKey } from "./lib/goal-target";
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
-import { DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
+import { DialogFooterLink, DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
 import { GoalJourney } from "./goal-journey";
 import { IntakeHeart } from "@/components/buttons/intake-heart";
 import { MedicationCard } from "@/features/medications/cards/medication-card";
@@ -116,13 +116,13 @@ export function GoalSubjectDetail({
         </aside>
       )}
       <DialogFooterNavigation>
-        <Link
-          className={styles.history}
+        <DialogFooterLink
+          icon={ChartNoAxesCombined}
           href={goalHref(rows[0].key, day)}
           onNavigate={onNavigate}
         >
-          <ChartNoAxesCombined size={15} /> Goal history
-        </Link>
+          Goal history
+        </DialogFooterLink>
       </DialogFooterNavigation>
       <p className={styles.farewell}>
         <IntakeHeart />A day is one point on the chart. Give yourself room for

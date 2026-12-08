@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, type ComponentProps } from "react";
-import { BookCheck, CornerUpLeft, RotateCcw } from "lucide-react";
+import { BookCheck, CornerUpLeft, ListRestart, RotateCcw } from "lucide-react";
 import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
 import {
   DialogFooterButton,
@@ -9,7 +9,6 @@ import {
 } from "./dialog-footer-navigation";
 import { DraftMop } from "./draft-mop";
 import { DialogErrorPanel } from "./dialog-error-panel";
-import { DialogSubsection } from "./dialog-subsection";
 import { ThemedDialog } from "./themed-dialog";
 import styles from "./reset-draft-dialog.module.css";
 
@@ -17,8 +16,8 @@ type ResetDraftDialogProps = Pick<
   ComponentProps<typeof ThemedDialog>,
   "id" | "open" | "onOpenChange" | "onOpenChangeComplete" | "returnFocus"
 > & {
-  context: string;
-  detail?: string;
+  title: string;
+  description: string;
   resetDetail: string;
   keptDetail: string;
   pending: boolean;
@@ -30,8 +29,8 @@ type ResetDraftDialogProps = Pick<
 /** A preview of the owning form's reset. The form controls persistence and the
  * transition back to editing. Opening or dismissing the preview changes no data. */
 export function ResetDraftDialog({
-  context,
-  detail,
+  title,
+  description,
   resetDetail,
   keptDetail,
   pending,
@@ -53,22 +52,21 @@ export function ResetDraftDialog({
       headerVariant="check-in"
       headerSeparator
       headerIcon={<DraftMop />}
-      title={
-        <>
-          Reset this <span className={styles.draft}>draft</span>?
-        </>
-      }
-      context={context}
-      contextDetail={detail}
-      description="Resetting discards your unfinished edits and returns you to the form. Those edits can’t be recovered after a reset. Choose Keep editing to pick up exactly where you left off."
+      title={title}
+      description={description}
       closeLabel="Close reset confirmation"
       initialFocus={keepEditing}
       interactionLocked={pending}
       showFooterNavigation={false}
     >
       <div className={styles.content} data-reset-review>
-        <DialogSubsection caption="After reset" headingId={sectionId}>
-          <dl className={styles.preview} aria-labelledby={sectionId}>
+        <section className={styles.outcome} aria-labelledby={sectionId}>
+          <div className={styles.outcomeHeading}>
+            <ListRestart aria-hidden="true" />
+            <h3 id={sectionId}>After the reset</h3>
+            <span>Form &amp; journal</span>
+          </div>
+          <dl className={styles.preview}>
             <div>
               <dt>
                 <RotateCcw aria-hidden="true" /> Back in the form
@@ -82,7 +80,7 @@ export function ResetDraftDialog({
               <dd>{keptDetail}</dd>
             </div>
           </dl>
-        </DialogSubsection>
+        </section>
         {error && (
           <DialogErrorPanel title="Couldn’t reset the draft" message={error} />
         )}
@@ -97,7 +95,8 @@ export function ResetDraftDialog({
           />
         </DialogFooterNavigation>
         <SecondaryIntakeButton
-          leadingIcon={RotateCcw}
+          leadingIcon={<DraftMop compact />}
+          detail="Clear edits"
           pending={pending}
           disabled={disabled}
           onClick={onConfirm}

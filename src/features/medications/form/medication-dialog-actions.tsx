@@ -20,6 +20,7 @@ type Confirmation = "reset" | "status";
 /** Header actions share the form's existing draft through guarded callbacks. */
 export function MedicationDialogActions({
   medicationName,
+  draftName,
   resetDisabled,
   archiveDisabled = false,
   archived = false,
@@ -27,6 +28,7 @@ export function MedicationDialogActions({
   onArchive,
 }: {
   medicationName: string;
+  draftName?: string;
   resetDisabled: boolean;
   archiveDisabled?: boolean;
   archived?: boolean;
@@ -167,8 +169,12 @@ export function MedicationDialogActions({
             if (!pendingRef.current) setOpen(next);
           }}
           returnFocus={returnFocus}
-          context={onArchive ? "Edit medication" : "Add medication"}
-          detail={onArchive ? name : undefined}
+          title={draftName?.trim() || onArchive
+            ? `Reset the medication draft for ${draftName?.trim() || name}?`
+            : "Reset this new medication draft?"}
+          description={onArchive
+            ? "Discard your unfinished changes and return to the medication’s saved settings. Choose Keep Editing to continue with your draft."
+            : "Clear the details you’ve entered and return to a fresh medication form. Choose Keep Editing to keep your work."}
           resetDetail={
             onArchive
               ? "The name, strength, usual amount and appearance return to the saved medication’s settings."

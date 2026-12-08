@@ -20,7 +20,6 @@ import {
   ArrowUpToLine,
   Hourglass,
   NotebookPen,
-  PanelsTopLeft,
   PillBottle,
   Sparkles,
   Telescope,
@@ -54,6 +53,7 @@ import styles from "./navigation-panel.module.css";
 import menuStyles from "./header-menus.module.css";
 import { DialogCornerClose } from "@/components/dialogs/dialog-corner-close";
 import closeStyles from "@/components/dialogs/dialog-close.module.css";
+import { DialogFooterActionFace } from "@/components/dialogs/dialog-footer-navigation";
 import footerStyles from "@/components/dialogs/dialog-footer-navigation.module.css";
 import topbarStyles from "./page-topbar.module.css";
 import { Button } from "@/components/ui/button";
@@ -405,12 +405,10 @@ function NavigationContents({
         aria-current={pathname === "/guide" && backups ? "location" : undefined}
         title="Backups and Export"
         onFollow={followLink}
-        className={styles.footerLink}
+        className={cn(styles.footerLink, footerStyles.actionControl)}
         data-navigation-backups
       >
-        <span className={styles.toolFace}>
-          <CloudDownload aria-hidden="true" strokeWidth={2} />
-        </span>
+        <DialogFooterActionFace icon={CloudDownload} className={styles.toolFace} />
         <span>Backups</span>
       </NavigationLink>
       <NavigationLink
@@ -421,12 +419,10 @@ function NavigationContents({
         aria-label="Report a Bug (opens in a new tab)"
         title="Report a Bug"
         onFollow={followLink}
-        className={styles.footerLink}
+        className={cn(styles.footerLink, footerStyles.actionControl)}
         data-navigation-report-bug
       >
-        <span className={styles.toolFace}>
-          <BugPlay aria-hidden="true" strokeWidth={2} />
-        </span>
+        <DialogFooterActionFace icon={BugPlay} className={styles.toolFace} />
         <span>Report bug</span>
       </NavigationLink>
       <NavigationLink
@@ -438,12 +434,10 @@ function NavigationContents({
         title="Developer Guide"
         onFollow={followLink}
         aria-current={pathname === "/developer-guide" ? "page" : undefined}
-        className={styles.footerLink}
+        className={cn(styles.footerLink, footerStyles.actionControl)}
         data-navigation-developer-guide
       >
-        <span className={styles.toolFace}>
-          <Braces aria-hidden="true" strokeWidth={2} />
-        </span>
+        <DialogFooterActionFace icon={Braces} className={styles.toolFace} />
         <span>Dev guide</span>
       </NavigationLink>
     </>
@@ -660,14 +654,13 @@ function NavigationContents({
                   className={cn(
                     footerStyles.labeledControl,
                     footerStyles.control,
-                    footerStyles.close,
+                    footerStyles.top,
                   )}
                   onClick={closeNavigation}
                   aria-label="Close navigation"
                 >
                   <span className={footerStyles.face} aria-hidden="true">
-                    <PanelsTopLeft className={footerStyles.window} />
-                    <X className={footerStyles.cross} />
+                    <X className={footerStyles.arrow} />
                   </span>
                   <span>Close</span>
                 </button>
@@ -696,15 +689,14 @@ function NavigationContents({
                   className={cn(
                     footerStyles.labeledControl,
                     footerStyles.control,
-                    footerStyles.close,
+                    footerStyles.top,
                   )}
                   label="Close navigation"
                   aria-label="Close navigation"
                   onClick={closeNavigation}
                 >
                   <span className={footerStyles.face} aria-hidden="true">
-                    <PanelsTopLeft className={footerStyles.window} />
-                    <X className={footerStyles.cross} />
+                    <X className={footerStyles.arrow} />
                   </span>
                   <span>Close</span>
                 </Menu.Item>

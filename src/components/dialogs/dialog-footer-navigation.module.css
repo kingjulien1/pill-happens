@@ -41,7 +41,9 @@
   background: transparent;
   -webkit-tap-highlight-color: transparent;
 }
-.close {
+.actionControl {
+  composes: labeledControl control;
+  text-decoration: none;
   color: color-mix(in srgb, var(--foreground) 86%, var(--color-rose-400));
 }
 .top {
@@ -71,17 +73,17 @@
   width: 18px;
   height: 18px;
 }
-.face .cross {
+.face .badge {
   position: absolute;
   top: -4px;
   right: -4px;
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   padding: 1px;
   border: 1px solid currentColor;
   border-radius: 5px;
   background: var(--popover);
-  stroke-width: 3;
+  stroke-width: 2.45;
 }
 .control:focus-visible {
   outline: 2px solid var(--ring);
@@ -100,14 +102,14 @@
   .control:is(:focus-visible, :active) .arrow {
     animation: rise 520ms both;
   }
-  .control:is(:focus-visible, :active) .cross {
+  .control:is(:focus-visible, :active) .badge {
     animation: latch 520ms both;
   }
   @media (hover: hover) {
     .control:hover .arrow {
       animation: rise 520ms both;
     }
-    .control:hover .cross {
+    .control:hover .badge {
       animation: latch 520ms both;
     }
   }

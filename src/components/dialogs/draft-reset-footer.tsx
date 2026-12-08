@@ -29,8 +29,8 @@ export type IntakeDeletionActions = {
 
 export function DraftResetFooter({
   saveLabel,
-  context,
-  detail,
+  resetTitle,
+  resetDescription,
   resetDetail,
   keptDetail,
   draft,
@@ -43,8 +43,8 @@ export function DraftResetFooter({
   fadeActionsUntilBottom = false,
 }: {
   saveLabel: string;
-  context: string;
-  detail?: string;
+  resetTitle: string;
+  resetDescription: string;
   resetDetail: string;
   keptDetail: string;
   draft: Pick<
@@ -95,7 +95,7 @@ export function DraftResetFooter({
     )
       return;
     resetGuide.handle.close();
-    deleteGuide.handle.close();
+    if (deletion) deleteGuide.handle.close();
     setSelected(action);
     setError("");
     confirmed.current = false;
@@ -229,8 +229,8 @@ export function DraftResetFooter({
         ) : (
           <ResetDraftDialog
             {...reviewDialog}
-            context={context}
-            detail={detail}
+            title={resetTitle}
+            description={resetDescription}
             resetDetail={resetDetail}
             keptDetail={keptDetail}
             disabled={unavailable}

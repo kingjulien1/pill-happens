@@ -777,8 +777,8 @@ function CheckInForm({
               copy: { idle: checkIn ? "Saved to this day. Edit anytime." : "Save to this day. Edit anytime." },
             }}
             saveLabel="Save Check-In"
-            context={morning ? "Morning check-in" : "Evening check-in"}
-            detail={formatDay(day)}
+            resetTitle={`Reset your ${morning ? "morning" : "evening"} check-in draft?`}
+            resetDescription={`Discard your unfinished check-in edits for ${formatDay(day)}. Choose Keep Editing to carry on with this draft.`}
             resetDetail={`${morning ? "Sleep readings and ratings" : "Feelings, ratings and reminders"} ${checkIn ? "return to their saved values" : "return to their starting values"}.`}
             keptDetail="Your journal page, saved check-ins and logged doses stay on this day."
             canReset={draft.hasDraft}

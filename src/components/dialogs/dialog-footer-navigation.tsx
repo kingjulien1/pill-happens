@@ -1,9 +1,48 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useRef,
+  type ReactNode,
+  type Ref,
+  type ComponentProps,
+} from "react";
 import { ArrowUpToLine, PanelsTopLeft, X, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { DialogClose } from "@/components/ui/dialog";
 import styles from "./dialog-footer-navigation.module.css";
+
+/** Contextual actions carry the window-and-badge treatment; the two
+ * navigation controls have a single glyph in the same frame. */
+export function DialogFooterActionFace({
+  icon: Icon,
+  className = "",
+}: {
+  icon: LucideIcon;
+  className?: string;
+}) {
+  return (
+    <span className={`${styles.face} ${className}`} aria-hidden="true">
+      <PanelsTopLeft className={styles.window} />
+      <Icon className={styles.badge} />
+    </span>
+  );
+}
+
+export function DialogFooterLink({
+  icon,
+  children,
+  ...props
+}: Pick<ComponentProps<typeof Link>, "href" | "onNavigate" | "children"> & {
+  icon: LucideIcon;
+}) {
+  return (
+    <Link {...props} className={styles.actionControl}>
+      <DialogFooterActionFace icon={icon} />
+      <span>{children}</span>
+    </Link>
+  );
+}
 
 export function DialogFooterButton({
   ref,
@@ -22,13 +61,11 @@ export function DialogFooterButton({
     <button
       ref={ref}
       type="button"
-      className={`${styles.labeledControl} ${styles.control} ${styles.top}`}
+      className={styles.actionControl}
       onClick={onClick}
       disabled={disabled}
     >
-      <span className={styles.face} aria-hidden="true">
-        <Icon />
-      </span>
+      <DialogFooterActionFace icon={Icon} />
       <span>{label}</span>
     </button>
   );
@@ -76,14 +113,13 @@ export function DialogFooterNavigation({
     >
       <DialogClose
         type="button"
-        className={`${styles.labeledControl} ${styles.control} ${styles.close}`}
+        className={`${styles.labeledControl} ${styles.control} ${styles.top}`}
         aria-label="Close dialog"
         title="Close dialog"
         disabled={disabled}
       >
         <span className={styles.face} aria-hidden="true">
-          <PanelsTopLeft className={styles.window} />
-          <X className={styles.cross} />
+          <X className={styles.arrow} />
         </span>
         <span>Close</span>
       </DialogClose>

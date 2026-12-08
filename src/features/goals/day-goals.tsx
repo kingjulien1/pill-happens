@@ -39,7 +39,7 @@ import {
 import { getMedicationCategories } from "@/features/medications/lib/medication-categories";
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
-import { DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
+import { DialogFooterLink, DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
 import { getMedicationOutlineIcon } from "@/features/medications/lib/medication-appearance";
 import { MedicationGlyph } from "@/features/medications/medication-icon";
 import { MedicationCategoryGlyph } from "@/features/medications/medication-category-glyph";
@@ -451,9 +451,9 @@ export function GoalRecap({
         </p>
       )}
       {!directory && <DialogFooterNavigation>
-        <Link className={styles.allGoals} href="/goals" onNavigate={onNavigate}>
-          <SlidersHorizontal /> Manage goals
-        </Link>
+        <DialogFooterLink icon={SlidersHorizontal} href="/goals" onNavigate={onNavigate}>
+          Manage goals
+        </DialogFooterLink>
       </DialogFooterNavigation>}
     </div>
   );

@@ -358,11 +358,14 @@ export function IntakeForm({
       "Saving adds one intake to your log. The total above includes this dose. The time you chose sets which day it counts toward.";
   }
 
+  const draftMedicationName = medication?.name ?? fallbackIntake?.medicationName;
   const footerActions = (
     <DraftResetFooter
       saveLabel={intake ? "Save Edits" : "Save Intake"}
-      context={intake ? "Edit intake" : "Log intake"}
-      detail={intake?.medicationName ?? medication?.name}
+      resetTitle={draftMedicationName ? `Reset the intake draft for ${draftMedicationName}?` : "Reset this new intake draft?"}
+      resetDescription={intake
+        ? "Discard your edits and reopen the saved intake in the form. Keep Editing lets you continue with the changes you’ve made."
+        : "Clear this unfinished dose and start a fresh intake. Keep Editing lets you continue from the current draft."}
       resetDetail={[
         intake
           ? "The medication, amount, route and time return to the values on the saved intake."

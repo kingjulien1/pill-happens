@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { BrushCleaning, Shredder } from "lucide-react";
+import { DialogFooterActionFace } from "@/components/dialogs/dialog-footer-navigation";
 import navigation from "@/components/dialogs/dialog-footer-navigation.module.css";
 import styles from "./intake-footer-actions.module.css";
 
@@ -11,13 +12,11 @@ const actions = {
     label: "Reset Draft",
     Icon: BrushCleaning,
     hint: "Discard your unsaved changes.",
-    tone: navigation.top,
   },
   delete: {
     label: "Delete Intake",
     Icon: Shredder,
     hint: "Remove this saved intake.",
-    tone: navigation.close,
   },
 };
 
@@ -41,7 +40,7 @@ export function FooterActionTile({
   reviewing,
   onReview,
 }: ActionProps & { reviewing: boolean; onReview: () => void }) {
-  const { label, Icon, hint, tone } = actions[action];
+  const { label, Icon, hint } = actions[action];
   return (
     <Tooltip.Root handle={handle} disabled={disabled || reviewing}>
       <Tooltip.Trigger
@@ -55,16 +54,14 @@ export function FooterActionTile({
             aria-describedby={state.open ? `${id}-hint` : undefined}
           />
         )}
-        className={`${navigation.labeledControl} ${navigation.control} ${tone} ${styles.action}`}
+        className={`${navigation.actionControl} ${styles.action}`}
         data-reset-tool={action === "reset" ? "" : undefined}
         delay={240}
         aria-haspopup="dialog"
         aria-expanded={reviewing}
         onClick={onReview}
       >
-        <span className={navigation.face} aria-hidden="true">
-          <Icon />
-        </span>
+        <DialogFooterActionFace icon={Icon} />
         <span className={styles.label}>{label}</span>
       </Tooltip.Trigger>
       <Tooltip.Portal>

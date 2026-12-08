@@ -12,11 +12,10 @@ import {
 } from "./lib/morning-sleep";
 import { SleepScoreSummary } from "./sleep-score-summary";
 import { SleepReadingSections } from "./sleep-reading-sections";
-import { DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
+import { DialogFooterButton, DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
 import { IntakeLaunchButton } from "@/components/buttons/intake-launch-button";
 import { DraftStatus } from "@/providers/journal-drafts";
 import type { DraftStorageStatus } from "@/lib/journal-drafts";
-import navigation from "@/components/dialogs/dialog-footer-navigation.module.css";
 import fields from "./morning-sleep-fields.module.css";
 import checkIn from "../daily-check-in.module.css";
 import { SleepReportRecovery } from "./sleep-report-recovery";
@@ -127,26 +126,8 @@ export function SleepReportReview({
         />
         <DialogFooterNavigation>
           <div className="flex items-start gap-4">
-            <button
-              type="button"
-              className={navigation.labeledControl}
-              onClick={() => edit(baseline)}
-            >
-              <span className={navigation.face}>
-                <RotateCcw />
-              </span>
-              Reset edits
-            </button>
-            <button
-              type="button"
-              className={navigation.labeledControl}
-              onClick={onDiscard}
-            >
-              <span className={navigation.face}>
-                <Trash2 />
-              </span>
-              Discard report
-            </button>
+            <DialogFooterButton icon={RotateCcw} label="Reset edits" onClick={() => edit(baseline)} />
+            <DialogFooterButton icon={Trash2} label="Discard report" onClick={onDiscard} />
           </div>
         </DialogFooterNavigation>
         <p className={`${styles.hint} text-center`}>
