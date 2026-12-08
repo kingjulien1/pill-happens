@@ -424,6 +424,15 @@
   .masthead {
     --header-inset: 16px;
   }
+  .masthead .title {
+    font-size: 21px;
+    column-gap: 5px;
+  }
+  .titleAside {
+    gap: 5px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
   .scrollArea {
     padding-inline: 14px;
   }
