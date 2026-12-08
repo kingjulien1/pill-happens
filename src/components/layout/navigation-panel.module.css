@@ -18,9 +18,22 @@
   --nav-start: color-mix(in srgb, #0c284e 57%, var(--dialog-mauve, #2b233e));
   --nav-end: color-mix(in srgb, #393052 63%, var(--dialog-mauve, #2b233e));
   --nav-glow: color-mix(in srgb, #2f4a77 51%, transparent);
+  --nav-slate-wash: color-mix(in srgb, var(--color-slate-900) 42%, transparent);
+  --nav-night: var(--color-slate-950);
+  --nav-shades:
+    linear-gradient(
+      to top right,
+      color-mix(in srgb, var(--nav-night) 42%, transparent),
+      color-mix(in srgb, var(--nav-night) 12%, transparent)
+    ),
+    linear-gradient(to bottom, var(--nav-night), transparent)
+      top / 100% clamp(0px, var(--nav-today-center, 9rem), 100%) no-repeat,
+    linear-gradient(to top, var(--nav-night), transparent)
+      bottom / 100% clamp(0px, calc(100% - var(--nav-help-center, 80%)), 100%) no-repeat;
   --nav-paint:
     radial-gradient(ellipse 85% 100% at top left, var(--nav-glow), transparent)
       top / 100% min(50%, 13rem) no-repeat,
+    linear-gradient(var(--nav-slate-wash) 0 0),
     radial-gradient(
         ellipse 85% 100% at bottom left,
         var(--nav-glow),
@@ -48,7 +61,7 @@
   border: 1px solid var(--nav-edge);
   border-radius: 23px;
   outline: none;
-  background: var(--nav-paint);
+  background: var(--nav-shades), var(--nav-paint);
   color: var(--nav-ink);
   box-shadow:
     0 15px 45px #160e2b55,
@@ -117,7 +130,7 @@
   text-transform: uppercase;
 }
 .scrollArea > :first-child .sectionLabel {
-  margin-top: 0;
+  margin-top: 26px;
 }
 .sectionLabel::after {
   height: 1px;
@@ -332,6 +345,13 @@
   outline-offset: -6px;
 }
 .popup.navigation.mobileDialog {
+  --dialog-edge-paint:
+    var(--nav-shades),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--dialog-mauve) var(--dialog-top-fade-opacity), transparent),
+      transparent var(--dialog-top-fade-end)
+    );
   position: fixed;
   inset-inline: 0;
   bottom: 0;

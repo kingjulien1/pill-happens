@@ -247,6 +247,46 @@ function NavigationContents({
 }) {
   const scrollArea = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const scroll = scrollArea.current;
+    const menu = scroll?.closest<HTMLElement>("[data-navigation-menu]");
+    const todayLink = scroll?.querySelector<HTMLElement>('[data-page="today"]');
+    const helpLabel = scroll?.querySelector<HTMLElement>(
+      "[data-navigation-help-label]",
+    );
+    if (!scroll || !menu || !todayLink || !helpLabel) return;
+
+    // Layout offsets ignore the drawer's swipe transform and the cards' entry animation.
+    function centerInMenu(item: HTMLElement, scrollTop: number) {
+      let center = item.offsetHeight / 2 - scrollTop;
+      for (
+        let node: HTMLElement | null = item;
+        node && node !== menu;
+        node = node.offsetParent as HTMLElement | null
+      ) {
+        center += node.offsetTop;
+      }
+      return center;
+    }
+    const updateFades = () => {
+      const top = centerInMenu(todayLink, scroll.scrollTop);
+      const bottom = centerInMenu(helpLabel, scroll.scrollTop);
+      menu.style.setProperty("--nav-today-center", `${top}px`);
+      menu.style.setProperty("--nav-help-center", `${bottom}px`);
+    };
+    updateFades();
+    const observer = new ResizeObserver(updateFades);
+    observer.observe(menu);
+    observer.observe(scroll);
+    observer.observe(todayLink);
+    observer.observe(helpLabel);
+    for (const section of scroll.children) observer.observe(section);
+    scroll.addEventListener("scroll", updateFades, { passive: true });
+    return () => {
+      observer.disconnect();
+      scroll.removeEventListener("scroll", updateFades);
+    };
+  }, []);
   const goToTop = () => {
     scrollArea.current?.scrollTo({
       top: 0,
@@ -505,7 +545,11 @@ function NavigationContents({
           data-navigation-section="resources"
           data-navigation-footer
         >
-          <div className={styles.sectionLabel} aria-hidden="true">
+          <div
+            className={styles.sectionLabel}
+            aria-hidden="true"
+            data-navigation-help-label
+          >
             Help and tools
           </div>
           <div className={styles.tools} data-navigation-footer-links>
