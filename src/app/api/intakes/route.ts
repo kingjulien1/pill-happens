@@ -11,7 +11,7 @@ export function POST(request: Request) {
   return api(
     request,
     async () => {
-      const { reminderDay, ...input } = createIntakeSchema.parse(
+      const { reminderDay, timingOverride, ...input } = createIntakeSchema.parse(
         await jsonBody(request),
       );
       const id = randomUUID();
@@ -41,7 +41,7 @@ export function POST(request: Request) {
             400,
             "Your journal has reached its limit. Export a backup before continuing.",
           );
-        checkIntakeTiming(state, input);
+        checkIntakeTiming(state, input, undefined, timingOverride);
         state.intakes.push({
           ...input,
           id,

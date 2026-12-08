@@ -120,6 +120,72 @@ test("legacy journals and unmatched medications have no locks; historic medicati
     checkIntakeTiming(data, { medicationId: "c", takenAt: instant(0.5) }),
   );
 });
+
+test("one save can acknowledge overlapping intervals, but a new entry or changed rule needs a fresh review", () => {
+  const data = fixture();
+  const record = (minutes: number) => ({
+    medicationId: "a",
+    takenAt: instant(minutes),
+  });
+  const pending = assessTiming(
+    timingIndex(data).forMedication("a"),
+    start + 10 * 60000,
+  ).conflicts;
+  assert.ok(pending.length > 1);
+  assert.throws(
+    () => checkIntakeTiming(data, record(10), undefined, pending.slice(1)),
+    /requires/,
+  );
+  assert.doesNotThrow(() =>
+    checkIntakeTiming(data, record(10), undefined, pending),
+  );
+  // Live time can advance and a shorter interval can expire before saving.
+  data.intakes = [intake("a1", "a", 0)];
+  const withOneAnchor = assessTiming(
+    timingIndex(data).forMedication("a"),
+    start + 10 * 60000,
+  ).conflicts;
+  assert.doesNotThrow(() =>
+    checkIntakeTiming(data, record(21), undefined, withOneAnchor),
+  );
+  data.timingRules![0] = { ...data.timingRules![0], minutes: 61 };
+  assert.throws(
+    () => checkIntakeTiming(data, record(10), undefined, withOneAnchor),
+    /requires/,
+  );
+  data.timingRules![0].minutes = 60;
+  data.intakes.push(intake("new", "a", 10));
+  assert.throws(
+    () => checkIntakeTiming(data, record(10), undefined, withOneAnchor),
+    /requires/,
+  );
+});
+
+test("an edit can unlock a backfill for one save without storing the override or changing a rule", () => {
+  const data = fixture();
+  data.intakes = [intake("earlier", "a", 0), intake("edited", "a", 180)];
+  const entry = data.intakes[1];
+  const revised = { ...entry, takenAt: instant(-5) };
+  const replacement = { id: "replacement", createdAt: instant(200) };
+  const review = assessTiming(
+    timingIndex(data, entry.id).forMedication("a"),
+    Date.parse(revised.takenAt),
+  );
+  assert.ok(review.next);
+  assert.throws(
+    () => intakeEditMutation(entry.id, revised, replacement).mutate(data),
+    /requires/,
+  );
+  intakeEditMutation(entry.id, revised, replacement, review.conflicts).mutate(
+    data,
+  );
+  assert.equal(entry.takenAt, revised.takenAt);
+  assert.equal(Object.hasOwn(entry, "timingOverride"), false);
+  assert.throws(
+    () => checkIntakeTiming(data, { medicationId: "a", takenAt: instant(1) }),
+    /requires/,
+  );
+});
 test("rule creation and editing validate scope, duration and unique target in the journal", () => {
   const data = fixture();
   for (const payload of [

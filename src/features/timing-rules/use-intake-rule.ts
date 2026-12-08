@@ -1,14 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { AppData, Intake } from "@/lib/domain";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
 import {
   assessTiming,
-  intervalText,
   latestWindow,
-  ruleLabel,
   sameIntakeTiming,
+  timingConflictsAcknowledged,
   timingIndex,
   type TimingRule,
 } from "./timing-rules";
@@ -54,27 +53,32 @@ export function useIntakeRule(
   const unchanged = sameIntakeTiming(original, medicationId, proposed);
   const prior = check.prior ?? (unchanged ? ownWindow : undefined);
   const governing = check.next?.rule ?? prior?.rule ?? longest;
-  let message = "";
-  if (governing) {
-    const interval = intervalText(governing.minutes);
-    message = check.next
-      ? "Time Taken is too close to the next matching entry. Leave " +
-        interval +
-        " between logs."
-      : "Time Taken falls inside the " +
-        interval +
-        " logging interval for " +
-        ruleLabel(governing, data.medications) +
-        ".";
-  }
+  const blocked = !unchanged && check.blocked;
+  const context = JSON.stringify([
+    original?.id,
+    medicationId,
+    followsClock ? "live" : timestamp,
+  ]);
+  const [approval, setApproval] = useState<{
+    context: string;
+    conflicts: string[];
+  } | null>(null);
+  const unlocked =
+    blocked &&
+    approval?.context === context &&
+    timingConflictsAcknowledged(check.conflicts, approval.conflicts);
+  if (approval && !unlocked) setApproval(null);
   return {
     applicable,
     governing,
     prior,
     clock,
-    locked: !unchanged && check.blocked,
-    message,
-    anchorId: (check.next ?? prior)?.entry.id,
+    blocked,
+    unlocked,
+    beforeNext: Boolean(check.next),
+    acknowledged: unlocked ? approval?.conflicts : undefined,
+    unlock: () => setApproval({ context, conflicts: check.conflicts }),
+    resetOverride: () => setApproval(null),
     ownAnchor: !!original && prior?.entry.id === original.id,
   };
 }

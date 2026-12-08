@@ -13,6 +13,7 @@ export function intakeEditMutation(
   id: string,
   input: IntakeEdit,
   replacement: { id: string; createdAt: string },
+  timingOverride?: string[],
 ) {
   const current = (state: AppData) => {
     const intake = state.intakes.find((entry) => entry.id === id);
@@ -28,7 +29,7 @@ export function intakeEditMutation(
     mutate(state: AppData) {
       const intake = current(state);
       const takenAt = new Date(input.takenAt).toISOString();
-      checkIntakeTiming(state, input, intake);
+      checkIntakeTiming(state, input, intake, timingOverride);
       if (intake.medicationId === input.medicationId) {
         Object.assign(intake, input, { takenAt });
         return;

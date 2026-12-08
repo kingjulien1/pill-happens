@@ -6,6 +6,7 @@ import {
   timingIndex,
   sameIntakeTiming,
   assessTiming,
+  timingConflictsAcknowledged,
   intervalText,
   ruleLabel,
   type TimingRule,
@@ -69,6 +70,7 @@ export function checkIntakeTiming(
   state: AppData,
   input: Pick<Intake, "medicationId" | "takenAt">,
   original?: Intake,
+  acknowledged?: string[],
 ) {
   if (!state.timingRules?.length) return;
   const at = Date.parse(input.takenAt);
@@ -83,7 +85,7 @@ export function checkIntakeTiming(
     ),
     at,
   );
-  if (check.blocked) {
+  if (!timingConflictsAcknowledged(check.conflicts, acknowledged)) {
     const rule = (check.next ?? check.prior)!.rule;
     throw new ApiError(
       409,

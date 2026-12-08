@@ -13,11 +13,18 @@ export function PATCH(request: Request, context: Context) {
     request,
     async () => {
       const { id } = await context.params;
-      const input = intakeSchema.parse(await jsonBody(request));
-      const edit = intakeEditMutation(id, input, {
-        id: randomUUID(),
-        createdAt: new Date().toISOString(),
-      });
+      const { timingOverride, ...input } = intakeSchema.parse(
+        await jsonBody(request),
+      );
+      const edit = intakeEditMutation(
+        id,
+        input,
+        {
+          id: randomUUID(),
+          createdAt: new Date().toISOString(),
+        },
+        timingOverride,
+      );
       return mutateStateWithUndo(edit.target, edit.mutate);
     },
     { mutation: true },

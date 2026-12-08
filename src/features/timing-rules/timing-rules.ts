@@ -144,6 +144,7 @@ export function sameIntakeTiming(
 export function assessTiming(series: Series[], at: number) {
   let prior: TimingWindow | undefined;
   let next: TimingWindow | undefined;
+  const conflicts: string[] = [];
   if (Number.isFinite(at))
     for (const { rule, entries } of series) {
       let lo = 0,
@@ -156,6 +157,26 @@ export function assessTiming(series: Series[], at: number) {
       const before = entries[lo - 1],
         after = entries[lo];
       const interval = rule.minutes * 60_000;
+      // Identify the interval the user saw. Recheck inside the write so a new
+      // matching log or a changed rule requires its own acknowledgement.
+      for (const [side, neighbor] of [
+        ["prior", before],
+        ["next", after],
+      ] as const) {
+        if (neighbor && Math.abs(neighbor.at - at) < interval)
+          conflicts.push(
+            JSON.stringify([
+              rule.id,
+              rule.scope,
+              rule.target,
+              rule.minutes,
+              side,
+              neighbor.entry.id,
+              neighbor.at,
+              entries.length,
+            ]),
+          );
+      }
       if (before && before.at + interval > (prior?.clears ?? -Infinity))
         prior = { ...before, rule, clears: before.at + interval };
       // A backfill must also leave the required gap before the next matching record.
@@ -170,6 +191,14 @@ export function assessTiming(series: Series[], at: number) {
   return {
     prior,
     next,
-    blocked: Boolean((prior && prior.clears > at) || next),
+    conflicts,
+    blocked: conflicts.length > 0,
   };
+}
+
+export function timingConflictsAcknowledged(
+  conflicts: string[],
+  acknowledged?: string[],
+) {
+  return conflicts.every((conflict) => acknowledged?.includes(conflict));
 }

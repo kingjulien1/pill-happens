@@ -25,8 +25,10 @@ import {
   intervalText,
   ruleLabel,
   sameIntakeTiming,
+  timingConflictsAcknowledged,
 } from "@/features/timing-rules/timing-rules";
-import { LockHint, TimingReadout } from "@/features/timing-rules/timing-status";
+import { LockHint } from "@/features/timing-rules/lock-hint";
+import { TimingReadout } from "@/features/timing-rules/timing-status";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import timingStyles from "@/features/timing-rules/timing-status.module.css";
 import { MedicationPreview } from "@/features/notifications/notification-change-preview";
@@ -217,6 +219,7 @@ export function IntakeForm({
     draft.setValue((current) => ({ ...current, quantity: value }));
   const [error, setError] = useState<DialogIssue | null>(null);
   const reset = () => {
+    logging.resetOverride();
     timing.reset("form");
     draft.resetDraft(
       newIntakeFormDraft({
@@ -238,7 +241,8 @@ export function IntakeForm({
   const logging = useIntakeRule(
     data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now,
   );
-  const { applicable, governing, locked } = logging;
+  const { applicable, governing } = logging;
+  const locked = logging.blocked && !logging.unlocked;
   const type = getMedicationType(medicationForm);
   const { increment, presets: fallbackPresets } = medicationQuantityControls(
     medicationForm,
@@ -479,10 +483,13 @@ export function IntakeForm({
         ? submitTime.toISOString()
         : intakeDraftTimestamp(timing.draft);
       const selectedAt = Date.parse(timestamp);
-      if (
-        !sameIntakeTiming(intake, medicationId, selectedAt) &&
-        assessTiming(applicable, selectedAt).blocked
-      ) return;
+      const conflicts = sameIntakeTiming(intake, medicationId, selectedAt)
+        ? []
+        : assessTiming(applicable, selectedAt).conflicts;
+      if (!timingConflictsAcknowledged(conflicts, logging.acknowledged)) {
+        if (!locked) void refresh();
+        return;
+      }
       // This runs only from onSubmit, so it must check the actual submit time.
       if (selectedAt > submitTime.getTime()) {
         setError(
@@ -502,6 +509,7 @@ export function IntakeForm({
           quantity: amount,
           route,
           takenAt: timestamp,
+          ...(conflicts.length ? { timingOverride: conflicts } : {}),
           ...(reminder?.medicationId === medicationId
             ? {
                 reminderDay: timing.pinned
@@ -976,17 +984,22 @@ export function IntakeForm({
               ownAnchor={logging.ownAnchor}
             />
           )}
-          {locked && governing && (
+          {logging.blocked && governing && (
             <LockHint
-              key={governing.id + logging.anchorId}
-              message={logging.message}
               id={formId + "-lock"}
+              rule={governing}
+              subjectName={ruleLabel(governing, data!.medications)}
+              medicationIcon={medication?.icon}
+              beforeNext={logging.beforeNext}
+              unlocked={logging.unlocked}
+              disabled={busy || timingResetting}
+              onUnlock={logging.unlock}
             />
           )}
           <IntakeSaveButton
             action={intake ? "edit" : "create"}
             face={launchFace}
-            describedBy={locked ? formId + "-lock" : previewHintId}
+            describedBy={logging.blocked ? formId + "-lock" : previewHintId}
             disabled={busy || timingResetting || locked}
             pending={busy}
           />

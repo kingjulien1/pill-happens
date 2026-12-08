@@ -5,11 +5,9 @@ import {
   useCallback,
   useContext,
   useMemo,
-  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Info, LockKeyhole, X } from "lucide-react";
 import { MedicationCardAnnotation } from "@/features/medications/cards/medication-card-icon";
 import { toLocalInput, type AppData } from "@/lib/domain";
 import {
@@ -148,41 +146,6 @@ export function TimingReadout({
         <span data-cleared={cleared}>
           {cleared ? "Cleared" : "Clears"} <b>{clock(prior.clears)}</b>
         </span>
-      </div>
-    </div>
-  );
-}
-
-export function LockHint({ message, id }: { message: string; id: string }) {
-  const [open, setOpen] = useState(true);
-  return (
-    <div className={styles.hintWrap}>
-      <div className={open ? styles.hint : undefined}>
-        {open && <LockKeyhole aria-hidden="true" />}
-        <span
-          role={open ? "tooltip" : undefined}
-          id={id}
-          className={open ? undefined : "sr-only"}
-        >
-          {message}
-        </span>
-        <button
-          type="button"
-          className={open ? undefined : styles.reopen}
-          onClick={() => setOpen(!open)}
-          aria-controls={id}
-          aria-expanded={open}
-          aria-label={open ? "Dismiss logging interval hint" : undefined}
-        >
-          {open ? (
-            <X aria-hidden="true" />
-          ) : (
-            <>
-              <Info aria-hidden="true" />
-              Why is saving locked?
-            </>
-          )}
-        </button>
       </div>
     </div>
   );
