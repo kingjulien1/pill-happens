@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { emptyData, type Goal, type Intake, type Medication } from "@/lib/domain";
 import {
+  featuredCheckpoint,
   goalDayReadings,
   goalDaySummary,
   projectedGoalReadings,
@@ -70,6 +71,27 @@ function intake(takenAt: string, mg: number, medicationId = "a"): Intake {
     note: "",
   };
 }
+
+test("the directory and detail pick the same checkpoint through gaps and same-day replacements", () => {
+  const history = goalHistory([
+    goal("first", "2026-10-01", 4, "2026-10-07"),
+    goal("a", "2026-10-12", 3),
+    goal("z", "2026-10-12", 2, "2026-10-15"),
+    goal("last", "2026-11-01", 1, "2026-11-03"),
+  ]);
+  const data = { ...emptyData(), goals: history };
+  for (const [day, phase, id] of [
+    ["2026-09-30", "upcoming", "first"],
+    ["2026-10-07", "current", "first"],
+    ["2026-10-08", "upcoming", "z"],
+    ["2026-10-12", "current", "z"],
+    ["2026-10-16", "upcoming", "last"],
+    ["2026-11-04", "ended", "last"],
+  ]) {
+    const result = featuredCheckpoint(data, "a", day, history);
+    assert.deepEqual([result.phase, result.goal.id], [phase, id]);
+  }
+});
 
 test("recaps and charts use the same tracking day, separate medications and apply the effective checkpoint", () => {
   const old = goal("earlier", "2026-10-01", 5);

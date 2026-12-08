@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { ArrowLeft, RouteOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ActionIcon } from "@/components/icons/action-icon";
 import { toast } from "@/features/notifications/journal-toast";
@@ -10,18 +12,38 @@ import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { GoalDashboard } from "./goal-dashboard";
-import { goalHref, goalLimit, goalUnit, unitLabel } from "./lib/goal-target";
+import { GoalJourney } from "./goal-journey";
+import { goalHistory } from "./lib/goal-progress";
+import {
+  goalHref,
+  goalLimit,
+  goalPlanKey,
+  goalUnit,
+  unitLabel,
+} from "./lib/goal-target";
+import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import { Button } from "@/components/ui/button";
 import { dayKey, formatDose, isValidDayKey } from "@/lib/domain";
+import styles from "./goals-page.module.css";
 
 const GoalForm = dynamic(() =>
   import("./goal-form").then((module) => module.GoalForm),
 );
 
-export function GoalsPage() {
+export function GoalsPage({ planKey }: { planKey?: string }) {
   const router = useRouter();
   const day = useSearchParams().get("day");
   const { data, now, mutate, busy } = useJournal();
+  const savedGoals = data?.goals;
+  const history = useMemo(
+    () =>
+      planKey && savedGoals
+        ? goalHistory(
+            savedGoals.filter((goal) => goalPlanKey(goal) === planKey),
+          )
+        : [],
+    [savedGoals, planKey],
+  );
   const { dialog, openDialog, closeDialog } = useJournalWorkspace();
   const goalDialog =
     dialog?.kind === "goal-new" || dialog?.kind === "goal-edit" ? dialog : null;
@@ -42,6 +64,7 @@ export function GoalsPage() {
   }, [data, goalDialog, editingGoal, closeDialog]);
   if (!data || !now) return null;
   const today = dayKey(now, data.settings.timezone);
+  const focusDay = day && isValidDayKey(day) && day <= today ? day : null;
   const goals = data.goals;
   async function remove() {
     if (!deleting) return;
@@ -53,8 +76,17 @@ export function GoalsPage() {
             data?.medications.find((item) => item.id === removed.medicationId),
           )
         : undefined;
-      const saved = await mutate(`goals/${deleting}`, undefined, "DELETE");
+      const saved = await mutate(
+        `goals/${encodeURIComponent(deleting)}`,
+        undefined,
+        "DELETE",
+      );
       setDeleting(null);
+      if (
+        planKey &&
+        !saved.data.goals.some((goal) => goalPlanKey(goal) === planKey)
+      )
+        router.replace("/goals");
       toast.success("Goal removed. Your entries stay saved.", {
         journalScope: saved.notificationScope,
         ...(saved.unchanged ? { variant: "unchanged" as const } : {}),
@@ -95,15 +127,48 @@ export function GoalsPage() {
   }
   return (
     <>
-      <GoalDashboard
-        data={data}
-        today={today}
-        onAdd={(id) =>
-          openDialog(id ? { kind: "goal-new", id } : { kind: "goal-new" })
-        }
-        onRemove={setDeleting}
-        onEdit={(id) => openDialog({ kind: "goal-edit", id })}
-      />
+      {planKey ? (
+        <div
+          className={styles.page}
+          style={journalDashboardPaint(data.medications)}
+        >
+          <Link className={styles.back} href="/goals">
+            <ArrowLeft size={15} /> All goals
+          </Link>
+          {history.length ? (
+            <GoalJourney
+              key={planKey + ":" + focusDay}
+              data={data}
+              planKey={planKey}
+              today={today}
+              focusDay={focusDay}
+              history={history}
+              actions={{
+                onAdd: (id) =>
+                  openDialog(
+                    id ? { kind: "goal-new", id } : { kind: "goal-new" },
+                  ),
+                onEdit: (id) => openDialog({ kind: "goal-edit", id }),
+                onRemove: setDeleting,
+              }}
+            />
+          ) : (
+            <section className={styles.empty}>
+              <span className={styles.emptyIcon}>
+                <RouteOff aria-hidden="true" />
+              </span>
+              <h1>Goal not found</h1>
+              <p>This goal is no longer in your journal.</p>
+            </section>
+          )}
+        </div>
+      ) : (
+        <GoalDashboard
+          data={data}
+          today={today}
+          onAdd={() => openDialog({ kind: "goal-new" })}
+        />
+      )}
       <ResponsiveModal
         open={open}
         onOpenChange={(next) => {
@@ -132,11 +197,14 @@ export function GoalsPage() {
               goalDialog?.kind === "goal-new" ? goalDialog.id : undefined
             }
             editingGoal={editingGoal}
-            onSaved={(planKey) => {
+            onSaved={(savedKey) => {
               closeDialog(dialog ?? undefined);
-              const focusDay =
-                editingGoal && day && isValidDayKey(day) ? day : undefined;
-              router.replace(goalHref(planKey, focusDay), { scroll: false });
+              const href = goalHref(
+                savedKey,
+                editingGoal ? (focusDay ?? undefined) : undefined,
+              );
+              if (planKey) router.replace(href, { scroll: false });
+              else router.push(href);
             }}
           />
         )}

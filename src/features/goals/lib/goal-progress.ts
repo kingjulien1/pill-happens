@@ -296,6 +296,18 @@ export function goalHistory(goals: readonly Goal[]) {
   return [...goals].sort(compareGoalsNewestFirst);
 }
 
+/** History is newest first, including the tie-breaker for same-day replacements. */
+export function featuredCheckpoint(data: AppData, key: string, day: string, history: Goal[]) {
+  const active = goalForDay(data, key, day);
+  if (active) return { phase: "current", goal: active } as const;
+  const nextStart = history.findLast((goal) => goal.startsOn > day)?.startsOn;
+  if (nextStart) {
+    const upcoming = goalForDay(data, key, nextStart);
+    if (upcoming) return { phase: "upcoming", goal: upcoming } as const;
+  }
+  return { phase: "ended", goal: history[0] } as const;
+}
+
 /** Two equal, disjoint samples of finished days while a goal was in effect. */
 export function goalTrend(data: AppData, planKey: string, today: string) {
   const records: { day: string; amount: number }[] = [];

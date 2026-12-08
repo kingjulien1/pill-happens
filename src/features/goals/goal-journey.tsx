@@ -38,6 +38,7 @@ import { CheckInCardBorder } from "@/features/check-ins/check-in-card-border";
 import { useVisibleMotion } from "@/hooks/use-visible-motion";
 
 import {
+  featuredCheckpoint,
   goalTrend,
   goalDayTotal,
   goalStatus,
@@ -97,7 +98,7 @@ export function GoalJourney({
   const id = useId();
   const [showMethod, setShowMethod] = useState(false);
   const plotId = actions ? "goals-plot" : id + "-plot";
-  const heroRef = useVisibleMotion<HTMLElement>(true);
+  const heroRef = useVisibleMotion<HTMLElement>(!actions);
   const subject = history[0];
   const med = data.medications.find((m) => m.id === subject.medicationId);
   const unit = goalUnit(subject);
@@ -107,21 +108,15 @@ export function GoalJourney({
     : med
       ? "/medications/" + encodeURIComponent(med.id)
       : null;
-  const active = goalForDay(data, planKey, today);
-  const latestStarted = history.find((g) => g.startsOn <= today);
-  const upcoming = history
-    .filter(
-      (g) =>
-        g.startsOn > today &&
-        goalForDay(data, planKey, g.startsOn)?.id === g.id,
-    )
-    .at(-1);
-  const featured = active ?? upcoming ?? latestStarted ?? history[0];
-  const end =
-    focusDay ??
-    (!active && !upcoming && latestStarted?.endsOn
-      ? latestStarted.endsOn
-      : today);
+  const day = focusDay ?? today;
+  const { phase, goal: featured } = featuredCheckpoint(data, planKey, day, history);
+  const active = phase === "current";
+  const upcoming = phase === "upcoming";
+  const checkpointLabel = active ? "Current checkpoint" : upcoming ? "Upcoming checkpoint" : "Past checkpoint";
+  const scopeLabel = subject.category ? "Class" : "Medication";
+  const unitTitle = unit === "mg" ? "Dose goal" : "Count goal";
+  const current = goalForDay(data, planKey, today);
+  const end = focusDay ?? (phase === "ended" ? featured.endsOn ?? today : today);
   const [chartEnd, setChartEnd] = useState<string | null>(null);
   const trend = useMemo(
     () => goalTrend(data, planKey, today),
@@ -143,7 +138,7 @@ export function GoalJourney({
   const targetDifference = priorCheckpoint
     ? Number((goalLimit(featured) - goalLimit(priorCheckpoint)).toFixed(8))
     : 0;
-  const { amount: taken, count } = goalDayTotal(data, planKey, today);
+  const { amount: taken, count } = goalDayTotal(data, planKey, day);
   const limit = goalLimit(featured);
   const draftAdjustment = unit === "intakes" ? draftSummary?.quantityAdjustment : draftSummary?.adjustment;
   const checkpoint = (
@@ -152,8 +147,9 @@ export function GoalJourney({
       ref={heroRef}
       aria-labelledby={id}
       data-medication-checkpoint={medicationCard ? "" : undefined}
+      data-plan-detail={actions ? "" : undefined}
     >
-      <CheckInCardBorder palette="sky-indigo" />
+      {!actions && <CheckInCardBorder palette="sky-indigo" />}
       <div className={styles.heroFace}>
         {medicationCard ? (
           <div className={styles.checkpointCard}>{medicationCard}</div>
@@ -176,22 +172,20 @@ export function GoalJourney({
             </span>
             <div className={styles.identity}>
               <span className={styles.eyebrow}>
-                {active
-                  ? "Current checkpoint"
-                  : upcoming
-                    ? "Upcoming checkpoint"
-                    : "Past checkpoint"}
+                {actions ? `${scopeLabel} · ${unitTitle}` : checkpointLabel}
               </span>
-              <h2 id={id}>
-                {subjectHref ? (
-                  <Link onNavigate={onNavigate} href={subjectHref} title={name}>
-                    {name}
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
-                ) : (
-                  name
-                )}
-              </h2>
+              {actions ? (
+                <h1 id={id}>{name}</h1>
+              ) : (
+                <h2 id={id}>
+                  {subjectHref ? (
+                    <Link onNavigate={onNavigate} href={subjectHref} title={name}>
+                      {name}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </Link>
+                  ) : name}
+                </h2>
+              )}
             </div>
             {actions && (
               <button
@@ -214,7 +208,7 @@ export function GoalJourney({
                 {medicationCard
                   ? "Logged total"
                   : actions
-                    ? "Logged today"
+                    ? (day === today ? "Logged today" : "Logged " + shortGoalDate(day))
                     : "Logged this day"}
               </dt>
               <dd>
@@ -235,7 +229,7 @@ export function GoalJourney({
             </div>
           )}
           <div>
-            <dt>{medicationCard ? "Daily maximum" : "Daily goal"}</dt>
+            <dt>{medicationCard || actions ? "Daily maximum" : "Daily goal"}</dt>
             <dd>
               {formatDose(limit)} <small>{unitLabel(unit, limit)}</small>
             </dd>
@@ -245,6 +239,12 @@ export function GoalJourney({
         <div className={styles.heroStatus}>
           <div className={styles.checkpointBadges}>
             {active && <GoalBadge status={goalStatus(taken, limit)} />}
+            {actions && !active && (
+              <strong className={styles.phase}>
+                {upcoming ? "Upcoming checkpoint" : "Ended checkpoint"}
+                {day !== today && " as of " + dated(day)}
+              </strong>
+            )}
             {medicationCard && draftSummary && <span className={styles.draftBadge}><FilePenLine aria-hidden="true" /> Draft saved</span>}
           </div>
           <span className={styles.pace}>
@@ -256,8 +256,20 @@ export function GoalJourney({
           </span>
         </div>
       </div>
-      {(priorCheckpoint || featured.note || med || subject.category) && (
+      {(actions || priorCheckpoint || featured.note || med || subject.category) && (
         <div className={styles.heroFoot}>
+          {actions && (
+            <div className={styles.detailLinks}>
+              <a href="#checkpoints" className={styles.subjectLink}>
+                <Footprints size={15} /> {history.length} {history.length === 1 ? "checkpoint" : "checkpoints"}
+              </a>
+              {subjectHref && (
+                <Link href={subjectHref} className={styles.subjectLink}>
+                  {subject.category ? "Medication class" : "Medication profile"} <ArrowUpRight size={14} />
+                </Link>
+              )}
+            </div>
+          )}
           {medicationCard ? (
             <div className={styles.checkpointStats}>
               <span>
@@ -455,7 +467,7 @@ export function GoalJourney({
         longerView
       )}
       {actions && (
-        <section className={styles.steps}>
+        <section id="checkpoints" className={styles.steps} aria-labelledby="goal-history-title">
           <header className={styles.sectionHeading}>
             <DialogSubsectionHeader
               caption={
@@ -484,7 +496,7 @@ export function GoalJourney({
               const replacedSameDay = replacement?.startsOn === g.startsOn;
               const label = replacedSameDay
                 ? "Replaced"
-                : g.id === active?.id
+                  : g.id === current?.id
                   ? "Current"
                   : g.startsOn > today
                     ? "Upcoming"

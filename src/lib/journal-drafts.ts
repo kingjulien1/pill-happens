@@ -1,6 +1,7 @@
 import { isValidDayKey } from "@/lib/domain";
 import { MEDICATION_CATEGORIES } from "@/features/medications/lib/medication-categories";
 import { decodeJournalReferenceId } from "@/features/journal/lib/journal-mentions";
+import { decodeGoalSegment } from "@/features/goals/lib/goal-route";
 import { isStreakMilestoneTarget } from "@/features/streaks/lib/streak-milestones";
 import type { IntakeStackView } from "@/features/intakes/lib/intake-stack-layout";
 import type { DailyCheckInPeriod } from "@/features/check-ins/lib/daily-check-in";
@@ -110,9 +111,16 @@ const ordinaryPaths = new Set([
   "/developer-guide",
 ]);
 
+function isGoalScreen(path: string) {
+  if (path === "/goals") return true;
+  const segment = /^\/goals\/([^/?#]+)$/.exec(path)?.[1];
+  return Boolean(segment && decodeGoalSegment(segment));
+}
+
 export function safeWorkspacePath(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 2048) return null;
   if (ordinaryPaths.has(value)) return value;
+  if (isGoalScreen(value)) return value;
   const timingRule = /^\/timing-rules\/([^/]+)$/.exec(value)?.[1];
   if (timingRule && idPattern.test(timingRule)) return value;
   const day = /^\/history\/(\d{4}-\d{2}-\d{2})$/.exec(value)?.[1];
@@ -263,10 +271,10 @@ export function safeRememberedDialog(
     case "medication-edit":
       return path === "/medications" && id ? { kind: item.kind, id } : null;
     case "goal-new":
-      if (path !== "/goals") return null;
+      if (!isGoalScreen(path)) return null;
       return id ? { kind: item.kind, id } : { kind: item.kind };
     case "goal-edit":
-      return path === "/goals" && id ? { kind: item.kind, id } : null;
+      return isGoalScreen(path) && id ? { kind: item.kind, id } : null;
     case "check-in":
       if (
         !daily ||

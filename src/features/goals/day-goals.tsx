@@ -64,6 +64,7 @@ function GoalCard({
   draft,
   now,
   onNavigate,
+  directory,
 }: {
   data: AppData;
   reading: DayGoalReading;
@@ -71,7 +72,8 @@ function GoalCard({
   entries: Intake[];
   draft: typeof noDraftContribution;
   now: Date | null;
-  onNavigate: () => void;
+  onNavigate?: () => void;
+  directory?: boolean;
 }) {
   const { goal, amount, name, status } = reading;
   const unit = goalUnit(goal);
@@ -100,12 +102,8 @@ function GoalCard({
       : null;
   const detailsId = useId();
   const [expanded, setExpanded] = useState(false);
-  return (
-    <article
-      className={styles.card}
-      data-status={status}
-      data-goal-panel={reading.key}
-    >
+  const summary = (
+    <>
       <header className={styles.cardHead}>
         <div className={styles.identity}>
           <span className={styles.glyph} aria-hidden="true">
@@ -119,7 +117,7 @@ function GoalCard({
             )}
           </span>
           <h4 title={name}>
-            {subject ? (
+            {subject && !directory ? (
               <Link href={subject} onNavigate={onNavigate}>
                 {name}
               </Link>
@@ -189,6 +187,28 @@ function GoalCard({
           </span>
         )}
       </div>
+    </>
+  );
+  if (directory) {
+    return (
+      <Link
+        className={styles.card}
+        href={goalHref(reading.key)}
+        aria-label={`Open ${name} ${unit === "mg" ? "dose" : "count"} goal`}
+        data-status={status}
+      >
+        {summary}
+        <span className={styles.openGoal}>Open goal <ArrowUpRight size={14} /></span>
+      </Link>
+    );
+  }
+  return (
+    <article
+      className={styles.card}
+      data-status={status}
+      data-goal-panel={reading.key}
+    >
+      {summary}
       <button
         type="button"
         className={styles.tool}
@@ -325,16 +345,18 @@ function GoalCard({
   );
 }
 
-function GoalRecap({
+export function GoalRecap({
   data,
   day,
   rows,
   onNavigate,
+  directory = false,
 }: {
   data: AppData;
   day: string;
   rows: DayGoalReading[];
-  onNavigate: () => void;
+  onNavigate?: () => void;
+  directory?: boolean;
 }) {
   const entries = useMemo(() => {
     const classes = new Map(
@@ -370,6 +392,7 @@ function GoalRecap({
       className={styles.groups}
       style={journalDashboardPaint(data.medications)}
       data-goal-recap
+      data-directory={directory || undefined}
     >
       {rows.length > 0 && <GoalRecapOverview rows={rows} />}
       {[false, true].map((byClass) => {
@@ -415,6 +438,7 @@ function GoalRecap({
                 draft={contributions.get(reading.key) ?? noDraftContribution}
                 now={now}
                 onNavigate={onNavigate}
+                directory={directory}
               />
             ))}
           </section>
@@ -426,11 +450,11 @@ function GoalRecap({
           medication or class and set a daily maximum.
         </p>
       )}
-      <DialogFooterNavigation>
+      {!directory && <DialogFooterNavigation>
         <Link className={styles.allGoals} href="/goals" onNavigate={onNavigate}>
           <SlidersHorizontal /> Manage goals
         </Link>
-      </DialogFooterNavigation>
+      </DialogFooterNavigation>}
     </div>
   );
 }

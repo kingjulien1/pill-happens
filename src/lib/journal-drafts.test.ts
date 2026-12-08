@@ -1226,6 +1226,9 @@ test("only known safe journal routes, anchor names, form keys, and non-destructi
     "/medications/legacy.name",
     "/medications/Caf%C3%A9",
     "/medications/a%26b",
+    "/goals/med-123",
+    "/goals/count%3ACaf%C3%A9",
+    "/goals/count%3Aclass%3Apain-relief",
     "/medications/categories/benzodiazepine",
     "/history/weeks/2026-11-09",
     "/journal/2026-11-09/morning",
@@ -1248,6 +1251,10 @@ test("only known safe journal routes, anchor names, form keys, and non-destructi
     "/medications/%2Fapi",
     "/medications/%252e%252e",
     "/medications/%E0%A4%A",
+    "/goals/%2e%2e",
+    "/goals/count%3A%2Fapi",
+    "/goals/class%3Aunknown",
+    "/goals/%E0%A4%A",
     "/history/weeks/2026-11-10",
     "/history/weeks/2026-02-30",
     "/journal/2026-02-30/morning",
@@ -1914,6 +1921,7 @@ test("medication checkpoints keep their own draft and reopen for the intended me
   assert.equal(safeDraftKey("goal:checkpoint:../../bad"), false);
   const dialog = { kind: "goal-new", id: "med-1" };
   assert.deepEqual(safeRememberedDialog(dialog, "/goals"), dialog);
+  assert.deepEqual(safeRememberedDialog(dialog, "/goals/med-1"), dialog);
   assert.equal(safeRememberedDialog(dialog, "/"), null);
   assert.deepEqual(safeRememberedDialog({ kind: "goal-new" }, "/goals"), {
     kind: "goal-new",
@@ -1923,6 +1931,7 @@ test("medication checkpoints keep their own draft and reopen for the intended me
 test("goal edits reopen for the intended checkpoint and keep their own draft", () => {
   const dialog = { kind: "goal-edit", id: "goal-a" };
   assert.deepEqual(safeRememberedDialog(dialog, "/goals"), dialog);
+  assert.deepEqual(safeRememberedDialog(dialog, "/goals/class%3Aopioid"), dialog);
   assert.equal(safeRememberedDialog(dialog, "/"), null);
   assert.equal(safeRememberedDialog({ kind: "goal-edit" }, "/goals"), null);
   assert.equal(safeDraftKey("goal:edit:../../bad"), false);

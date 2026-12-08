@@ -31,16 +31,16 @@ export function goalTargetName(target: GoalTarget, medicationName?: string) {
     : (medicationName ?? "Medication");
 }
 
-/** Keep legacy medication/mg links and give every target and unit its own checkpoint history. */
+/** Each target and unit has its own checkpoint history. */
 export function goalPlanKey(goal: GoalTarget & GoalMaximum) {
   const subject = goal.category ? "class:" + goal.category : goal.medicationId;
   return goalUnit(goal) === "intakes" ? "count:" + subject : subject;
 }
 
 export function goalHref(key: string, day?: string) {
-  const query = new URLSearchParams(
-    key.includes(":") ? { plan: key } : { medication: key },
+  return (
+    "/goals/" +
+    encodeURIComponent(key) +
+    (day ? "?" + new URLSearchParams({ day }) : "")
   );
-  if (day) query.set("day", day);
-  return "/goals?" + query;
 }

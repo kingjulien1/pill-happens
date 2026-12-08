@@ -589,3 +589,47 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.groups[data-directory] {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.groups[data-directory] .sheet {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: stretch;
+}
+.groups[data-directory] .sheet > :first-child {
+  --foreground: var(--canvas-foreground);
+  --muted-foreground: var(--canvas-muted-foreground);
+  grid-column: 1 / -1;
+}
+.groups[data-directory] :is(.card, .overview) {
+  --foreground: #f6f2ff;
+  --muted-foreground: #c8c0de;
+  color: var(--foreground);
+}
+.groups[data-directory] .card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 16px 14px 10px;
+  border-radius: 17px;
+  text-decoration: none;
+}
+.groups[data-directory] .card:last-child:nth-child(even) { grid-column: 1 / -1; }
+.groups[data-directory] .card:hover { border-color: var(--accent); }
+.groups[data-directory] .cardHead { align-items: start; }
+.groups[data-directory] .identity { align-items: baseline; flex-wrap: wrap; gap: 3px 7px; }
+.groups[data-directory] .identity h4 { white-space: normal; overflow-wrap: anywhere; }
+.groups[data-directory] .stats { flex-wrap: wrap; row-gap: 2px; margin-top: auto; }
+.groups[data-directory] .openGoal {
+  display: inline-flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
