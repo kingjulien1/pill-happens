@@ -9,7 +9,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Check, Hourglass, Info, LockKeyhole, X } from "lucide-react";
+import { Info, LockKeyhole, X } from "lucide-react";
+import { MedicationCardAnnotation } from "@/features/medications/cards/medication-card-icon";
 import { toLocalInput, type AppData } from "@/lib/domain";
 import {
   intervalText,
@@ -22,30 +23,33 @@ import styles from "./timing-status.module.css";
 const emptyClock = () => 0;
 
 /** Only ticking countdowns subscribe. The final tick lands on the exact clearance instant. */
-export function useRuleClock(until: number, fallback: number) {
+export function useRuleClock(until: number, fallback: number, tick: 1000 | 60000 = 1000) {
+  // Whole minutes remaining change on the deadline's second, which can fall anywhere in a minute.
+  const offset = tick === 60000 ? until % tick : 0;
   const subscribe = useCallback(
     (notify: () => void) => {
       let timer: ReturnType<typeof setTimeout>;
       function schedule() {
-        const remaining = until - Date.now();
+        const now = Date.now();
+        const remaining = until - now;
         if (remaining > 0)
           timer = setTimeout(
             () => {
               notify();
               schedule();
             },
-            Math.min(remaining, 1000 - (Date.now() % 1000)),
+            Math.min(remaining, tick - ((now - offset) % tick)),
           );
       }
       schedule();
       return () => clearTimeout(timer);
     },
-    [until],
+    [until, tick, offset],
   );
   const read = useCallback(() => {
     const current = Date.now();
-    return current >= until ? until : Math.floor(current / 1000) * 1000;
-  }, [until]);
+    return current >= until ? until : current - ((current - offset) % tick);
+  }, [until, tick, offset]);
   return Math.max(fallback, useSyncExternalStore(subscribe, read, emptyClock));
 }
 
@@ -81,13 +85,11 @@ export function IntakeTimingBadge({
   window: TimingWindow;
   id: string;
 }) {
-  const now = useRuleClock(window.clears, 0);
+  const now = useRuleClock(window.clears, 0, 60_000);
   const active = window.clears > now;
-  const Icon = active ? Hourglass : Check;
   return (
-    <span
+    <MedicationCardAnnotation
       id={id}
-      className={styles.badge}
       data-intake-cooldown={active ? "waiting" : "cleared"}
       title={
         active
@@ -95,13 +97,12 @@ export function IntakeTimingBadge({
           : "Logging interval cleared"
       }
     >
-      <Icon aria-hidden="true" />
       {!active && <span className="sr-only">Logging interval </span>}
-      <span>{active ? remainingText(window.clears - now) : "Cleared"}</span>
+      {active ? intervalText(Math.ceil((window.clears - now) / 60_000)) : "Cleared"}
       {active && (
         <span className="sr-only"> remaining on logging interval</span>
       )}
-    </span>
+    </MedicationCardAnnotation>
   );
 }
 

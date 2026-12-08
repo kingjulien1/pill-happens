@@ -849,6 +849,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   }
 }
 .intake-log-card {
+  --entry-artwork-scale: calc(127 / 144);
   --entry-card-radius: var(--intake-card-radius);
   --entry-rim-width: 2.5px;
   --entry-card-padding: 15px;
@@ -992,7 +993,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-content
   > :is(.intake-card-focus, [data-check-in-artwork]) {
-  scale: calc(127 / 144);
+  scale: var(--entry-artwork-scale, calc(127 / 144));
   transform-origin: center;
 }
 /* Topbar controls and the quiet stack-group tint share these pigments. */

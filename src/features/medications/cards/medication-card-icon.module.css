@@ -294,6 +294,26 @@
   overflow-wrap: anywhere;
 }
 
+/* Logged cards share a left edge and matching top and bottom insets. */
+:global(.intake-card-content) > .quantityBadge {
+  inset: auto;
+  inset-inline-start: var(--annotation-inline);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--annotation-inline));
+  line-height: 1;
+}
+:global(.intake-card-content) > .quantityBadge[data-intake-quantity] {
+  inset-block-start: var(--annotation-block);
+}
+:global(.intake-card-content) > .quantityBadge[data-intake-cooldown] {
+  inset-block-end: var(--annotation-block);
+}
+:global(.intake-card-content) > .quantityBadge > .quantityLabel {
+  font-size: var(--annotation-size);
+  font-weight: 766;
+  line-height: 1;
+}
+
 .formBadge > .formGlyph {
   display: block;
   width: 100%;

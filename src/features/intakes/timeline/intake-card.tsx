@@ -71,6 +71,7 @@ export function IntakeCard({
 
   return (
     <MedicationCard
+      className={styles.card}
       medication={medication}
       name={entry.medicationName}
       form={type}
@@ -78,6 +79,7 @@ export function IntakeCard({
       intakeRoute={entry.route}
       ingredient={ingredient}
       quantity={entry.quantity}
+      quantityPlacement="card"
       onClick={onEdit}
       disabled={disabled}
       aria-label={

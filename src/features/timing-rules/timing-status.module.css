@@ -1,49 +1,7 @@
-.badge,
 .readout,
 .hint,
 .reopen {
   font-variant-numeric: tabular-nums;
-}
-:global(.medication-card-details):has(> .badge) {
-  height: auto;
-  min-height: 72px;
-  row-gap: 3px;
-}
-.badge {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-end;
-  gap: 5px;
-  margin-top: 3px;
-  padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-indigo-400) 12%, transparent);
-  color: var(--card-foreground, currentColor);
-  font-size: 10px;
-  font-weight: 580;
-  line-height: 1.2;
-}
-.badge svg {
-  width: 11px;
-  height: 11px;
-}
-.badge[data-intake-cooldown="cleared"] {
-  opacity: 0.63;
-  background: transparent;
-  padding: 1px 6px;
-  border-color: transparent;
-}
-:global([data-intake-card]):has(.badge) :global([data-card-rim-detail]) {
-  box-shadow:
-    inset 0 0 0 var(--entry-detail-rim-width) var(--entry-detail-rim-color),
-    inset 0 -2px color-mix(in srgb, var(--color-sky-400) 45%, transparent);
-}
-:global([data-intake-card]):has(.badge[data-intake-cooldown="cleared"])
-  :global([data-card-rim-detail]) {
-  box-shadow:
-    inset 0 0 0 var(--entry-detail-rim-width) var(--entry-detail-rim-color),
-    inset 0 -1px color-mix(in srgb, var(--color-indigo-400) 25%, transparent);
 }
 .selection {
   display: flex;

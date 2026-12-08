@@ -1,5 +1,18 @@
-/* The existing artwork remains in the edit button. This sibling link overlays
-   its stable 56px rail without nesting interactive elements or duplicating art. */
+.card {
+  /* The old label lived on a centered, scaled 56px artwork rail. */
+  --rail-inset: calc(28px * (1 - var(--entry-artwork-scale)));
+  --annotation-inline: calc((var(--entry-card-padding) + var(--rail-inset)) * .9);
+  --annotation-block: calc((12px + var(--rail-inset) + 1px * var(--entry-artwork-scale)) * .9);
+  --annotation-size: calc(10px * var(--entry-artwork-scale) * (1 + 1 / 7.6));
+}
+.card:has([data-intake-cooldown]) :global(.intake-card-content) {
+  /* Stack heights are measured in whole CSS pixels. */
+  padding-block-end: 28px;
+}
+.card:has([data-intake-quantity] [data-long]) :global(.intake-card-content) {
+  padding-block-start: 29px;
+}
+/* The sibling link covers the artwork without nesting two controls. */
 .medicationLink {
   position: absolute;
   z-index: 4;
@@ -20,4 +33,15 @@
 
 .medicationLink[aria-disabled="true"] {
   pointer-events: none;
+}
+
+.card:has([data-intake-cooldown]) :global([data-card-rim-detail]) {
+  box-shadow:
+    inset 0 0 0 var(--entry-detail-rim-width) var(--entry-detail-rim-color),
+    inset 0 -2px color-mix(in srgb, var(--color-sky-400) 45%, transparent);
+}
+.card:has([data-intake-cooldown="cleared"]) :global([data-card-rim-detail]) {
+  box-shadow:
+    inset 0 0 0 var(--entry-detail-rim-width) var(--entry-detail-rim-color),
+    inset 0 -1px color-mix(in srgb, var(--color-indigo-400) 25%, transparent);
 }

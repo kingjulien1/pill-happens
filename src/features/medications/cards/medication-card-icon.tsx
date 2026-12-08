@@ -144,6 +144,20 @@ export function MedicationFormBadge({
   );
 }
 
+export function MedicationCardAnnotation({
+  children,
+  long,
+  ...props
+}: ComponentProps<"span"> & { long?: boolean }) {
+  return (
+    <span {...props} className={styles.quantityBadge}>
+      <span className={styles.quantityLabel} data-long={long || undefined}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
 /** The recorded total stays independent of the decorative three-icon fan. */
 export function MedicationQuantityBadge({
   quantity,
@@ -157,20 +171,15 @@ export function MedicationQuantityBadge({
   const amount = String(quantity);
   const label = `×\u00a0${amount}`;
   return (
-    <span
-      className={styles.quantityBadge}
+    <MedicationCardAnnotation
+      long={label.length > 9}
       aria-hidden="true"
       title={`${amount} total units`}
       data-intake-quantity={quantity}
       data-has-indicators={hasIndicators}
     >
-      <span
-        className={styles.quantityLabel}
-        data-long={label.length > 9 || undefined}
-      >
-        {label}
-      </span>
-    </span>
+      {label}
+    </MedicationCardAnnotation>
   );
 }
 

@@ -58,6 +58,7 @@ type MedicationCardProps = Omit<
   /** A recorded or default dose in the shared second-row amount region. */
   trailing?: ReactNode;
   status?: ReactNode;
+  quantityPlacement?: "artwork" | "card";
   decoration?: ReactNode;
   artworkFeedback?: ReactNode;
   /** Recorded routes remain distinct from a medication's physical form. */
@@ -88,6 +89,7 @@ export function MedicationCard({
   leading,
   trailing,
   status,
+  quantityPlacement = "artwork",
   decoration,
   formPresentation = "text",
   artworkFeedback,
@@ -106,6 +108,9 @@ export function MedicationCard({
   const hasLeading =
     leading !== undefined && leading !== null && leading !== false;
   const iconPresentation = formPresentation !== "text";
+  const quantityBadge = iconPresentation && (
+    <MedicationQuantityBadge quantity={quantity} hasIndicators={indicators.length > 0} />
+  );
 
   return (
     <MedicationCardBase
@@ -132,10 +137,7 @@ export function MedicationCard({
       artworkBadge={
         iconPresentation ? (
           <>
-            <MedicationQuantityBadge
-              quantity={quantity}
-              hasIndicators={indicators.length > 0}
-            />
+            {quantityPlacement === "artwork" && quantityBadge}
             {artworkFeedback}
           </>
         ) : undefined
@@ -269,8 +271,9 @@ export function MedicationCard({
           </div>
           {trailing}
         </div>
-        {status}
       </div>
+      {quantityPlacement === "card" && quantityBadge}
+      {status}
     </MedicationCardBase>
   );
 }
