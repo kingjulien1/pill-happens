@@ -78,30 +78,61 @@
   flex-direction: column;
 }
 .masthead {
-  display: flex;
+  --header-inset: 20px;
+  position: relative;
+  display: grid;
   flex: none;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 20px 20px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 16px var(--header-inset) 17px;
 }
-.headingCopy {
-  min-width: 0;
-  padding: 2px 0;
+.masthead::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--header-inset);
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--color-violet-300) 0 1.8rem, var(--nav-edge) 1.8rem, transparent);
 }
 .masthead .title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   margin: 0;
   color: var(--nav-ink);
-  font-size: 22px;
-  font-weight: 680;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
 }
-.subtitle {
-  margin: 5px 0 0;
-  color: var(--nav-muted);
+.titleAside {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-violet-200);
   font-size: 11px;
-  line-height: 1.45;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.titleAside > span {
+  color: var(--color-violet-300);
+  font-size: 17px;
+  line-height: 1;
+}
+.masthead .subtitle {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--nav-muted);
+  font-size: calc(11px * (1 + 1 / 2.4));
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.subtitle strong {
+  color: var(--nav-ink);
+  font-weight: 590;
 }
 .masthead [data-navigation-header-actions] button {
   color: var(--nav-ink);
@@ -384,12 +415,14 @@
   padding-bottom: max(22px, env(safe-area-inset-bottom));
 }
 .mobileDialog .masthead {
-  padding-inline-end: calc(var(--dialog-corner-inset) + 48px);
-  padding-top: 12px;
+  padding-top: 9px;
+}
+.mobileDialog [data-navigation-header-actions] {
+  margin-inline-end: calc(var(--dialog-corner-inset) + 48px - var(--header-inset));
 }
 @media (max-width: 359px) {
   .masthead {
-    padding-inline-start: 16px;
+    --header-inset: 16px;
   }
   .scrollArea {
     padding-inline: 14px;

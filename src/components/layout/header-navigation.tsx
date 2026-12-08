@@ -463,15 +463,13 @@ function NavigationContents({
   const Group = mobile ? "section" : Menu.Group;
   return (
     <>
-      <div className={styles.masthead} data-navigation-masthead>
-        <div ref={heading} className={styles.headingCopy}>
-          <Title data-navigation-title tabIndex={-1} className={styles.title}>
-            Journal index
-          </Title>
-          <Description className={styles.subtitle}>
-            Your days, details and discoveries.
-          </Description>
-        </div>
+      <div ref={heading} className={styles.masthead} data-navigation-masthead>
+        <Title data-navigation-title tabIndex={-1} className={styles.title}>
+          <span>Journal index</span>
+          <span className={styles.titleAside}>
+            <span aria-hidden="true">·</span> Explore
+          </span>
+        </Title>
         <div
           className={closeStyles.actions}
           role="group"
@@ -510,6 +508,10 @@ function NavigationContents({
             />
           )}
         </div>
+        <Description className={styles.subtitle}>
+          Find today’s logs and past journal entries in <strong>Library</strong>.
+          Open <strong>Tracking</strong> for medications, timing rules, and goals.
+        </Description>
       </div>
       <div
         ref={scrollArea}
