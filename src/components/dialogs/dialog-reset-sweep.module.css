@@ -1,15 +1,14 @@
 .veil {
+  --pigment: var(--intake-section-pigment);
+  --wet-shadow: color-mix(in srgb, var(--pigment) 26%, #211827);
+  --wet-light: color-mix(in srgb, var(--pigment) 47%, #fff6ff);
   position: fixed;
-  pointer-events: none;
   z-index: 60;
-  display: grid;
-  place-items: center;
   overflow: hidden;
   border-radius: var(--dialog-radius-surface);
-  outline: none;
+  pointer-events: none;
   touch-action: none;
-  background: rgb(22 14 24 / 42%);
-  color: #ffdbb6;
+  color: #fff7ff;
 }
 @media (max-width: 767px) {
   .veil {
@@ -17,211 +16,230 @@
     border-end-end-radius: 0;
   }
 }
-.pass {
+.scene,
+.water,
+.carriage {
   position: absolute;
-  inset: -110% -25% auto;
-  height: 105%;
-  background: linear-gradient(
-    178deg,
-    transparent 9%,
-    #301d3499 63%,
-    #875468c9 93%,
-    #ffd0a3 99%,
-    #fff1d6
-  );
-  transform-origin: center;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.bristles {
+.scene {
+  isolation: isolate;
+  background: rgb(25 16 31 / 26%);
+}
+.water {
+  overflow: hidden;
+}
+.washTop {
+  stop-color: var(--wet-shadow);
+  stop-opacity: 0.49;
+}
+.washMiddle {
+  stop-color: var(--pigment);
+  stop-opacity: 0.15;
+}
+.washLip {
+  stop-color: var(--pigment);
+  stop-opacity: 0.3;
+}
+.lip,
+.glint,
+.runnel {
+  fill: none;
+  stroke-linecap: round;
+}
+.lip {
+  stroke: var(--wet-light);
+  stroke-width: 3;
+  opacity: 0.46;
+}
+.glint {
+  stroke: #fff5ff;
+  stroke-width: 1.4;
+  stroke-dasharray: 21 86 8 65;
+  opacity: 0.6;
+  transform: translateY(-2px);
+}
+.runnel {
+  stroke: var(--wet-light);
+  stroke-width: 2.4;
+  stroke-dasharray: 2 6 25 215 5 154;
+  opacity: 0.24;
+}
+.runnel:nth-child(even) {
+  stroke: var(--pigment);
+  stroke-width: 3.2;
+}
+.carriage {
+  transform: translate(50%, 49.5%);
+  will-change: transform;
+}
+.mop {
   position: absolute;
-  inset: auto 0 -10px;
-  height: 18px;
-  background: repeating-linear-gradient(
-    106deg,
-    transparent 0 9px,
-    #ffe2c299 9px 11px,
-    transparent 11px 17px
-  );
+  top: 0;
+  left: 0;
+  width: clamp(36px, 8vw, 52px);
+  aspect-ratio: 1;
+  transform-origin: 34% 84%;
+  transform: translate(-34%, -84%) rotate(-38deg);
+  filter: drop-shadow(0 1px 2px var(--wet-shadow));
 }
-.pass svg {
+.mop svg[data-compact] {
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.seal,
+.landing {
   position: absolute;
-  width: 38px;
-  height: 38px;
-  bottom: 0;
-  left: 48%;
-}
-.pass i {
-  position: absolute;
-  bottom: -4%;
-  left: 25%;
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: #ffdfbd;
-}
-.pass i:nth-last-child(2) {
-  left: 66%;
-  bottom: -7%;
-}
-.pass i:last-child {
-  left: 78%;
-  bottom: -2%;
+  left: 50%;
+  translate: -50% 0;
 }
 .seal {
-  position: relative;
-  display: flex;
+  top: calc(49.5% + 13px);
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border: 1px solid #f5b78099;
+  gap: 7px;
+  padding: 8px 15px;
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--wet-light) 59%, transparent);
   border-radius: 100px;
-  background: #392738;
-  padding: 9px 16px;
+  background: var(--wet-shadow);
   font-size: 13px;
+  line-height: 1.35;
   font-weight: 640;
 }
+.seal svg {
+  width: 16px;
+  height: 16px;
+  color: var(--wet-light);
+}
+.landing {
+  top: 49.5%;
+  width: 50px;
+  height: 9px;
+  border: 1px solid var(--wet-light);
+  border-radius: 50%;
+  opacity: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
-  [data-sweep="sweeping"] .pass {
-    animation: sweep 2130ms linear both;
+  .mop [data-mop-handle] {
+    transform-origin: 12.5px 11.5px;
+    animation: pivot var(--stroke-time) ease-in-out var(--passes) alternate;
   }
-  [data-sweep="sweeping"] .pass svg {
-    animation: brush 2130ms ease-in-out both;
+  .mop [data-mop-cloth] {
+    transform-origin: 8px 14px;
+    animation: wring var(--stroke-time) ease-in-out var(--passes) alternate;
   }
-  [data-sweep="sweeping"] .pass i {
-    animation: scatter 920ms 620ms ease-out both;
+  .runnel {
+    animation: trickle 3150ms linear infinite;
+    animation-delay: calc(var(--i) * -673ms);
   }
-  [data-sweep="sweeping"] .seal {
-    animation: seal 760ms 1640ms cubic-bezier(0.24, 0.78, 0.19, 1) both;
+  .glint {
+    animation: shimmer 3200ms linear infinite;
   }
-  [data-sweep="sweeping"].veil {
-    animation: lift 310ms 2690ms ease-out forwards;
+  .scene {
+    animation: dry 650ms ease-in calc(var(--exit-time) - 650ms) forwards;
   }
-}
-@keyframes sweep {
-  0% {
-    opacity: 0;
-    transform: translateY(3%) rotate(-2deg);
+  .landing {
+    animation: ripple 760ms ease-out calc(var(--wipe-time) + 1080ms) both;
   }
-  5% {
-    opacity: 1;
-    transform: translateY(5%) rotate(-2deg);
-    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
-  }
-  87% {
-    opacity: 1;
-    transform: translateY(101%) rotate(1deg);
-    animation-timing-function: ease-out;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(116%) rotate(2deg);
+  .seal {
+    animation:
+      print 670ms cubic-bezier(0.19, 0.8, 0.24, 1)
+        calc(var(--wipe-time) + 920ms) both,
+      release 530ms ease-in calc(var(--exit-time) - 560ms) forwards;
   }
 }
-@keyframes brush {
-  from {
-    transform: translate(-70px, 0) rotate(-20deg);
-  }
-  45% {
-    transform: translate(36px, 6px) rotate(14deg);
-  }
-  to {
-    transform: translate(95px, 0) rotate(-10deg);
-  }
-}
-@keyframes scatter {
-  from {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.3);
-  }
-  36% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: translate(22px, 24px) rotate(110deg);
-  }
-}
-@keyframes seal {
-  from {
-    opacity: 0;
-    transform: translateY(7px) scale(0.87);
-  }
-  62% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  to {
-    opacity: 1;
+/* Lead with the handle, then let the cloth catch up and spread at the turn. */
+@keyframes pivot {
+  0%,
+  100% {
     transform: none;
   }
-}
-@keyframes lift {
-  to {
-    opacity: 0;
+  12% {
+    transform: rotate(12deg);
   }
-}
-
-.imprint,
-.imprint::before,
-.imprint::after {
-  position: absolute;
-  inset: -3px;
-  pointer-events: none;
-  border-radius: inherit;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .imprint {
-    animation: stampLift 820ms 2050ms ease-out both;
-  }
-  .imprint::before,
-  .imprint::after {
-    content: "";
-    border: 1px solid #ffd7a4;
-    animation: impression 740ms cubic-bezier(0.16, 0.76, 0.25, 1) 2060ms both;
-  }
-  .imprint::after {
-    inset: -6px;
-    border-style: dashed;
-    border-color: #f4b7a3;
-    animation-delay: 2150ms;
-  }
-  .seal > svg {
-    animation: tick 490ms 2010ms both;
-  }
-}
-@keyframes impression {
-  from {
-    opacity: 0;
-    transform: scale(0.88, 0.78);
-  }
-  18% {
-    opacity: 0.88;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.52, 1.9);
-  }
-}
-@keyframes stampLift {
-  from,
-  to {
-    opacity: 0;
-  }
-  12%,
-  82% {
-    opacity: 1;
-  }
-}
-@keyframes tick {
-  from {
-    transform: scale(0.65) rotate(-14deg);
-  }
-  52% {
-    transform: scale(1.25) rotate(5deg);
+  48% {
+    transform: rotate(4deg);
   }
   78% {
-    transform: scale(0.95);
+    transform: rotate(-6deg);
+  }
+  92% {
+    transform: rotate(-11deg);
+  }
+}
+@keyframes wring {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: skewX(9deg) scale(1.04, 0.93);
+  }
+  72% {
+    transform: skewX(4deg);
+  }
+  92% {
+    transform: skewX(-5deg) scale(1.12, 0.85);
+  }
+}
+@keyframes trickle {
+  from {
+    stroke-dashoffset: 0;
   }
   to {
+    stroke-dashoffset: -407;
+  }
+}
+@keyframes shimmer {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+@keyframes ripple {
+  from {
+    opacity: 0;
+    transform: scale(0.25, 0.55);
+  }
+  20% {
+    opacity: 0.64;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.15, 1.35);
+  }
+}
+@keyframes print {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.87, 0.75);
+  }
+  63% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.035, 1.05);
+  }
+  to {
+    opacity: 1;
     transform: none;
+  }
+}
+@keyframes release {
+  to {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.95);
+  }
+}
+@keyframes dry {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .water,
+  .landing {
+    display: none;
   }
 }

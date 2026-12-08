@@ -2,7 +2,8 @@
 
 import { DialogErrorPanel } from "@/components/dialogs/dialog-error-panel";
 import { ResetDraftDialog } from "@/components/dialogs/reset-draft-dialog";
-import { useEffect, useId, useRef, useState } from "react";
+import { DialogResetSweep } from "@/components/dialogs/dialog-reset-sweep";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { ActionIcon } from "@/components/icons/action-icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +36,7 @@ export function MedicationDialogActions({
   onReset: () => boolean;
   onArchive?: () => Promise<boolean>;
 }) {
+  const sweep = useContext(DialogResetSweep);
   const groupRef = useRef<HTMLSpanElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const confirmationId = useId();
@@ -95,6 +97,7 @@ export function MedicationDialogActions({
       if (!mounted.current) return;
       if (succeeded) {
         focusClose.current = reset;
+        if (reset) sweep?.begin();
         setOpen(false);
       } else
         setError(
@@ -167,6 +170,9 @@ export function MedicationDialogActions({
           open={open}
           onOpenChange={(next) => {
             if (!pendingRef.current) setOpen(next);
+          }}
+          onOpenChangeComplete={(next) => {
+            if (!next && focusClose.current) sweep?.reveal();
           }}
           returnFocus={returnFocus}
           title={draftName?.trim() || onArchive

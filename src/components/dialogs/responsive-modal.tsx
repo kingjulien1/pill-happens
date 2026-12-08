@@ -150,24 +150,24 @@ export function ResponsiveModal({
             inert={locked}
             className={styles.scrollBody}
           >
-            <ResponsiveDialogHeader
-              title={title}
-              icon={headerIcon}
-              variant={headerVariant}
-              context={context}
-              detail={contextDetail}
-              description={description}
-              actions={headerActions}
-              separator={headerSeparator}
-            />
-            <div className={styles.body} data-modal-body>
-              <DialogResetSweep.Provider value={controls}>
+            <DialogResetSweep.Provider value={controls}>
+              <ResponsiveDialogHeader
+                title={title}
+                icon={headerIcon}
+                variant={headerVariant}
+                context={context}
+                detail={contextDetail}
+                description={description}
+                actions={headerActions}
+                separator={headerSeparator}
+              />
+              <div className={styles.body} data-modal-body>
                 {children}
                 {showFooterNavigation && role !== "alertdialog" && (
                   <DialogFooterNavigation />
                 )}
-              </DialogResetSweep.Provider>
-            </div>
+              </div>
+            </DialogResetSweep.Provider>
           </div>
         </ExitContent>
         {phase && <DialogSweepVeil phase={phase} />}

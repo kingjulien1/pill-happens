@@ -13,14 +13,15 @@ import { createPortal } from "react-dom";
 import {
   CONFIRMATION_PAUSE_MS,
   RESET_EXIT_MS,
+  RESET_WIPE_MS,
   useDialogSweepFrame,
 } from "./use-dialog-sweep-frame";
-import { BrushCleaning, Check } from "lucide-react";
+import { ResetMopScene } from "./reset-mop-scene";
 import styles from "./dialog-reset-sweep.module.css";
 
 type Phase = "waiting" | "settling" | "sweeping" | null;
 export const DialogResetSweep = createContext<{
-  begin: (reset: () => void) => void;
+  begin: (reset?: () => void) => void;
   reveal: () => void;
 } | null>(null);
 
@@ -34,8 +35,8 @@ export function useDialogResetSweep() {
   }, []);
   const controls = useMemo(
     () => ({
-      begin(reset: () => void) {
-        pending.current = reset;
+      begin(reset?: () => void) {
+        pending.current = reset ?? null;
         setPhase("waiting");
       },
       reveal() {
@@ -49,7 +50,16 @@ export function useDialogResetSweep() {
   useEffect(() => {
     if (!phase) return;
     window.addEventListener("pagehide", commit);
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = preference.matches;
+    const finish = () => {
+      commit();
+      setPhase(null);
+    };
+    const motionChanged = () => {
+      if (preference.matches) finish();
+    };
+    preference.addEventListener("change", motionChanged);
     // The exit callback usually starts the sweep. Resizing can replace that sheet.
     const revealTimer =
       phase === "waiting" ? setTimeout(controls.reveal, 950) : undefined;
@@ -61,16 +71,12 @@ export function useDialogResetSweep() {
           )
         : undefined;
     const cleanTimer =
-      phase === "sweeping" ? setTimeout(commit, reduced ? 0 : 1180) : undefined;
+      phase === "sweeping"
+        ? setTimeout(commit, reduced ? 0 : RESET_WIPE_MS)
+        : undefined;
     const finishTimer =
       phase === "sweeping"
-        ? setTimeout(
-            () => {
-              commit();
-              setPhase(null);
-            },
-            reduced ? 220 : RESET_EXIT_MS,
-          )
+        ? setTimeout(finish, reduced ? 220 : RESET_EXIT_MS)
         : undefined;
     return () => {
       clearTimeout(revealTimer);
@@ -78,6 +84,7 @@ export function useDialogResetSweep() {
       clearTimeout(cleanTimer);
       clearTimeout(finishTimer);
       window.removeEventListener("pagehide", commit);
+      preference.removeEventListener("change", motionChanged);
     };
   }, [phase, commit, controls]);
   return { phase, controls };
@@ -125,17 +132,7 @@ export function DialogSweepVeil({ phase }: { phase: Exclude<Phase, null> }) {
             data-sweep="sweeping"
             aria-hidden="true"
           >
-            <div className={styles.pass}>
-              <span className={styles.bristles} />
-              <BrushCleaning />
-              <i />
-              <i />
-              <i />
-            </div>
-            <span className={styles.seal}>
-              <Check size={17} /> Draft reset
-              <i className={styles.imprint} />
-            </span>
+            <ResetMopScene />
           </div>,
           document.body,
         )}

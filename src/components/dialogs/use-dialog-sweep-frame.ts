@@ -3,7 +3,8 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 
 export const CONFIRMATION_PAUSE_MS = 300;
-export const RESET_EXIT_MS = 3000;
+export const RESET_WIPE_MS = 7200;
+export const RESET_EXIT_MS = RESET_WIPE_MS + 3200;
 export const DELETE_EXIT_MS = 3500;
 
 // Keep the overlay aligned with the popup while its form scrolls underneath.
@@ -33,7 +34,7 @@ export function useDialogSweepFrame(
     if (scroller && !reduced.matches) {
       const down = direction === "down";
       const start = performance.now() + (down ? 100 : 460);
-      const duration = down ? 1750 : 2140;
+      const duration = down ? RESET_WIPE_MS - 100 : 2140;
       const follow = (now: number) => {
         if (reduced.matches) return;
         const t = Math.max(0, Math.min(1, (now - start) / duration));
