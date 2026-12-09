@@ -52,6 +52,7 @@ import { GoalSubjectDetail } from "./medication-goal-detail";
 import { GoalBadge } from "./goal-progress";
 import { GoalCheckInHeader } from "./goal-check-in-header";
 import { ResponsiveDialog, ResponsiveDialogSurface } from "@/components/dialogs/responsive-dialog";
+import themedStyles from "@/components/dialogs/themed-dialog.module.css";
 import modalStyles from "@/components/dialogs/responsive-modal.module.css";
 import { GoalRecapOverview } from "./goal-recap-overview";
 import { goalRecapDrafts, noDraftContribution } from "./lib/goal-recap-drafts";
@@ -585,7 +586,7 @@ function GoalCheckInDialog({
       {trigger}
       <ResponsiveDialog open={open} onOpenChange={setOpen}>
         <ResponsiveDialogSurface
-          className={`${modalStyles.surface} ${modalStyles.checkInSurface} ${styles.dialog}`}
+          className={`${modalStyles.surface} ${modalStyles.checkInSurface} ${themedStyles.themed} ${styles.dialog} ${styles.allGoals}`}
           finalFocus={() => document.getElementById(id)}
         >
           <div className={modalStyles.scrollBody} data-dialog-scroll>

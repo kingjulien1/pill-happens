@@ -19,7 +19,7 @@
   );
   --theme-paint-edge-ink: color-mix(
     in srgb,
-    var(--dialog-mauve) 67%,
+    var(--dialog-mauve) var(--themed-dialog-edge-opacity, 67%),
     transparent
   );
 
@@ -51,7 +51,8 @@
       )
       bottom / 100% 50% no-repeat,
     var(--theme-paint-field-start);
-  --dialog-edge-paint: linear-gradient(
+  --dialog-edge-paint: var(--themed-dialog-edge-paint, var(--theme-paint-edges));
+  --theme-paint-edges: linear-gradient(
     to bottom,
     var(--theme-paint-edge-ink),
     transparent var(--theme-paint-edge-depth),
