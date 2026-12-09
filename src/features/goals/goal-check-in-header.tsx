@@ -23,15 +23,13 @@ export function GoalCheckInHeader({
     if (!divider || !scroller || !surface) return;
 
     const update = () => {
-      // Layout offsets stay in popup coordinates during the opening and swipe transforms.
-      let depth = divider.offsetHeight / 2 - scroller.scrollTop;
-      for (
-        let node: HTMLElement | null = divider;
-        node && node !== surface;
-        node = node.offsetParent as HTMLElement | null
-      ) {
-        depth += node.offsetTop;
-      }
+      // The drawer can scale as it opens. Convert viewport distance back
+      // to layout pixels and use the inside edge of its top border.
+      const bounds = surface.getBoundingClientRect();
+      if (!bounds.height || !surface.offsetHeight) return;
+      const rocket = divider.getBoundingClientRect();
+      const depth = (rocket.top + rocket.height / 2 - bounds.top)
+        * surface.offsetHeight / bounds.height - surface.clientTop;
       surface.style.setProperty(
         "--goal-fade-height",
         Math.max(0, depth) + "px",
