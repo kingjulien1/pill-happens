@@ -26,6 +26,7 @@ import {
   checkInForDay,
 } from "@/features/check-ins/lib/daily-check-in";
 import { dayIntakes, dayKey, type AppData } from "@/lib/domain";
+import type { IntakeReview } from "@/features/intakes/timeline/intake-card-menu";
 import { EntryEditor } from "@/features/intakes/form/intake-entry-dialogs";
 
 function IntakeTimeline({
@@ -38,12 +39,14 @@ function IntakeTimeline({
   onLog?: () => void;
 }) {
   const { dialog, openDialog, closeDialog } = useJournalWorkspace();
+  const [review, setReview] = useState<IntakeReview>();
   const intakeTarget = useRef<HTMLDivElement>(null);
   const editing =
     dialog?.kind === "intake-edit"
       ? data.intakes.find((entry) => entry.id === dialog.id)
       : undefined;
   const closeEditor = useCallback(() => {
+    setReview(undefined);
     if (dialog?.kind === "intake-edit") closeDialog(dialog);
   }, [dialog, closeDialog]);
   useEffect(() => {
@@ -89,9 +92,10 @@ function IntakeTimeline({
                     medications={data.medications}
                     day={day}
                     timeZone={data.settings.timezone}
-                    onEdit={(entry) =>
-                      openDialog({ kind: "intake-edit", id: entry.id })
-                    }
+                    onEdit={(entry, action) => {
+                      setReview(action);
+                      openDialog({ kind: "intake-edit", id: entry.id });
+                    }}
                   />
                 ))}
               </div>
@@ -101,7 +105,12 @@ function IntakeTimeline({
       </div>
       {entries.length > 1 && <StackViewStorageStatus />}
       {dialog?.kind === "intake-edit" && (
-        <EntryEditor key={dialog.id} entry={editing} close={closeEditor} />
+        <EntryEditor
+          initialReview={review}
+          key={dialog.id}
+          entry={editing}
+          close={closeEditor}
+        />
       )}
     </>
   );

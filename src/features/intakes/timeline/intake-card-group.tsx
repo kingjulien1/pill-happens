@@ -13,6 +13,13 @@ import {
 import { ChevronDown } from "lucide-react";
 import { JOURNAL_REFERENCE_REVEAL_EVENT } from "@/features/journal/lib/journal-reference-navigation";
 import { useIntakeGroupSurface } from "./use-intake-group-surface";
+import {
+  IntakeCardMenu,
+  useCardHold,
+  type IntakeReview,
+} from "./intake-card-menu";
+import menuStyles from "./intake-card-menu.module.css";
+import { doseMg, formatDose } from "@/lib/domain";
 import { IntakeCard } from "./intake-card";
 import { settleIntakeGroupEntrance } from "./intake-timeline-entrance";
 import { useIntakeStackGroupControl } from "./intake-stack-controller";
@@ -85,6 +92,7 @@ function StackSlot({
   count,
   controls,
   onActivate,
+  onAction,
   onNaturalHeight,
 }: {
   entry: Intake;
@@ -96,6 +104,7 @@ function StackSlot({
   count: number;
   controls: string;
   onActivate: () => void;
+  onAction: (review?: IntakeReview) => void;
   onNaturalHeight: (id: string, height: number) => void;
 }) {
   const measure = useRef<HTMLDivElement>(null);
@@ -112,6 +121,7 @@ function StackSlot({
   }, [entry.id, onNaturalHeight]);
 
   const exposed = face.head || face.expanded;
+  const hold = useCardHold(exposed && !face.hidden);
   const time = toLocalInput(entry.takenAt, timeZone).slice(11);
   return (
     <div
@@ -137,7 +147,9 @@ function StackSlot({
     >
       <div
         ref={measure}
-        className="intake-stack-measure"
+        className={`intake-stack-measure ${menuStyles.hold}`}
+        data-hold={hold.phase}
+        {...hold.handlers}
         data-intake-entrance={entry.id}
         data-entrance-parent={face.headId}
         data-entrance-exposed={exposed}
@@ -160,6 +172,15 @@ function StackSlot({
           expanded={collapsed ? false : undefined}
         />
       </div>
+      <IntakeCardMenu
+        anchor={measure}
+        entryId={entry.id}
+        name={entry.medicationName}
+        summary={`${time} · ${formatDose(doseMg(entry))} mg`}
+        open={hold.phase === "open"}
+        close={hold.close}
+        choose={onAction}
+      />
     </div>
   );
 }
@@ -175,7 +196,7 @@ export function IntakeCardGroup({
   medications: Medication[];
   day: string;
   timeZone: string;
-  onEdit: (entry: Intake) => void;
+  onEdit: (entry: Intake, review?: IntakeReview) => void;
 }) {
   const remembered = usePersistentIntakeStackView(day, group.entries);
   const [display, setDisplay] = useState(() => initialDisplay(remembered.view));
@@ -390,6 +411,7 @@ export function IntakeCardGroup({
               count={count}
               controls={cardsId}
               onActivate={() => activate(entry)}
+              onAction={(review) => onEdit(entry, review)}
               onNaturalHeight={onNaturalHeight}
             />
           );

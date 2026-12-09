@@ -24,8 +24,10 @@ const IntakeForm = dynamic(() =>
 
 export function EntryEditor({
   entry,
+  initialReview,
   close,
 }: {
+  initialReview?: "reset" | "delete";
   entry?: Intake;
   close: () => void;
 }) {
@@ -190,6 +192,7 @@ export function EntryEditor({
       description="Adjust the medication, route or amount to match what you took. The date and time determine which tracking day this entry belongs to."
     >
       <IntakeForm
+        initialReview={initialReview}
         intake={intake}
         deletionSnapshot={deletion?.data}
         onSaved={() => setEditorOpen(false)}

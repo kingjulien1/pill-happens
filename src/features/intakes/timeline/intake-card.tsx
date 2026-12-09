@@ -22,8 +22,12 @@ import {
   isMeteredMedicationType,
   MEDICATION_TYPE_VALUES,
 } from "@/features/medications/lib/medication-types";
+import menuStyles from "./intake-card-menu.module.css";
 import styles from "./intake-card.module.css";
-import { IntakeTimingBadge, useIntakeTimingWindow } from "@/features/timing-rules/timing-status";
+import {
+  IntakeTimingBadge,
+  useIntakeTimingWindow,
+} from "@/features/timing-rules/timing-status";
 
 /** An actual intake adds time, recorded amounts and its rare shine to the shared card. */
 export function IntakeCard({
@@ -90,10 +94,17 @@ export function IntakeCard({
       aria-expanded={expanded}
       data-intake-card={entry.id}
       aria-describedby={interval ? intervalId : undefined}
-      status={interval && <IntakeTimingBadge id={intervalId} window={interval} />}
+      status={
+        interval && <IntakeTimingBadge id={intervalId} window={interval} />
+      }
       data-intake-card-action
       data-shine-eligible={shineEligible}
-      decoration={<IntakeCardShine seed={entry.id} eligible={shineEligible} />}
+      decoration={
+        <>
+          <IntakeCardShine seed={entry.id} eligible={shineEligible} />
+          <span aria-hidden="true" className={menuStyles.frost} />
+        </>
+      }
       artworkControls={
         linkMedication ? (
           <Link

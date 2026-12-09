@@ -98,12 +98,14 @@ import styles from "./intake-form.module.css";
 
 export function IntakeForm({
   intake,
+  initialReview,
   initialDay,
   reminder,
   onSaved,
   onDelete,
   deletionSnapshot,
 }: {
+  initialReview?: "reset" | "delete";
   intake?: Intake;
   initialDay?: string;
   reminder?: { medicationId: string; day: string };
@@ -361,6 +363,7 @@ export function IntakeForm({
   const draftMedicationName = medication?.name ?? fallbackIntake?.medicationName;
   const footerActions = (
     <DraftResetFooter
+      initialReview={initialReview}
       saveLabel={intake ? "Save Edits" : "Save Intake"}
       resetTitle={draftMedicationName ? `Reset the intake draft for ${draftMedicationName}?` : "Reset this new intake draft?"}
       resetDescription={intake

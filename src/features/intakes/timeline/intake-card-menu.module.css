@@ -1,0 +1,108 @@
+.hold {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.hold > [data-intake-card] {
+  transition: scale 210ms ease-out;
+}
+.hold[data-hold="holding"] > [data-intake-card] {
+  scale: 1.036;
+  transition: scale 850ms cubic-bezier(0.27, 0.58, 0.35, 1);
+}
+.hold[data-hold="open"] > [data-intake-card] {
+  scale: 1.012;
+  transition: scale 390ms cubic-bezier(0.2, 1.8, 0.34, 1);
+}
+.frost {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--entry-card-radius);
+}
+.hold[data-hold="holding"] .frost {
+  backdrop-filter: blur(15px);
+  background-color: rgb(221 214 254 / 33%);
+  transition:
+    backdrop-filter 378ms ease-in 472ms,
+    background-color 162ms ease-in 688ms;
+}
+.hold[data-hold="open"] .frost {
+  backdrop-filter: blur(2px);
+  background-color: rgb(221 214 254 / 9%);
+  transition:
+    backdrop-filter 260ms ease-out,
+    background-color 260ms ease-out;
+}
+.positioner {
+  z-index: 60;
+}
+.menu {
+  width: min(17rem, var(--available-width));
+  padding: 8px 12px 5px;
+  color: #f5f3ff;
+  background: linear-gradient(155deg, #292139, #171525 72%);
+  border: 1px solid #625477;
+  border-radius: 17px;
+  box-shadow:
+    inset 0 1px #ddd6fe1a,
+    0 8px 26px #0e081d55;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 140ms,
+    transform 220ms cubic-bezier(0.19, 1.38, 0.35, 1);
+}
+.menu:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: translateY(3px) scale(0.96);
+}
+.meta,
+.meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.meta {
+  justify-content: space-between;
+  gap: 12px;
+  color: #c8c0d8;
+  font-size: 11px;
+}
+.meta strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.meta span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.meta svg {
+  width: 12px;
+  height: 12px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 7px;
+}
+.actions [role="menuitem"] {
+  color: #e9ddff;
+  padding: 2px;
+}
+.actions [data-highlighted] {
+  background: #d8b4fe19;
+  outline: 1px solid #bca3d8;
+}
+.actions [data-disabled] {
+  opacity: 0.43;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hold[data-hold] > [data-intake-card],
+  .hold[data-hold] .frost,
+  .menu {
+    scale: 1;
+    transition: none;
+  }
+}

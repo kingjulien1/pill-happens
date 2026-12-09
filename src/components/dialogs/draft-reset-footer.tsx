@@ -29,6 +29,7 @@ export type IntakeDeletionActions = {
 
 export function DraftResetFooter({
   saveLabel,
+  initialReview,
   resetTitle,
   resetDescription,
   resetDetail,
@@ -42,6 +43,7 @@ export function DraftResetFooter({
   deletion,
   fadeActionsUntilBottom = false,
 }: {
+  initialReview?: "reset" | "delete";
   saveLabel: string;
   resetTitle: string;
   resetDescription: string;
@@ -63,8 +65,14 @@ export function DraftResetFooter({
   const durable = draft.status === "saved";
   const resetGuide = useFooterGuide();
   const deleteGuide = useFooterGuide();
-  const [selected, setSelected] = useState<"reset" | "delete">("reset");
-  const [review, setReview] = useState(false);
+  const [selected, setSelected] = useState<"reset" | "delete">(
+    initialReview ?? "reset",
+  );
+  const [review, setReview] = useState(() =>
+    initialReview === "delete"
+      ? Boolean(deletion)
+      : initialReview === "reset" && canReset,
+  );
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState("");
   const applyingRef = useRef(false);
