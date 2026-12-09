@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toLocalInput } from "@/lib/domain";
+import hintStyles from "@/features/timing-rules/lock-hint.module.css";
 import styles from "./intake-date-time-fields.module.css";
 
 const TIME_LOCK_PRESS = { delay: 300, duration: 2333 };
@@ -365,6 +366,11 @@ export function IntakeTimingSection({
       caption="When Taken"
       headingId={headingId}
       detail={context}
+      beforeFrame={showPinned && (
+        <div role="tooltip" id={`${id}-pin-hint`} className={`${hintStyles.surface} ${styles.pinHint}`}>
+          This time is pinned for each intake you log. Tap the lock to use the current time again.
+        </div>
+      )}
       footer={
         <p className={styles.pinGuide} id={`${id}-timing-help`}>
           Use the date and time you actually took the dose, even if you’re logging
@@ -385,7 +391,7 @@ export function IntakeTimingSection({
           state={state}
           pinned={pinned}
           disabled={locked}
-          describedBy={`${id}-timing-status ${id}-timing-help`}
+          describedBy={`${id}-timing-status ${id}-${showPinned ? "pin-hint" : "timing-help"}`}
         />
         <div
           className={styles.fields}

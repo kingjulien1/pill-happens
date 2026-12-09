@@ -1,9 +1,4 @@
 .hint {
-  --hint-layer: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--color-zinc-600) 50%, var(--color-zinc-700)) 14%,
-    transparent
-  );
   --handoff: 1250ms;
   position: relative;
   isolation: isolate;
@@ -21,18 +16,16 @@
 .surfaces {
   display: grid;
 }
-.lockedFace,
-.infoFace {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 36px;
-  align-items: center;
-  gap: 12px;
+.surface {
+  --hint-layer: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-zinc-600) 50%, var(--color-zinc-700)) 14%,
+    transparent
+  );
+
   position: relative;
-  padding: 14px 10px 12px 14px;
-  min-block-size: 64px;
-  border: 2.25px solid var(--rim);
-  border-radius: 14px;
+  border: var(--hint-border, 2.25px) solid var(--rim);
+  border-radius: var(--hint-radius, 14px);
   background:
     linear-gradient(var(--hint-layer) 0 0),
     linear-gradient(110deg, var(--surface), var(--far));
@@ -42,6 +35,16 @@
   -webkit-backdrop-filter: blur(64px);
   backdrop-filter: blur(64px);
   overflow-wrap: anywhere;
+}
+.lockedFace,
+.infoFace {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 10px 12px 14px;
+  min-block-size: 64px;
 }
 .lockedFace {
   --surface: rgb(52 36 68 / 94%);
@@ -60,18 +63,17 @@
   --emphasis: #effaff;
   color: #d2ddec;
 }
-.lockedFace::after,
-.infoFace::after {
+.surface::after {
   content: "";
   position: absolute;
-  width: 10px;
-  height: 10px;
-  bottom: -6px;
-  left: calc(50% - 5px);
-  transform: rotate(45deg);
+  width: var(--hint-tip-size, 10px);
+  height: var(--hint-tip-size, 10px);
+  bottom: calc(var(--hint-tip-size, 10px) * -.6);
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
   background: linear-gradient(var(--hint-layer) 0 0), var(--tip);
-  border-right: 2.25px solid var(--rim);
-  border-bottom: 2.25px solid var(--rim);
+  border-right: var(--hint-border, 2.25px) solid var(--rim);
+  border-bottom: var(--hint-border, 2.25px) solid var(--rim);
   pointer-events: none;
 }
 .surfaces [aria-hidden="true"]:is(.lockedFace, .infoFace) {

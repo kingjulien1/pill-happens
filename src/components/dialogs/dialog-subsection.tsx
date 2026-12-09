@@ -50,12 +50,14 @@ export function DialogSubsection({
   children,
   recap = false,
   customHeader,
+  beforeFrame,
   footer,
   ...header
 }: DialogSubsectionHeaderProps & {
   children: ReactNode;
   recap?: boolean;
   customHeader?: ReactNode;
+  beforeFrame?: ReactNode;
   footer?: ReactNode;
 }) {
   return (
@@ -65,6 +67,7 @@ export function DialogSubsection({
       ) : (
         <DialogSubsectionHeader {...header} />
       )}
+      {beforeFrame}
       <div className={styles.frame}>
         {children}
         <span className={styles.glow} aria-hidden="true" />

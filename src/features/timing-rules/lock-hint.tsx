@@ -93,14 +93,14 @@ export function LockHint({
         aria-atomic="true"
         className={styles.surfaces}
       >
-        <div className={styles.lockedFace} aria-hidden={unlocked}>
+        <div className={`${styles.surface} ${styles.lockedFace}`} aria-hidden={unlocked}>
           <span>
             <LockMessage
               {...{ rule, subjectName, medicationIcon, beforeNext }}
             />
           </span>
         </div>
-        <div className={styles.infoFace} aria-hidden={!unlocked}>
+        <div className={`${styles.surface} ${styles.infoFace}`} aria-hidden={!unlocked}>
           <span>
             <LockMessage
               {...{ rule, subjectName, medicationIcon, beforeNext }}

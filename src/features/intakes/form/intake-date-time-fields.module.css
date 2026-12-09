@@ -170,6 +170,25 @@
   --rim: var(--time-lock-fixed-rim);
   --icon-ink: var(--lock-ink);
 }
+.pinHint {
+  --surface: var(--pin-face-fixed);
+  --far: color-mix(in srgb, var(--surface) 72%, var(--color-mauve-950));
+  --tip: color-mix(in srgb, var(--surface), var(--far));
+  --rim: color-mix(in srgb, var(--lock-cue) 65%, var(--far));
+  --gleam: #ffedff22;
+  --hint-border: 1.5px;
+  --hint-radius: 9.33px;
+  --hint-tip-size: 6.67px;
+  align-self: center;
+  inline-size: min(66.667%, 21.333rem);
+  margin-block-end: 22px;
+  padding: 8px 10px;
+  color: var(--lock-ink);
+  text-align: center;
+  font-size: calc(12px * (1 + 1 / 7.6) * 2 / 3);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
 .pinGuide {
   display: block;
   margin: 7px 0 0;
