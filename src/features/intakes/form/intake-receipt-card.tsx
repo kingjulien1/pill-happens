@@ -76,8 +76,10 @@ function ChangeTip({
       data-change-callout={field}
       data-side={sideOf(field)}
     >
-      <span>{sharedDay ? oldClock : before}</span>
-      <MoveRight aria-hidden="true" />
+      <span className={styles.previous}>
+        <span>{sharedDay ? oldClock : before}</span>
+        <MoveRight aria-hidden="true" strokeWidth={2 * (1 + 1 / 2.4)} />
+      </span>
       <span className="sr-only">to</span>
       <strong>{sharedDay ? newClock : after}</strong>
     </div>

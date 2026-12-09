@@ -90,11 +90,9 @@ export function IntakePreviewChangeRow({
           <dd>
             <span className="sr-only">From </span>
             <ChangeReading value={before} dosage={dosage} />
-            <span className={change.destination}>
-              <MoveRight className={change.transfer} aria-hidden="true" />
-              <span className="sr-only"> to </span>
-              <ChangeReading value={after} dosage={dosage} projected />
-            </span>
+            <MoveRight className={change.transfer} aria-hidden="true" />
+            <span className="sr-only"> to </span>
+            <ChangeReading value={after} dosage={dosage} projected />
           </dd>
         </div>
       ))}

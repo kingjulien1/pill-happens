@@ -1,9 +1,12 @@
-.stage {
+.receiptColors {
   --change-paper: color-mix(
     in srgb,
     var(--color-emerald-200) 57.143%,
     var(--color-emerald-300)
   );
+}
+.stage {
+  composes: receiptColors;
   --change-ink: color-mix(
     in srgb,
     var(--color-emerald-700),
@@ -55,17 +58,30 @@
   border: 1px solid var(--change-edge);
   border-radius: 8px;
   background: var(--change-paper);
-  /* The mint surface uses the journal's normal dark text for light surfaces. */
-  color: #35233f;
+  color: var(--app-canvas-foreground);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.tip svg {
+.previous {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .previous {
+    padding-inline: 5px;
+    margin-inline-start: -4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--app-canvas-base) 85%, var(--change-ink));
+  }
+}
+.previous svg {
   flex: none;
-  width: 1em;
-  height: 1em;
+  width: 2em;
+  height: 2em;
 }
 .tip strong {
   color: var(--change-ink);
