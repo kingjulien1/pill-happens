@@ -1,10 +1,3 @@
-.timingTicks {
-  display: block;
-  width: clamp(16px, 5vw, 28px);
-  height: 12px;
-  color: var(--color-violet-300);
-}
-
 @property --intake-time-lock-progress {
   syntax: "<number>";
   inherits: true;
@@ -288,7 +281,6 @@
   .labelStatus .indicator {
     transition: width 800ms ease-in-out, height 800ms ease-in-out;
   }
-  .timingTicks,
   .labelStatus {
     transition:
       color 800ms,
@@ -592,9 +584,6 @@
   }
 }
 
-.timingTicks[data-pinned="true"] {
-  color: var(--lock-glow);
-}
 .lockControl[aria-pressed="true"]:focus-visible {
   outline-color: var(--lock-cue);
 }

@@ -370,28 +370,14 @@ export function IntakeTimingSection({
       ];
   return (
     <DialogSubsection
-      caption="Timing"
+      caption="Dose Timing"
       headingId={headingId}
-      contextSeparator={null}
-      context={
-        <svg
-          className={styles.timingTicks}
-          data-pinned={showPinned}
-          viewBox="0 0 26 12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        >
-          <path d="M2 5v2m5-4v6m12-6v6m5-4v2" opacity=".55" />
-          <path d="M13 1v10" />
-        </svg>
-      }
       detail={context}
       description={
         <span className={styles.pinGuide} id={`${id}-timing-help`}>
-          For doses taken together, pin the time once and log each medication
-          separately.
+          Enter the date and time you took the dose. If you took several
+          medications together, hold the round button to pin that time for each
+          separate log. Tap it to return to the current time.
         </span>
       }
     >
