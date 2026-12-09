@@ -22,8 +22,6 @@ import {
   KeyRound,
   LockKeyhole,
   LockKeyholeOpen,
-  Stamp,
-  Timer,
   TimerReset,
   type LucideIcon,
 } from "lucide-react";
@@ -40,14 +38,13 @@ const TIME_LOCK_PRESS = { delay: 300, duration: 2333 };
 const TIME_LOCK_PULL_DISTANCE = 64;
 
 type Phase =
-  "idle" | "waiting" | "entering" | "settling" | "resetting" | "refreshing";
+  "idle" | "waiting" | "entering" | "resetting" | "refreshing";
 const timeLockIcons = Object.entries({
-  idle: Timer,
+  idle: LockKeyholeOpen,
   waiting: CalendarClock,
   charging: Hourglass,
   ready: ClockCheck,
   entering: KeyRound,
-  settling: Stamp,
   fixed: LockKeyhole,
   refreshing: TimerReset,
 } satisfies Record<
@@ -71,7 +68,6 @@ type IntakeTimingSectionProps = {
 const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const revealDuration = 580;
 const manualEntryDuration = 700;
 const unlockDuration = 1500;
 const refreshDuration = 460;
@@ -82,13 +78,13 @@ const lockStatus = {
   refreshing: "Refreshing…",
 } as const;
 
-/** Show the shared pin state beside each native field label. */
-function TimingFieldStatus({ pinned }: { pinned: boolean }) {
-  const Icon = pinned ? LockKeyhole : LockKeyholeOpen;
+/** Shared visual status for a medication logging rule or a pinned timestamp. */
+export function IntakeFieldLockStatus({ locked }: { locked: boolean }) {
+  const Icon = locked ? LockKeyhole : LockKeyholeOpen;
   return (
-    <span aria-hidden="true" className={styles.labelStatus}>
-      <Icon className={styles.indicator} />
-      <span>{pinned ? "Locked" : "Unlocked"}</span>
+    <span data-locked={locked} className={styles.labelStatus}>
+      <Icon aria-hidden="true" className={styles.indicator} />
+      <span>{locked ? "Locked" : "Unlocked"}</span>
     </span>
   );
 }
@@ -113,7 +109,7 @@ function TimingField({
         <span id={`${id}-label`}>
           {type === "date" ? "Date Taken" : "Time Taken"}
         </span>
-        <TimingFieldStatus pinned={pinned} />
+        <IntakeFieldLockStatus locked={pinned} />
       </Label>
       <Input
         {...inputProps}
@@ -170,7 +166,6 @@ function TimePinControl({
           {
             "--charge-duration": `${chargeDuration}ms`,
             "--key-duration": `${manualEntryDuration}ms`,
-            "--settle-duration": `${revealDuration}ms`,
             "--unlock-duration": `${unlockDuration}ms`,
             "--refresh-duration": `${refreshDuration}ms`,
           } as CSSProperties
@@ -190,9 +185,7 @@ function TimePinControl({
             >
               <Icon
                 className={styles.pinIcon}
-                strokeWidth={
-                  phaseName === "fixed" ? 2.15 * (1 + 1 / 9.35) : 2.15
-                }
+                strokeWidth={2.15}
               />
             </span>
           ))}
@@ -296,7 +289,7 @@ export function IntakeTimingSection({
     cancelCommit();
     edited.current = false;
     onFix();
-    setPhase(reducedMotion() ? "idle" : "settling");
+    setPhase("idle");
   };
   const hold = useHoldPress(locked, resetTiming, fixTiming, {
     ...TIME_LOCK_PRESS,
@@ -326,14 +319,13 @@ export function IntakeTimingSection({
   useEffect(() => {
     const durations = {
       entering: manualEntryDuration,
-      settling: revealDuration,
       resetting: unlockDuration,
       refreshing: refreshDuration,
     };
     if (phase === "idle" || phase === "waiting") return;
     const timer = setTimeout(() => {
       finishReset();
-      setPhase(phase === "entering" && !reducedMotion() ? "settling" : "idle");
+      setPhase("idle");
     }, durations[phase]);
     return () => clearTimeout(timer);
   }, [phase, motionKey, finishReset]);
@@ -370,15 +362,16 @@ export function IntakeTimingSection({
       ];
   return (
     <DialogSubsection
-      caption="Dose Timing"
+      caption="When Taken"
       headingId={headingId}
       detail={context}
-      description={
-        <span className={styles.pinGuide} id={`${id}-timing-help`}>
-          Enter the date and time you took the dose. If you took several
-          medications together, hold the round button to pin that time for each
-          separate log. Tap it to return to the current time.
-        </span>
+      footer={
+        <p className={styles.pinGuide} id={`${id}-timing-help`}>
+          Use the date and time you actually took the dose, even if you’re logging
+          it later. Changing either field pins that time. For medications taken
+          together, hold the round lock or pull it down to use the same time for
+          each separate log. Tap it to switch back to the current time.
+        </p>
       }
     >
       <div

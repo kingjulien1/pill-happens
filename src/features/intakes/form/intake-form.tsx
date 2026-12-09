@@ -27,7 +27,6 @@ import { IntakeSaveButton } from "@/components/buttons/intake-launch-button";
 import { IntakeMedicationSelect } from "./intake-medication-select";
 import {
   assessTiming,
-  intervalText,
   ruleLabel,
   sameIntakeTiming,
   timingConflictsAcknowledged,
@@ -35,7 +34,6 @@ import {
 import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-status";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
-import timingStyles from "@/features/timing-rules/timing-status.module.css";
 import { IntakeReceiptCard } from "./intake-receipt-card";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
@@ -53,7 +51,7 @@ import {
 import { priorMedicationIntake } from "../lib/intake-context";
 import { IntakeQuantityShortcuts } from "./intake-quantity-shortcuts";
 import { IntakeAmountField } from "./intake-amount-field";
-import { IntakeTimingSection } from "./intake-date-time-fields";
+import { IntakeFieldLockStatus, IntakeTimingSection } from "./intake-date-time-fields";
 import { reminderDraftKey } from "../lib/intake-reminders";
 import { useIntakeTiming } from "./use-intake-timing";
 import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
@@ -691,8 +689,11 @@ export function IntakeForm({
               className="grid min-w-0 grid-cols-1 gap-[8px] min-[360px]:grid-cols-[minmax(0,1fr)_118px] sm:grid-cols-[minmax(0,1fr)_125px]"
               data-intake-medication-route-fields
             >
-              <div className="form-field min-w-0">
-                <Label htmlFor="intake-medication">Medication</Label>
+              <div className="form-field min-w-0" data-medication-locked={locked}>
+                <div className={styles.medicationLabelRow}>
+                  <Label htmlFor="intake-medication">Medication</Label>
+                  <IntakeFieldLockStatus locked={locked} />
+                </div>
                 <IntakeMedicationSelect
                   medications={medicationOptions}
                   value={medicationId}
@@ -719,14 +720,6 @@ export function IntakeForm({
                     }));
                   }}
                 />
-                {governing && (
-                  <p className={timingStyles.selection}>
-                    <Link href={"/timing-rules/" + governing.id} onClick={onSaved}>
-                      {intervalText(governing.minutes)} logging interval
-                    </Link>
-                    <span>· {ruleLabel(governing, data!.medications)}</span>
-                  </p>
-                )}
               </div>
               <div className="form-field min-w-0">
                 <Label htmlFor="intake-route">Intake route</Label>
@@ -818,7 +811,6 @@ export function IntakeForm({
           context={
             <IntakeSectionContext
               kind="timing"
-              medicationName={draftMedicationName}
               previous={previousIntake}
               takenAt={contextTime}
               hasMedication={Boolean(medication || fallbackIntake)}

@@ -67,4 +67,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.context[data-intake-section-context="timing"] .value { flex: none; }
+.context[data-intake-section-context="timing"] { gap: clamp(3.75px, 1.05vw, 6px); }
+.context[data-intake-section-context="timing"] .value { flex-shrink: 0; }
+@media (max-width: 359px) {
+  .context[data-intake-section-context="timing"] { gap: 2.25px; }
+}

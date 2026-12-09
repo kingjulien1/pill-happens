@@ -52,13 +52,11 @@ export function IntakeSectionContext({
   kind,
   previous,
   takenAt,
-  medicationName,
   hasMedication,
 }: {
   kind: "medication" | "timing";
   previous?: Intake;
   takenAt: string;
-  medicationName?: string;
   hasMedication: boolean;
 }) {
   if (kind === "timing") {
@@ -66,9 +64,6 @@ export function IntakeSectionContext({
       previous && takenAt
         ? formatIntakeGap(previous.takenAt, takenAt)
         : undefined;
-    const label = medicationName
-      ? `Since Prior ${medicationName} Log`
-      : "Since Prior Log";
     const fallback = !hasMedication
       ? "Select a medication"
       : !takenAt
@@ -82,7 +77,7 @@ export function IntakeSectionContext({
         {elapsed && (
           <>
             <span className={styles.divider} aria-hidden="true" />
-            <span className={styles.medicationLabel}>{label}</span>
+            <span className={styles.medicationLabel}>Since prior log</span>
           </>
         )}
       </span>

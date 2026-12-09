@@ -50,11 +50,13 @@ export function DialogSubsection({
   children,
   recap = false,
   customHeader,
+  footer,
   ...header
 }: DialogSubsectionHeaderProps & {
   children: ReactNode;
   recap?: boolean;
   customHeader?: ReactNode;
+  footer?: ReactNode;
 }) {
   return (
     <div className={styles.section} data-recap={recap || undefined}>
@@ -67,6 +69,7 @@ export function DialogSubsection({
         {children}
         <span className={styles.glow} aria-hidden="true" />
       </div>
+      {footer}
     </div>
   );
 }

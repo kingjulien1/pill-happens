@@ -251,7 +251,9 @@
   color: var(--foreground);
 }
 
-.section:has([data-intake-time-reset]) {
+.section:has([data-intake-time-reset], [data-medication-locked]) {
+  --pin-face-open: color-mix(in srgb, color-mix(in srgb, var(--color-violet-900) 55%, var(--color-mauve-800)) 67%, #b695c9);
+  --pin-face-fixed: color-mix(in srgb, var(--lock-face) 67%, var(--lock-cue));
   /* Each stop starts with equal parts fuchsia and rose. Keep the lock cues pinker. */
   --lock-surface-violet: 43.48%;
   --lock-cue-violet: 30.30%;
@@ -319,7 +321,10 @@
 }
 
 [data-intake-form] .caption:has([data-intake-section-context="timing"]) {
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 48px; /* Reserve the pin diameter plus breathing room on each side. */
+  align-items: center;
 }
 .caption:has([data-intake-section-context="timing"]) .labelRow { flex: none; }
 .caption:has([data-intake-section-context="timing"]) .detail { flex-shrink: 1; }

@@ -24,6 +24,18 @@
   text-wrap: balance;
 }
 
+.medicationLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-inline-end: 10px;
+}
+.medicationSection [data-medication-locked="true"] [data-slot="select-value"] {
+  --intake-input-font-weight: 500;
+  color: var(--intake-locked-text);
+  font-weight: var(--intake-input-font-weight);
+}
 .medicationSection {
   --amount-surface: transparent;
   display: grid;
@@ -329,6 +341,7 @@
 }
 /* Timing owns the reference scale; all editable intake fields share it. */
 .inputTypography {
+  --intake-locked-text: color-mix(in srgb, color-mix(in srgb, var(--color-mauve-50) 66.667%, var(--intake-section-pigment)) 60%, transparent);
   --intake-field-end-inset: 8.75px;
   --intake-input-font-size: 16px;
   --intake-input-font-weight: 400;

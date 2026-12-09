@@ -14,8 +14,6 @@
 
 .fields {
   --control-height: 40px;
-  --indicator-color: color-mix(in srgb, var(--color-violet-200), var(--color-violet-300));
-  --indicator-size: calc(.73em * (1 + 1 / 7));
   container-type: inline-size;
   display: grid;
   min-width: 0;
@@ -39,16 +37,21 @@
   white-space: nowrap;
 }
 .labelStatus {
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   flex: none;
   gap: 0.333em;
-  color: var(--indicator-color);
+  color: color-mix(in srgb, var(--color-violet-200), var(--color-violet-300));
 }
-.fields[data-timing-pinned="false"] .labelStatus { opacity: .34; }
+.labelStatus[data-locked="false"] { opacity: .34; }
 .labelStatus .indicator {
-  width: var(--indicator-size);
-  height: var(--indicator-size);
+  box-sizing: content-box;
+  width: .84em;
+  height: .84em;
+  padding: .18em;
+  border-radius: 50%;
+  background: var(--pin-face-open);
   flex: none;
   stroke-width: calc(2.5 * (1 + 1 / 9.35) * (1 + 1 / 7.8));
 }
@@ -94,9 +97,8 @@
   appearance: none;
 }
 
-.fields[data-timing-pinned="true"] {
-  --indicator-color: var(--lock-cue);
-}
+.labelStatus[data-locked="true"] { color: var(--lock-ink); }
+.labelStatus[data-locked="true"] .indicator { background: var(--pin-face-fixed); }
 .fields[data-timing-pinned="true"] .field input.input {
   --ring: var(--lock-cue);
   border-color: color-mix(in oklab, var(--lock-wash) 58%, var(--input));
@@ -159,22 +161,22 @@
 }
 
 .lockControl {
-  --enamel: color-mix(
-    in srgb,
-    var(--color-violet-900) 55%,
-    var(--color-mauve-800)
-  );
+  --pin-face: var(--pin-face-open);
   --rim: var(--time-lock-open-rim);
   --icon-ink: var(--color-violet-50);
 }
 .lockControl[aria-pressed="true"]:not([data-state="resetting"]) {
-  --enamel: var(--lock-face);
+  --pin-face: var(--pin-face-fixed);
   --rim: var(--time-lock-fixed-rim);
   --icon-ink: var(--lock-ink);
 }
 .pinGuide {
   display: block;
-  padding-bottom: 2rem;
+  margin: 7px 0 0;
+  padding-inline: 6px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.6;
 }
 .pinAnchor {
   --time-lock-size: calc(26px * (1 + 1 / 3.75));
@@ -203,7 +205,7 @@
   overflow: visible;
   border: 0;
   border-radius: var(--lock-radius);
-  background: color-mix(in srgb, var(--enamel) 67%, var(--rim));
+  background: var(--pin-face);
   color: var(--icon-ink);
   box-shadow: inset 0 0 0 var(--rim-width) var(--rim);
 }
@@ -310,15 +312,6 @@
     transform-origin: 50% 60%;
     animation: tick-tock var(--tick-period) ease-in-out infinite;
   }
-  /* The crown springs back just as the hand advances on its spindle. */
-  .glyph[data-current][data-glyph="idle"] line:first-of-type {
-    animation: press-crown var(--tick-period) ease-in-out infinite;
-  }
-  .glyph[data-current][data-glyph="idle"] line:last-of-type {
-    transform-box: view-box;
-    transform-origin: 12px 14px;
-    animation: advance-hand var(--tick-period) ease-in-out infinite;
-  }
   .glyph[data-current][data-glyph="charging"] svg {
     animation: flip-glass var(--charge-duration)
       cubic-bezier(0.45, 0.02, 0.27, 1) both;
@@ -331,10 +324,6 @@
   .glyph[data-current][data-glyph="ready"] path:last-of-type {
     stroke-dasharray: 12;
     animation: trace-check var(--ready-period) ease-in-out infinite;
-  }
-  .glyph[data-current][data-glyph="settling"] svg {
-    transform-origin: 50% 92%;
-    animation: stamp-down var(--settle-duration) ease-out both;
   }
   .glyph[data-current][data-glyph="fixed"] svg {
     --latch-period: 4.2s;
@@ -410,40 +399,6 @@
     transform: rotate(-2deg);
   }
 }
-@keyframes press-crown {
-  0%,
-  12%,
-  37%,
-  100% {
-    transform: none;
-  }
-  22% {
-    transform: translateY(1.8px);
-  }
-  29% {
-    transform: translateY(-0.6px);
-  }
-}
-@keyframes advance-hand {
-  0%,
-  22% {
-    transform: none;
-  }
-  35%,
-  47% {
-    transform: rotate(68deg);
-  }
-  60% {
-    transform: rotate(200deg);
-  }
-  75% {
-    transform: rotate(368deg);
-  }
-  85%,
-  100% {
-    transform: rotate(360deg);
-  }
-}
 @keyframes trace-check {
   0%,
   46%,
@@ -509,23 +464,6 @@
   }
   42% {
     transform: scale(0.97);
-  }
-}
-@keyframes stamp-down {
-  0% {
-    transform: translateY(-4px) rotate(-10deg);
-  }
-  33% {
-    transform: scale(1.17, 0.78);
-  }
-  56% {
-    transform: translateY(-1.5px) scale(0.96, 1.07);
-  }
-  76% {
-    transform: scale(1.025, 0.97);
-  }
-  100% {
-    transform: none;
   }
 }
 @keyframes latch-tug {
@@ -604,9 +542,11 @@
 
 
 .timingBody[data-pinned="true"] .field input.input {
-  color: var(--foreground);
+  color: var(--intake-locked-text);
+  -webkit-text-fill-color: currentColor;
+  font-weight: calc(var(--intake-input-font-weight, 400) * 1.25);
 }
-.fields[data-timing-pinned="true"] .labelStatus > span {
+.labelStatus[data-locked="true"] > span {
   font-size: .914em;
   font-weight: 700;
 }
