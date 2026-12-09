@@ -12,19 +12,9 @@ import {
   useRef,
   useState,
   type ComponentProps,
-  type CSSProperties,
   type ReactNode,
 } from "react";
-import {
-  CalendarClock,
-  ClockCheck,
-  Hourglass,
-  KeyRound,
-  LockKeyhole,
-  LockKeyholeOpen,
-  TimerReset,
-  type LucideIcon,
-} from "lucide-react";
+import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useHoldPress } from "@/hooks/use-hold-press";
 import { timeLockCaption } from "./time-lock-countdown";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
@@ -38,20 +28,7 @@ import styles from "./intake-date-time-fields.module.css";
 const TIME_LOCK_PRESS = { delay: 300, duration: 2333 };
 const TIME_LOCK_PULL_DISTANCE = 64;
 
-type Phase =
-  "idle" | "waiting" | "entering" | "resetting" | "refreshing";
-const timeLockIcons = Object.entries({
-  idle: LockKeyholeOpen,
-  waiting: CalendarClock,
-  charging: Hourglass,
-  ready: ClockCheck,
-  entering: KeyRound,
-  fixed: LockKeyhole,
-  refreshing: TimerReset,
-} satisfies Record<
-  Exclude<Phase, "resetting"> | "charging" | "ready" | "fixed",
-  LucideIcon
->);
+type Phase = "idle" | "resetting" | "refreshing";
 type IntakeTimingSectionProps = {
   headingId: string;
   context: ReactNode;
@@ -69,9 +46,7 @@ type IntakeTimingSectionProps = {
 const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const manualEntryDuration = 700;
-const unlockDuration = 1500;
-const refreshDuration = 460;
+const resetDuration = 280;
 const lockStatus = {
   idle: "Unlocked",
   fixed: "Locked",
@@ -145,7 +120,6 @@ function TimePinControl({
   disabled: boolean;
   describedBy: string;
 }) {
-  const { chargeDuration } = hold;
   return (
     <div className={styles.pinAnchor}>
       <Button
@@ -163,40 +137,19 @@ function TimePinControl({
         data-base-ui-swipe-ignore=""
         data-state={state}
         data-feedback={hold.feedback ?? undefined}
-        style={
-          {
-            "--charge-duration": `${chargeDuration}ms`,
-            "--key-duration": `${manualEntryDuration}ms`,
-            "--unlock-duration": `${unlockDuration}ms`,
-            "--refresh-duration": `${refreshDuration}ms`,
-          } as CSSProperties
-        }
       >
-        <span className={styles.face} aria-hidden="true">
-          {timeLockIcons.map(([phaseName, Icon]) => (
-            <span
-              key={phaseName}
-              className={styles.glyph}
-              data-glyph={phaseName}
-              data-current={
-                phaseName === state ||
-                (phaseName === "idle" && state === "resetting") ||
-                undefined
-              }
-            >
-              <Icon
-                className={styles.pinIcon}
-                strokeWidth={2.15}
-              />
-            </span>
-          ))}
-        </span>
+        <svg className={styles.pinIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path className={styles.shackle} d="M7 11V7a5 5 0 0 1 10 0v4" />
+          <rect x="3" y="10" width="18" height="12" rx="2" />
+          <circle cx="12" cy="16" r="1" />
+        </svg>
       </Button>
     </div>
   );
 }
 
-/** Pin immediately; celebrate only after leaving the native date/time controls. */
+/** Date and time share one pin across intake logs. */
 export function IntakeTimingSection({
   headingId,
   context,
@@ -216,10 +169,7 @@ export function IntakeTimingSection({
   const time = separator < 0 ? "" : value.slice(separator + 1);
   const localNow = toLocalInput(new Date(), timezone);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [motionKey, setMotionKey] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
-  const commitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const edited = useRef(false);
   const resetting = useRef(false);
   const callbacks = useRef({ onReset, onResettingChange });
   useEffect(() => {
@@ -241,43 +191,16 @@ export function IntakeTimingSection({
     window.addEventListener("pagehide", leave);
     return () => {
       window.removeEventListener("pagehide", leave);
-      if (commitTimer.current !== null) clearTimeout(commitTimer.current);
       finishReset();
     };
   }, [finishReset]);
   const locked = disabled || phase === "resetting" || phase === "refreshing";
 
-  const cancelCommit = () => {
-    if (commitTimer.current !== null) clearTimeout(commitTimer.current);
-    commitTimer.current = null;
-  };
-  const focusInput = () => {
-    cancelCommit();
-    onEditingChange?.(true);
-  };
-  // Moving between the two native inputs cancels the pending flourish so the
-  // pair behaves as a single editor. The timestamp itself is already pinned.
-  const commitInput = () => {
-    onEditingChange?.(false);
-    cancelCommit();
-    if (!edited.current || locked) return;
-    commitTimer.current = setTimeout(() => {
-      commitTimer.current = null;
-      edited.current = false;
-      setMotionKey((key) => key + 1);
-      setPhase(reducedMotion() ? "idle" : "entering");
-    }, 180);
-  };
   const changeInput = (combined: string) => {
-    if (combined === value || locked) return;
-    edited.current = true;
-    if (!pinned) setPhase("waiting");
-    onChange(combined);
+    if (!locked && combined !== value) onChange(combined);
   };
   const resetTiming = () => {
     if (locked || resetting.current) return;
-    cancelCommit();
-    edited.current = false;
     resetting.current = true;
     onResettingChange?.(true);
     if (reducedMotion()) {
@@ -287,69 +210,32 @@ export function IntakeTimingSection({
   };
   const fixTiming = () => {
     if (locked || resetting.current) return;
-    cancelCommit();
-    edited.current = false;
     onFix();
     setPhase("idle");
   };
   const hold = useHoldPress(locked, resetTiming, fixTiming, {
     ...TIME_LOCK_PRESS,
-    downwardPull: {
+    radialPull: {
       distance: TIME_LOCK_PULL_DISTANCE,
-      onProgress(progress) {
+      onProgress(x, y) {
         const anchor = button.current?.parentElement;
         if (!anchor) return;
-        anchor.toggleAttribute("data-pulling", progress !== null);
-        if (progress === null) anchor.style.removeProperty("--time-lock-pull");
-        else anchor.style.setProperty("--time-lock-pull", String(progress));
+        anchor.toggleAttribute("data-pulling", Boolean(x || y));
+        anchor.style.setProperty("--pull-x", x + "px");
+        anchor.style.setProperty("--pull-y", y + "px");
       },
     },
   });
-  const state =
-    hold.stage ??
-    (phase === "resetting" || phase === "refreshing"
-      ? phase
-      : pinned
-        ? phase === "idle"
-          ? "fixed"
-          : phase
-        : "idle");
+  const state = hold.stage ?? (phase !== "idle" ? phase : pinned ? "fixed" : "idle");
 
-  // Give finite transitions a deadline even if motion is interrupted or the
-  // OS changes its motion preference before an animationend could fire.
   useEffect(() => {
-    const durations = {
-      entering: manualEntryDuration,
-      resetting: unlockDuration,
-      refreshing: refreshDuration,
-    };
-    if (phase === "idle" || phase === "waiting") return;
+    if (phase === "idle") return;
     const timer = setTimeout(() => {
       finishReset();
       setPhase("idle");
-    }, durations[phase]);
+    }, resetDuration);
     return () => clearTimeout(timer);
-  }, [phase, motionKey, finishReset]);
-
-  useEffect(() => {
-    const control = button.current;
-    if (!control) return;
-    let visible = false;
-    const sync = () => {
-      control.dataset.playing = String(visible && !document.hidden);
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(control);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      delete control.dataset.playing;
-    };
-  }, []);
+  }, [phase, finishReset]);
 
   const showPinned = pinned && phase !== "resetting";
   const status = hold.stage
@@ -366,17 +252,18 @@ export function IntakeTimingSection({
       caption="When Taken"
       headingId={headingId}
       detail={context}
-      beforeFrame={showPinned && (
-        <div role="tooltip" id={`${id}-pin-hint`} className={`${hintStyles.surface} ${styles.pinHint}`}>
-          This time is pinned for each intake you log. Tap the lock to use the current time again.
+      beforeHeader={
+        <div className={styles.hintSpace} data-pinned={showPinned}>
+          <div className={styles.zoneNote} aria-hidden={showPinned}>Journal time · {timezone.replaceAll("_", " ")}</div>
+          <div role="tooltip" aria-hidden={!showPinned} id={`${id}-pin-hint`} className={`${hintStyles.surface} ${styles.pinHint}`}>
+            This time is pinned for each intake you log. Tap the lock to use the current time again.
+          </div>
         </div>
-      )}
+      }
       footer={
         <p className={styles.pinGuide} id={`${id}-timing-help`}>
-          Use the date and time you actually took the dose, even if you’re logging
-          it later. Changing either field pins that time. For medications taken
-          together, hold the round lock or pull it down to use the same time for
-          each separate log. Tap it to switch back to the current time.
+          Enter when you took the dose. To reuse that time across logs, hold the
+          lock or drag it in any direction.
         </p>
       }
     >
@@ -407,11 +294,9 @@ export function IntakeTimingSection({
             max={localNow.slice(0, 10)}
             onChange={(event) => {
               changeInput(`${event.target.value}T${time}`);
-              // Native pickers can commit without moving focus away from the field.
-              if (event.nativeEvent.type === "change") commitInput();
             }}
-            onFocus={focusInput}
-            onBlur={commitInput}
+            onFocus={() => onEditingChange?.(true)}
+            onBlur={() => onEditingChange?.(false)}
             disabled={locked}
             required
             aria-describedby={`${id}-timing-status`}
@@ -429,10 +314,9 @@ export function IntakeTimingSection({
             step={60}
             onChange={(event) => {
               changeInput(`${date}T${event.target.value}`);
-              if (event.nativeEvent.type === "change") commitInput();
             }}
-            onFocus={focusInput}
-            onBlur={commitInput}
+            onFocus={() => onEditingChange?.(true)}
+            onBlur={() => onEditingChange?.(false)}
             disabled={locked}
             required
             aria-describedby={`${id}-timing-status`}
@@ -445,7 +329,7 @@ export function IntakeTimingSection({
           aria-atomic="true"
           id={`${id}-timing-status`}
         >
-          {status}. Tap for the current time. Hold or pull down to pin.
+          {status}. Tap for the current time. Hold or drag in any direction to pin.
         </span>
       </div>
     </DialogSubsection>

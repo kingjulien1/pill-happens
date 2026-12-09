@@ -1989,24 +1989,21 @@ export function DeveloperGuidePage() {
                 dose formatting elsewhere in the journal.
               </p>
               <p>
-                Time Lock sits at the top right of the Timing header. Date Taken
+                Time Lock sits at the center of the When Taken border. Date Taken
                 and Time Taken share the row below in 40px-high fields. Log Intake
-                and Edit Intake share the same draft feedback and tracking-day
-                footer. Reset Draft clears the form and releases pinned timing.
+                and Edit Intake share the same draft feedback and pin controls. Reset Draft clears the form and releases pinned timing.
                 Edit Intake also offers Delete Intake. Both actions have a review
                 and an explicit confirmation.
                 Manual date/time changes use the shared, journal-scoped
                 intake:timing draft. Saving an intake preserves the pin.
-                Manual edits show the lock animation after the picker closes.
-                Hold Time Lock for 2⅓ seconds or pull down 64px to reach the
-                stop immediately. Release to pin the time. With a pin already
-                set, either gesture offers “Release to relock” with the current
-                time. A tap returns to now after the animation.
+                Editing either field pins the timestamp. A 64px drag in any
+                direction pins immediately. A stationary hold pins on release
+                after 2⅓ seconds. Repeating either gesture refreshes the pin.
+                A tap returns to now after the animation.
                 Closing mid-reset still honors that reset. Fresh current-day
                 forms and explicitly reset forms use the existing minute clock
                 without draft writes. Untouched edits retain their recorded instant.
-                The Time Lock icon pauses its loop offscreen or when the app is
-                hidden. Reduced motion shows each state as a still icon.
+                Reduced motion shows each state as a still icon.
                 Native number spinners and date/time icons are hidden. Intake
                 context inputs and card notes are removed; saved historical
                 notes remain in storage and backups. Medication choices and the

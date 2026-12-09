@@ -1,4 +1,3 @@
-import { ChartPie, Orbit } from "lucide-react";
 import { MedicationIcon } from "@/features/medications/medication-icon";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { SubjectGoalCheckIn } from "./day-goals";
@@ -6,7 +5,7 @@ import { formatDose, type AppData, type Medication } from "@/lib/domain";
 import { seriesSubject, shortGoalDate, type ProjectedGoalReading } from "./lib/goal-progress";
 import { goalLimit, goalUnit, unitLabel } from "./lib/goal-target";
 import { GoalReadingList } from "./goal-progress";
-import { StatisticBar, percentLabel } from "@/components/statistics/statistic-bar";
+import { StatisticBar } from "@/components/statistics/statistic-bar";
 import styles from "./intake-goal-projection.module.css";
 
 function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalReading; medication?: Medication; name: string }) {
@@ -23,7 +22,10 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
   return (
     <div className={styles.row} data-projected-goal={reading.key}>
       <header className={styles.heading}>
-        <h3><Orbit aria-hidden="true" /><span title={heading}>{heading}</span></h3>
+        <h3>
+          <span title={heading}>{heading}</span>
+          <small className={styles.limitLabel}><span aria-hidden="true">·</span> Daily limit</small>
+        </h3>
         <span className={styles.subject}>
           <MedicationIcon small className={styles.medIcon} color={medication?.color} icon={medication?.icon} rotation={medication?.iconRotation} />
           <b className={styles.name} title={name}>{name}</b>
@@ -52,14 +54,6 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
           ]}
         />
       </div>
-      <p className={styles.stat}>
-        <ChartPie strokeWidth={2.5} aria-hidden="true" />
-        <span>
-          {limit > 0
-            ? `This intake accounts for ${percentLabel(draftAmount / limit)} of your daily goal.`
-            : `Your daily goal is 0 ${unitLabel(unit, 0)}. Saving would bring the total to ${formatDose(amount)} ${unitLabel(unit, amount)}.`}
-        </span>
-      </p>
     </div>
   );
 }

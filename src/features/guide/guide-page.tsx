@@ -223,9 +223,8 @@ export function GuidePage() {
                   medication, actual quantity and intake route. Check the
                   calculated mg and Date &amp; Time Taken, then save. Change the
                   time first when recording an earlier intake.
-                  Hold Time Lock until the ring fills, or pull it down to its
-                  stop. Release to keep the displayed date and time across new
-                  and edited intakes. Once locked, tap to unlock or repeat
+                  Hold and release Time Lock, or drag it in any direction until
+                  it locks. The pinned time carries across new and edited intakes. Once locked, tap to unlock or repeat
                   either gesture to pin the current time.
                 </p>
                 <PageLink href="/">Go To Today</PageLink>

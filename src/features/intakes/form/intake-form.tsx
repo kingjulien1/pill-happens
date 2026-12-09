@@ -863,6 +863,12 @@ export function IntakeForm({
               data-preview-empty={!hasPreview || undefined}
               aria-labelledby="intake-preview-title"
             >
+              <FinalLookHeading
+                id="intake-preview-title"
+                showIcon
+                receiptGlow
+                motion={false}
+              />
               {hasPreview &&
                 includingDraftCount !== null &&
                 includingDraftMg !== null && (
@@ -873,12 +879,6 @@ export function IntakeForm({
                     projectedMg={includingDraftMg}
                   />
                 )}
-              <FinalLookHeading
-                id="intake-preview-title"
-                showIcon
-                receiptGlow
-                motion={false}
-              />
               {belongsTo &&
               validQuantity &&
               effectiveQuantity !== null &&

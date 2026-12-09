@@ -6,12 +6,12 @@ import type { KeyboardEvent, PointerEvent } from "react";
 const releaseDuration = 1200;
 type PressSource = number | " " | "Enter";
 export type HoldFeedback = "charging" | "ready" | "released" | "canceled";
-type DownwardPull = {
+type RadialPull = {
   distance: number;
-  onProgress: (progress: number | null) => void;
+  onProgress: (x: number, y: number) => void;
 };
 
-/** Keep the native click for taps and assistive technology. A hold commits only on release. */
+/** Native clicks handle taps. Holds commit on release; optional drags commit at the distance threshold. */
 export function useHoldPress(
   disabled: boolean,
   tap: () => void,
@@ -20,12 +20,12 @@ export function useHoldPress(
     delay,
     duration,
     tapWindow = delay,
-    downwardPull,
+    radialPull,
   }: {
     delay: number;
     duration: number;
     tapWindow?: number;
-    downwardPull?: DownwardPull;
+    radialPull?: RadialPull;
   },
 ) {
   const [feedback, setFeedback] = useState<HoldFeedback | null>(null);
@@ -34,7 +34,7 @@ export function useHoldPress(
     started: number;
     x: number;
     y: number;
-    pull?: DownwardPull;
+    pull?: RadialPull;
     progress: number | null;
     ready: boolean;
     chargeTimer: ReturnType<typeof setTimeout>;
@@ -53,7 +53,7 @@ export function useHoldPress(
     if (!press.current) return;
     clearTimeout(press.current.chargeTimer);
     clearTimeout(press.current.readyTimer);
-    if (press.current.progress !== null) press.current.pull?.onProgress(null);
+    if (press.current.progress !== null) press.current.pull?.onProgress(0, 0);
     press.current = null;
     setFeedback(null);
   }, []);
@@ -116,7 +116,7 @@ export function useHoldPress(
       started: performance.now(),
       x,
       y,
-      pull: typeof source === "number" ? downwardPull : undefined,
+      pull: typeof source === "number" ? radialPull : undefined,
       progress: null,
       ready: false,
       chargeTimer: setTimeout(() => setFeedback("charging"), delay),
@@ -148,22 +148,19 @@ export function useHoldPress(
       if (Math.hypot(dx, dy) > 12) cancel();
       return;
     }
-    if (dy < -12 || Math.abs(dx) > Math.max(12, dy * 0.75)) {
-      cancel();
+    const distance = Math.hypot(dx, dy);
+    const slop = 6;
+    if (held.progress === null && distance <= slop) return;
+    if (distance >= held.pull.distance) {
+      // Commit on crossing, then consume the native click generated on release.
+      swallowClick.current = true;
+      clear();
+      confirm();
+      setFeedback("released");
       return;
     }
-    // Keep ordinary tap jitter out of the drag. Once started, a short pull
-    // can return to the origin but releasing it can never become a tap.
-    const slop = 6;
-    if (held.progress === null && dy <= slop) return;
-    const progress = Math.max(
-      0,
-      Math.min(1, (dy - slop) / (held.pull.distance - slop)),
-    );
-    if (progress === held.progress) return;
-    held.progress = progress;
-    held.pull.onProgress(progress);
-    if (progress === 1) markReady();
+    held.progress = distance / held.pull.distance;
+    held.pull.onProgress(dx * .5, dy * .5);
   }
   return {
     feedback,

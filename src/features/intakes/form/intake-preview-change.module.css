@@ -76,11 +76,11 @@
 
 .draftRow {
   composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
-  --base-number: calc(var(--summary-copy-size) * 1.22 * 1.225 * .875);
+  --base-number: calc(var(--summary-copy-size) * 1.22 * 1.225 * .875 * (1 + 1 / 7.64));
   --number-size: calc(var(--base-number) * (1 - 1 / 4.1));
   --label-size: calc(var(--base-number) * .7 * (1 - 1 / 5.8));
-  --arrow-start: color-mix(in srgb, currentColor 7%, var(--intake-artwork-inner-rim));
-  --arrow-end: color-mix(in srgb, currentColor 90%, var(--intake-artwork-inner-rim));
+  --arrow-start: color-mix(in srgb, currentColor 90%, var(--intake-artwork-inner-rim));
+  --arrow-end: color-mix(in srgb, currentColor 7%, var(--intake-artwork-inner-rim));
   justify-content: space-between;
   color: var(--foreground);
   margin: 0;

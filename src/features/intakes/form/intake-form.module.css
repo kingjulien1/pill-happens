@@ -358,4 +358,7 @@
 }
 
 .receiptStats { color: var(--color-fuchsia-300); font-variant-numeric: tabular-nums; }
-.preview > dl + [data-final-look-heading] { margin-block-start: -8px; }
+.preview:has(> dl) { row-gap: 0; }
+.preview > [data-final-look-heading] + dl {
+  margin-block: clamp(32px, 7vw, 42px) clamp(16px, 4vw, 22px);
+}
