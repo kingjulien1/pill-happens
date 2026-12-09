@@ -66,3 +66,18 @@
   0%, 100% { scale: 1; }
   50% { scale: 1.075; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-brand-sheen] {
+    animation: brand-sheen 6.4s ease-in-out infinite alternate;
+    animation-play-state: var(--page-entry-play-state, running);
+  }
+  [data-brand-sheen="upper-right"] { animation-delay: -2.4s; }
+  [data-brand-sheen="lower-right"] { animation-delay: -4.8s; }
+  [data-brand-sheen="lower-left"] { animation-delay: -7.2s; }
+  [data-brand-paused="true"] [data-brand-sheen] { animation-play-state: paused; }
+}
+@keyframes brand-sheen {
+  from { transform: translateX(-36px); }
+  to { transform: translateX(36px); }
+}

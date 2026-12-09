@@ -7,8 +7,10 @@ import { getBrandThemeStyle } from "@/lib/design/action-button-system";
 export function BrandMark({
   className,
   ref,
+  shimmer = false,
 }: {
   className?: string;
+  shimmer?: boolean;
   ref?: Ref<HTMLSpanElement>;
 }) {
   const id = useId();
@@ -19,7 +21,7 @@ export function BrandMark({
       data-brand-mark
       className={cn("brand-mark size-6 shrink-0", className)}
     >
-      <BrandArtwork idPrefix={`brand-${id}`} className="brand-knot" />
+      <BrandArtwork idPrefix={`brand-${id}`} className="brand-knot" shimmer={shimmer} />
     </span>
   );
 }

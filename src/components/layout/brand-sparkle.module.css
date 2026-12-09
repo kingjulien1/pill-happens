@@ -1,0 +1,89 @@
+.spark {
+  position: absolute;
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  top: calc(50% + var(--spark-y, 0px) - 4px);
+  left: calc(50% + var(--spark-x, 0px) - 4px);
+  rotate: var(--spark-angle, 0deg);
+  color: #e2edff;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spark {
+    animation: twinkle 1.36s linear
+      calc(var(--spark-wait) + var(--entry-wait, 0s)) both;
+  }
+  .spark[data-first] {
+    --entry-wait: var(--glyph-idle-delay, 0s);
+  }
+  .star,
+  .burst {
+    transform-origin: center;
+    animation: star-fold 1.36s ease-in-out
+      calc(var(--spark-wait) + var(--entry-wait, 0s)) both;
+  }
+  .burst {
+    animation-name: star-burst;
+  }
+  .spark,
+  .star,
+  .burst {
+    animation-play-state: var(--page-entry-play-state, running);
+  }
+  :global([data-brand-refresh]:has([data-brand-paused="true"])) .spark {
+    visibility: hidden;
+  }
+  :global([data-brand-refresh]:has([data-brand-paused="true"]))
+    :is(.spark, .star, .burst) {
+    animation-play-state: paused;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  94% {
+    opacity: 1;
+  }
+}
+@keyframes star-fold {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-16deg);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  56% {
+    opacity: 0.94;
+    transform: scale(0.72);
+  }
+  66% {
+    opacity: 1;
+    transform: scale(1.07) rotate(8deg);
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: scale(0.16) rotate(12deg);
+  }
+}
+@keyframes star-burst {
+  0%,
+  64% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  72% {
+    opacity: 0.95;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
