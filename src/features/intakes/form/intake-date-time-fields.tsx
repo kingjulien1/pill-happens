@@ -1,5 +1,10 @@
 "use client";
 
+/** Shared date and time controls for new and existing intakes. The parent owns
+ * the saved timestamp and pin preference. This module owns native field focus,
+ * pin gestures, their visual feedback, and the destination-day summary.
+ */
+
 import {
   useCallback,
   useEffect,
@@ -12,7 +17,6 @@ import {
 } from "react";
 import {
   CalendarClock,
-  Paperclip,
   ClockCheck,
   Hourglass,
   KeyRound,
@@ -23,10 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useHoldPress } from "@/hooks/use-hold-press";
-import {
-  HoldCountdown,
-  timeLockCaption,
-} from "./time-lock-countdown";
+import { HoldCountdown, timeLockCaption } from "./time-lock-countdown";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,6 +84,17 @@ const lockStatus = {
   refreshing: "Refreshing…",
 } as const;
 
+/** Render the icon/label pair only while both fields share a pinned timestamp. */
+function PinnedFieldStatus() {
+  return (
+    <span aria-hidden="true" className={styles.labelStatus}>
+      <LockKeyhole className={styles.indicator} />
+      <span>Locked</span>
+    </span>
+  );
+}
+
+/** A native date or time editor. Enter commits the field without submitting the intake. */
 function TimingField({
   id,
   type,
@@ -102,10 +114,7 @@ function TimingField({
         <span id={`${id}-label`}>
           {type === "date" ? "Date Taken" : "Time Taken"}
         </span>
-        <span aria-hidden="true" className={styles.labelStatus}>
-          <LockKeyhole className={styles.indicator} />
-          <span>{pinned ? "Locked" : "Unlocked"}</span>
-        </span>
+        {pinned && <PinnedFieldStatus />}
       </Label>
       <Input
         {...inputProps}
@@ -120,6 +129,91 @@ function TimingField({
           }
         }}
       />
+    </div>
+  );
+}
+
+/** The single gesture target for both fields. Keep the countdown in the same
+ * positioned anchor as the button so its dial follows a downward pull.
+ */
+function TimePinControl({
+  buttonRef,
+  hold,
+  state,
+  pinned,
+  disabled,
+  describedBy,
+}: {
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
+  hold: ReturnType<typeof useHoldPress>;
+  state: string;
+  pinned: boolean;
+  disabled: boolean;
+  describedBy: string;
+}) {
+  const { chargeDuration } = hold;
+  return (
+    <div className={styles.pinAnchor}>
+      <Button
+        ref={buttonRef}
+        type="button"
+        variant="outline"
+        size="icon"
+        className={`${styles.lockControl} ${styles.resetButton}`}
+        aria-label="Time Lock"
+        title={
+          pinned
+            ? "Use current time · Hold or pull down to relock"
+            : "Tap for now · Hold or pull down to lock"
+        }
+        {...hold.handlers}
+        disabled={disabled}
+        aria-pressed={pinned}
+        aria-describedby={describedBy}
+        data-intake-time-reset
+        data-base-ui-swipe-ignore=""
+        data-state={state}
+        data-feedback={hold.feedback ?? undefined}
+        style={
+          {
+            "--charge-duration": `${chargeDuration}ms`,
+            "--key-duration": `${manualEntryDuration}ms`,
+            "--settle-duration": `${revealDuration}ms`,
+            "--unlock-duration": `${unlockDuration}ms`,
+            "--refresh-duration": `${refreshDuration}ms`,
+          } as CSSProperties
+        }
+      >
+        <span className={styles.face} aria-hidden="true">
+          {timeLockIcons.map(([phaseName, Icon]) => (
+            <span
+              key={phaseName}
+              className={styles.glyph}
+              data-glyph={phaseName}
+              data-current={
+                phaseName === state ||
+                (phaseName === "idle" && state === "resetting") ||
+                undefined
+              }
+            >
+              <Icon
+                className={styles.pinIcon}
+                strokeWidth={
+                  phaseName === "fixed" ? 2.15 * (1 + 1 / 9.35) : 2.15
+                }
+              />
+            </span>
+          ))}
+        </span>
+      </Button>
+      {hold.feedback && state !== "resetting" && (
+        <HoldCountdown
+          phase={hold.feedback}
+          pinned={pinned}
+          chargeDuration={chargeDuration}
+          getChargeElapsed={hold.getChargeElapsed}
+        />
+      )}
     </div>
   );
 }
@@ -186,6 +280,8 @@ export function IntakeTimingSection({
     cancelCommit();
     onEditingChange?.(true);
   };
+  // Moving between the two native inputs cancels the pending flourish so the
+  // pair behaves as a single editor. The timestamp itself is already pinned.
   const commitInput = () => {
     onEditingChange?.(false);
     cancelCommit();
@@ -234,7 +330,6 @@ export function IntakeTimingSection({
       },
     },
   });
-  const { chargeDuration } = hold;
   const state =
     hold.stage ??
     (phase === "resetting" || phase === "refreshing"
@@ -299,7 +394,11 @@ export function IntakeTimingSection({
       context={context}
       detail={
         <span className={styles.lockCaption} data-pinned={showPinned}>
-          {hold.stage || locked ? status : pinned ? "Tap to unlock" : "Hold to lock"}
+          {hold.stage || locked
+            ? status
+            : pinned
+              ? "Tap to unlock"
+              : "Hold to lock"}
         </span>
       }
       contextSeparator={
@@ -316,65 +415,11 @@ export function IntakeTimingSection({
           <path d="M13 1v10" />
         </svg>
       }
-      description="Choose when you took the dose. Before 06:00, it counts toward the previous day’s log."
-      action={
-        <>
-          <Button
-            ref={button}
-            type="button"
-            variant="outline"
-            size="icon"
-            className={`${styles.lockControl} ${styles.resetButton}`}
-            aria-label="Time Lock"
-            title={
-              pinned
-                ? "Use current time · Hold or pull down to relock"
-                : "Tap for now · Hold or pull down to lock"
-            }
-            {...hold.handlers}
-            disabled={locked}
-            aria-pressed={pinned}
-            aria-describedby={`${id}-timing-status ${id}-timing-help`}
-            data-intake-time-reset
-            data-base-ui-swipe-ignore=""
-            data-state={state}
-            data-feedback={hold.feedback ?? undefined}
-            style={
-              {
-                "--charge-duration": `${chargeDuration}ms`,
-                "--key-duration": `${manualEntryDuration}ms`,
-                "--settle-duration": `${revealDuration}ms`,
-                "--unlock-duration": `${unlockDuration}ms`,
-                "--refresh-duration": `${refreshDuration}ms`,
-              } as CSSProperties
-            }
-          >
-            <span className={styles.face} aria-hidden="true">
-              {timeLockIcons.map(([phaseName, Icon]) => (
-                <span
-                  key={phaseName}
-                  className={styles.glyph}
-                  data-glyph={phaseName}
-                  data-current={
-                    phaseName === state ||
-                    (phaseName === "idle" && state === "resetting") ||
-                    undefined
-                  }
-                >
-                  <Icon className="size-[1.171875rem]" strokeWidth={2.15} />
-                </span>
-              ))}
-            </span>
-          </Button>
-          {hold.feedback && state !== "resetting" && (
-            <HoldCountdown
-              phase={hold.feedback}
-              pinned={pinned}
-              chargeDuration={chargeDuration}
-              getChargeElapsed={hold.getChargeElapsed}
-            />
-          )}
-        </>
+      description={
+        <span id={`${id}-timing-help`}>
+          For doses taken together, pin the time once and log each medication
+          separately.
+        </span>
       }
     >
       <div
@@ -429,10 +474,6 @@ export function IntakeTimingSection({
           />
         </div>
         <aside className={styles.guideGroup} aria-label="Timing notes">
-          <p className={styles.guideNote} id={`${id}-timing-help`}>
-            <Paperclip strokeWidth={2.5} aria-hidden="true" />
-            <span>For doses taken together, pin the time once and log each medication separately.</span>
-          </p>
           <hr className={styles.guideDivider} />
           <div className={styles.logDestination}>
             <span>
@@ -441,20 +482,28 @@ export function IntakeTimingSection({
                   <strong>{dayEntryCount}</strong>{" "}
                   {dayEntryCount === 1 ? "Logged Entry" : "Logged Entries"}
                 </>
-              ) : "Day log pending"}
+              ) : (
+                "Day log pending"
+              )}
             </span>
-            {trackingDay ? (
-              <time aria-label={`Day log on save: ${formatDay(trackingDay)}`} dateTime={trackingDay}>
-                <strong>{formatDay(trackingDay, { month: undefined, day: undefined })}</strong>,{" "}
-                <span>{formatDay(trackingDay, { weekday: undefined })}</span>
-              </time>
-            ) : (
-              <span>Choose a date and time</span>
-            )}
+            <TimePinControl
+              buttonRef={button}
+              hold={hold}
+              state={state}
+              pinned={pinned}
+              disabled={locked}
+              describedBy={`${id}-timing-status ${id}-timing-help`}
+            />
             {trackingDay && savedDay && trackingDay !== savedDay ? (
-              <p>This edit moves the entry from {formatDay(savedDay, { weekday: "short", month: "short", year: "numeric" })}.</p>
+              <p>
+                This edit moves the entry from {formatDay(savedDay)} to{" "}
+                {formatDay(trackingDay)}.
+              </p>
             ) : trackingDay && trackingDay !== date ? (
-              <p>{time} falls before 06:00, so this dose goes in the previous day’s log.</p>
+              <p>
+                {time} falls before 06:00, so this dose goes in the previous
+                day’s log.
+              </p>
             ) : null}
           </div>
           <span

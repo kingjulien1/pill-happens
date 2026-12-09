@@ -14,31 +14,35 @@
   text-underline-offset: 2px;
 }
 .readout {
-  font-variant-numeric: tabular-nums;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  gap: 5px 14px;
-  padding: 0 6px;
-  color: inherit;
+  gap: 2px .4em;
+  padding-inline: 6px;
+  color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 480;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
-  text-align: start;
-}
-.readout > div {
-  display: grid;
-  opacity: 0.83;
-}
-.readout > div:last-child {
-  margin-inline-start: auto;
-  text-align: end;
+  text-align: center;
 }
 .readout b {
-  font-size: 1.125em;
-  font-weight: 552;
+  color: var(--foreground);
+  font-size: calc(1.125em * (1 + 1 / 6.3));
+  font-weight: 649;
 }
-.readout [data-cleared="true"] {
-  color: var(--color-emerald-400);
+.priorMedication {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.priorMedication > svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.35;
 }

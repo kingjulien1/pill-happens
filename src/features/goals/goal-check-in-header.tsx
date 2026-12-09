@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { Rocket } from "lucide-react";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatDay } from "@/lib/domain";
@@ -14,6 +15,39 @@ export function GoalCheckInHeader({
   rows: DayGoalReading[];
   entryCount: number;
 }) {
+  const dividerRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const divider = dividerRef.current;
+    const scroller = divider?.closest<HTMLElement>("[data-dialog-scroll]");
+    const surface = scroller?.closest<HTMLElement>("[data-dialog-surface]");
+    if (!divider || !scroller || !surface) return;
+
+    const update = () => {
+      // Layout offsets stay in popup coordinates during the opening and swipe transforms.
+      let depth = divider.offsetHeight / 2 - scroller.scrollTop;
+      for (
+        let node: HTMLElement | null = divider;
+        node && node !== surface;
+        node = node.offsetParent as HTMLElement | null
+      ) {
+        depth += node.offsetTop;
+      }
+      surface.style.setProperty(
+        "--goal-fade-height",
+        Math.max(0, depth) + "px",
+      );
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    if (divider.parentElement) observer.observe(divider.parentElement);
+    scroller.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      scroller.removeEventListener("scroll", update);
+      surface.style.removeProperty("--goal-fade-height");
+    };
+  }, []);
   const noun = entryCount === 1 ? "entry" : "entries";
   return (
     <header className={styles.recapHeader}>
@@ -51,7 +85,7 @@ export function GoalCheckInHeader({
           </p>
         </>
       )}
-      <div className={styles.dividerRocket} aria-hidden="true">
+      <div ref={dividerRef} className={styles.dividerRocket} aria-hidden="true">
         <Rocket />
       </div>
     </header>

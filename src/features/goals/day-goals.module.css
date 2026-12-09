@@ -115,6 +115,16 @@
     linear-gradient(to top left, var(--goal-corner-wash), transparent 49%),
     var(--theme-paint-edges);
 }
+.headerFades {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--goal-fade-height, 0px);
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--dialog-mauve), transparent 60%),
+    linear-gradient(to bottom, var(--dialog-mauve), transparent);
+}
 .medicationGoal .dialogHeading .orbitBadge {
   background: transparent;
   color: var(--foreground);

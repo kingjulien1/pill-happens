@@ -8,8 +8,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { MedicationGlyph } from "@/features/medications/medication-icon";
 import { MedicationCardAnnotation } from "@/features/medications/cards/medication-card-icon";
-import { toLocalInput, type AppData } from "@/lib/domain";
+import { toLocalInput, type AppData, type Intake } from "@/lib/domain";
 import {
   intervalText,
   timingBadges,
@@ -104,49 +105,24 @@ export function IntakeTimingBadge({
   );
 }
 
-export function TimingReadout({
-  prior,
-  now,
-  zone,
-  ownAnchor,
-}: {
-  prior: TimingWindow;
+/** One factual reference for either intake form. Use the logged medication
+ * snapshot for the name, including when a category rule spans medications.
+ */
+export function TimingReadout({ entry, icon, now, zone }: {
+  entry: Intake;
+  icon?: string;
   now: number;
   zone: string;
-  ownAnchor: boolean;
 }) {
-  const cleared = now >= prior.clears;
-  const age = (delta: number) =>
-    intervalText(Math.floor(Math.max(0, delta) / 60_000));
-  const clock = (at: number) => toLocalInput(new Date(at), zone).slice(11);
+  const minutes = Math.max(0, Math.floor((now - Date.parse(entry.takenAt)) / 60_000));
   return (
     <div className={styles.readout} data-timing-readout>
-      <div>
-        <span>
-          {ownAnchor ? "This log" : "Prior log"} <b>{age(now - prior.at)}</b>{" "}
-          ago
-        </span>
-        <span data-cleared={cleared}>
-          Intake lock{" "}
-          {cleared ? (
-            <>
-              cleared <b>{age(now - prior.clears)}</b> ago
-            </>
-          ) : (
-            <>
-              clears in <b>{remainingText(prior.clears - now)}</b>
-            </>
-          )}
-        </span>
-      </div>
-      <div>
-        <span>
-          {ownAnchor ? "Logged" : "Prior"} <b>{clock(prior.at)}</b>
-        </span>
-        <span data-cleared={cleared}>
-          {cleared ? "Cleared" : "Clears"} <b>{clock(prior.clears)}</b>
-        </span>
-      </div>
+      <time dateTime={entry.takenAt}><b>{toLocalInput(entry.takenAt, zone).slice(11, 16)}</b></time>
+      <span aria-hidden="true">–</span>
+      <span>Prior Log Of</span>
+      <b className={styles.priorMedication}><MedicationGlyph icon={icon} />{entry.medicationName}</b>
+      <span aria-hidden="true">–</span>
+      <span><b>{intervalText(minutes)}</b> ago</span>
     </div>
   );
 }

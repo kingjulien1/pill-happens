@@ -1,5 +1,10 @@
 "use client";
 
+/** Shared create/edit workflow: restore the scoped draft, resolve its medication
+ * and timestamp, preview the day totals, then validate and persist one intake.
+ * The dialog shells own navigation and deletion; this form owns save receipts.
+ */
+
 import { CalendarClock, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
 import { sortMedicationsByUsage } from "@/features/medications/lib/medication-usage";
@@ -96,6 +101,9 @@ import { DialogSubsection, DialogSubsectionHeader } from "@/components/dialogs/d
 import checkStyles from "@/features/check-ins/daily-check-in.module.css";
 import styles from "./intake-form.module.css";
 
+/** An intake ID selects edit mode. Historical and reminder entry points keep
+ * independent draft keys, while all entry points can use the shared time pin.
+ */
 export function IntakeForm({
   intake,
   initialReview,
@@ -242,6 +250,9 @@ export function IntakeForm({
     data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now,
   );
   const { applicable, governing } = logging;
+  // A rule may refer to another medication of the same type or category.
+  // Never label the intake currently being edited as its own previous log.
+  const priorLog = logging.ownAnchor ? previousIntake : logging.prior?.entry ?? previousIntake;
   const locked = logging.blocked && !logging.unlocked;
   const type = getMedicationType(medicationForm);
   const { increment, presets: fallbackPresets } = medicationQuantityControls(
@@ -432,6 +443,9 @@ export function IntakeForm({
       </form>
     );
 
+  /** Recheck the effective timestamp and rule conflicts at submission. The
+   * receipt is built from the committed response, including replacement IDs.
+   */
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy || timingResetting || submitPending.current) return;
@@ -979,12 +993,12 @@ export function IntakeForm({
           data-form-footer
           data-draft-action-footer
         >
-          {logging.prior && (
+          {priorLog && (
             <TimingReadout
-              prior={logging.prior}
+              entry={priorLog}
+              icon={data?.medications.find((item) => item.id === priorLog.medicationId)?.icon}
               now={logging.clock}
               zone={timezone}
-              ownAnchor={logging.ownAnchor}
             />
           )}
           {logging.blocked && governing && (

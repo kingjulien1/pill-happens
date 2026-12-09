@@ -1,5 +1,10 @@
 "use client";
 
+/** Entry points for logging a new intake and editing a saved one. Both mount
+ * the shared intake form; the editor also coordinates confirmed deletion,
+ * exit feedback and the undo receipt after its timeline card disappears.
+ */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "@/features/notifications/journal-toast";
@@ -22,6 +27,7 @@ const IntakeForm = dynamic(() =>
   import("./intake-form").then((module) => module.IntakeForm),
 );
 
+/** Edit a saved snapshot, optionally opening directly into reset or delete review. */
 export function EntryEditor({
   entry,
   initialReview,
@@ -102,6 +108,9 @@ export function EntryEditor({
     return () => cancelAnimationFrame(frame);
   }, [intake, close]);
 
+  /** Hold the original record through the exit, and publish undo only after a
+   * successful server mutation. A rejected delete returns to the editable form.
+   */
   async function remove() {
     if (!intake || !data || deletion)
       throw new Error("This entry is no longer available to delete.");
@@ -203,6 +212,7 @@ export function EntryEditor({
   );
 }
 
+/** Open a fresh, historical or reminder-backed form with its own restored draft. */
 export function LogIntakeDialog({
   day,
   reminderId,

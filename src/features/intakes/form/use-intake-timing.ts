@@ -14,6 +14,10 @@ import {
   type IntakeTimingPreference,
 } from "../lib/intake-timing";
 
+/** Resolve the effective timestamp across both dialogs. Automatic mode follows
+ * the live clock for today's new intake. Edits and historical entries preserve
+ * their original time until explicitly reset; a shared pin can span entries.
+ */
 export function useIntakeTiming({
   draft,
   hasDraft,

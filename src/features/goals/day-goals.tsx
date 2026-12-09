@@ -589,6 +589,7 @@ function GoalCheckInDialog({
           className={`${modalStyles.surface} ${modalStyles.checkInSurface} ${themedStyles.themed} ${styles.dialog} ${styles.allGoals}`}
           finalFocus={() => document.getElementById(id)}
         >
+          <span aria-hidden="true" className={styles.headerFades} />
           <div className={modalStyles.scrollBody} data-dialog-scroll>
             <GoalRecap key={day} data={data} day={day} rows={rows} onNavigate={navigateAway} />
           </div>
