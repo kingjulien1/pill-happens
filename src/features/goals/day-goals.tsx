@@ -50,6 +50,9 @@ import { DialogSubsectionHeader } from "@/components/dialogs/dialog-subsection";
 export { GoalMeter } from "./goal-meter";
 import { GoalSubjectDetail } from "./medication-goal-detail";
 import { GoalBadge } from "./goal-progress";
+import { GoalCheckInHeader } from "./goal-check-in-header";
+import { ResponsiveDialog, ResponsiveDialogSurface } from "@/components/dialogs/responsive-dialog";
+import modalStyles from "@/components/dialogs/responsive-modal.module.css";
 import { GoalRecapOverview } from "./goal-recap-overview";
 import { goalRecapDrafts, noDraftContribution } from "./lib/goal-recap-drafts";
 import { useJournalWorkspace, useWorkspaceSnapshot } from "@/providers/journal-drafts";
@@ -131,9 +134,9 @@ function GoalCard({
         </div>
         <GoalBadge status={status} />
       </header>
+      {(directory || status !== "unlogged") && <>
       <StatisticBar
         label={name + ", projected daily total"}
-        unitDivisions={!directory}
         maximum={limit}
         marker={projected > limit ? limit : undefined}
         segments={[
@@ -188,6 +191,7 @@ function GoalCard({
           </span>
         )}
       </div>
+      </>}
     </>
   );
   if (directory) {
@@ -219,8 +223,11 @@ function GoalCard({
         aria-label={`${expanded ? "Hide" : "Show"} details for ${name} in ${unit}`}
         onClick={() => setExpanded(!expanded)}
       >
-        {expanded ? "Hide details" : "Details"}{" "}
-        <ChevronDown aria-hidden="true" size={13} />
+        <span className={styles.tabFace}>
+          <ChevronDown aria-hidden="true" />
+          {expanded ? "Hide details" : "Details"}
+          <ChevronDown aria-hidden="true" />
+        </span>
       </button>
       <div id={detailsId} hidden={!expanded} className={styles.details}>
         {expanded && (
@@ -430,7 +437,11 @@ export function GoalRecap({
       data-goal-recap
       data-directory={directory || undefined}
     >
-      {rows.length > 0 && <GoalRecapOverview rows={rows} unitDivisions={!directory} />}
+      {directory ? (
+        rows.length > 0 && <GoalRecapOverview rows={rows} />
+      ) : (
+        <GoalCheckInHeader day={day} rows={rows} entryCount={dayIntakes(data, day).length} />
+      )}
       {!directory && rows.length > 0 && (
         <div className={styles.progressList}>
           {orderedRows.map(renderCard)}
@@ -473,11 +484,14 @@ export function GoalRecap({
           medication or class and set a daily maximum.
         </p>
       )}
-      {!directory && <DialogFooterNavigation>
+      {!directory && <footer className={styles.recapFooter}>
+        <p>One intake can count toward both a medication goal and a category goal. Editing that entry updates both totals. Open Manage goals to review or change a daily maximum.</p>
+        <DialogFooterNavigation>
         <DialogFooterLink icon={SlidersHorizontal} href="/goals" onNavigate={onNavigate}>
           Manage goals
         </DialogFooterLink>
-      </DialogFooterNavigation>}
+      </DialogFooterNavigation>
+      </footer>}
     </div>
   );
 }
@@ -546,7 +560,6 @@ function GoalCheckInDialog({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const header = target ? subjectGoalHeader(rows) : undefined;
   const paint = journalDashboardPaint(data.medications);
   const trigger = (
     <CheckInTrigger
@@ -567,6 +580,22 @@ function GoalCheckInDialog({
     setOpen(false);
     onNavigateAway?.();
   }
+  if (!target) {
+    return <>
+      {trigger}
+      <ResponsiveDialog open={open} onOpenChange={setOpen}>
+        <ResponsiveDialogSurface
+          className={`${modalStyles.surface} ${modalStyles.checkInSurface} ${styles.dialog}`}
+          finalFocus={() => document.getElementById(id)}
+        >
+          <div className={modalStyles.scrollBody} data-dialog-scroll>
+            <GoalRecap key={day} data={data} day={day} rows={rows} onNavigate={navigateAway} />
+          </div>
+        </ResponsiveDialogSurface>
+      </ResponsiveDialog>
+    </>;
+  }
+  const header = subjectGoalHeader(rows);
   return (
     <>
       {trigger}
@@ -574,37 +603,25 @@ function GoalCheckInDialog({
         open={open}
         onOpenChange={setOpen}
         returnFocus={() => document.getElementById(id)}
-        headerVariant={target ? "intake" : "check-in"}
-        surfaceClassName={header ? styles.dialog + " " + styles.medicationGoal : styles.dialog}
+        headerVariant="intake"
+        surfaceClassName={styles.dialog + " " + styles.medicationGoal}
         restoreScroll={false}
         showFooterNavigation={false}
         title={
           <span className={styles.dialogHeading} style={paint}>
             <GoalOrbit />
-            <span className="truncate">{target ? target.name + " · Goal progress" : "Goal Check-In"}</span>
+            <span className="truncate">{target.name} · Goal progress</span>
           </span>
         }
         context={
           <time dateTime={day}>
-            {header ? formatDay(day, { weekday: "short", month: "short", day: "numeric" }) : formatDay(day, {
-              weekday: "long",
-              month: undefined,
-              day: undefined,
-            })}
+            {formatDay(day, { weekday: "short", month: "short", day: "numeric" })}
           </time>
         }
-        contextDetail={header?.detail ?? formatDay(day, { weekday: undefined, month: "long" })}
-        description={header?.description ?? "See how each saved total compares with its daily maximum. Open Details for the entries behind a goal."}
+        contextDetail={header.detail}
+        description={header.description}
       >
-        {target ? (
-          <GoalSubjectDetail data={data} day={day} medication={target.medication} rows={rows} onNavigate={navigateAway} />
-        ) : <GoalRecap
-          key={day}
-          data={data}
-          day={day}
-          rows={rows}
-          onNavigate={navigateAway}
-        />}
+        <GoalSubjectDetail data={data} day={day} medication={target.medication} rows={rows} onNavigate={navigateAway} />
       </ResponsiveModal>
     </>
   );

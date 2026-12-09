@@ -1,19 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Telescope } from "lucide-react";
 import { StatisticBar } from "@/components/statistics/statistic-bar";
 import { goalDaySummary, type DayGoalReading } from "./lib/goal-progress";
 import styles from "./day-goals.module.css";
 
-export function GoalRecapOverview({
-  rows,
-  unitDivisions,
-}: {
-  rows: DayGoalReading[];
-  unitDivisions: boolean;
-}) {
-  const { assessed, within, above, unlogged } = goalDaySummary(rows);
-  const total = rows.length;
-  const noun = total === 1 ? "goal" : "goals";
+export function FittedGoalSummary({ children }: { children: ReactNode }) {
   const slot = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const box = slot.current;
@@ -32,7 +23,22 @@ export function GoalRecapOverview({
     observer.observe(box);
     variants.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [assessed, total]);
+  }, []);
+  return (
+    <span className={styles.overviewSummary} aria-hidden="true" ref={slot}>
+      {children}
+    </span>
+  );
+}
+
+export function GoalRecapOverview({
+  rows,
+}: {
+  rows: DayGoalReading[];
+}) {
+  const { assessed, within, above, unlogged } = goalDaySummary(rows);
+  const total = rows.length;
+  const noun = total === 1 ? "goal" : "goals";
   return (
     <section className={styles.overview} aria-label="Daily Overview">
       <header className={styles.overviewHead}>
@@ -43,7 +49,7 @@ export function GoalRecapOverview({
         <span className="sr-only">
           Entries logged for {assessed} of {total} {noun}.
         </span>
-        <span className={styles.overviewSummary} aria-hidden="true" ref={slot}>
+        <FittedGoalSummary>
           <span>
             Entries logged for <b>{assessed}</b> of <b>{total}</b> {noun}
           </span>
@@ -53,10 +59,9 @@ export function GoalRecapOverview({
           <span>
             <b>{assessed}</b>/<b>{total}</b> {noun}
           </span>
-        </span>
+        </FittedGoalSummary>
       </header>
       <StatisticBar
-        unitDivisions={unitDivisions}
         label="Share of this day’s goals by status"
         segments={[
           {

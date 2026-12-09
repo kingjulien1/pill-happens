@@ -382,25 +382,40 @@
     padding-inline: 1px;
   }
 }
+.progressList .card {
+  position: relative;
+  padding-bottom: 20px;
+}
+.progressList .card[data-status="unlogged"] .cardHead { margin: 0; }
 .tool {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: -22px;
+  translate: -50% 0;
   justify-content: center;
-  gap: 3px;
-  min-height: 28px;
-  margin: 2px auto 0;
-  padding-inline: 9px;
-  border-radius: 6px;
-  color: #b6adc1;
-  font-size: 10px;
+  min-height: 44px;
+  border-radius: 9px;
+  color: #cec3da;
   cursor: pointer;
+  touch-action: manipulation;
 }
-.tool:hover,
-.tool:focus-visible {
-  color: #f2eaff;
-  text-decoration: underline;
+.tabFace {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid #665774;
+  border-radius: 9px;
+  background: #2e2639;
+  box-shadow: inset 0 1px #e9d5ff0d;
+  font-size: 10px;
+  font-weight: 550;
+  white-space: nowrap;
 }
-.tool[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
+.tabFace svg { width: 10px; height: 10px; stroke-width: 2.8; }
+.tool:hover .tabFace, .tool:focus-visible .tabFace { color: #faf6ff; border-color: #b498cc; }
+.tool[aria-expanded="true"] svg { transform: rotate(180deg); }
 @media (prefers-reduced-motion: no-preference) {
   .tool svg {
     transition: transform 180ms ease-out;
@@ -624,4 +639,103 @@
   color: var(--accent);
   font-size: 12px;
   font-weight: 650;
+}
+
+.groups:not([data-directory]) {
+  margin-block-start: 0;
+  border-block-start: 0;
+  padding-block-start: 12px;
+}
+.recapHeader { min-width: 0; }
+.recapTitleRow {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding-inline-end: max(42px, calc(var(--dialog-corner-inset) + 48px - var(--dialog-scroll-gutter)));
+}
+.recapTitle {
+  flex: none;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 740;
+  line-height: 1.25;
+}
+.recapSubtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 8px 14px;
+  color: #c7b9d1;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.recapSubtitle::before { content: "·"; color: #b597cc; }
+.recapIntro, .readingGuide {
+  margin: 0;
+  color: #d3c8dc;
+  font-size: calc(12px * (1 + 1 / 5.5));
+  line-height: 1.5;
+}
+.recapIntro { margin: 2px 0 17px; }
+.recapIntro time { color: #eee5f5; }
+.readingGuide { margin-top: 15px; }
+.readingGuide strong { color: #eadff2; font-weight: 640; }
+.signpost {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 20px;
+  color: var(--color-purple-400);
+}
+.signpost::before, .signpost::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.signpost::after { transform: rotate(180deg); }
+.signpost svg {
+  width: 17px;
+  height: 17px;
+  opacity: .715;
+  stroke-width: 2.45;
+  transform-origin: 50% 90%;
+}
+.recapFooter {
+  margin-top: 21px;
+  padding-top: 30px;
+  border-top: 1px solid #c791ef43;
+}
+.recapFooter p {
+  margin: 0 auto 21px;
+  max-width: 50ch;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  color: #aea2b8;
+}
+@media (min-width: 768px) {
+  .recapTitle { font-size: 12px; }
+  .groups:not([data-directory]) { padding-block-start: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signpost svg { animation: signpost-settle 940ms ease-out 200ms backwards; }
+  .recapHeader .overviewHead h3 svg { transform-origin: 54% 76%; animation: telescope-sight 1.25s ease-in-out 360ms backwards; }
+  .progressList .details:not([hidden]) { animation: unfold-details 200ms ease-out; }
+  .tabFace { transition: background-color 160ms, border-color 160ms; }
+}
+@keyframes signpost-settle {
+  0% { opacity: 0; transform: rotate(-17deg); }
+  49% { opacity: .715; transform: rotate(7deg); }
+  74% { transform: rotate(-3deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes telescope-sight {
+  0%, 100% { transform: rotate(0); }
+  48% { transform: rotate(-11deg); }
+  76% { transform: rotate(3deg); }
+}
+@keyframes unfold-details {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
