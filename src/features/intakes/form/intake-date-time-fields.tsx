@@ -2,7 +2,7 @@
 
 /** Shared date and time controls for new and existing intakes. The parent owns
  * the saved timestamp and pin preference. This module owns native field focus,
- * pin gestures, their visual feedback, and the destination-day summary.
+ * pin gestures and their inline state indicators.
  */
 
 import {
@@ -21,18 +21,19 @@ import {
   Hourglass,
   KeyRound,
   LockKeyhole,
+  LockKeyholeOpen,
   Stamp,
   Timer,
   TimerReset,
   type LucideIcon,
 } from "lucide-react";
 import { useHoldPress } from "@/hooks/use-hold-press";
-import { HoldCountdown, timeLockCaption } from "./time-lock-countdown";
+import { timeLockCaption } from "./time-lock-countdown";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatDay, toLocalInput } from "@/lib/domain";
+import { toLocalInput } from "@/lib/domain";
 import styles from "./intake-date-time-fields.module.css";
 
 const TIME_LOCK_PRESS = { delay: 300, duration: 2333 };
@@ -55,9 +56,6 @@ const timeLockIcons = Object.entries({
 >);
 type IntakeTimingSectionProps = {
   headingId: string;
-  trackingDay: string;
-  dayEntryCount: number;
-  savedDay?: string;
   context: ReactNode;
   value: string;
   onChange: (combined: string) => void;
@@ -84,12 +82,13 @@ const lockStatus = {
   refreshing: "Refreshing…",
 } as const;
 
-/** Render the icon/label pair only while both fields share a pinned timestamp. */
-function PinnedFieldStatus() {
+/** Show the shared pin state beside each native field label. */
+function TimingFieldStatus({ pinned }: { pinned: boolean }) {
+  const Icon = pinned ? LockKeyhole : LockKeyholeOpen;
   return (
     <span aria-hidden="true" className={styles.labelStatus}>
-      <LockKeyhole className={styles.indicator} />
-      <span>Locked</span>
+      <Icon className={styles.indicator} />
+      <span>{pinned ? "Locked" : "Unlocked"}</span>
     </span>
   );
 }
@@ -114,7 +113,7 @@ function TimingField({
         <span id={`${id}-label`}>
           {type === "date" ? "Date Taken" : "Time Taken"}
         </span>
-        {pinned && <PinnedFieldStatus />}
+        <TimingFieldStatus pinned={pinned} />
       </Label>
       <Input
         {...inputProps}
@@ -133,9 +132,7 @@ function TimingField({
   );
 }
 
-/** The single gesture target for both fields. Keep the countdown in the same
- * positioned anchor as the button so its dial follows a downward pull.
- */
+/** Both fields share one pin. Its inline glyph follows the hold or pull gesture. */
 function TimePinControl({
   buttonRef,
   hold,
@@ -201,14 +198,6 @@ function TimePinControl({
           ))}
         </span>
       </Button>
-      {hold.feedback && state !== "resetting" && (
-        <HoldCountdown
-          phase={hold.feedback}
-          pinned={pinned}
-          chargeDuration={chargeDuration}
-          getChargeElapsed={hold.getChargeElapsed}
-        />
-      )}
     </div>
   );
 }
@@ -216,9 +205,6 @@ function TimePinControl({
 /** Pin immediately; celebrate only after leaving the native date/time controls. */
 export function IntakeTimingSection({
   headingId,
-  trackingDay,
-  dayEntryCount,
-  savedDay,
   context,
   value,
   onChange,
@@ -468,41 +454,14 @@ export function IntakeTimingSection({
             data-intake-clock
           />
         </div>
-        <aside className={styles.guideGroup} aria-label="Timing notes">
-          <hr className={styles.guideDivider} />
-          <div className={styles.logDestination}>
-            <span>
-              {trackingDay ? (
-                <>
-                  <strong>{dayEntryCount}</strong>{" "}
-                  {dayEntryCount === 1 ? "Logged Entry" : "Logged Entries"}
-                </>
-              ) : (
-                "Day log pending"
-              )}
-            </span>
-
-            {trackingDay && savedDay && trackingDay !== savedDay ? (
-              <p>
-                This edit moves the entry from {formatDay(savedDay)} to{" "}
-                {formatDay(trackingDay)}.
-              </p>
-            ) : trackingDay && trackingDay !== date ? (
-              <p>
-                {time} falls before 06:00, so this dose goes in the previous
-                day’s log.
-              </p>
-            ) : null}
-          </div>
-          <span
-            className="sr-only"
-            role="status"
-            aria-atomic="true"
-            id={`${id}-timing-status`}
-          >
-            {status}. Tap for the current time. Hold or pull down to pin.
-          </span>
-        </aside>
+        <span
+          className="sr-only"
+          role="status"
+          aria-atomic="true"
+          id={`${id}-timing-status`}
+        >
+          {status}. Tap for the current time. Hold or pull down to pin.
+        </span>
       </div>
     </DialogSubsection>
   );

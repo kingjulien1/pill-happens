@@ -13,7 +13,6 @@
 .timingBody {
   --intake-time-lock-progress: 0;
   display: grid;
-  gap: clamp(22px, 5vw, 28px);
   padding: 1.65rem 1rem 1rem;
 }
 .timingBody[data-pinned="true"] {
@@ -22,8 +21,8 @@
 
 .fields {
   --control-height: 40px;
-  --indicator-color: var(--input);
-  --indicator-size: 1.274em;
+  --indicator-color: color-mix(in srgb, var(--color-violet-200), var(--color-violet-300));
+  --indicator-size: calc(.73em * (1 + 1 / 7));
   container-type: inline-size;
   display: grid;
   min-width: 0;
@@ -53,6 +52,7 @@
   gap: 0.333em;
   color: var(--indicator-color);
 }
+.fields[data-timing-pinned="false"] .labelStatus { opacity: .34; }
 .labelStatus .indicator {
   width: var(--indicator-size);
   height: var(--indicator-size);
@@ -103,7 +103,6 @@
 
 .fields[data-timing-pinned="true"] {
   --indicator-color: var(--lock-cue);
-  --indicator-size: calc(.73em * (1 + 1 / 7));
 }
 .fields[data-timing-pinned="true"] .field input.input {
   --ring: var(--lock-cue);
@@ -263,36 +262,6 @@
   visibility: visible;
   opacity: 1;
 }
-.guideGroup {
-  display: grid;
-}
-.guideDivider {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 0 0 14px;
-}
-.logDestination {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: .35rem .75rem;
-  padding-inline: .375rem;
-  color: color-mix(in srgb, var(--color-violet-200), var(--color-violet-300));
-  font-size: .7rem;
-  font-weight: 600;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-}
-.logDestination > span:first-child, .logDestination p { opacity: .68; }
-.logDestination strong {
-  font-size: 1.19em;
-  font-weight: 750;
-}
-.logDestination p {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-weight: 400;
-}
 .resetButton:disabled {
   cursor: wait;
 }
@@ -320,7 +289,6 @@
     transition: width 800ms ease-in-out, height 800ms ease-in-out;
   }
   .timingTicks,
-  .logDestination,
   .labelStatus {
     transition:
       color 800ms,
@@ -624,8 +592,7 @@
   }
 }
 
-.timingTicks[data-pinned="true"],
-.timingBody[data-pinned="true"] .logDestination {
+.timingTicks[data-pinned="true"] {
   color: var(--lock-glow);
 }
 .lockControl[aria-pressed="true"]:focus-visible {

@@ -32,7 +32,7 @@ import {
   sameIntakeTiming,
   timingConflictsAcknowledged,
 } from "@/features/timing-rules/timing-rules";
-import { LockHint, LockMessage } from "@/features/timing-rules/lock-hint";
+import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-status";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import timingStyles from "@/features/timing-rules/timing-status.module.css";
@@ -814,23 +814,11 @@ export function IntakeForm({
         </DialogSubsection>
         <div className={checkStyles.sectionDivider} role="separator" />
         <IntakeTimingSection
-          dayEntryCount={dayEntries.length}
           headingId={`${formId}-timing-heading`}
-          trackingDay={belongsTo}
-          savedDay={intake ? dayKey(intake.takenAt, timezone) : undefined}
           context={
             <IntakeSectionContext
               kind="timing"
               medicationName={draftMedicationName}
-              info={logging.blocked && governing ? (
-                <LockMessage
-                  rule={governing}
-                  subjectName={ruleLabel(governing, data!.medications)}
-                  medicationIcon={medication?.icon}
-                  beforeNext={logging.beforeNext}
-                  unlocked={logging.unlocked}
-                />
-              ) : undefined}
               previous={previousIntake}
               takenAt={contextTime}
               hasMedication={Boolean(medication || fallbackIntake)}

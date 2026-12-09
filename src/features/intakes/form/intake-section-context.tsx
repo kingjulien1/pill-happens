@@ -1,5 +1,4 @@
-import { Popover } from "@base-ui/react/popover";
-import { Info, History } from "lucide-react";
+import { History } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   doseMg,
@@ -54,14 +53,12 @@ export function IntakeSectionContext({
   previous,
   takenAt,
   medicationName,
-  info,
   hasMedication,
 }: {
   kind: "medication" | "timing";
   previous?: Intake;
   takenAt: string;
   medicationName?: string;
-  info?: ReactNode;
   hasMedication: boolean;
 }) {
   if (kind === "timing") {
@@ -88,34 +85,6 @@ export function IntakeSectionContext({
             <span className={styles.medicationLabel}>{label}</span>
           </>
         )}
-        <Popover.Root>
-          <Popover.Trigger
-            type="button"
-            className={styles.infoButton}
-            aria-label="Timing information"
-          >
-            <Info aria-hidden="true" strokeWidth={3} />
-          </Popover.Trigger>
-          <Popover.Portal>
-            <Popover.Positioner
-              side="top"
-              align="end"
-              sideOffset={7}
-              className={styles.infoPosition}
-            >
-              <Popover.Popup
-                className={styles.infoPopup}
-                aria-label="Timing information"
-              >
-                {info ??
-                  (elapsed
-                    ? `${elapsed} since the last ${medicationName ?? "medication"} log at the selected time.`
-                    : fallback + ".")}
-                <Popover.Arrow className={styles.infoArrow} />
-              </Popover.Popup>
-            </Popover.Positioner>
-          </Popover.Portal>
-        </Popover.Root>
       </span>
     );
   }
