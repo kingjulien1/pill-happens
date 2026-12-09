@@ -40,7 +40,9 @@ export function createBrandHoverMotion(source: BrandAnimationSource) {
       }
       const loops = new Set(
         animations.filter(
-          (animation) => animation.animationName === "brand-knot-breathe",
+          ({ animationName }) =>
+            animationName === "brand-header-turn" ||
+            animationName === "brand-header-pulse",
         ),
       );
       for (const animation of requested.keys()) {

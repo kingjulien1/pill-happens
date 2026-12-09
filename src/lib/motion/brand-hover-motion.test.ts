@@ -31,12 +31,12 @@ function animation(animationName: string) {
 }
 
 test("only the logo loop receives the exact one-eighteenth speed boost", () => {
-  const loops = [animation("brand-knot-breathe")];
+  const loops = [animation("brand-header-turn"), animation("brand-header-pulse")];
   const unrelated = [
     animation("topbar-glyph-arrive"),
     animation("topbar-control-arrive"),
     animation("page-refresh-tablet-first"),
-    animation("brand-knot-breathe-extra"),
+    animation("brand-header-turn-extra"),
     {
       calls: [],
       updatePlaybackRate: () => assert.fail("Not the logo loop"),
@@ -64,7 +64,7 @@ test("only the logo loop receives the exact one-eighteenth speed boost", () => {
 });
 
 test("leave replaces a pending boost even when the exposed playback rate still says one", () => {
-  const loop = animation("brand-knot-breathe");
+  const loop = animation("brand-header-turn");
   const motion = createBrandHoverMotion({ getAnimations: () => [loop] });
   motion.update(true);
   motion.update(true);
@@ -77,7 +77,7 @@ test("leave replaces a pending boost even when the exposed playback rate still s
 });
 
 test("cleanup restores the last requested rate once and ignores later hover events", () => {
-  const loop = animation("brand-knot-breathe");
+  const loop = animation("brand-header-turn");
   const motion = createBrandHoverMotion({ getAnimations: () => [loop] });
   motion.update(true);
   motion.dispose();
@@ -88,8 +88,8 @@ test("cleanup restores the last requested rate once and ignores later hover even
 });
 
 test("late and recreated loops adopt the current hover while removed loops return to normal", () => {
-  const first = animation("brand-knot-breathe");
-  const replacement = animation("brand-knot-breathe");
+  const first = animation("brand-header-turn");
+  const replacement = animation("brand-header-turn");
   let current = [first];
   const motion = createBrandHoverMotion({ getAnimations: () => current });
   motion.update(true);
@@ -113,8 +113,8 @@ test("reduced-motion absence and missing animation APIs retain the CSS fallback"
       motion.dispose();
     });
   }
-  const unsupported = { animationName: "brand-knot-breathe" };
-  const healthy = animation("brand-knot-breathe");
+  const unsupported = { animationName: "brand-header-turn" };
+  const healthy = animation("brand-header-turn");
   const motion = createBrandHoverMotion({
     getAnimations: () => [unsupported, healthy],
   });
@@ -124,9 +124,9 @@ test("reduced-motion absence and missing animation APIs retain the CSS fallback"
 });
 
 test("inspection and individual update failures do not strand other pending boosts", () => {
-  const healthy = animation("brand-knot-breathe");
+  const healthy = animation("brand-header-turn");
   const broken = {
-    animationName: "brand-knot-breathe",
+    animationName: "brand-header-turn",
     updatePlaybackRate() {
       throw new Error("Detached");
     },

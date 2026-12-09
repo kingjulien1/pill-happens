@@ -193,8 +193,9 @@
 }
 
 .iconButton[data-slot="button"] > [data-brand-mark] {
-  width: 22.8px;
-  height: 22.8px;
+  --brand-mark-size: calc(22.8px * (1 + 1 / 10.5));
+  width: var(--brand-mark-size);
+  height: var(--brand-mark-size);
 }
 
 .iconButton[data-slot="button"]:focus-visible {

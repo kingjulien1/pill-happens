@@ -17,6 +17,11 @@
       var(--glyph-idle-delay, 0s) infinite;
     animation-play-state: var(--page-entry-play-state, running);
   }
+  [data-brand-refresh] .brand-knot {
+    animation-name: brand-header-turn, brand-header-pulse;
+    animation-duration: 28s, 14s;
+    animation-timing-function: linear, ease-in-out;
+  }
   .brand-mark[data-brand-paused="true"] .brand-knot {
     animation-play-state: paused;
   }
@@ -33,4 +38,31 @@
   76% {
     transform: rotate(-3deg) scale(1.008);
   }
+}
+
+/* Each half-pulse spans a quarter-turn. Mirrored endpoint speeds keep
+   the rotation continuous through the widest pose and the loop seam. */
+@keyframes brand-header-turn {
+  0% {
+    rotate: 0turn;
+    animation-timing-function: cubic-bezier(.333, .62, .667, .96);
+  }
+  25% {
+    rotate: .25turn;
+    animation-timing-function: cubic-bezier(.333, .04, .667, .38);
+  }
+  50% {
+    rotate: .5turn;
+    animation-timing-function: cubic-bezier(.333, .62, .667, .96);
+  }
+  75% {
+    rotate: .75turn;
+    animation-timing-function: cubic-bezier(.333, .04, .667, .38);
+  }
+  100% { rotate: 1turn; }
+}
+
+@keyframes brand-header-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.075; }
 }
