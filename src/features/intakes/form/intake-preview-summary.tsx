@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { MoveRight, Stamp } from "lucide-react";
 import { formatDay, formatDose, type Medication } from "@/lib/domain";
 import { InlineMedicationMark } from "@/features/medications/cards/medication-card-icon";
@@ -66,6 +66,7 @@ export function IntakePreviewChangeRow({
   priorMg: number;
   projectedMg: number;
 }) {
+  const gradientId = useId();
   const readings = [
     {
       label: "Intakes",
@@ -77,7 +78,7 @@ export function IntakePreviewChangeRow({
   ];
   return (
     <dl
-      className={change.row}
+      className={saved ? change.row : `${change.row} ${change.draftRow}`}
       aria-label={
         saved
           ? "Tracking-day totals without and with this saved intake"
@@ -90,7 +91,16 @@ export function IntakePreviewChangeRow({
           <dd>
             <span className="sr-only">From </span>
             <ChangeReading value={before} dosage={dosage} />
-            <MoveRight className={change.transfer} aria-hidden="true" />
+            <MoveRight className={change.transfer} aria-hidden="true" stroke={saved ? "currentColor" : `url(#${gradientId})`}>
+              {!saved && !dosage && (
+                <defs>
+                  <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="12" y2="12">
+                    <stop stopColor="var(--arrow-start)" />
+                    <stop offset="1" stopColor="var(--arrow-end)" />
+                  </linearGradient>
+                </defs>
+              )}
+            </MoveRight>
             <span className="sr-only"> to </span>
             <ChangeReading value={after} dosage={dosage} projected />
           </dd>

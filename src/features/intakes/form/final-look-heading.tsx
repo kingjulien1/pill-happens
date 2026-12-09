@@ -62,13 +62,14 @@ export function FinalLookHeading({
         </h3>
         <span aria-hidden="true" className={styles.titleSeparator} />
         <span className={styles.liveLabel}>
-          {color && (
+          {(receiptGlow || color) && (
             <span
               className={`${styles.liveDot} motion-safe:animate-pulse motion-safe:before:animate-ping`}
-              style={{ backgroundColor: color.hex }}
-              role="img"
-              aria-label={color.label}
-              title={color.label}
+              style={{ backgroundColor: receiptGlow ? "var(--checkin-section-edge, var(--intake-section-pigment))" : color?.hex }}
+              role={receiptGlow ? undefined : "img"}
+              aria-hidden={receiptGlow || undefined}
+              aria-label={receiptGlow ? undefined : color?.label}
+              title={receiptGlow ? undefined : color?.label}
             />
           )}
           Live Preview

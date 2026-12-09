@@ -75,6 +75,7 @@ export function MedicationCardIconFrame({
       className={cn(
         "medication-card-mark intake-card-mark",
         styles.mark,
+        styles.artworkRim,
         className,
       )}
       data-card-icon-frame

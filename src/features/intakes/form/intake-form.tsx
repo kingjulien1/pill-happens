@@ -5,11 +5,11 @@
  * The dialog shells own navigation and deletion; this form owns save receipts.
  */
 
-import { CalendarClock, PillBottle } from "lucide-react";
-import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
+import { PillBottle } from "lucide-react";
+import { getMedicationFramePigment } from "@/features/medications/lib/medication-preview-colors";
 import { sortMedicationsByUsage } from "@/features/medications/lib/medication-usage";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   DraftResetFooter,
   type IntakeDeletionActions,
@@ -42,7 +42,6 @@ import { FinalLookHeading } from "./final-look-heading";
 import {
   IntakeReceiptStamp,
   IntakePreviewChangeRow,
-  IntakePreviewSummary,
 } from "./intake-preview-summary";
 import {
   IntakeSectionContext,
@@ -78,6 +77,7 @@ import {
   dayIntakes,
   doseMg,
   formatDay,
+  formatDose,
   totalsForDay,
   type AppData,
   type Intake,
@@ -310,7 +310,7 @@ export function IntakeForm({
     [data, belongsTo],
   );
   const otherIntakes = useMemo(() => {
-    if (!belongsTo || !medicationId) return { count: 0, totalMg: 0 };
+    if (!belongsTo || !medicationId) return { count: 0, totalMg: 0, savedCount: 0, savedMg: 0 };
     const saved = totalsForDay(data!, belongsTo).find(
       (total) => total.medicationId === medicationId,
     );
@@ -322,6 +322,8 @@ export function IntakeForm({
       : undefined;
     const totalMg = saved?.totalMg ?? 0;
     return {
+      savedCount: saved?.count ?? 0,
+      savedMg: totalMg,
       count: (saved?.count ?? 0) - (edited ? 1 : 0),
       totalMg: Number((totalMg - (edited ? doseMg(edited) : 0)).toFixed(8)),
     };
@@ -347,7 +349,6 @@ export function IntakeForm({
     [data, hasPreview, belongsTo, medicationId, calculatedDose, effectiveQuantity, intake?.id],
   );
   const previewHintId = `${formId}-preview-hint`;
-  const receiptDate = takenAt.slice(0, 10);
   let previewHint: string;
   if (!medication && !fallbackIntake) {
     previewHint = "Choose a medication to see the entry you’ll save.";
@@ -842,61 +843,42 @@ export function IntakeForm({
         <DialogSubsection
           recap
           caption="Dose Receipt"
-          context={intake ? "Revision" : "New entry"}
+          context={belongsTo ? formatDay(belongsTo, { weekday: undefined, month: "short" }) + " log" : "Day pending"}
           headingId={`${formId}-receipt`}
           detail={
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarClock size={14} aria-hidden="true" />
-              {previewTime ? (
-                <time
-                  dateTime={previewTime}
-                  title={`${formatDay(receiptDate)} · ${timezone}`}
-                >
-                  {formatDay(receiptDate, { month: undefined, day: undefined })}
-                  {" · "}
-                  {takenAt.slice(11, 16)}
-                </time>
-              ) : (
-                "Time pending"
-              )}
+            <span className={styles.receiptStats}>
+              {calculatedDose !== null && effectiveQuantity !== null && (medication || fallbackIntake) ? (
+                <>{formatQuantityShortcut(effectiveQuantity)} {effectiveQuantity === 1 ? type.unit : type.units} · <strong>{formatDose(calculatedDose)} mg</strong></>
+              ) : "Dose pending"}
             </span>
           }
-          description={
-            intake
-              ? "Review the revised card before saving. The totals below already account for the entry you opened."
-              : "This is how the dose will appear in your log. Check the card and see how it changes the day’s total before saving."
-          }
         >
-          <div className={styles.receiptBody}>
+          <div
+            className={styles.receiptBody}
+            style={{ "--medication-frame-pigment": getMedicationFramePigment(medication?.color) } as CSSProperties}
+          >
             <section
               className={styles.preview}
               data-final-look-section
               data-preview-empty={!hasPreview || undefined}
               aria-labelledby="intake-preview-title"
             >
+              {hasPreview &&
+                includingDraftCount !== null &&
+                includingDraftMg !== null && (
+                  <IntakePreviewChangeRow
+                    priorCount={otherIntakes.savedCount}
+                    projectedCount={includingDraftCount}
+                    priorMg={otherIntakes.savedMg}
+                    projectedMg={includingDraftMg}
+                  />
+                )}
               <FinalLookHeading
                 id="intake-preview-title"
                 showIcon
                 receiptGlow
                 motion={false}
-                color={getMedicationColor(medication?.color ?? "tw-mauve-400")}
               />
-              {belongsTo && (medication || fallbackIntake) && (
-                <IntakePreviewSummary
-                  newIntake={
-                    !intake && medication
-                      ? { medication, savedTotalMg: otherIntakes.totalMg }
-                      : undefined
-                  }
-                  medicationName={
-                    medication?.name ?? fallbackIntake!.medicationName
-                  }
-                  count={includingDraftCount}
-                  totalMg={includingDraftMg}
-                  trackingDay={belongsTo}
-                  isToday={belongsTo === dayKey(now ?? new Date(), timezone)}
-                />
-              )}
               {belongsTo &&
               validQuantity &&
               effectiveQuantity !== null &&
@@ -927,16 +909,6 @@ export function IntakeForm({
                 <IntakePreviewSkeleton />
               )}
             </section>
-            {hasPreview &&
-              includingDraftCount !== null &&
-              includingDraftMg !== null && (
-                <IntakePreviewChangeRow
-                  priorCount={otherIntakes.count}
-                  projectedCount={includingDraftCount}
-                  priorMg={otherIntakes.totalMg}
-                  projectedMg={includingDraftMg}
-                />
-              )}
             <p
               id={previewHintId}
               className={

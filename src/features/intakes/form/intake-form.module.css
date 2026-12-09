@@ -356,3 +356,6 @@
     --intake-input-font-size: 14px;
   }
 }
+
+.receiptStats { color: var(--color-fuchsia-300); font-variant-numeric: tabular-nums; }
+.preview > dl + [data-final-look-heading] { margin-block-start: -8px; }
