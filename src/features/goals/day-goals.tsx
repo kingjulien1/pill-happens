@@ -133,6 +133,7 @@ function GoalCard({
       </header>
       <StatisticBar
         label={name + ", projected daily total"}
+        unitDivisions={!directory}
         maximum={limit}
         marker={projected > limit ? limit : undefined}
         segments={[
@@ -206,6 +207,7 @@ function GoalCard({
     <article
       className={styles.card}
       data-status={status}
+      data-scope={goal.category ? "class" : "medication"}
       data-goal-panel={reading.key}
     >
       {summary}
@@ -345,6 +347,12 @@ function GoalCard({
   );
 }
 
+function loggedProgress(reading: DayGoalReading) {
+  if (reading.amount === null) return -1;
+  const limit = goalLimit(reading.goal);
+  return limit > 0 ? reading.amount / limit : reading.amount > 0 ? Infinity : 1;
+}
+
 export function GoalRecap({
   data,
   day,
@@ -386,6 +394,34 @@ export function GoalRecap({
     () => goalRecapDrafts(data, day, drafts, today),
     [data, day, drafts, today],
   );
+  const orderedRows = useMemo(
+    () => directory ? rows : [...rows].sort(
+      (a, b) => loggedProgress(b) - loggedProgress(a) ||
+        a.name.localeCompare(b.name) || a.key.localeCompare(b.key),
+    ),
+    [rows, directory],
+  );
+  function renderCard(reading: DayGoalReading) {
+    return (
+      <GoalCard
+        key={reading.key}
+        data={data}
+        reading={reading}
+        day={day}
+        entries={
+          entries.get(
+            reading.goal.category
+              ? "class:" + reading.goal.category
+              : reading.goal.medicationId,
+          ) ?? []
+        }
+        draft={contributions.get(reading.key) ?? noDraftContribution}
+        now={now}
+        onNavigate={onNavigate}
+        directory={directory}
+      />
+    );
+  }
   const headingId = useId();
   return (
     <div
@@ -394,8 +430,13 @@ export function GoalRecap({
       data-goal-recap
       data-directory={directory || undefined}
     >
-      {rows.length > 0 && <GoalRecapOverview rows={rows} />}
-      {[false, true].map((byClass) => {
+      {rows.length > 0 && <GoalRecapOverview rows={rows} unitDivisions={!directory} />}
+      {!directory && rows.length > 0 && (
+        <div className={styles.progressList}>
+          {orderedRows.map(renderCard)}
+        </div>
+      )}
+      {directory && [false, true].map((byClass) => {
         const group = rows.filter((r) => Boolean(r.goal.category) === byClass);
         if (!group.length) return null;
         return (
@@ -422,25 +463,7 @@ export function GoalRecap({
               }
               detail={group.length + (group.length === 1 ? " goal" : " goals")}
             />
-            {group.map((reading) => (
-              <GoalCard
-                key={reading.key}
-                data={data}
-                reading={reading}
-                day={day}
-                entries={
-                  entries.get(
-                    reading.goal.category
-                      ? "class:" + reading.goal.category
-                      : reading.goal.medicationId,
-                  ) ?? []
-                }
-                draft={contributions.get(reading.key) ?? noDraftContribution}
-                now={now}
-                onNavigate={onNavigate}
-                directory={directory}
-              />
-            ))}
+            {group.map(renderCard)}
           </section>
         );
       })}

@@ -4,7 +4,13 @@ import { StatisticBar } from "@/components/statistics/statistic-bar";
 import { goalDaySummary, type DayGoalReading } from "./lib/goal-progress";
 import styles from "./day-goals.module.css";
 
-export function GoalRecapOverview({ rows }: { rows: DayGoalReading[] }) {
+export function GoalRecapOverview({
+  rows,
+  unitDivisions,
+}: {
+  rows: DayGoalReading[];
+  unitDivisions: boolean;
+}) {
   const { assessed, within, above, unlogged } = goalDaySummary(rows);
   const total = rows.length;
   const noun = total === 1 ? "goal" : "goals";
@@ -50,6 +56,7 @@ export function GoalRecapOverview({ rows }: { rows: DayGoalReading[] }) {
         </span>
       </header>
       <StatisticBar
+        unitDivisions={unitDivisions}
         label="Share of this day’s goals by status"
         segments={[
           {

@@ -26,6 +26,7 @@ export function StatisticBar({
   maximum,
   marker,
   compact = false,
+  unitDivisions = false,
   height,
   className,
 }: {
@@ -34,6 +35,7 @@ export function StatisticBar({
   maximum?: number;
   marker?: number;
   compact?: boolean;
+  unitDivisions?: boolean;
   height?: string;
   className?: string;
 }) {
@@ -74,6 +76,7 @@ export function StatisticBar({
   return (
     <span
       className={[styles.bar, className].filter(Boolean).join(" ")}
+      data-unit-divisions={unitDivisions || undefined}
       data-compact={compact || undefined}
       data-stagger={slices.some((part) => part.raised) || undefined}
       style={{ "--bar-height": height } as CSSProperties}
@@ -97,10 +100,17 @@ export function StatisticBar({
             <span
               key={part.label}
               className={styles.slice}
+              data-final={
+                (unitDivisions && i === slices.length - 1) || undefined
+              }
               style={
                 {
                   insetInlineStart: part.start * 100 + "%",
                   width: part.share * 100 + "%",
+                  ...(unitDivisions && {
+                    "--units": Math.max(1, part.magnitude),
+                    "--cells": Math.ceil(part.magnitude),
+                  }),
                   "--gap": i === slices.length - 1 ? "0px" : "min(3px, 30%)",
                   "--pigment": part.color,
                 } as CSSProperties

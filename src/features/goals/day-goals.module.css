@@ -202,12 +202,20 @@
   font-size: 1.1493em;
   font-weight: 850;
 }
-.sheet {
+.progressList {
+  display: grid;
+  min-width: 0;
+  gap: 40px;
+}
+.progressList, .sheet {
   --accent: #a4ceff;
+}
+.sheet {
   display: grid;
   gap: 10px;
   min-width: 0;
 }
+.progressList > [data-scope="class"],
 .sheet[data-scope="class"] {
   --accent: #d8b5fe;
 }
