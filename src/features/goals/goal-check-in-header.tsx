@@ -1,4 +1,4 @@
-import { SignpostBig } from "lucide-react";
+import { Rocket } from "lucide-react";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatDay } from "@/lib/domain";
 import { FittedGoalSummary, GoalRecapOverview } from "./goal-recap-overview";
@@ -27,13 +27,10 @@ export function GoalCheckInHeader({
         </span>
         <FittedGoalSummary>
           <span>
-            <b>{entryCount}</b> {noun} in the day log
+            <b>{entryCount}</b> {entryCount === 1 ? "intake" : "intakes"}
           </span>
           <span>
-            <b>{entryCount}</b> day {noun}
-          </span>
-          <span>
-            <b>{entryCount}</b> {noun}
+            <b>{entryCount}</b> {entryCount === 1 ? "log" : "logs"}
           </span>
         </FittedGoalSummary>
       </div>
@@ -54,8 +51,8 @@ export function GoalCheckInHeader({
           </p>
         </>
       )}
-      <div className={styles.signpost} aria-hidden="true">
-        <SignpostBig />
+      <div className={styles.dividerRocket} aria-hidden="true">
+        <Rocket />
       </div>
     </header>
   );

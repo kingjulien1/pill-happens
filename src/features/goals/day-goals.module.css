@@ -393,6 +393,14 @@
     padding-inline: 1px;
   }
 }
+.allGoals .overview,
+.allGoals .progressList .card {
+  --card-tint: color-mix(in srgb, var(--color-violet-300), var(--color-purple-300));
+  background: color-mix(in srgb, var(--card-tint) 18%, transparent);
+}
+.allGoals .progressList .card:has(> .tool[aria-expanded="false"]) {
+  --card-tint: color-mix(in srgb, var(--color-indigo-300), var(--color-blue-400));
+}
 .progressList .card {
   position: relative;
   padding-bottom: 20px;
@@ -667,7 +675,7 @@
 .recapTitle {
   flex: none;
   margin: 0;
-  font-size: 11px;
+  font-size: 15.4px;
   font-weight: 740;
   line-height: 1.25;
 }
@@ -691,21 +699,21 @@
 .recapIntro time { color: #eee5f5; }
 .readingGuide { margin-top: 15px; }
 .readingGuide strong { color: #eadff2; font-weight: 640; }
-.signpost {
+.dividerRocket {
   display: flex;
   align-items: center;
   gap: 11px;
   margin-top: 20px;
   color: var(--color-purple-400);
 }
-.signpost::before, .signpost::after {
+.dividerRocket::before, .dividerRocket::after {
   content: "";
   flex: 1;
   height: 1px;
   background: linear-gradient(90deg, transparent, currentColor);
 }
-.signpost::after { transform: rotate(180deg); }
-.signpost svg {
+.dividerRocket::after { transform: rotate(180deg); }
+.dividerRocket svg {
   width: 17px;
   height: 17px;
   opacity: .715;
@@ -726,19 +734,19 @@
   color: #aea2b8;
 }
 @media (min-width: 768px) {
-  .recapTitle { font-size: 12px; }
+  .recapTitle { font-size: 16.8px; }
   .groups:not([data-directory]) { padding-block-start: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .signpost svg { animation: signpost-settle 940ms ease-out 200ms backwards; }
+  .dividerRocket svg { animation: dividerRocket-settle 940ms ease-out 200ms backwards; }
   .recapHeader .overviewHead h3 svg { transform-origin: 54% 76%; animation: telescope-sight 1.25s ease-in-out 360ms backwards; }
   .progressList .details:not([hidden]) { animation: unfold-details 200ms ease-out; }
   .tabFace { transition: background-color 160ms, border-color 160ms; }
 }
-@keyframes signpost-settle {
-  0% { opacity: 0; transform: rotate(-17deg); }
-  49% { opacity: .715; transform: rotate(7deg); }
-  74% { transform: rotate(-3deg); }
+@keyframes dividerRocket-settle {
+  0% { opacity: 0; transform: translate(-3px, 3px) rotate(-12deg); }
+  49% { opacity: .715; transform: translate(1px, -1px) rotate(4deg); }
+  74% { transform: rotate(-2deg); }
   100% { transform: rotate(0); }
 }
 @keyframes telescope-sight {
