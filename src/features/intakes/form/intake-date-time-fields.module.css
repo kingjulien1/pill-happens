@@ -2,7 +2,6 @@
   display: block;
   width: clamp(16px, 5vw, 28px);
   height: 12px;
-  margin-inline: clamp(1px, 5vw - 15px, 10px);
   color: var(--color-violet-300);
 }
 
@@ -15,7 +14,7 @@
   --intake-time-lock-progress: 0;
   display: grid;
   gap: clamp(22px, 5vw, 28px);
-  padding: 1rem;
+  padding: 1.65rem 1rem 1rem;
 }
 .timingBody[data-pinned="true"] {
   --intake-time-lock-progress: 1;
@@ -58,7 +57,7 @@
   width: var(--indicator-size);
   height: var(--indicator-size);
   flex: none;
-  stroke-width: calc(2.5 * (1 + 1 / 9.35));
+  stroke-width: calc(2.5 * (1 + 1 / 9.35) * (1 + 1 / 7.8));
 }
 .labelStatus > span {
   font-size: 0.8em;
@@ -167,8 +166,7 @@
   line-height: 1.2;
 }
 
-.lockControl,
-.lockCaption {
+.lockControl {
   --enamel: color-mix(
     in srgb,
     var(--color-violet-900) 55%,
@@ -182,43 +180,29 @@
   --rim: var(--time-lock-fixed-rim);
   --icon-ink: var(--lock-ink);
 }
-.lockCaption {
-  padding: 2px 6px;
-  border-radius: var(--dialog-radius-compact);
-  background: color-mix(
-    in srgb,
-    var(--color-violet-200) 85%,
-    var(--muted-foreground)
-  );
-  color: var(--enamel);
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.35;
+.pinGuide {
+  display: block;
+  padding-bottom: 2rem;
 }
 .pinAnchor {
-  /* Remove both previous face insets, then shrink the visible square by 1/8. */
-  --old-shell: calc(2rem * .9225);
-  --time-lock-size: calc(var(--old-shell) * (1 - 2 * (6.75 - 1.42) / 46) * .875);
-  --time-lock-open-rim: var(--color-violet-400);
+  --time-lock-size: calc(26px * (1 + 1 / 3.75));
+  --time-lock-open-rim: #b695c9;
   --time-lock-fixed-rim: var(--lock-cue);
   --pull: var(--time-lock-pull, 0);
-  position: relative;
-  justify-self: end;
+  position: absolute;
+  z-index: 3;
+  top: -6.47px; /* Midline of the frame’s 7.81px rim, inset outward by 10.375px. */
+  left: 50%;
   display: grid;
   place-items: center;
-  translate: 0 calc(32px * var(--pull) * (2 - var(--pull)));
-}
-@media (pointer: coarse) {
-  .pinAnchor { --old-shell: calc(44px * .9225); }
+  translate: -50% calc(-50% + 32px * var(--pull) * (2 - var(--pull)));
 }
 @media (prefers-reduced-motion: no-preference) {
   .pinAnchor:not([data-pulling]) { transition: translate 340ms cubic-bezier(.19,1.28,.35,1); }
 }
 .lockControl[data-slot="button"] {
-  /* Scale the Today brand button's 46px shell, 14px corners and inset face together. */
-  --brand-unit: calc(var(--time-lock-size) / 46);
-  --lock-radius: calc(14 * var(--brand-unit));
-  --rim-width: calc(1.42 * var(--brand-unit));
+  --lock-radius: 50%;
+  --rim-width: 1.9px;
   min-width: var(--time-lock-size);
   min-height: var(--time-lock-size);
   padding: 0;
@@ -437,9 +421,6 @@
     --intake-time-lock-progress: 0;
     transition-duration: 1250ms;
   }
-  .lockCaption {
-    transition: background-color 850ms ease-in-out, color 850ms ease-in-out;
-  }
   .glyph[data-current][data-glyph="refreshing"] svg {
     animation: rewind var(--refresh-duration) ease-out both;
   }
@@ -643,10 +624,6 @@
   }
 }
 
-.lockCaption[data-pinned="true"] {
-  background: var(--lock-face);
-  color: var(--lock-ink);
-}
 .timingTicks[data-pinned="true"],
 .timingBody[data-pinned="true"] .logDestination {
   color: var(--lock-glow);

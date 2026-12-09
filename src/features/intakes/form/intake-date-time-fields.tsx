@@ -161,11 +161,6 @@ function TimePinControl({
         size="icon"
         className={`${styles.lockControl} ${styles.resetButton}`}
         aria-label="Time Lock"
-        title={
-          pinned
-            ? "Use current time · Hold or pull down to relock"
-            : "Tap for now · Hold or pull down to lock"
-        }
         {...hold.handlers}
         disabled={disabled}
         aria-pressed={pinned}
@@ -391,17 +386,8 @@ export function IntakeTimingSection({
     <DialogSubsection
       caption="Timing"
       headingId={headingId}
-      context={context}
-      detail={
-        <span className={styles.lockCaption} data-pinned={showPinned}>
-          {hold.stage || locked
-            ? status
-            : pinned
-              ? "Tap to unlock"
-              : "Hold to lock"}
-        </span>
-      }
-      contextSeparator={
+      contextSeparator={null}
+      context={
         <svg
           className={styles.timingTicks}
           data-pinned={showPinned}
@@ -415,8 +401,9 @@ export function IntakeTimingSection({
           <path d="M13 1v10" />
         </svg>
       }
+      detail={context}
       description={
-        <span id={`${id}-timing-help`}>
+        <span className={styles.pinGuide} id={`${id}-timing-help`}>
           For doses taken together, pin the time once and log each medication
           separately.
         </span>
@@ -427,6 +414,14 @@ export function IntakeTimingSection({
         data-pinned={showPinned}
         data-timing-phase={state}
       >
+        <TimePinControl
+          buttonRef={button}
+          hold={hold}
+          state={state}
+          pinned={pinned}
+          disabled={locked}
+          describedBy={`${id}-timing-status ${id}-timing-help`}
+        />
         <div
           className={styles.fields}
           data-intake-date-time-fields
@@ -486,14 +481,7 @@ export function IntakeTimingSection({
                 "Day log pending"
               )}
             </span>
-            <TimePinControl
-              buttonRef={button}
-              hold={hold}
-              state={state}
-              pinned={pinned}
-              disabled={locked}
-              describedBy={`${id}-timing-status ${id}-timing-help`}
-            />
+
             {trackingDay && savedDay && trackingDay !== savedDay ? (
               <p>
                 This edit moves the entry from {formatDay(savedDay)} to{" "}
@@ -512,7 +500,7 @@ export function IntakeTimingSection({
             aria-atomic="true"
             id={`${id}-timing-status`}
           >
-            {status}
+            {status}. Tap for the current time. Hold or pull down to pin.
           </span>
         </aside>
       </div>

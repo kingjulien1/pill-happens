@@ -317,3 +317,9 @@
   0%, 100% { opacity: .15; }
   50% { opacity: .37; }
 }
+
+[data-intake-form] .caption:has([data-intake-section-context="timing"]) {
+  flex-wrap: nowrap;
+}
+.caption:has([data-intake-section-context="timing"]) .labelRow { flex: none; }
+.caption:has([data-intake-section-context="timing"]) .detail { flex-shrink: 1; }

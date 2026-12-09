@@ -12,6 +12,53 @@ import type { MedicationType } from "@/features/medications/lib/medication-types
 import { intervalText, type TimingRule } from "./timing-rules";
 import styles from "./lock-hint.module.css";
 
+/** Shared copy keeps the Timing info and the save action in sync. */
+export function LockMessage({
+  rule,
+  subjectName,
+  medicationIcon,
+  beforeNext,
+  unlocked,
+}: {
+  rule: TimingRule;
+  subjectName: string;
+  medicationIcon?: string;
+  beforeNext: boolean;
+  unlocked?: boolean;
+}) {
+  const interval = (
+    <strong className={styles.interval}>{intervalText(rule.minutes)}</strong>
+  );
+  const subject = (
+    <strong className={styles.subject}>
+      <span className={styles.glyph} aria-hidden="true">
+        {rule.scope === "category" ? (
+          <MedicationCategoryGlyph
+            category={rule.target as MedicationCategory}
+            outline
+          />
+        ) : rule.scope === "type" ? (
+          <MedicationTypeIcon type={rule.target as MedicationType} />
+        ) : (
+          <MedicationGlyph icon={getMedicationOutlineIcon(medicationIcon)} />
+        )}
+      </span>
+      <span>{subjectName}</span>
+    </strong>
+  );
+  return unlocked ? (
+    <>
+      One-time pass! The {interval} lock for {subject} is off for this entry
+      only. Save when you’re ready.
+    </>
+  ) : (
+    <>
+      Less than {interval} {beforeNext ? "before the next" : "since the last"}{" "}
+      {subject} log. Use the key to unlock this entry.
+    </>
+  );
+}
+
 export function LockHint({
   id,
   rule,
@@ -37,26 +84,6 @@ export function LockHint({
     nextFocus.current = null;
   }, [unlocked]);
 
-  const interval = (
-    <strong className={styles.interval}>{intervalText(rule.minutes)}</strong>
-  );
-  const subject = (
-    <strong className={styles.subject}>
-      <span className={styles.glyph} aria-hidden="true">
-        {rule.scope === "category" ? (
-          <MedicationCategoryGlyph
-            category={rule.target as MedicationCategory}
-            outline
-          />
-        ) : rule.scope === "type" ? (
-          <MedicationTypeIcon type={rule.target as MedicationType} />
-        ) : (
-          <MedicationGlyph icon={getMedicationOutlineIcon(medicationIcon)} />
-        )}
-      </span>
-      <span>{subjectName}</span>
-    </strong>
-  );
   return (
     <div className={styles.hint} data-intake-lock-hint data-unlocked={unlocked}>
       <div
@@ -68,15 +95,17 @@ export function LockHint({
       >
         <div className={styles.lockedFace} aria-hidden={unlocked}>
           <span>
-            Less than {interval}{" "}
-            {beforeNext ? "before the next" : "since the last"} {subject} log.
-            Use the key to unlock this entry.
+            <LockMessage
+              {...{ rule, subjectName, medicationIcon, beforeNext }}
+            />
           </span>
         </div>
         <div className={styles.infoFace} aria-hidden={!unlocked}>
           <span>
-            One-time pass! The {interval} lock for {subject} is off for this
-            entry only. Save when you’re ready.
+            <LockMessage
+              {...{ rule, subjectName, medicationIcon, beforeNext }}
+              unlocked
+            />
           </span>
           <TicketCheck className={styles.ticket} aria-hidden="true" />
         </div>
