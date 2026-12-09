@@ -194,6 +194,13 @@
     linear-gradient(var(--entry-icon-tint) 0 0);
 }
 
+:global([data-intake-card]) .mark:global(.intake-card-mark) {
+  background-image:
+    linear-gradient(to top right, color-mix(in srgb, var(--entry-color) 13%, transparent), transparent),
+    linear-gradient(var(--intake-artwork-face-tint) 0 0),
+    linear-gradient(var(--entry-icon-tint) 0 0);
+}
+
 /* Absolute placement grows each face equally on all sides of its original
    48px fan layer, without scaling its drawing or entrance animation. */
 :global(:is([data-intake-card], [data-medication-library-card]))
