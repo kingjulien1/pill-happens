@@ -31,12 +31,14 @@ function animation(animationName: string) {
 }
 
 test("only the logo loop receives the exact one-eighteenth speed boost", () => {
-  const loops = [animation("brand-header-turn"), animation("brand-header-pulse")];
+  const loops = [animation("brand-cruise")];
   const unrelated = [
+    animation("brand-gather"),
+    animation("brand-slipstream"),
     animation("topbar-glyph-arrive"),
     animation("topbar-control-arrive"),
     animation("page-refresh-tablet-first"),
-    animation("brand-header-turn-extra"),
+    animation("brand-cruise-extra"),
     {
       calls: [],
       updatePlaybackRate: () => assert.fail("Not the logo loop"),
@@ -64,7 +66,7 @@ test("only the logo loop receives the exact one-eighteenth speed boost", () => {
 });
 
 test("leave replaces a pending boost even when the exposed playback rate still says one", () => {
-  const loop = animation("brand-header-turn");
+  const loop = animation("brand-cruise");
   const motion = createBrandHoverMotion({ getAnimations: () => [loop] });
   motion.update(true);
   motion.update(true);
@@ -77,7 +79,7 @@ test("leave replaces a pending boost even when the exposed playback rate still s
 });
 
 test("cleanup restores the last requested rate once and ignores later hover events", () => {
-  const loop = animation("brand-header-turn");
+  const loop = animation("brand-cruise");
   const motion = createBrandHoverMotion({ getAnimations: () => [loop] });
   motion.update(true);
   motion.dispose();
@@ -88,8 +90,8 @@ test("cleanup restores the last requested rate once and ignores later hover even
 });
 
 test("late and recreated loops adopt the current hover while removed loops return to normal", () => {
-  const first = animation("brand-header-turn");
-  const replacement = animation("brand-header-turn");
+  const first = animation("brand-cruise");
+  const replacement = animation("brand-cruise");
   let current = [first];
   const motion = createBrandHoverMotion({ getAnimations: () => current });
   motion.update(true);
@@ -113,8 +115,8 @@ test("reduced-motion absence and missing animation APIs retain the CSS fallback"
       motion.dispose();
     });
   }
-  const unsupported = { animationName: "brand-header-turn" };
-  const healthy = animation("brand-header-turn");
+  const unsupported = { animationName: "brand-cruise" };
+  const healthy = animation("brand-cruise");
   const motion = createBrandHoverMotion({
     getAnimations: () => [unsupported, healthy],
   });
@@ -124,9 +126,9 @@ test("reduced-motion absence and missing animation APIs retain the CSS fallback"
 });
 
 test("inspection and individual update failures do not strand other pending boosts", () => {
-  const healthy = animation("brand-header-turn");
+  const healthy = animation("brand-cruise");
   const broken = {
-    animationName: "brand-header-turn",
+    animationName: "brand-cruise",
     updatePlaybackRate() {
       throw new Error("Detached");
     },

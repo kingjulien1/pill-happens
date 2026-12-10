@@ -1397,10 +1397,10 @@ export function DeveloperGuidePage() {
               </p>
               <p>
                 The header, navigation, sign-in and recovery pages share the
-                four interlocking shapes of the app logo. The lavender and pink
-                lobes move together so their central opening stays legible at
-                small sizes. The header uses a 7.2-second cycle and the menu
-                uses a 4.8-second cycle.
+                four interlocking shapes of the app logo. Sky blue and rose fill opposite pairs.
+                The header turns once every six seconds. Its separate twelve-second
+                cycle gathers the mark inward, holds it small for five seconds,
+                and gently opens it again.
               </p>
               <p>
                 Fine-pointer hover increases the header logo’s playback rate to

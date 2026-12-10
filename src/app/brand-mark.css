@@ -3,81 +3,76 @@
   position: relative;
   vertical-align: middle;
 }
-
 .brand-mark > .brand-knot {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0.6px 0.75px rgb(52 13 74 / 36%));
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .brand-knot {
-    animation: brand-knot-breathe var(--brand-loop, 8.4s) ease-in-out
-      var(--glyph-idle-delay, 0s) infinite;
+  [data-brand-refresh] .brand-knot {
+    animation: brand-cruise 6s linear infinite;
+  }
+  [data-brand-refresh] .brand-pockets {
+    transform-box: view-box;
+    transform-origin: center;
+    /* The twelve-second phrase stays on its own clock even when hover speeds up the turn. */
+    animation:
+      brand-gather 12s linear infinite,
+      brand-slipstream 12s linear infinite;
+  }
+  [data-brand-refresh] :is(.brand-knot, .brand-pockets) {
     animation-play-state: var(--page-entry-play-state, running);
   }
-  [data-brand-refresh] .brand-knot {
-    animation-name: brand-header-turn, brand-header-pulse;
-    animation-duration: 28s, 14s;
-    animation-timing-function: linear, ease-in-out;
-  }
-  .brand-mark[data-brand-paused="true"] .brand-knot {
+  [data-brand-refresh]
+    [data-brand-paused="true"]
+    :is(.brand-knot, .brand-pockets) {
     animation-play-state: paused;
   }
 }
-
-@keyframes brand-knot-breathe {
-  0%,
-  100% {
-    transform: none;
-  }
-  40% {
-    transform: rotate(7deg) scale(0.985);
-  }
-  76% {
-    transform: rotate(-3deg) scale(1.008);
+@keyframes brand-cruise {
+  to {
+    rotate: 1turn;
   }
 }
 
-/* Each half-pulse spans a quarter-turn. Mirrored endpoint speeds keep
-   the rotation continuous through the widest pose and the loop seam. */
-@keyframes brand-header-turn {
+/* Four seconds drawing in, five tucked in with a tiny breath, three opening out. */
+@keyframes brand-gather {
   0% {
-    rotate: 0turn;
-    animation-timing-function: cubic-bezier(.333, .62, .667, .96);
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.58, 0.02, 0.28, 1);
   }
-  25% {
-    rotate: .25turn;
-    animation-timing-function: cubic-bezier(.333, .04, .667, .38);
+  33.333% {
+    scale: 0.6923;
+    animation-timing-function: ease-in-out;
   }
-  50% {
-    rotate: .5turn;
-    animation-timing-function: cubic-bezier(.333, .62, .667, .96);
+  54.167% {
+    scale: 0.718;
+    animation-timing-function: ease-in-out;
   }
   75% {
-    rotate: .75turn;
-    animation-timing-function: cubic-bezier(.333, .04, .667, .38);
+    scale: 0.6923;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.24, 1);
   }
-  100% { rotate: 1turn; }
-}
-
-@keyframes brand-header-pulse {
-  0%, 100% { scale: 1; }
-  50% { scale: 1.075; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-brand-sheen] {
-    animation: brand-sheen 6.4s ease-in-out infinite alternate;
-    animation-play-state: var(--page-entry-play-state, running);
+  100% {
+    scale: 1;
   }
-  [data-brand-sheen="upper-right"] { animation-delay: -2.4s; }
-  [data-brand-sheen="lower-right"] { animation-delay: -4.8s; }
-  [data-brand-sheen="lower-left"] { animation-delay: -7.2s; }
-  [data-brand-paused="true"] [data-brand-sheen] { animation-play-state: paused; }
 }
-@keyframes brand-sheen {
-  from { transform: translateX(-36px); }
-  to { transform: translateX(36px); }
+/* One additional full turn per phrase. The endpoint slopes meet the tucked-in
+   linear turn, then ease back to zero extra velocity at the loop seam. */
+@keyframes brand-slipstream {
+  0% {
+    rotate: 0turn;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.65, 0.3);
+  }
+  33.333% {
+    rotate: 0.235294turn;
+  }
+  75% {
+    rotate: 0.823529turn;
+    animation-timing-function: cubic-bezier(0.35, 0.7, 0.62, 1);
+  }
+  100% {
+    rotate: 1turn;
+  }
 }

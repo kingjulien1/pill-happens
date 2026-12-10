@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { format } from "prettier";
-import { BrandArtwork } from "../src/lib/design/brand-artwork";
+import { BrandArtwork } from "../src/components/layout/brand-artwork";
 
 const require = createRequire(import.meta.url);
 const sharp = require("sharp") as typeof import("sharp").default;

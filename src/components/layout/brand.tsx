@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { useId, type ComponentProps, type ReactNode, type Ref } from "react";
-import { BrandArtwork } from "@/lib/design/brand-artwork";
+import { BrandArtwork } from "./brand-artwork";
+import { BrandSparkle } from "./brand-sparkle";
 import { cn } from "@/lib/utils";
 import { getBrandThemeStyle } from "@/lib/design/action-button-system";
 
 export function BrandMark({
   className,
   ref,
-  shimmer = false,
+  animated = false,
 }: {
   className?: string;
-  shimmer?: boolean;
+  animated?: boolean;
   ref?: Ref<HTMLSpanElement>;
 }) {
   const id = useId();
@@ -21,7 +22,9 @@ export function BrandMark({
       data-brand-mark
       className={cn("brand-mark size-6 shrink-0", className)}
     >
-      <BrandArtwork idPrefix={`brand-${id}`} className="brand-knot" shimmer={shimmer} />
+      <BrandArtwork idPrefix={`brand-${id}`} className="brand-knot">
+        {animated && <BrandSparkle />}
+      </BrandArtwork>
     </span>
   );
 }

@@ -41,8 +41,7 @@ export function createBrandHoverMotion(source: BrandAnimationSource) {
       const loops = new Set(
         animations.filter(
           ({ animationName }) =>
-            animationName === "brand-header-turn" ||
-            animationName === "brand-header-pulse",
+            animationName === "brand-cruise",
         ),
       );
       for (const animation of requested.keys()) {

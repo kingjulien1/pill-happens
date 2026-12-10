@@ -1,6 +1,5 @@
 "use client";
 
-import { BrandSparkle } from "./brand-sparkle";
 import {
   createContext,
   useCallback,
@@ -753,8 +752,7 @@ export function CompactRefreshBrand() {
         }}
       >
         <span aria-hidden="true" className={topbarStyles.iconOverlays} />
-        <BrandSparkle />
-        <BrandMark shimmer ref={mark} className={`size-6 ${styles.pills}`} />
+        <BrandMark animated ref={mark} className={`size-6 ${styles.pills}`} />
         <span
           key={chargeSession}
           className={styles.feedback}

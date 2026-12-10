@@ -2796,7 +2796,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   opacity: 0.45;
 }
 .header-refresh-button > .brand-mark {
-  --brand-loop: 7.2s;
   z-index: 1;
   pointer-events: none;
 }
