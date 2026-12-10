@@ -162,6 +162,7 @@ function StackSlot({
           timeZone={timeZone}
           disabled={face.hidden}
           shineEligible={exposed}
+          showBorderLabels={exposed && !face.hidden}
           onEdit={onActivate}
           actionLabel={
             collapsed

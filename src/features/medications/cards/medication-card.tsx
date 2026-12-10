@@ -59,6 +59,7 @@ type MedicationCardProps = Omit<
   trailing?: ReactNode;
   decoration?: ReactNode;
   artworkFeedback?: ReactNode;
+  showArtworkQuantity?: boolean;
   /** Recorded routes remain distinct from a medication's physical form. */
   intakeRoute?: IntakeRoute;
   /** Library and recorded cards share the outline rail; only intakes add a route. */
@@ -89,6 +90,7 @@ export function MedicationCard({
   decoration,
   formPresentation = "text",
   artworkFeedback,
+  showArtworkQuantity = true,
   intakeRoute,
   renderDetail = plainDetail,
   detailDecoration,
@@ -104,7 +106,7 @@ export function MedicationCard({
   const hasLeading =
     leading !== undefined && leading !== null && leading !== false;
   const iconPresentation = formPresentation !== "text";
-  const quantityBadge = iconPresentation && (
+  const quantityBadge = iconPresentation && showArtworkQuantity && (
     <MedicationQuantityBadge quantity={quantity} hasIndicators={indicators.length > 0} />
   );
 

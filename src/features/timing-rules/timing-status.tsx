@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { MedicationGlyph } from "@/features/medications/medication-icon";
-import { MedicationCardAnnotation } from "@/features/medications/cards/medication-card-icon";
+import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { toLocalInput, type AppData, type Intake } from "@/lib/domain";
 import {
   intervalText,
@@ -89,7 +89,9 @@ export function useIntakeTimingWindow(entryId: string) {
 export function IntakeTimingBadge({
   window,
   id,
+  className,
 }: {
+  className: string;
   window: TimingWindow;
   id: string;
 }) {
@@ -98,8 +100,9 @@ export function IntakeTimingBadge({
   const seconds = Math.ceil(remaining / 1000);
   const active = seconds > 0;
   const units = seconds >= 3600 ? "hours and minutes" : seconds >= 60 ? "minutes and seconds" : "seconds";
+  const Icon = active ? LockKeyhole : LockKeyholeOpen;
   return (
-    <MedicationCardAnnotation
+    <span className={className}
       id={id}
       data-intake-cooldown={active ? "waiting" : "cleared"}
       title={
@@ -108,12 +111,13 @@ export function IntakeTimingBadge({
           : "Logging interval cleared"
       }
     >
+      <Icon aria-hidden="true" />
       {!active && <span className="sr-only">Logging interval </span>}
       {active ? cardCountdown(remaining) : "Cleared"}
       {active && (
         <span className="sr-only"> {units} remaining on logging interval</span>
       )}
-    </MedicationCardAnnotation>
+    </span>
   );
 }
 

@@ -306,28 +306,6 @@
   overflow-wrap: anywhere;
 }
 
-/* The 60px front face extends 2px outside the 56px rail on each side.
-   Its inner stroke is about 6.5px in. Keep both labels just inside that
-   stroke and mirror their offsets on the fixed rail, even on taller cards. */
-:global([data-intake-card]) .stack > .quantityBadge {
-  --face-label-inset: 6px;
-  inset: auto;
-  inset-inline-start: var(--face-label-inset);
-  width: max-content;
-  line-height: 1;
-}
-:global([data-intake-card]) .stack > [data-intake-quantity] {
-  inset-block-start: var(--face-label-inset);
-}
-:global([data-intake-card]) .stack > [data-intake-cooldown] {
-  inset-block-end: var(--face-label-inset);
-}
-:global([data-intake-card]) .quantityBadge > .quantityLabel {
-  font-size: calc(10px * (1 + 1 / 7.6));
-  font-weight: 766;
-  line-height: 1;
-}
-
 .formBadge > .formGlyph {
   display: block;
   width: 100%;

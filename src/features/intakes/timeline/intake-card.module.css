@@ -1,3 +1,42 @@
+/* Mirror both tabs around the middle of the card's concentric rim strokes.
+   Their inline axis bisects the innermost left edge and the scaled artwork rail's right edge. */
+.borderTab {
+  --rim-inside: calc(var(--entry-inner-rim-offset) + var(--entry-inner-rim-width));
+  --rim-center: calc((var(--rim-inside) - var(--entry-fine-rim-width)) / 2);
+  --artwork-end: calc(var(--entry-card-padding) + 28px * (1 + var(--entry-artwork-scale)));
+  position: absolute;
+  z-index: 5;
+  left: calc((var(--rim-inside) + var(--artwork-end)) / 2);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  color: var(--card-foreground);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 10px;
+  font-weight: 766;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.borderTab svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.8;
+}
+.borderTab[data-intake-quantity] {
+  top: var(--rim-center);
+  transform: translate(-50%, -50%);
+}
+.borderTab[data-intake-cooldown] {
+  bottom: var(--rim-center);
+  transform: translate(-50%, 50%);
+}
+
 /* The sibling link covers the artwork without nesting two controls. */
 .medicationLink {
   position: absolute;

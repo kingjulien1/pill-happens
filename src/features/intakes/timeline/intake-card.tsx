@@ -1,5 +1,6 @@
 "use client";
 
+import { Layers2 } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
 import { usePathname } from "next/navigation";
@@ -38,6 +39,7 @@ export function IntakeCard({
   onEdit,
   disabled = false,
   shineEligible = true,
+  showBorderLabels = true,
   actionLabel,
   controls,
   expanded,
@@ -49,6 +51,7 @@ export function IntakeCard({
   onEdit: () => void;
   disabled?: boolean;
   shineEligible?: boolean;
+  showBorderLabels?: boolean;
   actionLabel?: string;
   controls?: string;
   expanded?: boolean;
@@ -83,6 +86,7 @@ export function IntakeCard({
       intakeRoute={entry.route}
       ingredient={ingredient}
       quantity={entry.quantity}
+      showArtworkQuantity={false}
       onClick={onEdit}
       disabled={disabled}
       aria-label={
@@ -92,14 +96,20 @@ export function IntakeCard({
       aria-controls={controls}
       aria-expanded={expanded}
       data-intake-card={entry.id}
-      aria-describedby={interval ? intervalId : undefined}
-      artworkFeedback={
-        interval && <IntakeTimingBadge id={intervalId} window={interval} />
-      }
+      aria-describedby={showBorderLabels && interval ? intervalId : undefined}
       data-intake-card-action
       data-shine-eligible={shineEligible}
       decoration={
         <>
+          {showBorderLabels && (
+            <>
+              <span className={styles.borderTab} data-intake-quantity={entry.quantity}
+                title={`Amount taken: ${entry.quantity}`} aria-hidden="true">
+                <Layers2 aria-hidden="true" />{entry.quantity}
+              </span>
+              {interval && <IntakeTimingBadge id={intervalId} window={interval} className={styles.borderTab} />}
+            </>
+          )}
           <IntakeCardShine seed={entry.id} eligible={shineEligible} />
           <span aria-hidden="true" className={menuStyles.frost} />
         </>
