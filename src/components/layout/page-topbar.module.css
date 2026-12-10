@@ -193,7 +193,8 @@
 }
 
 .iconButton[data-slot="button"] > [data-brand-mark] {
-  --brand-mark-size: calc(22.8px * (1 + 1 / 10.5));
+  /* Seven eighths of the previous mark (74% of a 44px inner tile). */
+  --brand-mark-size: calc(44px * 0.74 * 0.875);
   width: var(--brand-mark-size);
   height: var(--brand-mark-size);
 }

@@ -1383,7 +1383,7 @@ export function DeveloperGuidePage() {
               </p>
               <p>
                 The branding button uses the shared four-pocket outline with
-                flat lavender and pink fills on a deep purple tile. Its artwork
+                flat lavender and pink fills on the menu button’s layered background. Its artwork
                 stays still during page entry, hover, press and pull gestures.
               </p>
               <p>
