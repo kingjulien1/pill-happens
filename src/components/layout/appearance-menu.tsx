@@ -155,13 +155,14 @@ export function AppearanceDialog({
           </fieldset>
         </div>
         <footer className={styles.footer}>
+          <button type="button" className={styles.done} onClick={onClose}>
+            <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+            Done
+          </button>
           <SaveStatusLine
             text={persisted ? "Saved on this device" : "This visit only"}
             tone={persisted ? "normal" : "warning"}
           />
-          <button type="button" onClick={onClose}>
-            Done <Check size={15} aria-hidden="true" />
-          </button>
         </footer>
       </div>
     </ResponsiveModal>
