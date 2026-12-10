@@ -17,14 +17,15 @@ import {
   timingIndex,
   type TimingWindow,
 } from "./timing-rules";
+import { cardCountdown } from "./calculation/lock-time";
 import styles from "./timing-status.module.css";
 
 const emptyClock = () => 0;
 
 /** Only ticking countdowns subscribe. The final tick lands on the exact clearance instant. */
 export function useRuleClock(until: number, fallback: number, tick: 1000 | 60000 = 1000) {
-  // Whole minutes remaining change on the deadline's second, which can fall anywhere in a minute.
-  const offset = tick === 60000 ? until % tick : 0;
+  // Align each tick to the deadline, including its millisecond fraction.
+  const offset = until % tick;
   const subscribe = useCallback(
     (notify: () => void) => {
       let timer: ReturnType<typeof setTimeout>;
@@ -69,7 +70,15 @@ export function TimelineTimingRules({
   data: AppData;
   children: ReactNode;
 }) {
-  const badges = useMemo(() => timingBadges(timingIndex(data)), [data]);
+  const index = useMemo(() => timingIndex(data), [data]);
+  const until = useMemo(() => {
+    let last = 0;
+    for (const series of index.series.values())
+      last = Math.max(last, series.entries.at(-1)?.clears ?? 0);
+    return last;
+  }, [index]);
+  const now = useRuleClock(until, 0);
+  const badges = useMemo(() => timingBadges(index, now), [index, now]);
   return <Badges.Provider value={badges}>{children}</Badges.Provider>;
 }
 
@@ -84,22 +93,25 @@ export function IntakeTimingBadge({
   window: TimingWindow;
   id: string;
 }) {
-  const now = useRuleClock(window.clears, 0, 60_000);
-  const active = window.clears > now;
+  const now = useRuleClock(window.clears, 0);
+  const remaining = window.clears - now;
+  const seconds = Math.ceil(remaining / 1000);
+  const active = seconds > 0;
+  const units = seconds >= 3600 ? "hours and minutes" : seconds >= 60 ? "minutes and seconds" : "seconds";
   return (
     <MedicationCardAnnotation
       id={id}
       data-intake-cooldown={active ? "waiting" : "cleared"}
       title={
         active
-          ? "Time remaining on this logging rule"
+          ? cardCountdown(remaining) + " remaining (" + units + ")"
           : "Logging interval cleared"
       }
     >
       {!active && <span className="sr-only">Logging interval </span>}
-      {active ? intervalText(Math.ceil((window.clears - now) / 60_000)) : "Cleared"}
+      {active ? cardCountdown(remaining) : "Cleared"}
       {active && (
-        <span className="sr-only"> remaining on logging interval</span>
+        <span className="sr-only"> {units} remaining on logging interval</span>
       )}
     </MedicationCardAnnotation>
   );

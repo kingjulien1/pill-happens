@@ -203,8 +203,7 @@ function RuleEditor({
           </label>
         </div>
         <p className={styles.helper}>
-          Count from Time Taken on the most recent matching entry. Overlapping
-          rules clear when the last interval ends.
+          Each unit adds this much time from Time Taken. Unelapsed time carries forward, up to one full interval. When rules overlap, the latest deadline wins.
         </p>
         {error && (
           <p role="alert" className={styles.error}>
@@ -251,7 +250,7 @@ export function TimingRulesPage() {
           {rules.length > 0 && !editing && start}
         </div>
         <p>
-          Set the minimum time between journal entries for a medication, type,
+          Set a quantity-based logging interval for a medication, type,
           or category.
         </p>
       </header>
@@ -275,8 +274,7 @@ export function TimingRulesPage() {
           </div>
           <h2>No timing rules yet</h2>
           <p>
-            Choose what to track and set an interval. Your latest matching
-            intake will show the countdown.
+            Choose what to track and set an interval. Matching recent intakes share a countdown.
           </p>
           {start}
         </section>
@@ -307,7 +305,7 @@ export function TimingRulesPage() {
                     <h3>{ruleLabel(rule, data.medications)}</h3>
                     <span>
                       <Hourglass />
-                      {intervalText(rule.minutes)} minimum
+                      {intervalText(rule.minutes)} limit
                     </span>
                   </div>
                   <ChevronRight className={styles.chevron} />
@@ -441,7 +439,7 @@ export function TimingRuleDetail({ id }: { id: string }) {
       <section className={styles.profile}>
         <div className={styles.interval}>
           <div>
-            <h2>Minimum logging interval</h2>
+            <h2>Maximum logging interval</h2>
             <strong>{intervalText(rule.minutes)}</strong>
           </div>
           <TimerReset aria-hidden="true" />

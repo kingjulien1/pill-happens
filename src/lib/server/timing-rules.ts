@@ -68,7 +68,7 @@ export function saveTimingRule(
 
 export function checkIntakeTiming(
   state: AppData,
-  input: Pick<Intake, "medicationId" | "takenAt">,
+  input: Pick<Intake, "medicationId" | "takenAt"> & Partial<Pick<Intake, "quantity">>,
   original?: Intake,
   acknowledged?: string[],
 ) {
@@ -84,15 +84,16 @@ export function checkIntakeTiming(
         : undefined,
     ),
     at,
+    input.quantity,
   );
   if (!timingConflictsAcknowledged(check.conflicts, acknowledged)) {
     const rule = (check.next ?? check.prior)!.rule;
     throw new ApiError(
       409,
       ruleLabel(rule, state.medications) +
-        " requires " +
+        " requires a timing override (rule limit " +
         intervalText(rule.minutes) +
-        " between logged intakes. Check Time Taken and nearby entries.",
+        "). Check Time Taken and nearby entries.",
     );
   }
 }

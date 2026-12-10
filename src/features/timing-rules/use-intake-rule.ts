@@ -21,6 +21,7 @@ export function useIntakeRule(
   timestamp: string,
   followsClock: boolean,
   now: Date | null,
+  quantity: number,
 ) {
   const index = useMemo(
     () => timingIndex(data, original?.id),
@@ -34,24 +35,11 @@ export function useIntakeRule(
       longest = series.rule;
     until = Math.max(until, latestWindow(series)?.clears ?? 0);
   }
-  const originalAt = original ? Date.parse(original.takenAt) : NaN;
-  const ownWindow =
-    original?.medicationId === medicationId && longest
-      ? {
-          entry: original,
-          at: originalAt,
-          rule: longest,
-          clears: originalAt + longest.minutes * 60_000,
-        }
-      : undefined;
-  const clock = useRuleClock(
-    Math.max(until, ownWindow?.clears ?? 0),
-    now?.getTime() ?? 0,
-  );
+  const clock = useRuleClock(until, now?.getTime() ?? 0);
   const proposed = followsClock ? clock : Date.parse(timestamp);
-  const check = assessTiming(applicable, proposed);
+  const check = assessTiming(applicable, proposed, quantity);
   const unchanged = sameIntakeTiming(original, medicationId, proposed);
-  const prior = check.prior ?? (unchanged ? ownWindow : undefined);
+  const prior = check.prior;
   const governing = check.next?.rule ?? prior?.rule ?? longest;
   const blocked = !unchanged && check.blocked;
   const context = JSON.stringify([
@@ -79,6 +67,5 @@ export function useIntakeRule(
     acknowledged: unlocked ? approval?.conflicts : undefined,
     unlock: () => setApproval({ context, conflicts: check.conflicts }),
     resetOverride: () => setApproval(null),
-    ownAnchor: !!original && prior?.entry.id === original.id,
   };
 }

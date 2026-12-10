@@ -1,3 +1,4 @@
+import { advanceLockTime, cardCountdown } from "./calculation/lock-time";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { emptyData, type Intake, type Medication } from "@/lib/domain";
@@ -68,11 +69,11 @@ test("each scope uses its latest matching taken time and the last expiry wins ac
     assessTiming(index.forMedication("c"), start + 35 * 60_000).blocked,
     false,
   );
-  const badges = timingBadges(index);
+  const badges = timingBadges(index, start + 59 * 60_000);
   assert.equal(badges.get("a1")?.clears, start + 80 * 60_000);
   assert.deepEqual([...badges.keys()].sort(), ["a1", "b1", "c1"]);
   data.intakes = [intake("a2", "a", 120), ...data.intakes];
-  const after = timingBadges(timingIndex(data));
+  const after = timingBadges(timingIndex(data), start + 181 * 60_000);
   assert.deepEqual([...after.keys()], ["a2"]);
   assert.equal(after.get("a2")?.rule.minutes, 60);
 });
@@ -107,7 +108,7 @@ test("backfills and moves respect both neighbors; original records can still be 
 test("legacy journals and unmatched medications have no locks; historic medication forms still match", () => {
   const data = fixture();
   delete data.timingRules;
-  assert.equal(timingBadges(timingIndex(data)).size, 0);
+  assert.equal(timingBadges(timingIndex(data), start).size, 0);
   data.timingRules = [
     { id: "type", scope: "type", target: "drops", minutes: 1 },
   ];
@@ -212,4 +213,57 @@ test("rule creation and editing validate scope, duration and unique target in th
     () => saveTimingRule(data, { ...rule, id: "missing" }, true),
     /removed/,
   );
+});
+
+test("fractional quantities carry only unelapsed time, with independent capped and uncapped deadlines", () => {
+  const update = (
+    prior: ReturnType<typeof advanceLockTime> | undefined,
+    t: number,
+    q: number,
+  ) => advanceLockTime(prior, t * 60_000, 60, q);
+  let balance = update(undefined, 0, 0.5);
+  for (const [t, quantity, limited, uncapped] of [
+    [10, 1, 70, 90],
+    [10, 2, 70, 210],
+    [80, 0.25, 95, 225],
+    [250, 0.25, 265, 265],
+  ]) {
+    balance = update(balance, t, quantity);
+    assert.equal(balance.clears, limited * 60_000);
+    assert.equal(balance.uncappedClears, uncapped * 60_000);
+  }
+});
+test("shared category countdowns reach eligible cards and recede at the window boundary", () => {
+  const data = fixture();
+  data.timingRules = [data.timingRules![2]];
+  data.intakes = [
+    intake("a1", "a", 0),
+    { ...intake("b1", "b", 10), quantity: 0.25 },
+    intake("c1", "c", 10),
+  ];
+  const index = timingIndex(data);
+  const at = (m: number) => timingBadges(index, start + m * 60_000);
+  assert.deepEqual([...at(5).keys()], ["a1"]);
+  assert.equal(at(12).get("a1")?.clears, start + 37.5 * 60_000);
+  assert.deepEqual([...at(27.5).keys()].sort(), ["a1", "b1"]);
+  assert.deepEqual([...at(28).keys()], ["b1"]);
+  const backfill = { medicationId: "a", takenAt: instant(-10) };
+  assert.doesNotThrow(() =>
+    checkIntakeTiming(data, { ...backfill, quantity: 0.25 }),
+  );
+  assert.throws(
+    () => checkIntakeTiming(data, { ...backfill, quantity: 0.5 }),
+    /requires/,
+  );
+});
+test("card clocks use hours and minutes, minutes and seconds, or seconds alone", () => {
+  for (const [ms, label] of [
+    [3600000, "01:00"],
+    [7200000 + 61234, "02:01"],
+    [3599000, "59:59"],
+    [60000, "01:00"],
+    [599, "01"],
+    [0, "00"],
+  ] as const)
+    assert.equal(cardCountdown(ms), label);
 });

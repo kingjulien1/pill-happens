@@ -1,3 +1,4 @@
+import { advanceLockTime, type LockTimes } from "./calculation/lock-time";
 import type { AppData, Intake, Medication } from "@/lib/domain";
 import {
   getMedicationCategories,
@@ -20,13 +21,11 @@ export type TimingRule = {
   target: string;
   minutes: number;
 };
-export type TimingWindow = {
+export type TimingWindow = LockTimes & {
   rule: TimingRule;
   entry: Intake;
-  at: number;
-  clears: number;
 };
-type Series = { rule: TimingRule; entries: { entry: Intake; at: number }[] };
+type Series = { rule: TimingRule; entries: TimingWindow[] };
 
 export function ruleLabel(
   rule: Pick<TimingRule, "scope" | "target">,
@@ -89,42 +88,89 @@ export function timingIndex(data: AppData, excludeId?: string) {
       if (!matching.length) continue;
       const at = Date.parse(entry.takenAt);
       if (Number.isFinite(at))
-        for (const item of matching) item.entries.push({ entry, at });
+        for (const item of matching)
+          item.entries.push({
+            entry,
+            rule: item.rule,
+            at,
+            clears: at,
+            uncappedClears: at,
+          });
     }
   }
-  for (const item of series.values())
+  for (const item of series.values()) {
     item.entries.sort(
       (a, b) => a.at - b.at || a.entry.id.localeCompare(b.entry.id),
     );
+    let previous: TimingWindow | undefined;
+    for (const window of item.entries) {
+      Object.assign(
+        window,
+        advanceLockTime(
+          previous,
+          window.at,
+          item.rule.minutes,
+          window.entry.quantity,
+        ),
+      );
+      previous = window;
+    }
+  }
   return { series, forMedication };
 }
 
 export function latestWindow(series?: Series): TimingWindow | undefined {
-  const latest = series?.entries.at(-1);
-  if (!latest || !series) return;
-  return {
-    ...latest,
-    rule: series.rule,
-    clears: latest.at + series.rule.minutes * 60_000,
-  };
+  return series?.entries.at(-1);
 }
 
-export function timingBadges(index: ReturnType<typeof timingIndex>) {
+/** First entry strictly after the requested instant, including when several logs share a timestamp. */
+function afterInstant(entries: TimingWindow[], at: number) {
+  let lo = 0,
+    hi = entries.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (entries[mid].at <= at) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** Show the shared clock on matching logs within the remaining interval of the
+ * latest matching Time Taken. At expiry only the latest timestamp keeps its cleared marker.
+ * A later expiry wins where independently calculated scopes overlap.
+ */
+export function timingBadges(
+  index: ReturnType<typeof timingIndex>,
+  now: number,
+) {
   const badges = new Map<string, TimingWindow>();
+  const eligible = new Map<string, Intake>();
+  const current = new Map<Series, TimingWindow>();
   for (const series of index.series.values()) {
-    const latest = latestWindow(series);
-    if (!latest || badges.has(latest.entry.id)) continue;
-    // This card anchors at least one rule. Another medication can extend
-    // a shared interval, so "Cleared" must account for that later entry too.
-    let governing = latest;
-    for (const match of index.forMedication(
-      latest.entry.medicationId,
-      latest.entry.medicationForm,
-    )) {
-      const window = latestWindow(match);
-      if (window && window.clears > governing.clears) governing = window;
+    const { entries } = series;
+    const end = afterInstant(entries, now);
+    const latest = entries[end - 1];
+    if (!latest) continue;
+    current.set(series, latest);
+    const earliest = latest.at - Math.max(0, latest.clears - now);
+    for (let i = end - 1; i >= 0 && entries[i].at >= earliest; i--) {
+      const entry = entries[i].entry;
+      eligible.set(entry.id, entry);
     }
-    badges.set(latest.entry.id, governing);
+  }
+  // Eligibility in one scope makes the card visible. Consult every applicable
+  // scope before painting it: another medication may have extended a shared rule.
+  for (const entry of eligible.values()) {
+    let governing: TimingWindow | undefined;
+    for (const series of index.forMedication(
+      entry.medicationId,
+      entry.medicationForm,
+    )) {
+      const window = current.get(series);
+      if (window && window.clears > (governing?.clears ?? -Infinity))
+        governing = window;
+    }
+    if (governing) badges.set(entry.id, governing);
   }
   return badges;
 }
@@ -141,29 +187,29 @@ export function sameIntakeTiming(
   );
 }
 
-export function assessTiming(series: Series[], at: number) {
+export function assessTiming(series: Series[], at: number, quantity = 1) {
   let prior: TimingWindow | undefined;
   let next: TimingWindow | undefined;
+  let nextOverlap = 0;
   const conflicts: string[] = [];
   if (Number.isFinite(at))
     for (const { rule, entries } of series) {
-      let lo = 0,
-        hi = entries.length;
-      while (lo < hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (entries[mid].at <= at) lo = mid + 1;
-        else hi = mid;
-      }
-      const before = entries[lo - 1],
-        after = entries[lo];
-      const interval = rule.minutes * 60_000;
+      const i = afterInstant(entries, at);
+      const before = entries[i - 1],
+        after = entries[i];
+      const proposed = advanceLockTime(before, at, rule.minutes, quantity);
       // Identify the interval the user saw. Recheck inside the write so a new
       // matching log or a changed rule requires its own acknowledgement.
       for (const [side, neighbor] of [
         ["prior", before],
         ["next", after],
       ] as const) {
-        if (neighbor && Math.abs(neighbor.at - at) < interval)
+        if (
+          neighbor &&
+          (side === "prior"
+            ? at < neighbor.clears
+            : proposed.clears > neighbor.at)
+        )
           conflicts.push(
             JSON.stringify([
               rule.id,
@@ -173,20 +219,23 @@ export function assessTiming(series: Series[], at: number) {
               side,
               neighbor.entry.id,
               neighbor.at,
+              neighbor.clears,
+              quantity,
               entries.length,
             ]),
           );
       }
-      if (before && before.at + interval > (prior?.clears ?? -Infinity))
-        prior = { ...before, rule, clears: before.at + interval };
-      // A backfill must also leave the required gap before the next matching record.
+      if (before && before.clears > (prior?.clears ?? -Infinity))
+        prior = before;
+      // A backfill contributes its own quantity before the later record.
       if (
         after &&
-        after.at - at < interval &&
-        after.at - interval <
-          (next ? next.at - next.rule.minutes * 60_000 : Infinity)
-      )
-        next = { ...after, rule, clears: after.at + interval };
+        proposed.clears > after.at &&
+        proposed.clears - after.at > nextOverlap
+      ) {
+        next = after;
+        nextOverlap = proposed.clears - after.at;
+      }
     }
   return {
     prior,

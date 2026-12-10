@@ -244,14 +244,6 @@ export function IntakeForm({
     intake?.medicationId === medicationId ? intake : undefined;
   const strength = medication?.strengthMg ?? fallbackIntake?.strengthMg ?? 0;
   const medicationForm = medication?.form ?? fallbackIntake?.medicationForm;
-  const logging = useIntakeRule(
-    data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now,
-  );
-  const { applicable, governing } = logging;
-  // A rule may refer to another medication of the same type or category.
-  // Never label the intake currently being edited as its own previous log.
-  const priorLog = logging.ownAnchor ? previousIntake : logging.prior?.entry ?? previousIntake;
-  const locked = logging.blocked && !logging.unlocked;
   const type = getMedicationType(medicationForm);
   const { increment, presets: fallbackPresets } = medicationQuantityControls(
     medicationForm,
@@ -279,6 +271,14 @@ export function IntakeForm({
       ? (reminderMedication.defaultQuantity ?? 1)
       : undefined,
   );
+  const logging = useIntakeRule(
+    data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1,
+  );
+  const { applicable, governing } = logging;
+  // A rule may refer to another medication of the same type or category.
+  // Never label the intake currently being edited as its own previous log.
+  const priorLog = logging.prior?.entry ?? previousIntake;
+  const locked = logging.blocked && !logging.unlocked;
   const rawDose = validQuantity ? strength * effectiveQuantity! : null;
   const calculatedDose =
     rawDose !== null && rawDose > 0 && rawDose < 0.01
@@ -495,7 +495,7 @@ export function IntakeForm({
       const selectedAt = Date.parse(timestamp);
       const conflicts = sameIntakeTiming(intake, medicationId, selectedAt)
         ? []
-        : assessTiming(applicable, selectedAt).conflicts;
+        : assessTiming(applicable, selectedAt, amount).conflicts;
       if (!timingConflictsAcknowledged(conflicts, logging.acknowledged)) {
         if (!locked) void refresh();
         return;

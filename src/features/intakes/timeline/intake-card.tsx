@@ -83,7 +83,6 @@ export function IntakeCard({
       intakeRoute={entry.route}
       ingredient={ingredient}
       quantity={entry.quantity}
-      quantityPlacement="card"
       onClick={onEdit}
       disabled={disabled}
       aria-label={
@@ -94,7 +93,7 @@ export function IntakeCard({
       aria-expanded={expanded}
       data-intake-card={entry.id}
       aria-describedby={interval ? intervalId : undefined}
-      status={
+      artworkFeedback={
         interval && <IntakeTimingBadge id={intervalId} window={interval} />
       }
       data-intake-card-action

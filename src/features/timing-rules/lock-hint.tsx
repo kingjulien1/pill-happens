@@ -53,8 +53,7 @@ export function LockMessage({
     </>
   ) : (
     <>
-      Less than {interval} {beforeNext ? "before the next" : "since the last"}{" "}
-      {subject} log. Use the key to unlock this entry.
+      The {subject} logging interval {beforeNext ? "would overlap the next entry" : "is still active"} (limit {interval}). Use the key for this entry.
     </>
   );
 }
