@@ -140,7 +140,7 @@ export function JournalTopbar() {
       >
         <NotificationRecallTrigger />
         <div className={topbarStyles.leftControls} data-header-left-controls>
-          <div className={topbarStyles.control} data-topbar-entry="0">
+          <div className={topbarStyles.control} data-topbar-entry="0" data-topbar-settled data-glyph-entry-interrupted>
             <CompactRefreshBrand />
           </div>
         </div>

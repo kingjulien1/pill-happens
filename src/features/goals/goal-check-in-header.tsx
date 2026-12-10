@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Rocket } from "lucide-react";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatDay } from "@/lib/domain";
-import { FittedGoalSummary, GoalRecapOverview } from "./goal-recap-overview";
+import { GoalRecapOverview } from "./goal-recap-overview";
 import type { DayGoalReading } from "./lib/goal-progress";
 import styles from "./day-goals.module.css";
 
@@ -46,40 +46,27 @@ export function GoalCheckInHeader({
       surface.style.removeProperty("--goal-fade-height");
     };
   }, []);
-  const noun = entryCount === 1 ? "entry" : "entries";
   return (
     <header className={styles.recapHeader}>
       <div className={styles.recapTitleRow}>
         <DialogTitle tabIndex={-1} className={styles.recapTitle}>
           Goal Check-In
         </DialogTitle>
-        <span className={styles.recapSubtitle}>All goals</span>
-        <span className="sr-only">
-          {entryCount} {noun} in the day log.
-        </span>
-        <FittedGoalSummary>
-          <span>
-            <b>{entryCount}</b> {entryCount === 1 ? "intake" : "intakes"}
-          </span>
-          <span>
-            <b>{entryCount}</b> {entryCount === 1 ? "log" : "logs"}
-          </span>
-        </FittedGoalSummary>
+        <span className={styles.recapSubtitle}>{entryCount} {entryCount === 1 ? "Intake" : "Intakes"}</span>
       </div>
       <DialogDescription className={styles.recapIntro}>
         {rows.length
-          ? "How your saved intakes compare with your goals for "
+          ? "See how your saved intakes compare with each daily goal for "
           : "Your goal check-in for "}
-        <time dateTime={day}>{formatDay(day)}</time>.
+        <time dateTime={day}>{formatDay(day)}</time>.{" "}{rows.length ? "One intake can count toward several goals, so the overview counts each goal once." : "Create a goal to compare this day’s saved entries with a daily limit."}
       </DialogDescription>
       {rows.length > 0 && (
         <>
           <GoalRecapOverview rows={rows} />
           <p className={styles.readingGuide}>
-            Goals are ordered by the share of their daily limit already logged.
-            Purple shows the share from unsaved drafts. Open{" "}
-            <strong>Details</strong> to see the entries behind a total or follow
-            it into goal history.
+            Cards are sorted by the percentage of the daily limit already logged.
+            Drafts appear in purple and count toward the saved total only after you log them.
+            Open <strong>Details</strong> to check which entries contributed or view the goal’s history.
           </p>
         </>
       )}

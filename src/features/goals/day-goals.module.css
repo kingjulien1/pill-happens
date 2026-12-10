@@ -675,9 +675,11 @@
   border-block-start: 0;
   padding-block-start: 12px;
 }
-.recapHeader { min-width: 0; }
+.recapHeader { min-width: 0; container-type: inline-size; }
 .recapTitleRow {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   align-items: center;
   min-height: 38px;
   padding-inline-end: max(42px, calc(var(--dialog-corner-inset) + 48px - var(--dialog-scroll-gutter)));
@@ -685,7 +687,8 @@
 .recapTitle {
   flex: none;
   margin: 0;
-  font-size: 15.4px;
+  /* Reserve space for the adjacent count and the corner close control. */
+  font-size: clamp(20px, calc(16cqi - 23.6px), var(--recap-title-size, 33.88px));
   font-weight: 740;
   line-height: 1.25;
 }
@@ -693,9 +696,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-inline: 8px 14px;
+  margin: 0;
   color: #c7b9d1;
-  font-size: 11px;
+  font-size: 14.86px;
   white-space: nowrap;
 }
 .recapSubtitle::before { content: "·"; color: #b597cc; }
@@ -744,7 +747,7 @@
   color: #aea2b8;
 }
 @media (min-width: 768px) {
-  .recapTitle { font-size: 16.8px; }
+  .recapTitle { --recap-title-size: 36.96px; }
   .groups:not([data-directory]) { padding-block-start: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {

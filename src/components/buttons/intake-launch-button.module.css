@@ -36,6 +36,11 @@
   --launch-motion: running;
 }
 
+/* The fine outboard stroke sits immediately inside the separate colored rim. */
+.frame[data-heart-action] .button[data-intake-launch] {
+  --entry-fine-rim-width: 0px;
+}
+
 .button::after {
   --entry-inner-rim-color: var(--launch-secondary);
 }
