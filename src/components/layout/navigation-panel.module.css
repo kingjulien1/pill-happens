@@ -176,29 +176,21 @@
 .today,
 .entry {
   display: grid;
-  grid-template-columns: 31px minmax(0, 1fr) 31px;
+  grid-template-columns: 31px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 13px;
   min-height: 70px;
   padding: 12px 15px;
-  border: 1px solid transparent;
-  border-radius: 17px;
-  background:
-    radial-gradient(ellipse at 0% 5%, #7752ac48, transparent 53%) padding-box,
-    linear-gradient(115deg, #28203f, #191a32 58%, #222039) padding-box,
-    linear-gradient(115deg, #9373b9, #594c75 22%, #423951 68%, #746389) border-box;
-  box-shadow: inset 0 1px #e8ddff0d, 0 3px 8px #08071828;
+  border: 1px solid var(--nav-edge);
+  border-radius: 15px;
+  background: var(--nav-card);
 }
-.today:not([aria-current])::after,
-.entry:not([aria-current])::after {
-  /* Two fine arcs catch the light at the trailing edge of the card. */
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(ellipse 66px 97px at calc(100% + 28px) 118%,
-    transparent 74%, #b79ae51f 75%, transparent 77% 86%, #baa5ef24 87%, transparent 89%);
+.today {
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--color-violet-700) 22%, var(--nav-card)),
+    var(--nav-card)
+  );
 }
 .tabIcon {
   display: grid;
@@ -216,8 +208,6 @@
   display: grid;
   min-width: 0;
   row-gap: 3.75px;
-  justify-items: center;
-  text-align: center;
 }
 .rowCopy strong {
   color: var(--nav-ink);
@@ -227,8 +217,7 @@
 }
 .todayTitle {
   display: grid;
-  grid-template-columns: auto auto minmax(0, auto);
-  justify-content: center;
+  grid-template-columns: auto auto minmax(0, 1fr);
   align-items: center;
   column-gap: 6px;
 }
@@ -244,8 +233,6 @@
 }
 .entryDetail {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
   flex-wrap: wrap;
   gap: 0 5px;
   color: var(--nav-muted);
@@ -417,9 +404,8 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.today, .entry):hover {
-    border-color: color-mix(in srgb, var(--color-violet-300) 60%, transparent);
-  }
+  .today:hover,
+  .entry:hover,
   .footerLink:hover .toolFace {
     background-color: color-mix(
       in srgb,
