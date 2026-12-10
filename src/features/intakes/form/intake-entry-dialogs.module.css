@@ -1,4 +1,11 @@
 .intakePalette {
+  --themed-dialog-edge-opacity: 86%;
+  --themed-dialog-edge-depth: 17rem;
+  --intake-mid-shadow: color-mix(in srgb, var(--dialog-mauve) 48%, transparent);
+  --themed-dialog-edge-paint:
+    var(--theme-paint-edges),
+    radial-gradient(ellipse 110% 26% at 20% 39%, var(--intake-mid-shadow), transparent),
+    radial-gradient(ellipse 110% 26% at 80% 61%, var(--intake-mid-shadow), transparent);
   --themed-dialog-highlight: color-mix(
     in srgb,
     var(--color-purple-500) 50%,

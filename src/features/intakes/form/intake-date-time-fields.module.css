@@ -37,28 +37,23 @@
   white-space: nowrap;
 }
 .labelStatus {
-  font-size: 13px;
+  font-size: 10.4px;
+  font-weight: 600;
+  line-height: 1.2;
   display: inline-flex;
   align-items: center;
   flex: none;
-  gap: 0.333em;
+  gap: 4px;
   color: color-mix(in srgb, var(--color-violet-200), var(--color-violet-300));
 }
 .labelStatus[data-locked="false"] { opacity: .34; }
 .labelStatus .indicator {
-  box-sizing: content-box;
-  width: .84em;
-  height: .84em;
-  padding: .18em;
-  border-radius: 50%;
-  background: var(--pin-face-open);
+  width: .92em;
+  height: .92em;
+  display: block;
   flex: none;
-  stroke-width: calc(2.5 * (1 + 1 / 9.35) * (1 + 1 / 7.8));
-}
-.labelStatus > span {
-  font-size: 0.8em;
-  font-weight: 600;
-  line-height: 1.2;
+  stroke: currentColor;
+  stroke-width: 2.8;
 }
 /* When two complete label rows cannot fit, stack the fields as units. */
 @container (max-width: 19rem) {
@@ -97,8 +92,11 @@
   appearance: none;
 }
 
-.labelStatus[data-locked="true"] { color: var(--lock-ink); }
-.labelStatus[data-locked="true"] .indicator { background: var(--pin-face-fixed); }
+.labelStatus[data-locked="true"] {
+  color: var(--lock-ink);
+  font-size: 11.88px;
+  font-weight: 700;
+}
 .fields[data-timing-pinned="true"] .field input.input {
   --ring: var(--lock-cue);
   border-color: color-mix(in oklab, var(--lock-wash) 58%, var(--input));
@@ -263,7 +261,6 @@
   height: 1.07rem;
   overflow: visible;
 }
-.fields .labelStatus .indicator { width: .56em; height: .56em; }
 .shackle { transform-origin: 7px 10px; }
 .lockControl[aria-pressed="false"] .shackle,
 .lockControl[data-state="resetting"] .shackle { transform: translateY(-1px) scaleX(.68) rotate(-17deg); }
@@ -287,18 +284,8 @@
   .field[data-timing-field="time"] {
     --latch-delay: 55ms;
   }
-  .labelStatus > span {
-    transition: font-size 800ms ease-in-out, font-weight 800ms ease-in-out;
-  }
-  .labelStatus .indicator {
-    transition: width 800ms ease-in-out, height 800ms ease-in-out;
-  }
   .labelStatus {
-    transition:
-      color 800ms,
-      opacity 240ms,
-      border-color 260ms,
-      background-color 280ms;
+    transition: color 800ms, opacity 240ms, font-size 800ms ease-in-out, font-weight 800ms ease-in-out;
   }
   .shackle { transition: transform 230ms cubic-bezier(.2, 1.4, .35, 1); }
   .pinIcon { animation: pin-arrive 240ms ease-out both; }
@@ -316,10 +303,6 @@
   color: var(--intake-locked-text);
   -webkit-text-fill-color: currentColor;
   font-weight: calc(var(--intake-input-font-weight, 400) * 1.25);
-}
-.labelStatus[data-locked="true"] > span {
-  font-size: .914em;
-  font-weight: 700;
 }
 .lockControl[aria-pressed="true"]:not([data-state="resetting"])::before {
   content: "";
