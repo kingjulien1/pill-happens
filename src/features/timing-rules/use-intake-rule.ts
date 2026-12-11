@@ -54,6 +54,8 @@ export function useIntakeRule(
   return {
     applicable,
     preview: check.preview,
+    projection: check.projection,
+    proposed,
     prior,
     clock,
     blocked,

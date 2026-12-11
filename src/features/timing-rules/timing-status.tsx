@@ -17,13 +17,19 @@ import {
   timingIndex,
   type TimingWindow,
 } from "./timing-rules";
+import { TimingSubjectGlyph } from "./timing-subject-glyph";
+import type { LockPreview } from "./timing-rules";
 import { cardCountdown } from "./calculation/lock-time";
 import styles from "./timing-status.module.css";
 
 const emptyClock = () => 0;
 
 /** Only ticking countdowns subscribe. The final tick lands on the exact clearance instant. */
-export function useRuleClock(until: number, fallback: number, tick: 1000 | 60000 = 1000) {
+export function useRuleClock(
+  until: number,
+  fallback: number,
+  tick: 1000 | 60000 = 1000,
+) {
   // Align each tick to the deadline, including its millisecond fraction.
   const offset = until % tick;
   const subscribe = useCallback(
@@ -99,10 +105,16 @@ export function IntakeTimingBadge({
   const remaining = window.clears - now;
   const seconds = Math.ceil(remaining / 1000);
   if (remaining <= 0) return null;
-  const units = seconds >= 3600 ? "hours and minutes" : seconds >= 60 ? "minutes and seconds" : "seconds";
+  const units =
+    seconds >= 3600
+      ? "hours and minutes"
+      : seconds >= 60
+        ? "minutes and seconds"
+        : "seconds";
   const countdown = cardCountdown(remaining);
   return (
-    <span className={className}
+    <span
+      className={className}
       id={id}
       data-intake-cooldown="waiting"
       title={countdown + " remaining (" + units + ")"}
@@ -114,24 +126,139 @@ export function IntakeTimingBadge({
   );
 }
 
-/** One factual reference for either intake form. Use the logged medication
- * snapshot for the name, including when a category rule spans medications.
- */
-export function TimingReadout({ entry, icon, now, zone }: {
-  entry: Intake;
-  icon?: string;
+function durationLabel(ms: number) {
+  if (ms > 0 && ms < 60_000) return "<1m";
+  return intervalText(Math.floor(Math.max(0, ms) / 60_000));
+}
+
+export function TimingReadout({
+  entry,
+  priorIcon,
+  medicationName,
+  medicationIcon,
+  subject,
+  projection,
+  proposed,
+  now,
+  zone,
+}: {
+  entry?: Intake;
+  priorIcon?: string;
+  medicationName?: string;
+  medicationIcon?: string;
+  subject?: string;
+  projection?: LockPreview;
+  proposed: number;
   now: number;
   zone: string;
 }) {
-  const minutes = Math.max(0, Math.floor((now - Date.parse(entry.takenAt)) / 60_000));
+  const validTime = Number.isFinite(proposed) && proposed > 0;
+  if (!entry && !(validTime && medicationName)) return null;
+  const priorAt = entry ? Date.parse(entry.takenAt) : 0;
+  const carried = projection
+    ? Math.max(0, (projection.prior?.clears ?? proposed) - proposed)
+    : 0;
+  const total = projection ? projection.clears - proposed : 0;
+  const day = toLocalInput(new Date(validTime ? proposed : now), zone).slice(
+    0,
+    10,
+  );
+  function time(at: number) {
+    const date = new Date(at);
+    const local = toLocalInput(date, zone);
+    return (
+      <time dateTime={date.toISOString()} title={local.replace("T", " ")}>
+        {local.slice(11)}
+        {local.slice(0, 10) !== day && <small>{local.slice(0, 10)}</small>}
+      </time>
+    );
+  }
+  function row(
+    tone: string,
+    at: number,
+    label: string,
+    glyph: ReactNode,
+    name: string | undefined,
+    value: ReactNode,
+  ) {
+    return (
+      <div className={styles.timelineRow} data-tone={tone}>
+        <b className={styles.startTime}>{time(at)}</b>
+        <span className={styles.ruleLine} aria-hidden="true" />
+        <span>
+          {label}{" "}
+          <b className={styles.priorMedication}>
+            {glyph}
+            {name}
+          </b>
+        </span>
+        <span className={styles.result}>{value}</span>
+      </div>
+    );
+  }
+  const scopeGlyph = projection && (
+    <TimingSubjectGlyph
+      rule={projection.rule}
+      medicationIcon={medicationIcon}
+    />
+  );
   return (
     <div className={styles.readout} data-timing-readout>
-      <time dateTime={entry.takenAt}><b>{toLocalInput(entry.takenAt, zone).slice(11, 16)}</b></time>
-      <span aria-hidden="true">–</span>
-      <span>Prior Log Of</span>
-      <b className={styles.priorMedication}><MedicationGlyph icon={icon} />{entry.medicationName}</b>
-      <span aria-hidden="true">–</span>
-      <span><b>{intervalText(minutes)}</b> ago</span>
+      {entry &&
+        row(
+          "prior",
+          priorAt,
+          "Prior Log Of",
+          <MedicationGlyph icon={priorIcon} />,
+          entry.medicationName,
+          <>
+            <b>{durationLabel(Math.abs(now - priorAt))}</b>{" "}
+            {now >= priorAt ? "ago" : "from now"}
+          </>,
+        )}
+      {validTime &&
+        medicationName &&
+        row(
+          "upcoming",
+          proposed,
+          "About to Log",
+          <MedicationGlyph icon={medicationIcon} />,
+          medicationName,
+          projection &&
+            (carried > 0 ? (
+              <>
+                <b>{durationLabel(carried)}</b> before lock clears
+              </>
+            ) : (
+              "No prior lock"
+            )),
+        )}
+      {projection && (
+        <>
+          {row(
+            "draft",
+            proposed,
+            "Draft Log for",
+            scopeGlyph,
+            subject,
+            <b>+{durationLabel(total - carried)}</b>,
+          )}
+          {row(
+            "total",
+            now,
+            "Sets new Lock for",
+            scopeGlyph,
+            subject,
+            <>
+              <b>{durationLabel(total)}</b>
+              {total === projection.rule.minutes * 60_000 && " (cap)"}{" "}
+              <span className={styles.deadline}>
+                until {time(projection.clears)}
+              </span>
+            </>,
+          )}
+        </>
+      )}
     </div>
   );
 }

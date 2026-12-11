@@ -90,6 +90,17 @@ test("the tooltip projects the selected rule from its own prior intake", () => {
   assert.equal(backfill?.clears, start + 65 * 60_000);
   assert.equal(assess(80, 1).preview, undefined);
 });
+test("the draft timeline projects the longest capped lock even without a conflict", () => {
+  const index = timingIndex(fixture());
+  const first = assessTiming(index.forMedication("a"), start - 100 * 60_000, 0.5);
+  assert.equal(first.blocked, false);
+  assert.equal(first.projection?.clears, start - 70 * 60_000);
+  const at = start + 10 * 60_000;
+  const draft = assessTiming(index.forMedication("a"), at, 1).projection!;
+  assert.equal(draft.rule.minutes, 60);
+  assert.equal(draft.clears - at, 60 * 60_000);
+  assert.equal(draft.clears - draft.prior!.clears, 10 * 60_000);
+});
 test("backfills and moves respect both neighbors; original records can still be corrected", () => {
   const data = fixture();
   data.intakes = [intake("early", "a", 0), intake("late", "a", 130)];

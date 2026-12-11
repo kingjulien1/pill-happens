@@ -199,6 +199,7 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
   let prior: TimingWindow | undefined;
   let next: TimingWindow | undefined;
   let nextOverlap = 0;
+  let projection: LockPreview | undefined;
   let priorPreview: LockPreview | undefined;
   let nextPreview: LockPreview | undefined;
   const conflicts: string[] = [];
@@ -208,6 +209,9 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
       const before = entries[i - 1],
         after = entries[i];
       const proposed = advanceLockTime(before, at, rule.minutes, quantity);
+      // Show the longest capped lock this entry would create, even on a first log.
+      if (!projection || proposed.clears > projection.clears)
+        projection = { rule, at, clears: proposed.clears, prior: before };
       // Identify the interval the user saw. Recheck inside the write so a new
       // matching log or a changed rule requires its own acknowledgement.
       for (const [side, neighbor] of [
@@ -255,6 +259,7 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
     next,
     conflicts,
     blocked: conflicts.length > 0,
+    projection,
     preview: conflicts.length ? nextPreview ?? priorPreview : undefined,
   };
 }

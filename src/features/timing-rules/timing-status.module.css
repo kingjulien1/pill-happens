@@ -14,18 +14,68 @@
   text-underline-offset: 2px;
 }
 .readout {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 2px .4em;
-  padding-inline: 6px;
+  --draft-ink: color-mix(
+    in srgb,
+    var(--foreground),
+    var(--color-fuchsia-500) 44.44%
+  );
+  display: grid;
+  grid-template-columns: max-content clamp(12px, 4%, 27px) minmax(
+      0,
+      1fr
+    ) minmax(min-content, max-content);
+  gap: 6px clamp(4px, 1vw, 8px);
+  padding-inline: 15px;
   color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 480;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
-  text-align: center;
+  text-align: start;
+}
+.timelineRow {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.timelineRow[data-tone="total"] {
+  margin-top: 6px;
+}
+.ruleLine {
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 42%, transparent);
+}
+.result {
+  text-align: end;
+  max-width: 16ch;
+  justify-self: end;
+}
+.result b {
+  white-space: nowrap;
+}
+.timelineRow[data-tone="upcoming"] .startTime {
+  opacity: 0.556;
+}
+.timelineRow[data-tone="draft"] .startTime,
+.timelineRow[data-tone="upcoming"] .result b {
+  color: var(--draft-ink);
+}
+.timelineRow[data-tone="draft"] .result b,
+.deadline {
+  color: color-mix(in srgb, var(--draft-ink), var(--color-fuchsia-300));
+}
+.timelineRow[data-tone="total"] .result b {
+  color: var(--color-fuchsia-300);
+}
+.deadline {
+  display: inline-block;
+  white-space: nowrap;
+}
+.readout time small {
+  display: block;
+  font-size: 0.73em;
 }
 .readout b {
   color: var(--foreground);
@@ -33,14 +83,15 @@
   font-weight: 649;
 }
 .priorMedication {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .3em;
+  display: inline;
+  gap: 0.3em;
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.priorMedication > svg {
+.priorMedication > :is(svg, span) {
+  display: inline-block;
+  vertical-align: -0.1em;
+  margin-inline-end: 0.25em;
   flex: none;
   width: 1em;
   height: 1em;

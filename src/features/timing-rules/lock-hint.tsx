@@ -1,14 +1,7 @@
 import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { toLocalInput } from "@/lib/domain";
-import {
-  MedicationGlyph,
-  MedicationTypeIcon,
-} from "@/features/medications/medication-icon";
-import { MedicationCategoryGlyph } from "@/features/medications/medication-category-glyph";
-import { getMedicationOutlineIcon } from "@/features/medications/lib/medication-appearance";
-import type { MedicationCategory } from "@/features/medications/lib/medication-categories";
-import type { MedicationType } from "@/features/medications/lib/medication-types";
+import { TimingSubjectGlyph } from "./timing-subject-glyph";
 import { intervalText, type LockPreview } from "./timing-rules";
 import styles from "./lock-hint.module.css";
 
@@ -47,16 +40,7 @@ function LockMessage({
   const subject = (
     <strong className={styles.subject}>
       <span className={styles.glyph} aria-hidden="true">
-        {rule.scope === "category" ? (
-          <MedicationCategoryGlyph
-            category={rule.target as MedicationCategory}
-            outline
-          />
-        ) : rule.scope === "type" ? (
-          <MedicationTypeIcon type={rule.target as MedicationType} />
-        ) : (
-          <MedicationGlyph icon={getMedicationOutlineIcon(medicationIcon)} />
-        )}
+        <TimingSubjectGlyph rule={rule} medicationIcon={medicationIcon} />
       </span>
       <span>{subjectName}</span>
     </strong>
