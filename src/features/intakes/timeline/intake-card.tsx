@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers2 } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
 import { usePathname } from "next/navigation";
@@ -102,13 +102,13 @@ export function IntakeCard({
       decoration={
         <>
           {showBorderLabels && (
-            <>
+            <span className={styles.borderTabs}>
               <span className={styles.borderTab} data-intake-quantity={entry.quantity}
                 title={`Amount taken: ${entry.quantity}`} aria-hidden="true">
-                <Layers2 aria-hidden="true" />{entry.quantity}
+                {entry.quantity}<X aria-hidden="true" />
               </span>
               {interval && <IntakeTimingBadge id={intervalId} window={interval} className={styles.borderTab} />}
-            </>
+            </span>
           )}
           <IntakeCardShine seed={entry.id} eligible={shineEligible} />
           <span aria-hidden="true" className={menuStyles.frost} />

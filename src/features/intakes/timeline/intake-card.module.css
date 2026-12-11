@@ -1,12 +1,18 @@
-/* Mirror both tabs around the middle of the card's concentric rim strokes.
-   Their inline axis bisects the innermost left edge and the scaled artwork rail's right edge. */
-.borderTab {
+/* Match the visible start of the 56px artwork, which scales around its center. */
+.borderTabs {
   --rim-inside: calc(var(--entry-inner-rim-offset) + var(--entry-inner-rim-width));
   --rim-center: calc((var(--rim-inside) - var(--entry-fine-rim-width)) / 2);
-  --artwork-end: calc(var(--entry-card-padding) + 28px * (1 + var(--entry-artwork-scale)));
   position: absolute;
   z-index: 5;
-  left: calc((var(--rim-inside) + var(--artwork-end)) / 2);
+  inset-inline-start: calc(var(--entry-card-padding) + 28px * (1 - var(--entry-artwork-scale)));
+  bottom: var(--rim-center);
+  transform: translateY(50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.borderTab {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -24,17 +30,16 @@
   pointer-events: none;
 }
 .borderTab svg {
-  width: 1em;
-  height: 1em;
+  flex: none;
+  width: 0.892em;
+  height: 0.892em;
   stroke-width: 2.8;
 }
 .borderTab[data-intake-quantity] {
-  top: var(--rim-center);
-  transform: translate(-50%, -50%);
+  font-weight: 800;
 }
-.borderTab[data-intake-cooldown] {
-  bottom: var(--rim-center);
-  transform: translate(-50%, 50%);
+.borderTab[data-intake-quantity] svg {
+  stroke-width: 3.215;
 }
 
 /* The sibling link covers the artwork without nesting two controls. */
