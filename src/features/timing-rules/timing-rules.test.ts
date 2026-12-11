@@ -71,11 +71,10 @@ test("each scope uses its latest matching taken time and the last expiry wins ac
   );
   const badges = timingBadges(index, start + 59 * 60_000);
   assert.equal(badges.get("a1")?.clears, start + 80 * 60_000);
-  assert.deepEqual([...badges.keys()].sort(), ["a1", "b1", "c1"]);
+  assert.deepEqual([...badges.keys()].sort(), ["a1", "b1"]);
   data.intakes = [intake("a2", "a", 120), ...data.intakes];
   const after = timingBadges(timingIndex(data), start + 181 * 60_000);
-  assert.deepEqual([...after.keys()], ["a2"]);
-  assert.equal(after.get("a2")?.rule.minutes, 60);
+  assert.equal(after.size, 0);
 });
 test("the tooltip projects the selected rule from its own prior intake", () => {
   const index = timingIndex(fixture());
@@ -261,6 +260,8 @@ test("shared category countdowns reach eligible cards and recede at the window b
   assert.equal(at(12).get("a1")?.clears, start + 37.5 * 60_000);
   assert.deepEqual([...at(27.5).keys()].sort(), ["a1", "b1"]);
   assert.deepEqual([...at(28).keys()], ["b1"]);
+  assert.equal(at(37.499).size, 1);
+  assert.equal(at(37.5).size, 0);
   const backfill = { medicationId: "a", takenAt: instant(-10) };
   assert.doesNotThrow(() =>
     checkIntakeTiming(data, { ...backfill, quantity: 0.25 }),

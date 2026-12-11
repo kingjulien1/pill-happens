@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { MedicationGlyph } from "@/features/medications/medication-icon";
-import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { toLocalInput, type AppData, type Intake } from "@/lib/domain";
 import {
   intervalText,
@@ -98,25 +98,18 @@ export function IntakeTimingBadge({
   const now = useRuleClock(window.clears, 0);
   const remaining = window.clears - now;
   const seconds = Math.ceil(remaining / 1000);
-  const active = seconds > 0;
+  if (remaining <= 0) return null;
   const units = seconds >= 3600 ? "hours and minutes" : seconds >= 60 ? "minutes and seconds" : "seconds";
-  const Icon = active ? LockKeyhole : LockKeyholeOpen;
+  const countdown = cardCountdown(remaining);
   return (
     <span className={className}
       id={id}
-      data-intake-cooldown={active ? "waiting" : "cleared"}
-      title={
-        active
-          ? cardCountdown(remaining) + " remaining (" + units + ")"
-          : "Logging interval cleared"
-      }
+      data-intake-cooldown="waiting"
+      title={countdown + " remaining (" + units + ")"}
     >
-      <Icon aria-hidden="true" />
-      {!active && <span className="sr-only">Logging interval </span>}
-      {active ? cardCountdown(remaining) : "Cleared"}
-      {active && (
-        <span className="sr-only"> {units} remaining on logging interval</span>
-      )}
+      <LockKeyhole aria-hidden="true" />
+      {countdown}
+      <span className="sr-only"> {units} remaining on logging interval</span>
     </span>
   );
 }

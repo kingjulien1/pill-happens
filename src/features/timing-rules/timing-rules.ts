@@ -136,7 +136,7 @@ function afterInstant(entries: TimingWindow[], at: number) {
 }
 
 /** Show the shared clock on matching logs within the remaining interval of the
- * latest matching Time Taken. At expiry only the latest timestamp keeps its cleared marker.
+ * latest matching Time Taken. Hide the badge when its governing interval expires.
  * A later expiry wins where independently calculated scopes overlap.
  */
 export function timingBadges(
@@ -170,7 +170,7 @@ export function timingBadges(
       if (window && window.clears > (governing?.clears ?? -Infinity))
         governing = window;
     }
-    if (governing) badges.set(entry.id, governing);
+    if (governing && governing.clears > now) badges.set(entry.id, governing);
   }
   return badges;
 }
