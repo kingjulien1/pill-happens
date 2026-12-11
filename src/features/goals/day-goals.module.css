@@ -115,7 +115,8 @@
     linear-gradient(to top left, var(--goal-corner-wash), transparent 49%),
     var(--theme-paint-edges);
 }
-.headerFades {
+.editSurface::after { content: ""; --goal-fade-height: min(36%, 15rem); }
+.editSurface::after, .headerFades {
   position: absolute;
   inset: 0 0 auto;
   height: var(--goal-fade-height, 0px);

@@ -9,9 +9,12 @@ import {
   type GoalUnit,
 } from "./lib/goal-target";
 import { sortMedicationsByUsage } from "@/features/medications/lib/medication-usage";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
 import { intakeLaunchFace } from "@/lib/design/today-control-paint";
+import { DraftResetFooter } from "@/components/dialogs/draft-reset-footer";
+import { Check, Layers2, Pill } from "lucide-react";
+import styles from "./goal-form.module.css";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import {
   correctedIssueField,
@@ -101,8 +104,36 @@ function isGoalDraft(value: unknown): value is GoalDraft {
   );
 }
 
+const goalScopes = [
+  { value: "medication", label: "One medication", icon: Pill },
+  { value: "class", label: "Medication class", icon: Layers2 },
+] as const;
+
 const goalOptionClass =
   "min-h-10 rounded-xl border border-border bg-muted/30 px-2 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary/15 disabled:cursor-default";
+
+/** In the editor, keep each selector and its dependent fields on one surface. */
+function GoalFields({
+  editing,
+  caption,
+  choices,
+  children,
+}: {
+  editing: boolean;
+  caption: string;
+  choices: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <DialogSubsection caption={caption}>
+        {choices}
+        {editing && children}
+      </DialogSubsection>
+      {!editing && children}
+    </>
+  );
+}
 
 export function GoalForm({
   onSaved,
@@ -374,7 +405,11 @@ export function GoalForm({
       onChange={(event) => {
         if (correctedIssueField(error, event.target)) setError(null);
       }}
-      className="flex flex-col gap-4"
+      className={
+        editingGoal
+          ? `flex flex-col gap-4 ${styles.editor}`
+          : "flex flex-col gap-4"
+      }
     >
       <div
         data-dialog-panel
@@ -386,301 +421,325 @@ export function GoalForm({
       </div>
 
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
-        <DialogSubsection caption="What are you tracking?">
-          <fieldset disabled={fixed} className="space-y-2">
-            <legend className="sr-only">What are you tracking?</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(["medication", "class"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  disabled={option === "medication" && !medications.length}
-                  aria-pressed={scope === option}
-                  className={goalOptionClass}
-                  onClick={() => {
-                    if (option !== scope) {
-                      draft.setValue((current) => ({
-                        ...current,
-                        scope: option,
-                        unit: option === "class" ? "intakes" : "mg",
-                        limit: "",
-                      }));
-                      setError(null);
-                    }
-                  }}
-                >
-                  {option === "class" ? "Medication class" : "One medication"}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        </DialogSubsection>
-        {classGoal ? (
-          <div className="space-y-2">
-            <Label htmlFor={`${id}-medication`}>Medication class</Label>
-            <Select
-              value={category ?? null}
-              disabled={busy || fixed}
-              onValueChange={(value) => {
-                const found = MEDICATION_CATEGORIES.find(
-                  (c) => c.value === value,
-                );
-                if (found) {
-                  draft.setValue((current) => ({
-                    ...current,
-                    category: found.value,
-                  }));
-                  setError(null);
+        <GoalFields
+          editing={Boolean(editingGoal)}
+          caption="What are you tracking?"
+          choices={
+            <fieldset disabled={fixed} className="space-y-2">
+              <legend className="sr-only">What are you tracking?</legend>
+              <div
+                className={
+                  editingGoal ? styles.scopeChoices : "grid grid-cols-2 gap-2"
                 }
-              }}
-            >
-              <SelectTrigger id={`${id}-medication`} className={selectClass}>
-                <SelectValue placeholder="Choose a class">
-                  {category && getMedicationCategory(category).label}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {MEDICATION_CATEGORIES.map((item) => (
-                  <SelectItem
-                    key={item.value}
-                    value={item.value}
-                    label={item.label}
-                  >
-                    <MedicationIndicatorMark
-                      kind={item.value}
-                      size={18}
-                      aria-hidden="true"
-                    />
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {category && (
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                <strong>{memberNames.length ? "Included · " : ""}</strong>
-                {categoryHint}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-2">
-            <Label htmlFor={`${id}-medication`}>Medication</Label>
-            <Select
-              name="medicationId"
-              value={medicationId || null}
-              highlightItemOnHover={false}
-              onValueChange={(value) => {
-                if (value) {
-                  setMedicationId(value);
-                  if (error?.jump?.selector === `#${CSS.escape(id)}-medication`)
-                    setError(null);
-                }
-              }}
-              disabled={busy || medications.length === 0 || fixed}
-              required
-            >
-              <SelectTrigger id={`${id}-medication`} className={selectClass}>
-                <SelectValue placeholder="Choose a medication">
-                  {selectedMedication ? (
-                    <>
-                      <MedicationIcon
-                        icon={selectedMedication.icon}
-                        rotation={selectedMedication.iconRotation}
-                        color={selectedMedication.color}
-                        small
-                        className="size-5 rounded-md"
-                      />
-                      <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                        <span
-                          className="min-w-0 truncate"
-                          title={selectedMedication.name}
-                        >
-                          {selectedMedication.name}
-                        </span>
-                        <span className="shrink-0 text-xs">
-                          · {formatDose(selectedMedication.strengthMg)} mg
-                        </span>
-                        {getMedicationIndicatorKinds(selectedMedication).map(
-                          (kind) => (
-                            <MedicationIndicatorMark
-                              key={kind}
-                              kind={kind}
-                              size={20}
-                            />
-                          ),
-                        )}
-                      </span>
-                    </>
-                  ) : null}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent
-                data-choice-menu="medication"
-                align="start"
-                alignItemWithTrigger={false}
-                sideOffset={6}
               >
-                <ChoiceMenuHeader
-                  title="Medication"
-                  count={medications.length}
-                />
-                {medicationOptions.map((medication) => {
-                  const current = medicationId === medication.id;
-                  return (
-                    <SelectItem
-                      key={medication.id}
-                      value={medication.id}
-                      label={`${medication.name} ${formatDose(medication.strengthMg)} mg`}
-                      className="min-h-10 pl-2.5 pr-9 text-xs"
-                      data-choice-option
-                      data-current={current || undefined}
-                    >
-                      <ChoiceOptionContent
-                        current={current}
-                        currentLabel="This goal"
-                        icon={
-                          <MedicationIcon
-                            icon={medication.icon}
-                            rotation={medication.iconRotation}
-                            color={medication.color}
-                            small
-                            className="size-6 rounded-md"
-                          />
-                        }
-                        label={
-                          <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-                            <span>
-                              {medication.name} ·{" "}
-                              {formatDose(medication.strengthMg)} mg
-                            </span>
-                            {getMedicationIndicatorKinds(medication).map(
-                              (kind) => (
-                                <MedicationIndicatorMark
-                                  key={kind}
-                                  kind={kind}
-                                  size={20}
-                                />
-                              ),
-                            )}
-                          </span>
-                        }
-                      />
-                    </SelectItem>
+                {goalScopes.map(({ value: option, label, icon: Icon }) => (
+                  <button
+                    key={option}
+                    type="button"
+                    disabled={option === "medication" && !medications.length}
+                    aria-pressed={scope === option}
+                    className={goalOptionClass}
+                    onClick={() => {
+                      if (option !== scope) {
+                        draft.setValue((current) => ({
+                          ...current,
+                          scope: option,
+                          unit: option === "class" ? "intakes" : "mg",
+                          limit: "",
+                        }));
+                        setError(null);
+                      }
+                    }}
+                  >
+                    {editingGoal && <Icon aria-hidden="true" />} {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          }
+        >
+          {classGoal ? (
+            <div className="space-y-2">
+              <Label htmlFor={`${id}-medication`}>Medication class</Label>
+              <Select
+                value={category ?? null}
+                disabled={busy || fixed}
+                onValueChange={(value) => {
+                  const found = MEDICATION_CATEGORIES.find(
+                    (c) => c.value === value,
                   );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-        <DialogSubsection caption="Measure progress in">
-          <fieldset disabled={fixed} className="space-y-2">
-            <legend className="sr-only">Measure progress in</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(["intakes", "mg"] as const).map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  className={goalOptionClass}
-                  aria-pressed={unit === option}
-                  onClick={() => {
-                    if (option !== unit)
-                      draft.setValue((current) => ({
-                        ...current,
-                        unit: option,
-                        limit: "",
-                      }));
-                  }}
-                >
-                  {option === "intakes" ? "Intake count" : "Logged mg"}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {unit === "intakes"
-                ? "Counts the amount taken. A 2× entry adds 2, and a half adds 0.5."
-                : classGoal
-                  ? "Adds the mg recorded for every matching intake. The sum does not convert between medications or compare their strengths."
-                  : "Adds the recorded dose from every intake of this medication."}
-            </p>
-          </fieldset>
-        </DialogSubsection>
-
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-limit`}>Daily maximum ({unit})</Label>
-          <Input
-            id={`${id}-limit`}
-            name="dailyLimit"
-            type="number"
-            inputMode={unit === "intakes" ? "numeric" : "decimal"}
-            value={limit}
-            onChange={(event) => setLimit(event.target.value)}
-            min="0"
-            max="100000"
-            step={unit === "intakes" ? 1 : editingGoal ? "any" : "0.0001"}
-            required
-            placeholder="Your agreed daily target"
-            className={inputClass}
-          />
-        </div>
-
-        <DialogSubsection caption="Choose your pace">
-          <fieldset className="space-y-2">
-            <legend className="sr-only">Choose your pace</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(["open", "dated"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={dated === (mode === "dated")}
-                  onClick={() =>
-                    draft.setValue((current) => ({ ...current, pace: mode }))
+                  if (found) {
+                    draft.setValue((current) => ({
+                      ...current,
+                      category: found.value,
+                    }));
+                    setError(null);
                   }
-                  className={goalOptionClass}
-                >
-                  {mode === "open" ? "At my pace" : "Set an end date"}
-                </button>
-              ))}
+                }}
+              >
+                <SelectTrigger id={`${id}-medication`} className={selectClass}>
+                  <SelectValue placeholder="Choose a class">
+                    {category && getMedicationCategory(category).label}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {MEDICATION_CATEGORIES.map((item) => (
+                    <SelectItem
+                      key={item.value}
+                      value={item.value}
+                      label={item.label}
+                    >
+                      <MedicationIndicatorMark
+                        kind={item.value}
+                        size={18}
+                        aria-hidden="true"
+                      />
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {category && (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  <strong>{memberNames.length ? "Included · " : ""}</strong>
+                  {categoryHint}
+                </p>
+              )}
             </div>
-          </fieldset>
-        </DialogSubsection>
-        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor={`${id}-start`}>Starts On</Label>
+          ) : (
+            <div className="space-y-2">
+              <Label htmlFor={`${id}-medication`}>Medication</Label>
+              <Select
+                name="medicationId"
+                value={medicationId || null}
+                highlightItemOnHover={false}
+                onValueChange={(value) => {
+                  if (value) {
+                    setMedicationId(value);
+                    if (
+                      error?.jump?.selector === `#${CSS.escape(id)}-medication`
+                    )
+                      setError(null);
+                  }
+                }}
+                disabled={busy || medications.length === 0 || fixed}
+                required
+              >
+                <SelectTrigger id={`${id}-medication`} className={selectClass}>
+                  <SelectValue placeholder="Choose a medication">
+                    {selectedMedication ? (
+                      <>
+                        <MedicationIcon
+                          icon={selectedMedication.icon}
+                          rotation={selectedMedication.iconRotation}
+                          color={selectedMedication.color}
+                          small
+                          className="size-5 rounded-md"
+                        />
+                        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                          <span
+                            className="min-w-0 truncate"
+                            title={selectedMedication.name}
+                          >
+                            {selectedMedication.name}
+                          </span>
+                          <span className="shrink-0 text-xs">
+                            · {formatDose(selectedMedication.strengthMg)} mg
+                          </span>
+                          {getMedicationIndicatorKinds(selectedMedication).map(
+                            (kind) => (
+                              <MedicationIndicatorMark
+                                key={kind}
+                                kind={kind}
+                                size={20}
+                              />
+                            ),
+                          )}
+                        </span>
+                      </>
+                    ) : null}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent
+                  data-choice-menu="medication"
+                  align="start"
+                  alignItemWithTrigger={false}
+                  sideOffset={6}
+                >
+                  <ChoiceMenuHeader
+                    title="Medication"
+                    count={medications.length}
+                  />
+                  {medicationOptions.map((medication) => {
+                    const current = medicationId === medication.id;
+                    return (
+                      <SelectItem
+                        key={medication.id}
+                        value={medication.id}
+                        label={`${medication.name} ${formatDose(medication.strengthMg)} mg`}
+                        className="min-h-10 pl-2.5 pr-9 text-xs"
+                        data-choice-option
+                        data-current={current || undefined}
+                      >
+                        <ChoiceOptionContent
+                          current={current}
+                          currentLabel="This goal"
+                          icon={
+                            <MedicationIcon
+                              icon={medication.icon}
+                              rotation={medication.iconRotation}
+                              color={medication.color}
+                              small
+                              className="size-6 rounded-md"
+                            />
+                          }
+                          label={
+                            <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
+                              <span>
+                                {medication.name} ·{" "}
+                                {formatDose(medication.strengthMg)} mg
+                              </span>
+                              {getMedicationIndicatorKinds(medication).map(
+                                (kind) => (
+                                  <MedicationIndicatorMark
+                                    key={kind}
+                                    kind={kind}
+                                    size={20}
+                                  />
+                                ),
+                              )}
+                            </span>
+                          }
+                        />
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </GoalFields>
+        <GoalFields
+          editing={Boolean(editingGoal)}
+          caption="Measure progress in"
+          choices={
+            <fieldset disabled={fixed} className="space-y-2">
+              <legend className="sr-only">Measure progress in</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(["intakes", "mg"] as const).map((option) => (
+                  <button
+                    type="button"
+                    key={option}
+                    className={goalOptionClass}
+                    aria-pressed={unit === option}
+                    onClick={() => {
+                      if (option !== unit)
+                        draft.setValue((current) => ({
+                          ...current,
+                          unit: option,
+                          limit: "",
+                        }));
+                    }}
+                  >
+                    {editingGoal && unit === option && (
+                      <Check aria-hidden="true" />
+                    )}
+                    {option === "intakes" ? "Intake count" : "Logged mg"}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {unit === "intakes"
+                  ? "Counts the amount taken. A 2× entry adds 2, and a half adds 0.5."
+                  : classGoal
+                    ? "Adds the mg recorded for every matching intake. The sum does not convert between medications or compare their strengths."
+                    : "Adds the recorded dose from every intake of this medication."}
+              </p>
+            </fieldset>
+          }
+        >
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-limit`}>Daily maximum ({unit})</Label>
             <Input
-              id={`${id}-start`}
-              name="startsOn"
-              type="date"
-              value={startsOn}
-              onChange={(event) => setStartsOn(event.target.value)}
+              id={`${id}-limit`}
+              name="dailyLimit"
+              type="number"
+              inputMode={unit === "intakes" ? "numeric" : "decimal"}
+              value={limit}
+              onChange={(event) => setLimit(event.target.value)}
+              min="0"
+              max="100000"
+              step={unit === "intakes" ? 1 : editingGoal ? "any" : "0.0001"}
               required
+              placeholder="Your agreed daily target"
               className={inputClass}
             />
           </div>
-          {dated && (
+        </GoalFields>
+        <GoalFields
+          editing={Boolean(editingGoal)}
+          caption="Choose your pace"
+          choices={
+            <fieldset className="space-y-2">
+              <legend className="sr-only">Choose your pace</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(["open", "dated"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={dated === (mode === "dated")}
+                    onClick={() =>
+                      draft.setValue((current) => ({ ...current, pace: mode }))
+                    }
+                    className={goalOptionClass}
+                  >
+                    {editingGoal && dated === (mode === "dated") && (
+                      <Check aria-hidden="true" />
+                    )}
+                    {mode === "open" ? "At my pace" : "Set an end date"}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          }
+        >
+          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              <Label htmlFor={`${id}-end`}>Ends On</Label>
+              <Label htmlFor={`${id}-start`}>Starts On</Label>
               <Input
-                id={`${id}-end`}
-                name="endsOn"
+                id={`${id}-start`}
+                name="startsOn"
                 type="date"
-                value={endsOn}
+                value={startsOn}
+                onChange={(event) => setStartsOn(event.target.value)}
                 required
-                min={startsOn || undefined}
-                onChange={(event) => setEndsOn(event.target.value)}
                 className={inputClass}
               />
             </div>
-          )}
-        </div>
-        <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">
-          Each tracking day starts at 06:00 in{" "}
-          {data?.settings.timezone ?? "Europe/Vienna"}.{" "}
-          {dated
-            ? "The goal includes the end date you choose."
-            : "This checkpoint stays open until you choose a new one."}
-        </p>
-
+            {dated && (
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor={`${id}-end`}>Ends On</Label>
+                <Input
+                  id={`${id}-end`}
+                  name="endsOn"
+                  type="date"
+                  value={endsOn}
+                  required
+                  min={startsOn || undefined}
+                  onChange={(event) => setEndsOn(event.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            )}
+          </div>
+          <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">
+            Each tracking day starts at 06:00 in{" "}
+            {data?.settings.timezone ?? "Europe/Vienna"}.{" "}
+            {dated
+              ? "The goal includes the end date you choose."
+              : "This checkpoint stays open until you choose a new one."}
+          </p>
+        </GoalFields>
         <div className="space-y-2">
           <Label htmlFor={`${id}-note`}>
             A Note to Yourself{" "}
@@ -729,7 +788,21 @@ export function GoalForm({
         >
           {busy ? "Saving…" : editingGoal ? "Save Changes" : "Save Goal"}
         </SecondaryIntakeButton>
-        <DraftStatus {...draft} onReset={busy ? undefined : reset} />
+        {editingGoal ? (
+          <DraftResetFooter
+            draft={draft}
+            saveLabel="Save Changes"
+            resetTitle="Reset this goal draft?"
+            resetDescription="Discard the edits made since this checkpoint was saved."
+            resetDetail="Restore the saved target, daily maximum, dates and note."
+            keptDetail="The saved checkpoint and its intake history stay in your journal."
+            canReset={draft.hasDraft}
+            busy={busy}
+            onReset={reset}
+          />
+        ) : (
+          <DraftStatus {...draft} onReset={busy ? undefined : reset} />
+        )}
       </div>
     </form>
   );

@@ -1,0 +1,64 @@
+.scopeChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 8px;
+}
+.editor :global([data-dialog-panel]) {
+  border-inline-start: 3px solid #aa91d7;
+  background: #272237;
+}
+.editor fieldset:has(> legend) {
+  padding: 10px 12px;
+}
+.editor fieldset:has(> legend) ~ div,
+.editor fieldset:has(> legend) ~ p {
+  margin: 0;
+  padding: 2px 12px 12px;
+}
+.editor button[aria-pressed] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 9px;
+  border: 1px solid #81779066;
+  border-radius: 12px;
+  background: #1d1927;
+  color: #d7cdde;
+}
+.editor button[aria-pressed="true"] {
+  border-color: #b69bdd;
+  background: #3a2f50;
+  color: #faf4ff;
+}
+.editor button[aria-pressed] svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.editor :is(input, textarea, [data-slot="select-trigger"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid #a798bf6b;
+  border-radius: 12px;
+  background: #201b2b;
+  color: #faf6ff;
+  font-variant-numeric: tabular-nums;
+}
+.editor textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+.editor
+  :is(
+    input,
+    textarea,
+    [data-slot="select-trigger"],
+    button[aria-pressed]
+  ):focus-visible {
+  outline: 2px solid #bca4eb;
+  outline-offset: 2px;
+}

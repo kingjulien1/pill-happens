@@ -31,6 +31,7 @@ export function useDialogSweepFrame(
       ? surface
       : surface.querySelector<HTMLElement>("[data-dialog-scroll]");
     let frameId = 0;
+    if (scroller && direction === "down" && reduced.matches) scroller.scrollTop = 0;
     if (scroller && !reduced.matches) {
       const down = direction === "down";
       const start = performance.now() + (down ? 100 : 460);
@@ -43,11 +44,13 @@ export function useDialogSweepFrame(
         const distance = scroller.scrollHeight - scroller.clientHeight;
         scroller.scrollTop = distance * (down ? eased : 1 - eased);
         if (t < 1) frameId = requestAnimationFrame(follow);
+        else if (down) scroller.scrollTop = 0;
       };
       follow(performance.now());
     }
     return () => {
       cancelAnimationFrame(frameId);
+      if (scroller && direction === "down") scroller.scrollTop = 0;
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };

@@ -11,6 +11,8 @@ import { goalNotificationSnapshot } from "@/features/notifications/lib/notificat
 import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
+import themed from "@/components/dialogs/themed-dialog.module.css";
+import recap from "./day-goals.module.css";
 import { GoalDashboard } from "./goal-dashboard";
 import { GoalJourney } from "./goal-journey";
 import { goalHistory } from "./lib/goal-progress";
@@ -174,6 +176,9 @@ export function GoalsPage({ planKey }: { planKey?: string }) {
         onOpenChange={(next) => {
           if (!next && goalDialog) closeDialog(goalDialog);
         }}
+        showFooterNavigation={!editingGoal}
+        headerVariant={editingGoal ? "check-in" : undefined}
+        surfaceClassName={editingGoal ? `${themed.themed} ${recap.dialog} ${recap.allGoals} ${recap.editSurface}` : undefined}
         scrollKey={formKey}
         title={
           editingGoal

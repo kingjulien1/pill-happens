@@ -104,10 +104,7 @@ export function DialogSweepVeil({ phase }: { phase: Exclude<Phase, null> }) {
         if (!surface.isConnected || surface.hasAttribute("data-reset-phase"))
           return;
         const target =
-          surface.querySelector<HTMLElement>("[data-reset-tool]:enabled") ??
-          surface.querySelector<HTMLElement>(
-            "[data-intake-submit], [data-check-in-submit] button[type=submit]",
-          ) ??
+          surface.querySelector<HTMLElement>('[data-slot="dialog-title"], [data-slot="drawer-title"]') ??
           surface.querySelector<HTMLElement>("[data-modal-close]");
         target?.focus({ preventScroll: true });
       });
