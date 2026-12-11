@@ -155,7 +155,7 @@
     var(--color-sky-500) 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.skyIndigo, .indigoBloom, .berry, .amberCitrus)::after {
+  :is(.violetFuchsia, .skyIndigo, .indigoBloom, .berry, .amberCitrus)::after {
     animation: specular-card-rim-turn var(--rim-period, 5.46s) linear infinite;
     animation-play-state: var(--launch-motion, paused);
   }
@@ -187,4 +187,36 @@
     var(--color-fuchsia-400) 37%, var(--color-fuchsia-500) 51%,
     var(--color-fuchsia-600) 59%, var(--color-pink-700) 76%,
     var(--color-pink-800);
+}
+
+.frame.violetFuchsia {
+  display: block;
+  opacity: 1;
+  --rim-gap: 0px;
+  --rim-width: 2.8px;
+  --rim-period: 8s;
+  --rim-radius: calc(var(--intake-card-radius, 21px) + var(--face-growth, 0px));
+  --rim-stops: #51418f, #7454bf 16%, #a478df 28%, #574093 44%, #514386 58%,
+    #9560bf 69%, #d979e0 75%, #f5c2f2 76%, #a658b8 79%, #6b459d 89%, #51418f;
+}
+.frame.violetFuchsia::before {
+  inset: -2px;
+  box-shadow: none;
+  background:
+    radial-gradient(ellipse 10px 2px at 72% 1px, #f8d7ff, transparent),
+    radial-gradient(ellipse 2px 6px at 72% 1px, #efb9ff, transparent),
+    radial-gradient(ellipse 7px 2px at 24% calc(100% - 1px), #e2c6ff, transparent);
+  opacity: .35;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame.violetFuchsia::before {
+    animation: rim-twinkle 6.7s ease-in-out infinite;
+    animation-play-state: var(--launch-motion, paused);
+  }
+}
+@keyframes rim-twinkle {
+  0%, 62%, 79%, 100% { opacity: .1; }
+  69% { opacity: .95; }
+  74% { opacity: .48; }
 }

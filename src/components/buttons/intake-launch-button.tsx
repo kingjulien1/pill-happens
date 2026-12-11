@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import frameStyles from "@/features/medications/cards/card-frame.module.css";
 import controlStyles from "@/components/layout/today-controls.module.css";
 import { SecondaryIntakeButton } from "./secondary-intake-button";
+import { IntakeEncouragement } from "./intake-encouragement";
 import { IntakeStarField } from "./intake-star-field";
 import { IntakeHeart } from "./intake-heart";
 import styles from "./intake-launch-button.module.css";
@@ -77,51 +78,49 @@ function PrimaryIntakeButton({
   const ref = useVisibleMotion<HTMLDivElement>(true);
   const id = useId();
   return (
-    <div className={styles.frame} ref={ref} data-heart-action="">
-      <CheckInCardBorder palette="sky-indigo" />
-      <button
-        className={cn(
-          "intake-log-card",
-          frameStyles.card,
-          frameStyles.checkInBands,
-          controlStyles.primaryLayout,
-          styles.button,
-        )}
-        data-intake-launch
-        type="button"
-        onClick={onClick}
-        aria-labelledby={id}
-        aria-describedby={id + "-detail"}
-        aria-haspopup="dialog"
-      >
-        <span
-          data-card-rim-detail
-          className={frameStyles.detailRim}
-          aria-hidden="true"
-        />
-        <IntakeStarField frame={ref} />
-        <span className="intake-primary-row">
-          <span className={cn("intake-primary-copy", styles.copy)}>
-            <span className="intake-primary-label">
-              <IntakeHeart />
-              <span id={id}>{buttonCopy.log[0]}</span>
+    <>
+      <div className={styles.frame} ref={ref} data-heart-action="">
+        <CheckInCardBorder palette="violet-fuchsia" />
+        <button
+          className={cn(
+            "intake-log-card",
+            frameStyles.card,
+            frameStyles.checkInBands,
+            controlStyles.primaryLayout,
+            styles.button,
+          )}
+          data-intake-launch
+          type="button"
+          onClick={onClick}
+          aria-labelledby={id}
+          aria-describedby={id + "-detail"}
+          aria-haspopup="dialog"
+        >
+          <IntakeStarField frame={ref} />
+          <span className="intake-primary-row">
+            <span className={cn("intake-primary-copy", styles.copy)}>
+              <span className="intake-primary-label">
+                <IntakeHeart />
+                <span id={id}>{buttonCopy.log[0]}</span>
+              </span>
+              <span className="intake-primary-dot" aria-hidden="true">
+                ·
+              </span>
+              <span id={id + "-detail"} className="intake-primary-aside">
+                {buttonCopy.log[1]}
+              </span>
             </span>
-            <span className="intake-primary-dot" aria-hidden="true">
-              ·
-            </span>
-            <span id={id + "-detail"} className="intake-primary-aside">
-              {buttonCopy.log[1]}
+            <span
+              className={cn("intake-primary-next", styles.arrow)}
+              aria-hidden="true"
+            >
+              <ArrowRight className={styles.actionGlyph} />
             </span>
           </span>
-          <span
-            className={cn("intake-primary-next", styles.arrow)}
-            aria-hidden="true"
-          >
-            <ArrowRight className={styles.actionGlyph} />
-          </span>
-        </span>
-      </button>
-    </div>
+        </button>
+      </div>
+      <IntakeEncouragement />
+    </>
   );
 }
 

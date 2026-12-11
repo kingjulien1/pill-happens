@@ -11,6 +11,7 @@ export function CheckInCardBorder({
   palette?:
     | "sky-indigo"
     | "sky-indigo-fuchsia"
+    | "violet-fuchsia"
     | "indigo-bloom"
     | "berry"
     | "amber-citrus";
@@ -22,6 +23,7 @@ export function CheckInCardBorder({
           styles.border,
           styles.frame,
           {
+            "violet-fuchsia": styles.violetFuchsia,
             "indigo-bloom": styles.indigoBloom,
             berry: styles.berry,
             "sky-indigo": styles.skyIndigo,
