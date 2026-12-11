@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useEffect, useRef } from "react";
+import { useId } from "react";
 import { ArrowRight } from "lucide-react";
 import { CheckInCardBorder } from "@/features/check-ins/check-in-card-border";
 import { useVisibleMotion } from "@/hooks/use-visible-motion";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import frameStyles from "@/features/medications/cards/card-frame.module.css";
 import controlStyles from "@/components/layout/today-controls.module.css";
 import { SecondaryIntakeButton } from "./secondary-intake-button";
+import { IntakeStarField } from "./intake-star-field";
 import { IntakeHeart } from "./intake-heart";
 import styles from "./intake-launch-button.module.css";
 
@@ -70,22 +71,11 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
   );
 }
 
-// Keep each glint in the empty padding above or below the centered content.
-function placeGlint(star: HTMLSpanElement) {
-  star.style.left = 9 + Math.random() * 82 + "%";
-  star.style.top = Math.random() < 0.5 ? "10px" : "calc(100% - 10px)";
-  star.style.setProperty("--glint-period", 2.8 + Math.random() * 3.2 + "s");
-}
-
 function PrimaryIntakeButton({
   onClick,
 }: Extract<IntakeButtonProps, { action?: never }>) {
   const ref = useVisibleMotion<HTMLDivElement>(true);
   const id = useId();
-  const glint = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (glint.current) placeGlint(glint.current);
-  }, []);
   return (
     <div className={styles.frame} ref={ref} data-heart-action="">
       <CheckInCardBorder palette="sky-indigo" />
@@ -109,12 +99,7 @@ function PrimaryIntakeButton({
           className={frameStyles.detailRim}
           aria-hidden="true"
         />
-        <span
-          aria-hidden="true"
-          ref={glint}
-          className={styles.glint}
-          onAnimationIteration={(event) => placeGlint(event.currentTarget)}
-        />
+        <IntakeStarField frame={ref} />
         <span className="intake-primary-row">
           <span className={cn("intake-primary-copy", styles.copy)}>
             <span className="intake-primary-label">
