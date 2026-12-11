@@ -111,21 +111,39 @@ function LockGlyph({ unlocked }: { unlocked: boolean }) {
       return;
     }
     node.setAttribute("data-moving", "");
-    const duration = unlocked ? 2450 : 2250;
+    const duration = unlocked ? 1420 : 1280;
     const timing: KeyframeAnimationOptions = { duration, fill: "both" };
     const ease = "cubic-bezier(.36,0,.2,1)";
     const lift = prop.animate(
       [
         { transform: start, offset: 0, easing: ease },
-        { transform: raised, offset: 0.28, easing: ease },
         {
           transform: unlocked
-            ? "translateY(-14px) rotate(-5deg) scale(2.8)"
-            : "translateY(-11px) rotate(2deg) scale(2.8)",
-          offset: 0.57,
+            ? "translateY(1px) rotate(4deg) scale(1.13,.97)"
+            : "translateY(-4px) rotate(-8deg) scale(1.38)",
+          offset: 0.1,
           easing: ease,
         },
-        { transform: raised, offset: 0.74, easing: ease },
+        { transform: raised, offset: 0.31, easing: ease },
+        {
+          transform: unlocked
+            ? "translate(-2px,-17px) rotate(-12deg) scale(2.65,2.88)"
+            : "translateY(-9px) rotate(4deg) scale(2.90,2.52)",
+          offset: 0.53,
+          easing: ease,
+        },
+        {
+          transform: unlocked
+            ? "translate(1px,-13px) rotate(5deg) scale(2.7)"
+            : "translateY(-14px) rotate(-3deg) scale(2.65,2.8)",
+          offset: 0.65,
+          easing: ease,
+        },
+        {
+          transform: "translateY(1px) scale(1.06,.94)",
+          offset: 0.88,
+          easing: ease,
+        },
         { transform: resting, offset: 1 },
       ],
       timing,
@@ -149,14 +167,14 @@ function LockGlyph({ unlocked }: { unlocked: boolean }) {
         },
         {
           transform: unlocked
-            ? "translateY(-2px) rotate(-9deg)"
+            ? "translateY(-2.2px) rotate(-17deg)"
             : "translateY(-2px)",
           strokeDasharray: unlocked ? open : shut,
           offset: 0.55,
           easing: ease,
         },
         {
-          transform: unlocked ? "rotate(-3deg)" : "translateY(.65px)",
+          transform: unlocked ? "rotate(4deg)" : "translateY(.85px)",
           strokeDasharray: unlocked ? open : shut,
           offset: 0.67,
           easing: ease,
@@ -174,6 +192,35 @@ function LockGlyph({ unlocked }: { unlocked: boolean }) {
       ],
       timing,
     );
+    // Release sends a ripple out from the hinge. The catch draws it inward.
+    const ring = node.querySelector<HTMLElement>("[data-lock-ring]")!;
+    ring.animate(
+      [
+        {
+          opacity: 0,
+          transform: unlocked ? "scale(.65)" : "scale(1.8)",
+          offset: 0,
+        },
+        {
+          opacity: 0,
+          transform: unlocked ? "scale(.65)" : "scale(1.8)",
+          offset: 0.38,
+        },
+        {
+          opacity: 0.68,
+          transform: unlocked ? "scale(1.04)" : "scale(1.32)",
+          offset: 0.55,
+          easing: ease,
+        },
+        {
+          opacity: 0,
+          transform: unlocked ? "scale(1.9)" : "scale(.81)",
+          offset: 0.79,
+        },
+        { opacity: 0, offset: 1 },
+      ],
+      { duration },
+    );
     lift.onfinish = () => {
       node.removeAttribute("data-moving");
       lift.cancel();
@@ -185,6 +232,7 @@ function LockGlyph({ unlocked }: { unlocked: boolean }) {
     <span ref={stage} className={styles.stage} aria-hidden="true">
       <Icon />
       <LockKeyhole data-lock-prop="" />
+      <span data-lock-ring="" />
     </span>
   );
 }

@@ -44,6 +44,16 @@
   --emphasis: #fff0ff;
   --tint: color-mix(in srgb, var(--color-fuchsia-400), var(--color-pink-400));
 }
+.hint[data-unlocked="false"] {
+  --rim: #b289b99e;
+  --gleam: #ffe1fa25;
+  --crown: #ec9dd919;
+}
+.hint[data-unlocked="false"] .badge {
+  background: linear-gradient(145deg, #553951, #35253f 78%);
+  border-color: #caa3c9;
+  color: #ffe4fa;
+}
 .hint[data-unlocked="true"] {
   --tint: color-mix(in srgb, var(--color-emerald-400), var(--color-teal-400));
 }
@@ -51,6 +61,11 @@
   --wash: color-mix(in srgb, var(--tint) 5%, transparent);
   padding: 21px 16px 13px;
   background:
+    radial-gradient(
+      ellipse 52% 85% at 50% 0%,
+      var(--crown, transparent),
+      transparent 90%
+    ),
     linear-gradient(var(--wash) 0 0), linear-gradient(var(--hint-layer) 0 0),
     linear-gradient(110deg, var(--surface), var(--far));
 }
@@ -151,6 +166,17 @@
   display: grid;
   pointer-events: none;
 }
+.stage [data-lock-ring] {
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+.hint[data-unlocked="true"] [data-lock-ring] {
+  color: #a4e7de;
+}
 .stage svg {
   grid-area: 1 / 1;
   width: 17px;
@@ -172,7 +198,8 @@
   .stage[data-moving] > :first-child {
     visibility: visible;
   }
-  .stage[data-moving] [data-lock-prop] {
+  .stage[data-moving] [data-lock-prop],
+  .stage [data-lock-ring] {
     visibility: hidden;
   }
 }
