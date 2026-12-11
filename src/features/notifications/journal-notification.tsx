@@ -19,20 +19,15 @@ import {
   CalendarDays,
   Check,
   CheckCheck,
-  ChevronDown,
   ClockFading,
   ListFilter,
   ChevronsUp,
-  CloudDownload,
   History as RotateCcwClock,
-  Database,
   Info,
   LoaderCircle,
   Minimize2,
   MoonStar,
   PillBottle,
-  RefreshCcw,
-  ShieldCheck,
   Stamp,
   Target,
   Undo2,
@@ -49,6 +44,7 @@ import { NotificationCountdownBadge } from "./notification-countdown-badge";
 import { NotificationStatusBadge } from "./notification-status-badge";
 import { NotificationPullIndicator } from "./notification-pull-indicator";
 import { useNotificationPull } from "./use-notification-pull";
+import { NotificationUpdatePanel } from "./notification-update-panel";
 import { NotificationChangePreview } from "./notification-change-preview";
 import { NotificationUnchanged } from "./notification-unchanged";
 import { NotificationContext } from "./notification-context";
@@ -1168,143 +1164,6 @@ export function JournalNotification({
       ? "New medication, new entry. Undo brings back the original intake."
       : "Saved snapshot · Open Entry to review or correct this intake."
     : (details?.footer ?? defaultFooter[kind]);
-  const updatePanel = kind === "update" && (
-    <section className="journal-update-section" aria-label="Update Details">
-      <div className="journal-update-panel">
-        <div className="journal-update-intro">
-          <CloudDownload aria-hidden="true" />
-          <div>
-            <div className="journal-update-intro-heading">
-              <h4>New Version. Same Journal.</h4>
-              <span
-                className="journal-update-availability"
-                title="The update files are downloaded to this device"
-              >
-                <Check aria-hidden="true" />
-                On device
-              </span>
-            </div>
-            <p>
-              The new app files are downloaded and ready. Your entries stay
-              right where you left them; this is a refresh for the app, not a
-              rewrite of your history. Save any open entry before switching.
-            </p>
-          </div>
-        </div>
-      </div>
-      <section className="journal-update-handoff" aria-label="Update Timing">
-        <header className="journal-update-panel-header">
-          <span className="journal-update-panel-title">
-            <strong>Ready To Switch</strong>
-            <span aria-hidden="true">·</span>
-            <span>Draft-Safe</span>
-          </span>
-          <span
-            className="journal-update-stats"
-            aria-label="One build, zero records changed"
-          >
-            <span>
-              <strong>1</strong> Build
-            </span>
-            <span aria-hidden="true">/</span>
-            <span>
-              <strong>0</strong> Records
-            </span>
-          </span>
-        </header>
-        <p className="journal-update-handoff-description">
-          All saved up? Apply Now reloads into the new version. Your current
-          page will refresh, so finish the thought before freshening the app.
-        </p>
-        <div
-          className="journal-update-choices"
-          role="group"
-          aria-label="Update Timing"
-        >
-          {renderUpdateChoice(action, "now")}
-          {renderUpdateChoice(cancel, "later")}
-        </div>
-        <p className="journal-update-handoff-note">
-          <strong>Later</strong> keeps this version open. The update takes over
-          when you next close or reload the app—no mid-sentence plot twist.
-        </p>
-        <div className="journal-update-disclosure">
-          <button
-            type="button"
-            className="journal-update-disclosure-toggle"
-            aria-expanded={extraDetailsOpen}
-            aria-controls={extraDetailsId}
-            onClick={() => setExtraDetailsOpen((open) => !open)}
-          >
-            <span>
-              {extraDetailsOpen ? "Hide update details" : "Show update details"}
-              <ChevronDown size={13} strokeWidth={2.25} aria-hidden="true" />
-            </span>
-          </button>
-          <div
-            id={extraDetailsId}
-            className="journal-update-extra"
-            hidden={!extraDetailsOpen}
-          >
-            <section
-              className="journal-update-notes"
-              aria-label="Update Preflight"
-            >
-              <header>
-                <h5>The Handoff, Unpacked</h5>
-                <span>Three things to know</span>
-              </header>
-              <div className="journal-update-note-list">
-                <article className="journal-update-note" data-update-note="files">
-                  <span className="journal-update-note-icon" aria-hidden="true">
-                    <RefreshCcw />
-                  </span>
-                  <div className="journal-update-note-copy">
-                    <h6>App Files</h6>
-                    <p>The new interface is downloaded to this device.</p>
-                  </div>
-                  <span className="journal-update-note-status">
-                    <span>Ready</span>
-                    <small>On device</small>
-                  </span>
-                </article>
-                <article className="journal-update-note" data-update-note="journal">
-                  <span className="journal-update-note-icon" aria-hidden="true">
-                    <Database />
-                  </span>
-                  <div className="journal-update-note-copy">
-                    <h6>Your Journal</h6>
-                    <p>Saved entries stay put. Your history isn’t replaced.</p>
-                  </div>
-                  <span className="journal-update-note-status">
-                    <span>Unchanged</span>
-                    <small>Saved records</small>
-                  </span>
-                </article>
-                <article className="journal-update-note" data-update-note="drafts">
-                  <span className="journal-update-note-icon" aria-hidden="true">
-                    <ShieldCheck />
-                  </span>
-                  <div className="journal-update-note-copy">
-                    <h6>Open Drafts</h6>
-                    <p>Finish and save any open entry before you reload.</p>
-                  </div>
-                  <span className="journal-update-note-status">
-                    <span>Save First</span>
-                    <small>Before Apply</small>
-                  </span>
-                </article>
-              </div>
-            </section>
-            <p className="journal-update-fine-print">
-              Saved entries stay put. Save your draft, then Apply—or choose
-              Later to keep writing.
-            </p>
-          </div>
-        </div>
-      </section>
-    </section>
-  );
   return (
     <div
       ref={root}
@@ -1469,8 +1328,11 @@ export function JournalNotification({
           <div className="journal-notification-main">
             {unchanged ? (
               <NotificationUnchanged />
-            ) : updatePanel ? (
-              updatePanel
+            ) : kind === "update" ? (
+              <NotificationUpdatePanel extraDetailsOpen={extraDetailsOpen} extraDetailsId={extraDetailsId} onToggle={() => setExtraDetailsOpen((open) => !open)}>
+                {renderUpdateChoice(action, "now")}
+                {renderUpdateChoice(cancel, "later")}
+              </NotificationUpdatePanel>
             ) : details?.preview ? (
               <NotificationChangePreview
                 preview={details.preview}

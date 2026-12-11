@@ -210,6 +210,12 @@ export function recordedIntakeDays(data: AppData): string[] {
   return Array.from(dayIntakeIndex(data).days.keys()).sort();
 }
 
+/** Count directly from the timezone-scoped index, without allocating a list of cards. */
+export function dayIntakeCount(data: AppData, key: string): number {
+  return dayIntakeIndex(data).days.get(key)?.length ?? 0;
+}
+
+/** A caller-owned copy of the indexed day. Sorting it cannot reorder another view. */
 export function dayIntakes(data: AppData, key: string): Intake[] {
   return [...(dayIntakeIndex(data).days.get(key) ?? [])];
 }
@@ -234,11 +240,12 @@ export function addIntakeDose(
 /** Medication totals remain separate; there is no dose equivalence conversion. */
 export function totalsForDay(data: AppData, key: string): DailyTotal[] {
   const index = dayIntakeIndex(data);
-  if (!index.days.has(key)) return [];
+  const entries = index.days.get(key);
+  if (!entries) return [];
   const cached = index.totals.get(key);
   if (cached) return cached.map((total) => ({ ...total }));
   const totals = new Map<string, DailyTotal>();
-  for (const intake of dayIntakes(data, key)) {
+  for (const intake of entries) {
     const current = totals.get(intake.medicationId) ?? {
       medicationId: intake.medicationId,
       medicationName: intake.medicationName,

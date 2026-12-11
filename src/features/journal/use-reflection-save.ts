@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import type { DailyCheckIn, DailyCheckInPeriod } from "@/features/check-ins/lib/daily-check-in";
 import {
   createReflectionSaveController,
@@ -41,7 +41,7 @@ export function useReflectionSave({
   acknowledge: (updatedAt: string | null, note: string) => void;
   disabled: boolean;
 }) {
-  const { saveReflection, refresh, busy } = useJournal();
+  const { saveReflection, refresh, busy } = useJournalState();
   const online = useSyncExternalStore(
     subscribeOnline,
     () => navigator.onLine,

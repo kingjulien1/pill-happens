@@ -1,13 +1,14 @@
 "use client";
 
+import { IntakeStackSlot, useStackMeasurement } from "@/features/intakes/timeline/intake-stack-slot";
+import { useReducedMotion } from "@/hooks/use-media-query";
+
 import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { ChevronDown } from "lucide-react";
@@ -42,15 +43,6 @@ import {
   type IntakeStackStage,
   type IntakeStackView,
 } from "../lib/intake-stack-layout";
-
-const motionQuery = "(prefers-reduced-motion: reduce)";
-function subscribeMotion(listener: () => void) {
-  const query = window.matchMedia(motionQuery);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-}
-const reducedSnapshot = () => window.matchMedia(motionQuery).matches;
-const reducedServerSnapshot = () => true;
 
 type StackDisplay = {
   view: IntakeStackView;
@@ -107,44 +99,13 @@ function StackSlot({
   onAction: (review?: IntakeReview) => void;
   onNaturalHeight: (id: string, height: number) => void;
 }) {
-  const measure = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const content = measure.current?.querySelector<HTMLElement>(
-      ".intake-card-content",
-    );
-    if (!content) return;
-    const updateHeight = () => onNaturalHeight(entry.id, content.offsetHeight);
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [entry.id, onNaturalHeight]);
+  const measure = useStackMeasurement(entry.id, ".intake-card-content", onNaturalHeight);
 
   const exposed = face.head || face.expanded;
   const hold = useCardHold(exposed && !face.hidden);
   const time = toLocalInput(entry.takenAt, timeZone).slice(11);
   return (
-    <div
-      className="intake-stack-slot"
-      role="listitem"
-      data-stack-depth={face.depth}
-      data-stack-order={face.order}
-      data-stack-head={face.head}
-      data-stack-head-id={face.headId}
-      data-stack-rear={!face.head}
-      data-stack-collapsed={!face.expanded && !face.head}
-      data-stack-hidden={face.hidden}
-      aria-hidden={face.hidden || undefined}
-      style={
-        {
-          "--stack-y": `${face.y}px`,
-          "--stack-scale": face.scale,
-          "--stack-face-height": `${face.height}px`,
-          "--stack-delay": `${face.delay}ms`,
-          "--stack-layer": face.layer,
-        } as CSSProperties
-      }
-    >
+    <IntakeStackSlot face={face} collapsed={!face.expanded}>
       <div
         ref={measure}
         className={`intake-stack-measure ${menuStyles.hold}`}
@@ -182,7 +143,7 @@ function StackSlot({
         close={hold.close}
         choose={onAction}
       />
-    </div>
+    </IntakeStackSlot>
   );
 }
 
@@ -205,11 +166,7 @@ export function IntakeCardGroup({
   const [naturalHeights, setNaturalHeights] = useState<Record<string, number>>(
     {},
   );
-  const reduced = useSyncExternalStore(
-    subscribeMotion,
-    reducedSnapshot,
-    reducedServerSnapshot,
-  );
+  const reduced = useReducedMotion();
   const cardsId = useId();
   const cards = useRef<HTMLDivElement>(null);
   const view = normalizeIntakeStackView(

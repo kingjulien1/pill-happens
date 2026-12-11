@@ -17,7 +17,7 @@ import {
   TimerReset,
   Trash2,
 } from "lucide-react";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournal, useJournalState } from "@/providers/journal-provider";
 import { MEDICATION_CATEGORIES } from "@/features/medications/lib/medication-categories";
 import { MEDICATION_TYPES } from "@/features/medications/lib/medication-types";
 import { dayKey, formatDay, toLocalInput, type AppData } from "@/lib/domain";
@@ -31,7 +31,7 @@ import {
   type TimingScope,
   type TimingWindow,
 } from "./timing-rules";
-import { remainingText, useRuleClock } from "./timing-status";
+import { remainingText, useRuleClock } from "./use-rule-clock";
 import styles from "./timing-pages.module.css";
 
 const scopes = Object.keys(timingScopes) as TimingScope[];
@@ -57,7 +57,7 @@ function RuleEditor({
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
-  const { mutate, busy } = useJournal();
+  const { mutate, busy } = useJournalState();
   const [scope, setScope] = useState<TimingScope>(rule?.scope ?? "medication");
   const [target, setTarget] = useState(rule?.target ?? "");
   const [hours, setHours] = useState(
@@ -225,7 +225,7 @@ function RuleEditor({
 }
 
 export function TimingRulesPage() {
-  const { data } = useJournal();
+  const { data } = useJournalState();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);

@@ -45,7 +45,7 @@ import {
   medicationNotificationSnapshot,
   savedNotificationRecord,
 } from "@/features/notifications/lib/notification-change-preview";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import {
   DraftStatus,
   useJournalWorkspace,
@@ -162,7 +162,7 @@ export function MedicationForm({
   controlsRef?: Ref<MedicationFormControls>;
   onDraftAvailabilityChange?: (state: MedicationDraftAvailability) => void;
 }) {
-  const { data, mutate, busy } = useJournal();
+  const { data, mutate, busy } = useJournalState();
   const { store } = useJournalWorkspace();
   const saving = useRef(false);
   const id = useId();

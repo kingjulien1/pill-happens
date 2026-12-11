@@ -28,7 +28,7 @@ import { getIntakeActionThemeStyle } from "@/lib/design/action-button-system";
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import { TodayActionButton } from "@/components/buttons/today-action-button";
 
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import { reflectionStats } from "./lib/reflection-writing";
 import { JOURNAL_LIBRARY_MIN_WORDS } from "./lib/journal-library";
 import type { DailyCheckInPeriod } from "@/features/check-ins/lib/daily-check-in";
@@ -160,7 +160,7 @@ export function DailyReflectionEditor({
     error: journalError,
     busy,
     notificationScope,
-  } = useJournal();
+  } = useJournalState();
   const stats = useMemo(() => reflectionStats(value), [value]);
   const hasWriting = Boolean(value.trim());
   const libraryWordCount = JOURNAL_LIBRARY_MIN_WORDS + 1;

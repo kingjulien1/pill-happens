@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalClock } from "@/providers/journal-provider";
 import { useOptionalJournalWorkspace } from "@/providers/journal-drafts";
 import { dayKey, type AppData } from "@/lib/domain";
 import {
@@ -39,7 +39,7 @@ function deviceStorage() {
 /** Memoized live state wins over a cache on every source or medication edit. */
 export function useHistoryCardSummary(data: AppData, day: string) {
   const workspace = useOptionalJournalWorkspace();
-  const { now } = useJournal();
+  const now = useJournalClock();
   const scope = workspace?.store.getSnapshot().scope;
   const trackingDay = now ? dayKey(now, data.settings.timezone) : null;
   const index = useMemo(() => historyIndex(data), [data]);

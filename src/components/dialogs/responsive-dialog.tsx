@@ -1,9 +1,10 @@
 "use client";
 
+import { createMediaQueryHook } from "@/hooks/use-media-query";
+
 import {
   createContext,
   useContext,
-  useSyncExternalStore,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -13,16 +14,7 @@ import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { DialogCornerClose } from "./dialog-corner-close";
 import closeStyles from "./dialog-close.module.css";
 
-const desktopQuery = "(min-width: 768px)";
-let mediaQuery: MediaQueryList | undefined;
-const layoutQuery = () => (mediaQuery ??= window.matchMedia(desktopQuery));
-const subscribe = (notify: () => void) => {
-  const media = layoutQuery();
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-};
-const getDesktop = () => layoutQuery().matches;
-const getServerDesktop = () => false;
+const useDesktopDialog = createMediaQueryHook("(min-width: 768px)");
 const DesktopLayout = createContext(false);
 
 type RootProps = Pick<
@@ -38,7 +30,7 @@ type RootProps = Pick<
  * uses its centered dialog. Trigger, close, title and description share Base UI's
  * dialog context in both layouts, including when a second dialog is nested. */
 export function ResponsiveDialog({ children, ...props }: RootProps) {
-  const desktop = useSyncExternalStore(subscribe, getDesktop, getServerDesktop);
+  const desktop = useDesktopDialog();
   return (
     <DesktopLayout.Provider value={desktop}>
       {desktop ? (

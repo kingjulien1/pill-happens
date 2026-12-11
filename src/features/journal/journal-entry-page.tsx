@@ -6,7 +6,7 @@ import {
   BookOpenText,
   NotebookPen,
 } from "lucide-react";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import { JournalCheckIn } from "./journal-check-in";
 import { PageHeading, PageSurface } from "@/components/layout/page-heading";
 import { ReflectionMarkdown } from "./reflection-markdown";
@@ -23,7 +23,7 @@ import { CompactDayGoals } from "@/features/goals/goal-progress";
 
 /** Direct journal links have no collection word-count threshold. */
 export function JournalEntryPage({ day }: { day: string }) {
-  const { data } = useJournal();
+  const { data } = useJournalState();
   if (!data) return null;
   const entry = dailyJournalForDay(data.dailyCheckIns, day);
   const note = entry?.note ?? "";

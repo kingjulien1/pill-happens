@@ -25,7 +25,7 @@ import {
   canCheckIn,
   checkInForDay,
 } from "@/features/check-ins/lib/daily-check-in";
-import { dayIntakes, dayKey, type AppData } from "@/lib/domain";
+import { dayIntakeCount, dayIntakes, dayKey, type AppData } from "@/lib/domain";
 import type { IntakeReview } from "@/features/intakes/timeline/intake-card-menu";
 import { EntryEditor } from "@/features/intakes/form/intake-entry-dialogs";
 
@@ -158,7 +158,7 @@ export function CheckInTimeline({
   const reminders = pendingIntakeReminders(data, day, now, reminderSchedule);
   const eveningReady = canCheckIn(day, visit.at, timeZone);
   const morningReady = canCheckIn(day, visit.at, timeZone, "morning");
-  const hasIntakes = dayIntakes(data, day).length > 0;
+  const hasIntakes = dayIntakeCount(data, day) > 0;
   const evening = checkInForDay(data.dailyCheckIns, day);
   const morning = checkInForDay(data.dailyCheckIns, day, "morning");
   const eveningCard = (

@@ -47,7 +47,6 @@ export type JournalMutationResult = {
 type JournalContext = {
   notificationScope: string;
   data: AppData | null;
-  now: Date | null;
   derived?: DailyDerivedValues;
   error: string | null;
   refresh: () => Promise<void>;
@@ -63,6 +62,7 @@ type JournalContext = {
   signOut: () => Promise<void>;
   busy: boolean;
 };
+const JournalClock = createContext<Date | null>(null);
 const Context = createContext<JournalContext | null>(null);
 
 export function JournalProvider({
@@ -444,10 +444,7 @@ export function JournalProvider({
               null,
               "network",
             );
-          const saved = dailyJournalForDay(
-            result.dailyCheckIns,
-            input.day,
-          );
+          const saved = dailyJournalForDay(result.dailyCheckIns, input.day);
           const acknowledgement = confirmReflectionAcknowledgement(
             input.note,
             saved,
@@ -478,7 +475,7 @@ export function JournalProvider({
     [acceptData, clearNotifications],
   );
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     if (pending.current)
       throw new Error("Please wait for your last change to save.");
     if (signingOut.current) return;
@@ -500,30 +497,56 @@ export function JournalProvider({
       signingOut.current = false;
       throw error;
     }
-  };
+  }, [clearNotifications]);
+
+  // Clock ticks must not invalidate consumers that only read journal data or actions.
+  const value = useMemo<JournalContext>(
+    () => ({
+      notificationScope,
+      data,
+      error,
+      refresh,
+      mutate,
+      saveReflection,
+      signOut,
+      busy,
+      derived: derived?.scope === notificationScope ? derived : undefined,
+    }),
+    [
+      notificationScope,
+      data,
+      error,
+      refresh,
+      mutate,
+      saveReflection,
+      signOut,
+      busy,
+      derived,
+    ],
+  );
 
   return (
-    <Context.Provider
-      value={{
-        notificationScope,
-        data,
-        now,
-        derived: derived?.scope === notificationScope ? derived : undefined,
-        error,
-        refresh,
-        mutate,
-        saveReflection,
-        signOut,
-        busy,
-      }}
-    >
-      {children}
+    <Context.Provider value={value}>
+      <JournalClock.Provider value={now}>{children}</JournalClock.Provider>
     </Context.Provider>
   );
 }
 
-export function useJournal() {
+/** Read the journal snapshot and actions independently of the minute clock. */
+export function useJournalState() {
   const value = useContext(Context);
   if (!value) throw new Error("Journal provider is missing.");
   return value;
+}
+
+/** Journal-local time, initially null until the provider has synchronized. */
+export function useJournalClock() {
+  return useContext(JournalClock);
+}
+
+/** For screens whose displayed journal data depends on the current time. */
+export function useJournal() {
+  const state = useJournalState();
+  const now = useJournalClock();
+  return useMemo(() => ({ ...state, now }), [state, now]);
 }

@@ -1,14 +1,14 @@
 "use client";
 
+import { useReducedMotion } from "@/hooks/use-media-query";
+
 import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useSyncExternalStore,
-} from "react";
+  } from "react";
 import styles from "./notification-countdown-badge.module.css";
 
-const motionQuery = "(prefers-reduced-motion: reduce)";
 const rollEase = "cubic-bezier(.22,.8,.2,1)";
 const windowMs = 3_000;
 const rose = ["#fecdd3", "#fda4af", "#fb7185", "#e11d48", "#9f1239"];
@@ -17,13 +17,6 @@ const lightingFrames: Keyframe[] = rose.map((color, index) => ({
   offset: index / (rose.length - 1),
 }));
 
-function subscribeMotion(listener: () => void) {
-  const query = window.matchMedia(motionQuery);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-}
-const reducedSnapshot = () => window.matchMedia(motionQuery).matches;
-const reducedServerSnapshot = () => true;
 
 // One drum: the old numeral turns through its top edge as the next rolls up.
 const digitDeparture: Keyframe[] = [
@@ -69,11 +62,7 @@ export function NotificationCountdownBadge({
   const displayed = useRef<number | null>(null);
   const wasHidden = useRef(hidden);
   const serial = useRef(0);
-  const reduced = useSyncExternalStore(
-    subscribeMotion,
-    reducedSnapshot,
-    reducedServerSnapshot,
-  );
+  const reduced = useReducedMotion();
   const next =
     seconds !== null && Number.isFinite(seconds) && seconds > 0 && seconds <= 3
       ? Math.ceil(seconds)

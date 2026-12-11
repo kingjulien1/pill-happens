@@ -1,5 +1,8 @@
 "use client";
 
+import { IntakeStackSlot, useStackMeasurement } from "@/features/intakes/timeline/intake-stack-slot";
+import { useReducedMotion } from "@/hooks/use-media-query";
+
 import {
   useCallback,
   useEffect,
@@ -7,7 +10,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { ActionIcon } from "@/components/icons/action-icon";
@@ -24,15 +26,6 @@ import {
 } from "@/features/intakes/lib/intake-stack-layout";
 import styles from "./history-week-group.module.css";
 import spacingStyles from "@/features/intakes/timeline/intake-group-spacing.module.css";
-
-const motionQuery = "(prefers-reduced-motion: reduce)";
-function subscribeMotion(listener: () => void) {
-  const query = window.matchMedia(motionQuery);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-}
-const reducedSnapshot = () => window.matchMedia(motionQuery).matches;
-const reducedServerSnapshot = () => true;
 
 type WeekDisplay = {
   open: boolean;
@@ -80,47 +73,15 @@ function HistoryWeekSlot({
   collapsed: boolean;
   onNaturalHeight: (day: string, height: number) => void;
 }) {
-  const measure = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const card = measure.current?.querySelector<HTMLElement>(
-      "[data-history-day-link]",
-    );
-    if (!card) return;
-    // offsetHeight measures the natural face, independent of its stack scale.
-    const updateHeight = () => onNaturalHeight(day, card.offsetHeight);
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, [day, onNaturalHeight]);
+  const measure = useStackMeasurement(day, "[data-history-day-link]", onNaturalHeight);
 
   return (
-    <div
-      className="intake-stack-slot"
-      role="listitem"
-      data-stack-depth={face.depth}
-      data-stack-order={face.order}
-      data-stack-head={face.head}
-      data-stack-head-id={face.headId}
-      data-stack-rear={!face.head}
-      data-stack-collapsed={collapsed && !face.head}
-      data-stack-hidden={face.hidden}
-      aria-hidden={(collapsed && !face.head) || face.hidden || undefined}
-      style={
-        {
-          "--stack-y": `${face.y}px`,
-          "--stack-scale": face.scale,
-          "--stack-face-height": `${face.height}px`,
-          "--stack-delay": `${face.delay}ms`,
-          "--stack-layer": face.layer,
-        } as CSSProperties
-      }
-    >
+    <IntakeStackSlot face={face} collapsed={collapsed} hidePreview>
       <div ref={measure} className="intake-stack-measure">
         {/* Keep the same link and artwork mounted through every disclosure. */}
         <HistoryDayCard data={data} day={day} entryAnimation={false} />
       </div>
-    </div>
+    </IntakeStackSlot>
   );
 }
 
@@ -142,11 +103,7 @@ export function HistoryWeekGroup({
   const [naturalHeights, setNaturalHeights] = useState<Record<string, number>>(
     {},
   );
-  const reduced = useSyncExternalStore(
-    subscribeMotion,
-    reducedSnapshot,
-    reducedServerSnapshot,
-  );
+  const reduced = useReducedMotion();
   const headingId = useId();
   const cardsId = useId();
   const cards = useRef<HTMLDivElement>(null);

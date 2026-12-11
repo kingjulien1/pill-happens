@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { ActionIcon } from "@/components/icons/action-icon";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import { Button } from "@/components/ui/button";
 import { usePageRefresh } from "./page-refresh";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
@@ -24,7 +24,7 @@ export function AppShell({
     path === "/" || /^\/history\/\d{4}-\d{2}-\d{2}$/.test(path);
   const guidePage = path === "/guide" || path === "/developer-guide";
   const dockedPage = path === "/" || path === "/medications";
-  const { data, error, refresh } = useJournal();
+  const { data, error, refresh } = useJournalState();
   const { ready } = useJournalWorkspace();
   const { reloading } = usePageRefresh();
   return (

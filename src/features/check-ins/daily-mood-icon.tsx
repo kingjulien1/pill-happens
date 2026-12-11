@@ -69,9 +69,8 @@ import {
   Zap,
   type LucideProps,
 } from "lucide-react";
-import { DAILY_MOODS, type DailyMood } from "./lib/daily-check-in";
+import { dailyMoodById, type DailyMood } from "./lib/daily-mood-catalog";
 
-const moodById = new Map(DAILY_MOODS.map((mood) => [mood.value, mood]));
 
 const symbols = {
   activity: Activity,
@@ -149,7 +148,7 @@ export function DailyMoodIcon({
   mood,
   ...props
 }: LucideProps & { mood: DailyMood }) {
-  const option = moodById.get(mood);
+  const option = dailyMoodById(mood);
   const Icon = option ? symbols[option.icon] : Smile;
   return <Icon aria-hidden="true" size={15} strokeWidth={2.1} {...props} />;
 }
@@ -167,7 +166,7 @@ export function DailyMoodIndicators({
 }) {
   if (!moods.length) return null;
   const visible = moods.slice(0, compact && moods.length > 3 ? 2 : 4);
-  const labels = visible.map((mood) => moodById.get(mood)?.label ?? mood);
+  const labels = visible.map((mood) => dailyMoodById(mood)?.label ?? mood);
   const remaining = moods.length - visible.length;
   const more = remaining
     ? `${remaining} more ${remaining === 1 ? "feeling" : "feelings"}`

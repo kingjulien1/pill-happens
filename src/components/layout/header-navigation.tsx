@@ -42,7 +42,7 @@ import { NavigationMenuMark } from "./navigation-menu-mark";
 import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { goalPlanKey } from "@/features/goals/lib/goal-target";
-import { dayIntakes, dayKey, formatDay, goalForDay } from "@/lib/domain";
+import { dayIntakeCount, dayKey, formatDay, goalForDay } from "@/lib/domain";
 import {
   checkInForDay,
   journalDays,
@@ -348,7 +348,7 @@ function NavigationContents({
       checkInForDay(data.dailyCheckIns, today, period),
     ).length;
     return {
-      intakes: dayIntakes(data, today).length,
+      intakes: dayIntakeCount(data, today),
       checkIns,
       "timing-rules": {
         count: countCaption(data.timingRules?.length ?? 0, "rule", "rules"),

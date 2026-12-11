@@ -10,7 +10,7 @@ import {
   timingConflictsAcknowledged,
   timingIndex,
 } from "./timing-rules";
-import { useRuleClock } from "./timing-status";
+import { useRuleClock } from "./use-rule-clock";
 
 export function useIntakeRule(
   data: AppData,

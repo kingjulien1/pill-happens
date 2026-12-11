@@ -138,22 +138,35 @@ function afterInstant(entries: TimingWindow[], at: number) {
 /** Show the shared clock on matching logs within the remaining interval of the
  * latest matching Time Taken. Hide the badge when its governing interval expires.
  * A later expiry wins where independently calculated scopes overlap.
+ * @param now Current epoch time in milliseconds.
+ * @returns A snapshot and the earliest instant at which it may change without a
+ * journal edit. Infinity means there are no remaining deadlines or future logs.
  */
-export function timingBadges(
+export function timingBadgeSchedule(
   index: ReturnType<typeof timingIndex>,
   now: number,
 ) {
   const badges = new Map<string, TimingWindow>();
+  let nextChange = Infinity;
   const eligible = new Map<string, Intake>();
   const current = new Map<Series, TimingWindow>();
   for (const series of index.series.values()) {
     const { entries } = series;
     const end = afterInstant(entries, now);
+    nextChange = Math.min(nextChange, entries[end]?.at ?? Infinity);
     const latest = entries[end - 1];
     if (!latest) continue;
     current.set(series, latest);
+    if (latest.clears > now) nextChange = Math.min(nextChange, latest.clears);
     const earliest = latest.at - Math.max(0, latest.clears - now);
     for (let i = end - 1; i >= 0 && entries[i].at >= earliest; i--) {
+      // The window includes its left edge. An older card leaves one millisecond later.
+      if (entries[i].at < latest.at) {
+        nextChange = Math.min(
+          nextChange,
+          latest.clears - (latest.at - entries[i].at) + 1,
+        );
+      }
       const entry = entries[i].entry;
       eligible.set(entry.id, entry);
     }
@@ -172,7 +185,12 @@ export function timingBadges(
     }
     if (governing && governing.clears > now) badges.set(entry.id, governing);
   }
-  return badges;
+  return { badges, nextChange };
+}
+
+/** Read a point-in-time snapshot when the caller does not need to schedule updates. */
+export function timingBadges(index: ReturnType<typeof timingIndex>, now: number) {
+  return timingBadgeSchedule(index, now).badges;
 }
 
 export function sameIntakeTiming(
@@ -250,7 +268,13 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
         proposed.clears - after.at > nextOverlap
       ) {
         next = after;
-        nextPreview = { rule, at, clears: proposed.clears, prior: before, next: after };
+        nextPreview = {
+          rule,
+          at,
+          clears: proposed.clears,
+          prior: before,
+          next: after,
+        };
         nextOverlap = proposed.clears - after.at;
       }
     }
@@ -260,7 +284,7 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
     conflicts,
     blocked: conflicts.length > 0,
     projection,
-    preview: conflicts.length ? nextPreview ?? priorPreview : undefined,
+    preview: conflicts.length ? (nextPreview ?? priorPreview) : undefined,
   };
 }
 

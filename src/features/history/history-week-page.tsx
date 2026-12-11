@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import { PageHeading } from "@/components/layout/page-heading";
 import { HistoryDayCard } from "./history-day-card";
 import {
@@ -19,7 +19,7 @@ import styles from "@/features/journal/journal-reference-details.module.css";
 import { Button } from "@/components/ui/button";
 
 export function HistoryWeekPage({ start }: { start: string }) {
-  const { data } = useJournal();
+  const { data } = useJournalState();
   if (!data) return null;
   const week = weekRecordDetails(data, start);
   const short = (day: string) =>

@@ -56,7 +56,7 @@ export function showJournalNotice() {
 
 const intake = `"use client";
 
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import { toast } from "@/features/notifications/journal-toast";
 import type { Intake } from "@/lib/domain";
 import {
@@ -69,7 +69,7 @@ type IntakeInput = Pick<Intake,
 >;
 
 export function useNotifiedIntake() {
-  const { data, mutate } = useJournal();
+  const { data, mutate } = useJournalState();
   return async (input: IntakeInput) => {
     if (!data) throw new Error("The journal is still loading.");
     const saved = await mutate("intakes", input, "POST");

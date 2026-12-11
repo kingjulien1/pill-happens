@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useMemo, useLayoutEffect, useRef, useState } from "react";
 import { Search, Shuffle, SmilePlus, Sparkles, Tickets, X } from "lucide-react";
 import { DailyMoodIcon } from "./daily-mood-icon";
 import { Input } from "@/components/ui/input";
 import {
-  DAILY_MOODS,
+  dailyMoodById,
   DAILY_MOOD_CHOICES,
-  matchesDailyMood,
+  dailyMoodMatcher,
   shuffleDailyMoods,
   type DailyMood,
 } from "./lib/daily-check-in";
@@ -51,10 +51,11 @@ export function DailyMoodPicker({
   const viewport = useRef<HTMLDivElement>(null);
   const [order, setOrder] = useState(() => shuffleDailyMoods());
   const [query, setQuery] = useState("");
-  const available = order.filter(
+  const available = useMemo(() => order.filter(
     (mood) => visibleMoodIds.has(mood.value) || value.includes(mood.value),
-  );
-  const results = available.filter((mood) => matchesDailyMood(mood, query));
+  ), [order, value]);
+  const results = useMemo(() => query.trim()
+    ? available.filter(dailyMoodMatcher(query)) : available, [available, query]);
   const resultLabel = query.trim()
     ? results.length === 1 ? "match" : "matches"
     : "available";
@@ -183,9 +184,7 @@ export function DailyMoodPicker({
         {value.length ? (
           <div className={styles.chips}>
             {value.map((selected) => {
-              const mood = DAILY_MOODS.find(
-                (entry) => entry.value === selected,
-              );
+              const mood = dailyMoodById(selected);
               return mood ? (
                 <button
                   key={selected}

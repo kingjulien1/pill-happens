@@ -6,7 +6,7 @@ import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-but
 import dialogButtonStyles from "@/components/buttons/dialog-primary-button.module.css";
 import { sameDraftRevision } from "@/lib/journal-drafts";
 import { toast } from "@/features/notifications/journal-toast";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import {
   DraftStatus,
   useJournalWorkspace,
@@ -29,7 +29,7 @@ function timezoneDraft(value: unknown): value is { timezone: string } {
 }
 
 function JournalPreferencesForm({ onSaved }: { onSaved: () => void }) {
-  const { data, mutate, busy } = useJournal();
+  const { data, mutate, busy } = useJournalState();
   const saving = useRef(false);
   const { store } = useJournalWorkspace();
   const draft = usePersistentDraft(
@@ -159,7 +159,7 @@ function JournalPreferencesForm({ onSaved }: { onSaved: () => void }) {
 }
 
 export function JournalPreferences() {
-  const { signOut, busy, notificationScope } = useJournal();
+  const { signOut, busy, notificationScope } = useJournalState();
   const { dialog, openDialog, closeDialog } = useJournalWorkspace();
   const open = dialog?.kind === "preferences";
   const [saving, setSaving] = useState(false);

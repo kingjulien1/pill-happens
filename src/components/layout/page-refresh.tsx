@@ -16,7 +16,7 @@ import { usePathname, useRouter } from "next/navigation";
 import styles from "./page-refresh.module.css";
 import topbarStyles from "./page-topbar.module.css";
 import { brandPockets } from "@/lib/design/brand-artwork";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import {
   getBrandPullRelease,
@@ -48,7 +48,7 @@ export function PageRefreshProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { data, error, busy } = useJournal();
+  const { data, error, busy } = useJournalState();
   const { ready } = useJournalWorkspace();
   const phase = useSyncExternalStore(
     subscribePageRefresh,

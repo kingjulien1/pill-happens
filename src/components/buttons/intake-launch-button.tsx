@@ -10,12 +10,16 @@ import frameStyles from "@/features/medications/cards/card-frame.module.css";
 import controlStyles from "@/components/layout/today-controls.module.css";
 import { SecondaryIntakeButton } from "./secondary-intake-button";
 import { IntakeEncouragement } from "./intake-encouragement";
-import { IntakeStarField } from "./intake-star-field";
+import { IntakeStarField, type IntakeStarSettings } from "./intake-star-field";
 import { IntakeHeart } from "./intake-heart";
 import styles from "./intake-launch-button.module.css";
 
 type IntakeButtonProps =
-  | { action?: never; face: AppThemeHex; onClick: () => void }
+  | ({
+      action?: never;
+      face: AppThemeHex;
+      onClick: () => void;
+    } & IntakeStarSettings)
   | {
       action: "report";
       face: AppThemeHex;
@@ -74,6 +78,8 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
 
 function PrimaryIntakeButton({
   onClick,
+  starScale,
+  starIntervalMs,
 }: Extract<IntakeButtonProps, { action?: never }>) {
   const ref = useVisibleMotion<HTMLDivElement>(true);
   const id = useId();
@@ -96,7 +102,11 @@ function PrimaryIntakeButton({
           aria-describedby={id + "-detail"}
           aria-haspopup="dialog"
         >
-          <IntakeStarField frame={ref} />
+          <IntakeStarField
+            frame={ref}
+            starScale={starScale}
+            starIntervalMs={starIntervalMs}
+          />
           <span className="intake-primary-row">
             <span className={cn("intake-primary-copy", styles.copy)}>
               <span className="intake-primary-label">

@@ -14,7 +14,7 @@ import {
   type SetStateAction,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useJournal } from "./journal-provider";
+import { useJournalState } from "./journal-provider";
 import { DialogResetSweep } from "@/components/dialogs/dialog-reset-sweep";
 import { History } from "lucide-react";
 import { DraftResetTarget } from "@/components/dialogs/draft-reset-target";
@@ -102,7 +102,7 @@ export function JournalDraftProvider({
   );
   const snapshot = useWorkspaceSnapshot(store, selectWorkspace, shallowEqual);
   const router = useRouter();
-  const { data } = useJournal();
+  const { data } = useJournalState();
   const bootstrapped = useRef(false);
   const target = useRef<string | null>(null);
   const explicitDestination = useRef<string | null>(null);

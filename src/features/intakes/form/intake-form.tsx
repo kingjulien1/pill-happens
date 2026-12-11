@@ -32,7 +32,7 @@ import {
   timingConflictsAcknowledged,
 } from "@/features/timing-rules/timing-rules";
 import { LockHint } from "@/features/timing-rules/lock-hint";
-import { TimingReadout } from "@/features/timing-rules/timing-status";
+import { TimingReadout } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import { IntakeReceiptCard } from "./intake-receipt-card";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
@@ -54,11 +54,10 @@ import { IntakeFieldLockStatus, IntakeTimingSection } from "./intake-date-time-f
 import { reminderDraftKey } from "../lib/intake-reminders";
 import { useIntakeTiming } from "./use-intake-timing";
 import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
-import { toast } from "@/features/notifications/journal-toast";
+import { notifyIntakeSaved } from "./notify-intake-saved";
 import {
   intakeNotificationSnapshot,
   medicationNotificationSnapshot,
-  savedNotificationRecord,
 } from "@/features/notifications/lib/notification-change-preview";
 import {
   getMedicationType,
@@ -123,18 +122,18 @@ export function IntakeForm({
   const data = deletionSnapshot ?? liveData;
   const formId = useId();
   const submitPending = useRef(false);
+  const { medications: catalog, intakes: savedIntakes } = data!;
   const medications = useMemo(
     () =>
-      data!.medications.filter(
+      catalog.filter(
         (m) => !m.archived || m.id === intake?.medicationId,
       ),
-    [data, intake?.medicationId],
+    [catalog, intake?.medicationId],
   );
   // Sorting choices never selects a medication for a fresh draft.
-  const medicationOptions = sortMedicationsByUsage(
-    medications,
-    data!.intakes,
-    derived?.medicationUsage,
+  const medicationOptions = useMemo(
+    () => sortMedicationsByUsage(medications, savedIntakes, derived?.medicationUsage),
+    [medications, savedIntakes, derived?.medicationUsage],
   );
   const timezone = data!.settings.timezone;
   const reminderMedication = reminder
@@ -532,106 +531,7 @@ export function IntakeForm({
         },
         intake ? "PATCH" : "POST",
       );
-      const savedDay = dayKey(timestamp, timezone);
-      const savedId =
-        saved.intakeChange?.id ??
-        saved.entityId ??
-        (intake && saved.data.intakes.some((entry) => entry.id === intake.id)
-          ? intake.id
-          : undefined);
-      const savedEntry = savedNotificationRecord(
-        data!.intakes,
-        saved.data.intakes,
-        savedId,
-      );
-      // A medication switch replaces the original record atomically. Its new ID,
-      // receipt and notification all belong to the newly created intake.
-      const previousEntry = saved.intakeChange?.before ?? intake;
-      const updated = Boolean(
-        previousEntry && savedEntry?.id === previousEntry.id,
-      );
-      const replaced = Boolean(previousEntry && !updated && savedEntry);
-      const beforePreview = updated
-        ? intakeNotificationSnapshot(
-            previousEntry!,
-            data!.medications.find(
-              (item) => item.id === previousEntry!.medicationId,
-            ),
-            timezone,
-          )
-        : undefined;
-      const dayHref = `/history/${savedDay}${savedId ? `?intake=${encodeURIComponent(savedId)}` : ""}`;
-      toast.success(
-        updated
-          ? "Your entry is updated and back in place."
-          : "Intake saved. A little more awareness, nicely logged.",
-        {
-          journalScope: saved.notificationScope,
-          heading: updated ? "Intake updated" : "Intake saved",
-          ...(saved.unchanged
-            ? { variant: "unchanged" as const }
-            : !updated
-              ? { variant: "intake-saved" as const }
-              : {}),
-          details: {
-            ...(savedEntry
-              ? {
-                  preview: {
-                    ...(beforePreview ? { before: beforePreview } : {}),
-                    ...(updated
-                      ? {
-                          medicationChanged:
-                            previousEntry!.medicationId !==
-                            savedEntry.medicationId,
-                        }
-                      : {}),
-                    after: intakeNotificationSnapshot(
-                      savedEntry,
-                      saved.data.medications.find(
-                        (item) => item.id === savedEntry.medicationId,
-                      ),
-                      saved.data.settings.timezone,
-                      totalsForDay(saved.data, dayKey(savedEntry.takenAt, saved.data.settings.timezone))
-                        .find((total) => total.medicationId === savedEntry.medicationId),
-                    ),
-                  },
-                }
-              : {}),
-            ...(!savedEntry
-              ? {
-                  paragraphs: [
-                    "Your intake was saved. Open Entry to review its current values.",
-                  ],
-                }
-              : {}),
-            links: [
-              { label: "View Entry", href: dayHref },
-              {
-                label: "Medication",
-                href: `/medications?medication=${encodeURIComponent(medicationId)}`,
-              },
-            ],
-            footer: replaced
-              ? "New medication, new entry. Undo restores the original intake and removes this replacement."
-              : updated
-                ? "Undo restores the previous saved values. Your other entries stay as they are."
-                : "Undo removes only this new entry. Your other entries stay as they are.",
-          },
-          ...(saved.undo
-            ? {
-                undo: {
-                  label: updated
-                    ? "Undo Edit"
-                    : replaced
-                      ? "Undo Replacement"
-                      : "Undo Intake",
-                  onUndo: saved.undo,
-                  receipt: saved.receipt,
-                },
-              }
-            : {}),
-        },
-      );
+      notifyIntakeSaved({ saved, data: data!, intake, timestamp, medicationId });
       draft.clearDraft();
       onSaved();
     } catch (err) {

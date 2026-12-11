@@ -11,6 +11,7 @@ import { intakeEditMutation } from "@/lib/server/intake-edit";
 import {
   assessTiming,
   timingBadges,
+  timingBadgeSchedule,
   timingIndex,
   type TimingRule,
 } from "./timing-rules";
@@ -292,4 +293,23 @@ test("card clocks use hours and minutes, minutes and seconds, or seconds alone",
     [0, "00"],
   ] as const)
     assert.equal(cardCountdown(ms), label);
+});
+
+test("timeline wakes at future intakes, inclusive membership edges and expiry", () => {
+  const data = fixture();
+  data.timingRules = [data.timingRules![0]];
+  data.intakes = [intake("first", "a", 0), intake("second", "a", 10)];
+  const index = timingIndex(data);
+  const at = (ms: number) => timingBadgeSchedule(index, ms);
+  const second = start + 10 * 60_000;
+  const edge = start + 60 * 60_000;
+  const expiry = second + 60 * 60_000;
+  assert.equal(at(start - 1).nextChange, start);
+  assert.equal(at(start).nextChange, second);
+  assert.equal(at(second).nextChange, edge + 1);
+  assert.equal(at(edge).badges.has("first"), true);
+  assert.equal(at(edge + 1).badges.has("first"), false);
+  assert.equal(at(edge + 1).nextChange, expiry);
+  assert.equal(at(expiry).nextChange, Infinity);
+  assert.equal(at(expiry).badges.size, 0);
 });

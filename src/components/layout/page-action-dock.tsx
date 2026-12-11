@@ -1,17 +1,12 @@
 "use client";
 
-import { useRef, useSyncExternalStore, type ReactNode } from "react";
+import { createMediaQueryHook } from "@/hooks/use-media-query";
+
+import { useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useIntakeDock } from "@/features/intakes/use-intake-dock";
 
-const query = "(max-width: 767px)";
-const subscribe = (notify: () => void) => {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-};
-const getSnapshot = () => window.matchMedia(query).matches;
-const getServerSnapshot = () => false;
+const useMobileDock = createMediaQueryHook("(max-width: 767px)");
 
 /** One measured mobile dock and fade stack for prominent page actions. */
 export function PageActionDock({
@@ -22,11 +17,7 @@ export function PageActionDock({
   label: string;
 }) {
   const dock = useRef<HTMLDivElement>(null);
-  const mobile = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
+  const mobile = useMobileDock();
   useIntakeDock(dock, mobile);
 
   if (mobile)

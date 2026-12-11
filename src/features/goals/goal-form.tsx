@@ -44,7 +44,7 @@ import {
   goalNotificationSnapshot,
   savedNotificationRecord,
 } from "@/features/notifications/lib/notification-change-preview";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import {
   DraftStatus,
   useJournalWorkspace,
@@ -146,7 +146,7 @@ export function GoalForm({
   checkpointId?: string;
   editingGoal?: Goal;
 }) {
-  const { data, mutate, busy, derived } = useJournal();
+  const { data, mutate, busy, derived } = useJournalState();
   const { store } = useJournalWorkspace();
   const id = useId();
   const medications =

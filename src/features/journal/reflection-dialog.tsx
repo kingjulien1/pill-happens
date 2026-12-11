@@ -1,5 +1,7 @@
 "use client";
 
+import { createMediaQueryHook } from "@/hooks/use-media-query";
+
 import { SavedDraftIcon } from "@/components/dialogs/save-status-line";
 import { DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
 
@@ -12,7 +14,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type RefObject,
   type ReactElement,
   type ReactNode,
@@ -90,14 +91,7 @@ const completionTiming = {
 const celebrationSparks = Array.from({ length: 8 }, (_, index) => index);
 type FormatKind = Parameters<typeof applyMarkdownFormat>[3];
 const numberFormat = new Intl.NumberFormat("en-GB");
-const splitQuery = "(min-width: 900px)";
-const subscribeSplit = (listener: () => void) => {
-  const query = window.matchMedia(splitQuery);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-};
-const splitSnapshot = () => window.matchMedia(splitQuery).matches;
-const splitServerSnapshot = () => false;
+const useSplitLayout = createMediaQueryHook("(min-width: 900px)");
 const formats = [
   { kind: "bold", label: "Bold", icon: Bold },
   { kind: "italic", label: "Italic", icon: Italic },
@@ -223,11 +217,7 @@ export function ReflectionDialog({
     setEditedTemplateScope(templateScope);
     onChange(next);
   };
-  const wide = useSyncExternalStore(
-    subscribeSplit,
-    splitSnapshot,
-    splitServerSnapshot,
-  );
+  const wide = useSplitLayout();
   const view = mode === "split" && !wide ? "write" : mode;
   const deferredValue = useDeferredValue(value);
   const formatRanges = useMemo(() => buildMarkdownFormatRanges(value), [value]);

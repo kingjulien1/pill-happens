@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "@/features/notifications/journal-toast";
 import { intakeNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournalState } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import {
   CONFIRMATION_PAUSE_MS,
@@ -37,7 +37,7 @@ export function EntryEditor({
   entry?: Intake;
   close: () => void;
 }) {
-  const { data, mutate } = useJournal();
+  const { data, mutate } = useJournalState();
   const { store } = useJournalWorkspace();
   // A successful mutation immediately removes the source row from the timeline.
   // Retain only this editor's entry while its review closes and its sheet exits.

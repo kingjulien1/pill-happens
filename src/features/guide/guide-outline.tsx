@@ -1,5 +1,7 @@
 "use client";
 
+import { createMediaQueryHook } from "@/hooks/use-media-query";
+
 import {
   useCallback,
   useEffect,
@@ -7,7 +9,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -26,13 +27,7 @@ import { Input } from "@/components/ui/input";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import styles from "./guide-outline.module.css";
 
-const subscribe = (listener: () => void) => {
-  const media = window.matchMedia(GUIDE_SIDEBAR_QUERY);
-  media.addEventListener("change", listener);
-  return () => media.removeEventListener("change", listener);
-};
-const wideSnapshot = () => window.matchMedia(GUIDE_SIDEBAR_QUERY).matches;
-const serverSnapshot = () => false;
+const useWideOutline = createMediaQueryHook(GUIDE_SIDEBAR_QUERY);
 
 function openAncestors(target: HTMLElement) {
   let node: HTMLElement | null = target;
@@ -79,7 +74,7 @@ export function GuideOutline({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const searchId = useId();
   const mobileListId = useId();
-  const wide = useSyncExternalStore(subscribe, wideSnapshot, serverSnapshot);
+  const wide = useWideOutline();
   const matches = useMemo(
     () => searchGuideOutline(entries, query),
     [entries, query],

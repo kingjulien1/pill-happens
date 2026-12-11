@@ -42,7 +42,7 @@
 .pin,
 .twinkle,
 .comet {
-  font-size: 2.65px;
+  font-size: var(--intake-star-unit, 2.65px);
   position: absolute;
   display: block;
   max-height: 100%;
@@ -69,13 +69,13 @@
   animation: pin 590ms ease-in-out both;
 }
 .twinkle {
-  font-size: min(2.65px, 12.5cqh);
+  font-size: min(var(--intake-star-unit, 2.65px), 12.5cqh);
   width: 8em;
   height: 8em;
   animation: twinkle 1.25s ease-in-out both;
 }
 .comet {
-  font-size: min(2.65px, 8.333cqh);
+  font-size: min(var(--intake-star-unit, 2.65px), 8.333cqh);
   width: 48em;
   height: 12em;
   color: #d5faff;

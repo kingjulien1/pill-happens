@@ -17,7 +17,7 @@ import { MedicationGlyph } from "@/features/medications/medication-icon";
 import { MedicationCategoryGlyph } from "@/features/medications/medication-category-glyph";
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import { formatDay, formatDose, type AppData, type Goal } from "@/lib/domain";
-import { GoalRecap } from "./day-goals";
+import { GoalRecap } from "./goal-recap";
 import {
   featuredCheckpoint,
   goalDayReadings,

@@ -11,13 +11,12 @@ import {
   type GoalMaximum,
 } from "@/features/goals/lib/goal-target";
 import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
-import { DAILY_MOODS } from "@/features/check-ins/lib/daily-check-in";
+import { dailyMoodById } from "@/features/check-ins/lib/daily-mood-catalog";
 import type {
   NotificationChangePreview,
   NotificationPreviewRecord,
 } from "./notification-change-preview";
 
-const moodLabels = new Map(DAILY_MOODS.map((mood) => [mood.value, mood.label]));
 
 export type RecordNoticeChange = {
   label: string;
@@ -127,7 +126,7 @@ export function recordNoticeChanges(
     const feelings = (values: typeof a.moods) =>
       [...values]
         .sort()
-        .map((value) => moodLabels.get(value) ?? value)
+        .map((value) => dailyMoodById(value)?.label ?? value)
         .join(", ") || "Not recorded";
     add("Feelings", feelings(a.moods), feelings(b.moods));
     const rating = (value: number | null, scale: number) =>
