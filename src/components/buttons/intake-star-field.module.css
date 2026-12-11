@@ -4,8 +4,12 @@
   position: relative;
   grid-column: 1;
   align-self: stretch;
-  min-height: 0;
-  margin-block: 7px;
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 32px;
+  margin-block: 3px 7px;
   overflow: hidden;
   pointer-events: none;
   color: #d7efff;
@@ -14,11 +18,30 @@
   grid-row: 1;
 }
 .lower {
+  margin-block: 7px 3px;
   grid-row: 3;
+}
+/* Reserve a cell until its animation ends, including the full comet trail.
+   Clipping also preserves the gap if the button resizes during flight. */
+.upper > span,
+.lower > span {
+  position: relative;
+  overflow: hidden;
+}
+@container (max-width: 262px) {
+  .upper > span:first-child,
+  .lower > span:first-child {
+    grid-column: 1 / -1;
+  }
+  .upper > span:last-child,
+  .lower > span:last-child {
+    display: none;
+  }
 }
 .pin,
 .twinkle,
 .comet {
+  font-size: 2.65px;
   position: absolute;
   display: block;
   max-height: 100%;
@@ -40,18 +63,18 @@
   );
 }
 .pin {
-  width: 3px;
-  height: 3px;
+  width: 3em;
+  height: 3em;
   animation: pin 590ms ease-in-out both;
 }
 .twinkle {
-  width: 8px;
-  height: 8px;
+  width: 8em;
+  height: 8em;
   animation: twinkle 1.25s ease-in-out both;
 }
 .comet {
-  width: 48px;
-  height: 12px;
+  width: 48em;
+  height: 12em;
   color: #d5faff;
   animation: pass 1.35s ease-in-out both;
 }
@@ -59,20 +82,20 @@
 .comet::after {
   content: "";
   position: absolute;
-  bottom: 1px;
-  left: 3px;
+  bottom: 1em;
+  left: 3em;
 }
 .comet::before {
-  width: 23px;
-  height: 3px;
+  width: 23em;
+  height: 3em;
   transform-origin: left center;
   background: linear-gradient(90deg, #a5e8ff, #acbcff55 65%, transparent);
   border-radius: 100%;
   animation: tail 1.35s ease-in-out both;
 }
 .comet::after {
-  width: 7px;
-  height: 7px;
+  width: 7em;
+  height: 7em;
   animation: head 1.35s ease-in-out both;
 }
 @keyframes pin {
@@ -122,7 +145,7 @@
 }
 @keyframes head {
   0% {
-    transform: translate(32px, -4px) scale(0.25);
+    transform: translate(32em, -4em) scale(0.25);
   }
   60% {
     transform: translate(0, 0) scale(0.8);
@@ -136,16 +159,16 @@
 }
 @keyframes tail {
   0% {
-    transform: translate(35px, -6px) rotate(-8deg) scaleX(0.05);
+    transform: translate(35em, -6em) rotate(-8deg) scaleX(0.05);
   }
   45% {
     opacity: 0.8;
-    transform: translate(8px, -4px) rotate(-8deg) scaleX(0.94);
+    transform: translate(8em, -4em) rotate(-8deg) scaleX(0.94);
   }
   70%,
   100% {
     opacity: 0;
-    transform: translate(3px, -3px) rotate(-8deg) scaleX(0.08);
+    transform: translate(3em, -3em) rotate(-8deg) scaleX(0.08);
   }
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {

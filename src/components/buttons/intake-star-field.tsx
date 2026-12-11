@@ -19,14 +19,15 @@ export function IntakeStarField({
     let timer: ReturnType<typeof setInterval> | undefined;
 
     function spawn() {
-      if (
-        !top ||
-        !bottom ||
-        top.childElementCount + bottom.childElementCount >= 8
-      )
-        return;
-      const lane = Math.random() < 0.5 ? top : bottom;
+      if (!top || !bottom) return;
       const roll = Math.random();
+      const available = [...top.children, ...bottom.children].filter(
+        (cell) =>
+          !cell.firstElementChild &&
+          cell.clientWidth >= (roll < 0.65 ? 8 : roll < 0.9 ? 22 : 128),
+      );
+      if (!available.length) return;
+      const cell = available[Math.floor(Math.random() * available.length)];
       const star = document.createElement("i");
       star.className =
         roll < 0.65 ? styles.pin : roll < 0.9 ? styles.twinkle : styles.comet;
@@ -39,18 +40,25 @@ export function IntakeStarField({
       star.onanimationend = (event) => {
         if (event.target === star) star.remove();
       };
-      lane.append(star);
+      cell.append(star);
+    }
+
+    function clearStars() {
+      for (const cell of [
+        ...(top?.children ?? []),
+        ...(bottom?.children ?? []),
+      ])
+        cell.replaceChildren();
     }
 
     function sync() {
       if (host?.dataset.active === "true") {
         // One independent clock. A late frame never replays missed spawns.
-        timer ??= setInterval(spawn, 200);
+        timer ??= setInterval(spawn, 600);
       } else {
         clearInterval(timer);
         timer = undefined;
-        top?.replaceChildren();
-        bottom?.replaceChildren();
+        clearStars();
       }
     }
     const observer = new MutationObserver(sync);
@@ -62,15 +70,20 @@ export function IntakeStarField({
     return () => {
       observer.disconnect();
       clearInterval(timer);
-      top.replaceChildren();
-      bottom.replaceChildren();
+      clearStars();
     };
   }, [frame]);
 
   return (
     <>
-      <span ref={upper} className={styles.upper} aria-hidden="true" />
-      <span ref={lower} className={styles.lower} aria-hidden="true" />
+      <span ref={upper} className={styles.upper} aria-hidden="true">
+        <span />
+        <span />
+      </span>
+      <span ref={lower} className={styles.lower} aria-hidden="true">
+        <span />
+        <span />
+      </span>
     </>
   );
 }
