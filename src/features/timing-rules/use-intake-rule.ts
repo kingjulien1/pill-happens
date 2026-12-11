@@ -9,7 +9,6 @@ import {
   sameIntakeTiming,
   timingConflictsAcknowledged,
   timingIndex,
-  type TimingRule,
 } from "./timing-rules";
 import { useRuleClock } from "./timing-status";
 
@@ -28,11 +27,8 @@ export function useIntakeRule(
     [data, original?.id],
   );
   const applicable = index.forMedication(medicationId, form);
-  let longest: TimingRule | undefined;
   let until = 0;
   for (const series of applicable) {
-    if (!longest || series.rule.minutes > longest.minutes)
-      longest = series.rule;
     until = Math.max(until, latestWindow(series)?.clears ?? 0);
   }
   const clock = useRuleClock(until, now?.getTime() ?? 0);
@@ -40,7 +36,6 @@ export function useIntakeRule(
   const check = assessTiming(applicable, proposed, quantity);
   const unchanged = sameIntakeTiming(original, medicationId, proposed);
   const prior = check.prior;
-  const governing = check.next?.rule ?? prior?.rule ?? longest;
   const blocked = !unchanged && check.blocked;
   const context = JSON.stringify([
     original?.id,
@@ -58,12 +53,11 @@ export function useIntakeRule(
   if (approval && !unlocked) setApproval(null);
   return {
     applicable,
-    governing,
+    preview: check.preview,
     prior,
     clock,
     blocked,
     unlocked,
-    beforeNext: Boolean(check.next),
     acknowledged: unlocked ? approval?.conflicts : undefined,
     unlock: () => setApproval({ context, conflicts: check.conflicts }),
     resetOverride: () => setApproval(null),

@@ -274,7 +274,7 @@ export function IntakeForm({
   const logging = useIntakeRule(
     data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1,
   );
-  const { applicable, governing } = logging;
+  const { applicable, preview } = logging;
   // A rule may refer to another medication of the same type or category.
   // Never label the intake currently being edited as its own previous log.
   const priorLog = logging.prior?.entry ?? previousIntake;
@@ -961,16 +961,16 @@ export function IntakeForm({
               zone={timezone}
             />
           )}
-          {logging.blocked && governing && (
+          {logging.blocked && preview && (
             <LockHint
               id={formId + "-lock"}
-              rule={governing}
-              subjectName={ruleLabel(governing, data!.medications)}
+              preview={preview}
+              timezone={timezone}
+              subjectName={ruleLabel(preview.rule, data!.medications)}
               medicationIcon={medication?.icon}
-              beforeNext={logging.beforeNext}
               unlocked={logging.unlocked}
               disabled={busy || timingResetting}
-              onUnlock={logging.unlock}
+              onToggle={logging.unlocked ? logging.resetOverride : logging.unlock}
             />
           )}
           <IntakeSaveButton

@@ -187,10 +187,20 @@ export function sameIntakeTiming(
   );
 }
 
+export type LockPreview = {
+  rule: TimingRule;
+  at: number;
+  clears: number;
+  prior?: TimingWindow;
+  next?: TimingWindow;
+};
+
 export function assessTiming(series: Series[], at: number, quantity = 1) {
   let prior: TimingWindow | undefined;
   let next: TimingWindow | undefined;
   let nextOverlap = 0;
+  let priorPreview: LockPreview | undefined;
+  let nextPreview: LockPreview | undefined;
   const conflicts: string[] = [];
   if (Number.isFinite(at))
     for (const { rule, entries } of series) {
@@ -225,8 +235,10 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
             ]),
           );
       }
-      if (before && before.clears > (prior?.clears ?? -Infinity))
+      if (before && before.clears > (prior?.clears ?? -Infinity)) {
         prior = before;
+        priorPreview = { rule, at, clears: proposed.clears, prior: before };
+      }
       // A backfill contributes its own quantity before the later record.
       if (
         after &&
@@ -234,6 +246,7 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
         proposed.clears - after.at > nextOverlap
       ) {
         next = after;
+        nextPreview = { rule, at, clears: proposed.clears, prior: before, next: after };
         nextOverlap = proposed.clears - after.at;
       }
     }
@@ -242,6 +255,7 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
     next,
     conflicts,
     blocked: conflicts.length > 0,
+    preview: conflicts.length ? nextPreview ?? priorPreview : undefined,
   };
 }
 

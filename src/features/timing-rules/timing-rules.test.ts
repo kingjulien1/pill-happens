@@ -77,6 +77,20 @@ test("each scope uses its latest matching taken time and the last expiry wins ac
   assert.deepEqual([...after.keys()], ["a2"]);
   assert.equal(after.get("a2")?.rule.minutes, 60);
 });
+test("the tooltip projects the selected rule from its own prior intake", () => {
+  const index = timingIndex(fixture());
+  const assess = (minutes: number, quantity: number) =>
+    assessTiming(index.forMedication("a"), start + minutes * 60_000, quantity);
+  const shared = assess(59, 0.1).preview;
+  assert.equal(shared?.prior?.entry.id, "b1");
+  assert.equal(shared?.clears, start + 83 * 60_000);
+  const backfill = assess(35, 1).preview;
+  assert.equal(backfill?.rule.id, "three");
+  assert.equal(backfill?.prior?.entry.id, "a1");
+  assert.equal(backfill?.next?.entry.id, "b1");
+  assert.equal(backfill?.clears, start + 65 * 60_000);
+  assert.equal(assess(80, 1).preview, undefined);
+});
 test("backfills and moves respect both neighbors; original records can still be corrected", () => {
   const data = fixture();
   data.intakes = [intake("early", "a", 0), intake("late", "a", 130)];

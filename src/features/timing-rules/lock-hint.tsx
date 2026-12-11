@@ -1,6 +1,5 @@
-import { KeyRound, TicketCheck } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { KeyRound, LockKeyhole } from "lucide-react";
+import { toLocalInput } from "@/lib/domain";
 import {
   MedicationGlyph,
   MedicationTypeIcon,
@@ -9,26 +8,41 @@ import { MedicationCategoryGlyph } from "@/features/medications/medication-categ
 import { getMedicationOutlineIcon } from "@/features/medications/lib/medication-appearance";
 import type { MedicationCategory } from "@/features/medications/lib/medication-categories";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
-import { intervalText, type TimingRule } from "./timing-rules";
+import { intervalText, type LockPreview } from "./timing-rules";
 import styles from "./lock-hint.module.css";
 
-/** Shared copy keeps the Timing info and the save action in sync. */
-export function LockMessage({
-  rule,
-  subjectName,
-  medicationIcon,
-  beforeNext,
-  unlocked,
-}: {
-  rule: TimingRule;
+type MessageProps = {
+  preview: LockPreview;
+  timezone: string;
   subjectName: string;
   medicationIcon?: string;
-  beforeNext: boolean;
-  unlocked?: boolean;
-}) {
-  const interval = (
-    <strong className={styles.interval}>{intervalText(rule.minutes)}</strong>
-  );
+};
+
+function LockMessage({
+  preview,
+  timezone,
+  subjectName,
+  medicationIcon,
+}: MessageProps) {
+  const { rule, prior, next, at, clears } = preview;
+  const day = toLocalInput(new Date(at), timezone).slice(0, 10);
+  function time(instant: number) {
+    const local = toLocalInput(new Date(instant), timezone);
+    return (
+      <strong className={styles.interval}>
+        {local.startsWith(day) ? local.slice(11) : local.replace("T", " ")}
+      </strong>
+    );
+  }
+  function duration(ms: number, highlight = false) {
+    const minutes = Math.floor(ms / 60000);
+    const label = ms > 0 && minutes === 0 ? "under 1m" : intervalText(minutes);
+    return (
+      <strong className={highlight ? styles.remaining : styles.interval}>
+        {label}
+      </strong>
+    );
+  }
   const subject = (
     <strong className={styles.subject}>
       <span className={styles.glyph} aria-hidden="true">
@@ -46,67 +60,64 @@ export function LockMessage({
       <span>{subjectName}</span>
     </strong>
   );
-  return unlocked ? (
+  return (
     <>
-      One-time pass! The {interval} lock for {subject} is off for this entry
-      only. Save when you’re ready.
-    </>
-  ) : (
-    <>
-      The {subject} logging interval {beforeNext ? "would overlap the next entry" : "is still active"} (limit {interval}). Use the key for this entry.
+      {subject} has a maximum logging interval of{" "}
+      {duration(rule.minutes * 60000)}.{" "}
+      {prior && (
+        <>
+          The last{" "}
+          {rule.scope !== "medication" && (
+            <>
+              <strong className={styles.interval}>
+                {prior.entry.medicationName}
+              </strong>{" "}
+            </>
+          )}
+          intake was at {time(prior.at)}, {duration(at - prior.at)} before this
+          entry.{" "}
+        </>
+      )}
+      {prior && prior.clears > at && (
+        <>Time left on the lock: {duration(prior.clears - at, true)}. </>
+      )}
+      {next && (
+        <>
+          The next intake at {time(next.at)} would be{" "}
+          {duration(clears - next.at, true)} inside this lock.{" "}
+        </>
+      )}
+      Saving this amount would set the lock to {duration(clears - at)}, until{" "}
+      {time(clears)}.
     </>
   );
 }
 
 export function LockHint({
   id,
-  rule,
-  subjectName,
-  medicationIcon,
-  beforeNext,
   unlocked,
   disabled,
-  onUnlock,
-}: {
+  onToggle,
+  ...message
+}: MessageProps & {
   id: string;
-  rule: TimingRule;
-  subjectName: string;
-  medicationIcon?: string;
-  beforeNext: boolean;
   unlocked: boolean;
   disabled: boolean;
-  onUnlock: () => void;
+  onToggle: () => void;
 }) {
-  const nextFocus = useRef<HTMLButtonElement | null>(null);
-  useLayoutEffect(() => {
-    if (unlocked) nextFocus.current?.focus({ preventScroll: true });
-    nextFocus.current = null;
-  }, [unlocked]);
-
+  const action = unlocked
+    ? "Restore lock for this entry"
+    : "Unlock for this entry";
   return (
     <div className={styles.hint} data-intake-lock-hint data-unlocked={unlocked}>
-      <div
-        role="tooltip"
-        id={id}
-        aria-live="polite"
-        aria-atomic="true"
-        className={styles.surfaces}
-      >
-        <div className={`${styles.surface} ${styles.lockedFace}`} aria-hidden={unlocked}>
-          <span>
-            <LockMessage
-              {...{ rule, subjectName, medicationIcon, beforeNext }}
-            />
+      <div role="tooltip" id={id} className={styles.surfaces}>
+        <div className={styles.surface}>
+          <LockMessage {...message} />
+          <span className={styles.instruction} aria-live="polite">
+            {unlocked
+              ? "Unlocked for this entry. Tap the lock to switch back."
+              : "Use the key to unlock this entry only."}
           </span>
-        </div>
-        <div className={`${styles.surface} ${styles.infoFace}`} aria-hidden={!unlocked}>
-          <span>
-            <LockMessage
-              {...{ rule, subjectName, medicationIcon, beforeNext }}
-              unlocked
-            />
-          </span>
-          <TicketCheck className={styles.ticket} aria-hidden="true" />
         </div>
       </div>
       <span className={styles.badge} aria-hidden="true">
@@ -134,29 +145,16 @@ export function LockHint({
           <circle cx="12" cy="7" r="1.25" fill="currentColor" stroke="none" />
         </svg>
       </span>
-      <Button
+      <button
         type="button"
-        variant="outline"
-        size="icon"
-        className={styles.unlockKey}
-        aria-label="Unlock for this entry"
-        title="Unlock for this entry"
+        className={`${styles.badge} ${styles.unlockKey}`}
+        aria-label={action}
         aria-describedby={id}
-        disabled={disabled || unlocked}
-        aria-hidden={unlocked}
-        onClick={(event) => {
-          const key = event.currentTarget;
-          if (key === document.activeElement) {
-            nextFocus.current =
-              key.form?.querySelector<HTMLButtonElement>(
-                "[data-intake-submit]",
-              ) ?? null;
-          }
-          onUnlock();
-        }}
+        disabled={disabled}
+        onClick={onToggle}
       >
-        <KeyRound aria-hidden="true" />
-      </Button>
+        {unlocked ? <LockKeyhole /> : <KeyRound />}
+      </button>
     </div>
   );
 }
