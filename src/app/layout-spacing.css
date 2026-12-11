@@ -1,5 +1,13 @@
 /* Three related inline clearances; component padding and touch targets stay separate. */
 :root {
+  --within-goal-face: linear-gradient(
+    110deg,
+    #243468 15%,
+    #125475 42%,
+    #4761a4 50%,
+    #224772 60%,
+    #292c65 85%
+  );
   --journal-topbar-offset: max(25px, env(safe-area-inset-top));
   --content-min-gap-primary: 8px;
   --content-min-gap-secondary: 6.5px;

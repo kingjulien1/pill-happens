@@ -7,7 +7,8 @@
 }
 
 .frame .button {
-  --launch-ink: #000;
+  --launch-ink: #f0faff;
+  --launch-secondary: #ddf2ff;
   --launch-focus: var(--launch-ink);
   --launch-heart-size: calc(23px * 8 / 7);
   --launch-beat: 3.7s;
@@ -39,6 +40,10 @@
 /* The fine outboard stroke sits immediately inside the separate colored rim. */
 .frame[data-heart-action] .button[data-intake-launch] {
   --entry-fine-rim-width: 0px;
+  --check-in-outer-color: #78c8ff;
+  background: var(--within-goal-face);
+  background-size: 240% 100%;
+  box-shadow: inset 0 0 9px #9bddff54, 0 0 12px #579af737;
 }
 
 .button::after {
@@ -123,12 +128,32 @@
   width: calc(var(--launch-heart-size) * .8 * 8.7 / 7.7);
   stroke-width: 3.08;
 }
-.frame .button[data-dark-face] {
-  --launch-ink: white;
-  --launch-wash: var(--color-indigo-950, #1e1a4d);
+.glint {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  background: #e5faff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  pointer-events: none;
+  opacity: 0;
 }
-
+@keyframes glint {
+  0%, 62%, 89%, 100% { opacity: 0; transform: scale(.35); }
+  74% { opacity: .9; transform: scale(1); }
+}
+@keyframes tide {
+  to { background-position: 100% 50%; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .glint {
+    animation: glint var(--glint-period, 4s) ease-in-out infinite;
+    animation-play-state: var(--launch-motion);
+  }
+  .frame[data-heart-action] .button[data-intake-launch] {
+    animation: tide 8s ease-in-out infinite alternate;
+    animation-play-state: var(--launch-motion);
+  }
   .copy {
     animation: label-drift 7s ease-in-out infinite;
   }

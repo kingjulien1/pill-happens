@@ -63,24 +63,22 @@
 }
 .footerStatus[data-active-draft] .savedIcon { grid-area: 1 / 2; }
 .footerStatus[data-active-draft] .text { grid-column: 1 / -1; }
-.footerStatus[data-restored] .text {
-  position: relative;
-  isolation: isolate;
-  text-shadow: 0 0 12px color-mix(in srgb, var(--restored-draft-glow) 33%, transparent);
+.restoredNotice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding-inline: 5px;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: .75rem;
+  font-weight: 550;
+  cursor: pointer;
 }
-.footerStatus[data-restored] .text::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: 50% 0 auto;
-  width: min(100%, 24ch);
-  height: 1px;
-  margin-inline: auto;
-  border-radius: 50%;
-  box-shadow: 0 0 76px 15px var(--restored-draft-glow);
-  opacity: .33;
-}
+.restoredNotice:hover { color: var(--foreground); }
+.restoredNotice:focus-visible { outline: 2px solid var(--ring); }
 .footerStatus .line {
   font-size: 12px;
   font-weight: 575;

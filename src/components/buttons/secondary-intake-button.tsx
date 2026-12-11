@@ -8,7 +8,13 @@ import {
   type CSSProperties,
 } from "react";
 import { Button } from "@base-ui/react/button";
-import { ArrowRight, LoaderCircle, Stamp, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  LoaderCircle,
+  LockKeyhole,
+  Stamp,
+  type LucideIcon,
+} from "lucide-react";
 import { useVisibleMotion } from "@/hooks/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
 import { cn } from "@/lib/utils";
@@ -20,59 +26,6 @@ type SecondaryIntakeButtonProps = ComponentProps<typeof Button> & {
   leadingIcon?: LucideIcon | ReactElement;
   pending?: boolean;
 };
-
-function SecondaryButtonRim() {
-  const id = useId();
-  const outline = `#${id}-outline`;
-  // Of 38 units around the rounded outline, each main color gets 10 and each accent gets 4.
-  return (
-    <svg className={styles.rim} aria-hidden="true" focusable="false">
-      <defs>
-        <rect id={id + "-outline"} className={styles.outline} pathLength="38" />
-        <mask
-          id={id + "-rim"}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
-        >
-          <use href={outline} fill="none" stroke="white" strokeWidth="2.75" />
-        </mask>
-      </defs>
-      <g mask={`url(#${id}-rim)`}>
-        <rect width="100%" height="100%" fill="var(--color-purple-500)" />
-        <g className={styles.bands} fill="none" strokeWidth="20">
-          <use
-            href={outline}
-            stroke="var(--color-fuchsia-400)"
-            strokeDasharray="0 10 4 24"
-          />
-          <use
-            href={outline}
-            stroke="var(--color-violet-600)"
-            strokeDasharray="0 14 10 14"
-          />
-          <use
-            href={outline}
-            stroke="var(--color-pink-300)"
-            strokeDasharray="0 24 4 10"
-          />
-          <use
-            href={outline}
-            stroke="var(--color-indigo-700)"
-            strokeDasharray="0 28 10 0"
-          />
-          <use
-            href={outline}
-            stroke="var(--color-purple-500)"
-            strokeDasharray="10 28"
-          />
-        </g>
-      </g>
-    </svg>
-  );
-}
 
 export function SecondaryIntakeButton({
   children,
@@ -120,7 +73,7 @@ export function SecondaryIntakeButton({
           : { ...paint, ...style }
       }
     >
-      <SecondaryButtonRim />
+      <span aria-hidden="true" className={styles.rim} />
       <span className={styles.copy} ref={visibilityRef}>
         <span className={styles.leading} aria-hidden="true">
           {pending ? (
@@ -146,7 +99,11 @@ export function SecondaryIntakeButton({
           </span>
         )}
       </span>
-      <ArrowRight className={styles.arrow} aria-hidden="true" />
+      {disabled && !pending ? (
+        <LockKeyhole className={styles.arrow} aria-hidden="true" />
+      ) : (
+        <ArrowRight className={styles.arrow} aria-hidden="true" />
+      )}
     </Button>
   );
 }

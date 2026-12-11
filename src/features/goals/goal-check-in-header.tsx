@@ -52,7 +52,7 @@ export function GoalCheckInHeader({
         <DialogTitle tabIndex={-1} className={styles.recapTitle}>
           Goal Check-In
         </DialogTitle>
-        <span className={styles.recapSubtitle}>{entryCount} {entryCount === 1 ? "Intake" : "Intakes"}</span>
+        <span className={styles.recapSubtitle}><b>{entryCount}</b> {entryCount === 1 ? "Intake" : "Intakes"}</span>
       </div>
       <DialogDescription className={styles.recapIntro}>
         {rows.length

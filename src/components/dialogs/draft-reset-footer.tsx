@@ -167,7 +167,12 @@ export function DraftResetFooter({
   };
   return (
     <>
-      <DraftStatus {...draft} />
+      <DraftStatus {...draft} onShowReset={() => {
+        if (busy || !canReset) return;
+        resetGuide.button.current?.focus({ preventScroll: true });
+        resetGuide.button.current?.scrollIntoView({ block: "nearest" });
+        resetGuide.handle.open(resetGuide.id);
+      }} />
       <div className={styles.footer} data-draft-reset-footer>
         <DialogFooterNavigation fadeUntilBottom={fadeActionsUntilBottom}>
           <div className={tools.tools} role="group" aria-label="Draft actions">

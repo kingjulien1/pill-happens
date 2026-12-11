@@ -50,7 +50,8 @@ export function DialogFooterButton({
   label,
   onClick,
   disabled = false,
-}: {
+  ...buttonProps
+}: ComponentProps<"button"> & {
   ref?: Ref<HTMLButtonElement>;
   icon: LucideIcon;
   label: string;
@@ -59,6 +60,7 @@ export function DialogFooterButton({
 }) {
   return (
     <button
+      {...buttonProps}
       ref={ref}
       type="button"
       className={styles.actionControl}

@@ -1,5 +1,6 @@
 "use client";
 
+import { DraftResetTarget } from "@/components/dialogs/draft-reset-target";
 import { useId, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { StatisticsLoading, type LoadingWork } from "@/components/statistics/statistics-loading";
@@ -126,7 +127,7 @@ export function SleepReportReview({
         />
         <DialogFooterNavigation>
           <div className="flex items-start gap-4">
-            <DialogFooterButton icon={RotateCcw} label="Reset edits" onClick={() => edit(baseline)} />
+            <DraftResetTarget hint="Restore the imported readings."><DialogFooterButton icon={RotateCcw} label="Reset edits" onClick={() => edit(baseline)} /></DraftResetTarget>
             <DialogFooterButton icon={Trash2} label="Discard report" onClick={onDiscard} />
           </div>
         </DialogFooterNavigation>

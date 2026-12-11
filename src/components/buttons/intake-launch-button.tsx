@@ -1,11 +1,10 @@
 "use client";
 
-import { useId, type CSSProperties } from "react";
+import { useId, useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { CheckInCardBorder } from "@/features/check-ins/check-in-card-border";
 import { useVisibleMotion } from "@/hooks/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
-import { intakeLaunchInk } from "@/lib/design/today-control-paint";
 import { cn } from "@/lib/utils";
 import frameStyles from "@/features/medications/cards/card-frame.module.css";
 import controlStyles from "@/components/layout/today-controls.module.css";
@@ -71,16 +70,25 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
   );
 }
 
+// Keep each glint in the empty padding above or below the centered content.
+function placeGlint(star: HTMLSpanElement) {
+  star.style.left = 9 + Math.random() * 82 + "%";
+  star.style.top = Math.random() < 0.5 ? "10px" : "calc(100% - 10px)";
+  star.style.setProperty("--glint-period", 2.8 + Math.random() * 3.2 + "s");
+}
+
 function PrimaryIntakeButton({
-  face,
   onClick,
 }: Extract<IntakeButtonProps, { action?: never }>) {
   const ref = useVisibleMotion<HTMLDivElement>(true);
   const id = useId();
-  const ink = intakeLaunchInk(face);
+  const glint = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (glint.current) placeGlint(glint.current);
+  }, []);
   return (
     <div className={styles.frame} ref={ref} data-heart-action="">
-      <CheckInCardBorder palette="sky-indigo-fuchsia" />
+      <CheckInCardBorder palette="sky-indigo" />
       <button
         className={cn(
           "intake-log-card",
@@ -90,13 +98,6 @@ function PrimaryIntakeButton({
           styles.button,
         )}
         data-intake-launch
-        data-dark-face={ink.darkFace || undefined}
-        style={
-          {
-            backgroundColor: face,
-            "--launch-secondary": ink.secondary,
-          } as CSSProperties
-        }
         type="button"
         onClick={onClick}
         aria-labelledby={id}
@@ -107,6 +108,12 @@ function PrimaryIntakeButton({
           data-card-rim-detail
           className={frameStyles.detailRim}
           aria-hidden="true"
+        />
+        <span
+          aria-hidden="true"
+          ref={glint}
+          className={styles.glint}
+          onAnimationIteration={(event) => placeGlint(event.currentTarget)}
         />
         <span className="intake-primary-row">
           <span className={cn("intake-primary-copy", styles.copy)}>

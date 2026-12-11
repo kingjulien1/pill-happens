@@ -317,20 +317,13 @@
   border-radius: 50%;
 }
 .cardHead > [data-status="within"] {
+  background: var(--within-goal-face);
+  background-size: 240% 100%;
   position: relative;
   border: 2px solid #78c8ff;
   border-radius: 9px;
   padding: 3px 7px;
   color: #f0faff;
-  background: linear-gradient(
-    110deg,
-    #243468 15%,
-    #125475 42%,
-    #4761a4 50%,
-    #224772 60%,
-    #292c65 85%
-  );
-  background-size: 240% 100%;
   box-shadow:
     inset 0 0 4px #9bddff54,
     0 0 9px #579af74d;
@@ -689,7 +682,7 @@
   flex: none;
   margin: 0;
   /* Reserve space for the adjacent count and the corner close control. */
-  font-size: clamp(20px, calc(16cqi - 23.6px), var(--recap-title-size, 33.88px));
+  font-size: calc(clamp(20px, 16cqi - 23.6px, var(--recap-title-size, 33.88px)) / 1.4);
   font-weight: 740;
   line-height: 1.25;
 }
@@ -698,10 +691,12 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: #c7b9d1;
+  color: #d7cade;
+  font-weight: 565;
   font-size: 14.86px;
   white-space: nowrap;
 }
+.recapSubtitle b { color: #f0e2f6; font-weight: 730; margin-inline-end: -4px; }
 .recapSubtitle::before { content: "·"; color: #b597cc; }
 .recapIntro, .readingGuide {
   margin: 0;

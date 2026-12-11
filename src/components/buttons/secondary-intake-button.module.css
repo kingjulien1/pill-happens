@@ -59,21 +59,41 @@
 
 .rim {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 5px;
+  padding: 4px;
+  border-radius: calc(var(--entry-card-radius) - 5px);
+  background: conic-gradient(
+    from 220deg,
+    #423181,
+    #5842af 10%,
+    #9572e2 22%,
+    #6651bf 34%,
+    #534098 43%,
+    #a34db5 55%,
+    #efb0df 62%,
+    #f9dbf2 63%,
+    #bc7ed4 66%,
+    #744ba7 72%,
+    #504497 84%,
+    #5486b8 94%,
+    #423181
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
   pointer-events: none;
 }
-.outline {
-  /* Center the 2.75px stroke on the original inset rim. */
-  x: 4.2083px;
-  y: 4.2083px;
-  width: calc(100% - 8.4166px);
-  height: calc(100% - 8.4166px);
-  rx: calc(var(--entry-card-radius) - 4.2083px);
-}
-.bands {
-  filter: blur(2px);
+.rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 5px 13px at calc(100% - 2px) 42%,
+    #fff2ff,
+    transparent
+  );
+  opacity: 0;
 }
 .leading {
   display: flex;
@@ -144,8 +164,22 @@
 }
 
 .button:is(:disabled, [aria-disabled="true"]) {
-  opacity: 0.58;
-  cursor: default;
+  background:
+    repeating-linear-gradient(130deg, transparent 0 7px, #64748b0e 7px 9px),
+    #c3bdd2;
+  color: #484156;
+  cursor: not-allowed;
+}
+.button:is(:disabled, [aria-disabled="true"]) .rim {
+  background: none;
+  border: 2px dashed #81778f;
+  mask: none;
+}
+.button:is(:disabled, [aria-disabled="true"]) .detail {
+  color: #5a516a;
+}
+.button:is(:disabled, [aria-disabled="true"]) .arrow {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -162,15 +196,21 @@
     animation: arrow-heartbeat 7.4s cubic-bezier(0.22, 0.71, 0.28, 1) infinite;
     animation-play-state: var(--launch-motion, paused);
   }
-  .bands {
-    animation: rim-travel 8s linear infinite;
+  .button:enabled .rim::before {
+    animation: rim-glint 8s ease-in-out infinite;
     animation-play-state: var(--launch-motion, paused);
   }
 }
 
-@keyframes rim-travel {
-  to {
-    stroke-dashoffset: -38;
+@keyframes rim-glint {
+  0%,
+  74%,
+  89%,
+  100% {
+    opacity: 0;
+  }
+  81% {
+    opacity: 0.8;
   }
 }
 

@@ -16,6 +16,8 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useJournal } from "./journal-provider";
 import { DialogResetSweep } from "@/components/dialogs/dialog-reset-sweep";
+import { History } from "lucide-react";
+import { DraftResetTarget } from "@/components/dialogs/draft-reset-target";
 import { SaveStatusLine } from "@/components/dialogs/save-status-line";
 import statusStyles from "@/components/dialogs/save-status-line.module.css";
 import {
@@ -465,12 +467,14 @@ export function DraftStatus({
   status,
   restored = false,
   onReset,
+  onShowReset,
   copy,
 }: {
   hasDraft: boolean;
   status: DraftStorageStatus;
   restored?: boolean;
   onReset?: () => void;
+  onShowReset?: () => void;
   copy?: { idle?: string; saved?: string; restored?: string };
 }) {
   const sweep = useContext(DialogResetSweep);
@@ -486,7 +490,7 @@ export function DraftStatus({
       : restored
         ? (copy?.restored ?? "Restored draft on this device.")
         : (copy?.saved ?? "Draft saved on this device.");
-  if (!onReset) return <DraftStatusDisplay text={text} status={status} tone={durable ? draftTone : "warning"} />;
+
   return (
     <div
       className={statusStyles.footerStatus}
@@ -494,9 +498,21 @@ export function DraftStatus({
       data-active-draft={durable && hasDraft ? "" : undefined}
       data-restored={restoredDraft ? "" : undefined}
     >
-      <SaveStatusLine text={text} tone={durable ? draftTone : "warning"} />
+      {restoredDraft ? (
+        <button type="button" className={statusStyles.restoredNotice} aria-label={text + " Show reset action."}
+          onClick={(event) => {
+            if (onShowReset) return onShowReset();
+            const notice = event.currentTarget;
+            const scope = notice.closest("[data-sleep-report-review]") ?? notice.closest("[data-dialog-surface]") ?? notice.closest("form");
+            const target = scope?.querySelector<HTMLButtonElement>("[data-reset-tool]:enabled");
+            target?.focus({ preventScroll: true });
+            target?.scrollIntoView({ block: "nearest" });
+          }}>
+          <History size={14} aria-hidden="true" />{text}
+        </button>
+      ) : <SaveStatusLine text={text} tone={durable ? draftTone : "warning"} />}
       {hasDraft && onReset && (
-        <Button
+        <DraftResetTarget><Button
           variant="ghost"
           size="sm"
           type="button"
@@ -509,7 +525,7 @@ export function DraftStatus({
           }}
         >
           Reset Draft
-        </Button>
+        </Button></DraftResetTarget>
       )}
     </div>
   );

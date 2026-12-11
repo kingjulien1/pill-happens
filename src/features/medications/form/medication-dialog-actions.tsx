@@ -1,5 +1,6 @@
 "use client";
 
+import { DraftResetTarget } from "@/components/dialogs/draft-reset-target";
 import { DialogErrorPanel } from "@/components/dialogs/dialog-error-panel";
 import { ResetDraftDialog } from "@/components/dialogs/reset-draft-dialog";
 import { DialogResetSweep } from "@/components/dialogs/dialog-reset-sweep";
@@ -124,7 +125,7 @@ export function MedicationDialogActions({
       className={styles.group}
       data-medication-dialog-actions
     >
-      <Button
+      <DraftResetTarget><Button
         type="button"
         variant="ghost"
         size="icon"
@@ -141,7 +142,7 @@ export function MedicationDialogActions({
         onClick={(event) => requestConfirmation("reset", event.currentTarget)}
       >
         <ActionIcon name="retry" />
-      </Button>
+      </Button></DraftResetTarget>
       {onArchive && (
         <Button
           type="button"
