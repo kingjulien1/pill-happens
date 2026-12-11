@@ -15,6 +15,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useJournal } from "./journal-provider";
+import { DialogResetSweep } from "@/components/dialogs/dialog-reset-sweep";
 import { SaveStatusLine } from "@/components/dialogs/save-status-line";
 import statusStyles from "@/components/dialogs/save-status-line.module.css";
 import {
@@ -472,6 +473,7 @@ export function DraftStatus({
   onReset?: () => void;
   copy?: { idle?: string; saved?: string; restored?: string };
 }) {
+  const sweep = useContext(DialogResetSweep);
   const durable = status === "saved";
   const restoredDraft = durable && hasDraft && restored;
   const draftTone = restoredDraft ? "restored" : hasDraft ? "saved" : "normal";
@@ -500,7 +502,11 @@ export function DraftStatus({
           type="button"
           data-dialog-corner="compact"
           className="shrink-0 rounded px-1 py-0.5 text-foreground/70 underline-offset-2 focus-visible:underline h-auto min-h-0 text-[10px] font-normal"
-          onClick={onReset}
+          onClick={() => {
+            if (!sweep) return onReset();
+            sweep.begin(onReset);
+            sweep.reveal();
+          }}
         >
           Reset Draft
         </Button>

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Check } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { DraftMop } from "./draft-mop";
 import { RESET_EXIT_MS, RESET_WIPE_MS } from "./use-dialog-sweep-frame";
 import styles from "./dialog-reset-sweep.module.css";
@@ -36,13 +36,16 @@ export function ResetMopScene() {
       }
     >
       <div className={styles.cleared} />
+      <div className={styles.violet} />
       <div className={styles.carriage}>
         <DraftMop compact />
       </div>
       <div className={styles.success}>
-        <DraftMop compact />
+        <div className={styles.stamp}>
+          <DraftMop compact />
+        </div>
         <span className={styles.seal}>
-          <Check /> Draft reset
+          <CircleCheck /> Draft Reset
         </span>
       </div>
       <div className={styles.glints}>
