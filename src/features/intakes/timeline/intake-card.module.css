@@ -9,21 +9,21 @@
   transform: translateY(50%);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   pointer-events: none;
 }
 .borderTab {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 1px 5px;
   border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   border-radius: 999px;
   color: var(--card-foreground);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  font-size: 10px;
-  font-weight: 766;
+  font-size: 8.62px;
+  font-weight: 868;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -31,15 +31,16 @@
 }
 .borderTab svg {
   flex: none;
-  width: 0.892em;
-  height: 0.892em;
-  stroke-width: 2.8;
+  width: 8.92px;
+  height: 8.92px;
+  stroke-width: 3.36;
 }
 .borderTab[data-intake-quantity] {
-  font-weight: 800;
+  padding-inline-end: 4px;
+  font-weight: 907;
 }
 .borderTab[data-intake-quantity] svg {
-  stroke-width: 3.215;
+  stroke-width: 3.86;
 }
 
 /* The sibling link covers the artwork without nesting two controls. */
