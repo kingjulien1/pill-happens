@@ -29,6 +29,16 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* Let the dark ink read over any medication pigment while retaining the glass blur. */
+:global([data-intake-group][data-grouped="true"][data-expanded="false"]) .borderTab {
+  color: var(--color-mauve-950);
+  background-color: color-mix(in srgb, var(--color-mauve-800) 32%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .borderTab {
+    transition: color 180ms ease-out, background-color 180ms ease-out, border-color 180ms ease-out;
+  }
+}
 .borderTab svg {
   flex: none;
   width: 8.92px;
