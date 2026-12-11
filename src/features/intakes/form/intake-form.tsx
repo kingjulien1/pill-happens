@@ -953,6 +953,7 @@ export function IntakeForm({
           data-form-footer
           data-draft-action-footer
         >
+          <div className={checkStyles.sectionDivider} role="separator" />
           {priorLog && (
             <TimingReadout
               entry={priorLog}

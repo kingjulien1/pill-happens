@@ -7,6 +7,9 @@
   padding-block-end: 6px;
   text-align: center;
 }
+.footer > [data-timing-readout] {
+  margin-block: 6px 4px;
+}
 .footer > [data-draft-reset-footer] {
   /* Include the footer grid's 10px gap in the clearance above its border. */
   margin-block-start: 37.6px;
