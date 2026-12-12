@@ -98,9 +98,12 @@
   font-weight: 505;
 }
 .elapsed {
-  color: inherit;
+  color: color-mix(in srgb, currentColor 64%, transparent);
   font-weight: inherit;
   white-space: nowrap;
+}
+.elapsed > b {
+  font-weight: 786;
 }
 .result b {
   color: var(--foreground);

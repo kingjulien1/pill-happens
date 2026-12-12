@@ -128,6 +128,10 @@ export function TimingReadout({
     name: string | undefined,
     value: ReactNode,
   ) {
+    const isCurrent = tone === "total";
+    const elapsed = Math.abs(displayNow - at);
+    const duration =
+      tone === "draft" ? elapsedLabel(elapsed) : durationLabel(elapsed);
     return (
       <div className={styles.timelineRow} data-tone={tone}>
         <span className={styles.timePair}>
@@ -135,17 +139,27 @@ export function TimingReadout({
           <span
             className={styles.elapsed}
             title={
-              at > displayNow
-                ? "Time until this entry"
-                : "Time since this entry"
+              isCurrent
+                ? "Current time"
+                : at > displayNow
+                  ? "Time until this entry"
+                  : "Time since this entry"
             }
           >
             <span aria-hidden="true">/ </span>
-            {at > displayNow ? "in " : ""}
-            {tone === "draft"
-              ? elapsedLabel(Math.abs(displayNow - at))
-              : durationLabel(Math.abs(displayNow - at))}
-            <span className="sr-only">{at > displayNow ? "" : " ago"}</span>
+            {isCurrent ? (
+              "now"
+            ) : (
+              <>
+                {at > displayNow && "in "}
+                {duration
+                  .split(/(\d+)/)
+                  .map((part, index) =>
+                    index % 2 ? <b key={index}>{part}</b> : part,
+                  )}
+                {at <= displayNow && <span className="sr-only"> ago</span>}
+              </>
+            )}
           </span>
         </span>
         <span className={styles.ruleLine} aria-hidden="true" />
