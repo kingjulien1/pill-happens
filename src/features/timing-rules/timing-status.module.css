@@ -14,151 +14,100 @@
   text-underline-offset: 2px;
 }
 .readout {
-  --draft-ink: color-mix(
-    in srgb,
-    var(--foreground),
-    var(--color-fuchsia-500) 44.44%
-  );
   display: grid;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 6px;
-  padding-inline: 15px;
+  grid-template-columns: max-content clamp(10px, 4%, 27px) minmax(0, 1fr);
+  gap: 7px clamp(3px, 1vw, 8px);
+  padding-inline: clamp(2px, 1vw, 12px);
   color: var(--muted-foreground);
   font-size: 11px;
-  font-weight: 480;
-  font-variant-numeric: tabular-nums;
   line-height: 1.5;
-  text-align: start;
+  font-variant-numeric: tabular-nums;
 }
 .timelineRow {
-  display: flex;
-  gap: clamp(3px, 1vw, 8px);
-  white-space: nowrap;
-  min-width: 0;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
+  white-space: nowrap;
 }
-.timelineRow[data-tone="total"] {
+.timelineRow[data-tone="draft"] {
   margin-top: 6px;
 }
 .ruleLine {
-  flex: 0 1 1.65em;
-  min-width: 3px;
   height: 2px;
   border-radius: 2px;
   background: color-mix(in srgb, currentColor 42%, transparent);
 }
-.result {
-  text-align: end;
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rowLabel {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.result b {
-  white-space: nowrap;
-}
-.timelineRow[data-tone="draft"] .result b,
-.deadline {
-  color: color-mix(in srgb, var(--draft-ink), var(--color-fuchsia-300));
-}
-.timelineRow[data-tone="total"] .result b {
-  color: var(--color-fuchsia-300);
-}
-.deadline {
-  display: inline-block;
-  white-space: nowrap;
-}
-.readout time small {
-  margin-inline-start: 0.25em;
-  font-size: 0.73em;
-}
 .timePair {
-  flex: none;
   display: flex;
   align-items: baseline;
   gap: 0.3em;
-  color: var(--foreground);
-  font-size: calc(1.125em * (1 + 1 / 6.3));
   font-weight: 649;
+  color: var(--foreground);
+  font-size: 1.3em;
 }
-.startTime {
-  font-weight: inherit;
-}
-.elapsed,
-.lockDuration,
-.expired {
-  font-size: 0.778em;
-  font-weight: 505;
+.timePair small {
+  margin-inline-start: 0.25em;
+  font-size: 0.73em;
 }
 .elapsed {
   color: color-mix(in srgb, currentColor 64%, transparent);
-  font-weight: inherit;
-  white-space: nowrap;
+  font-size: 0.778em;
 }
-.elapsed > b {
+.elapsed b,
+.cleared b {
   font-weight: 786;
 }
-.result b {
-  color: var(--foreground);
-  font-size: inherit;
+.result {
+  min-width: 0;
+  text-align: end;
+}
+.status {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.35em;
+}
+.computation {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+  opacity: 0.76;
+  font-size: 0.92em;
+}
+.countdown {
+  flex: none;
+}
+.added {
+  flex: none;
+  color: var(--color-fuchsia-300);
   font-weight: 649;
 }
-.priorMedication {
-  color: inherit;
-  font-size: inherit;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.timelineRow[data-tone="prior"] .result {
-  font-size: calc(1.125em * (1 + 1 / 6.3));
-}
-.lockDuration {
-  color: color-mix(in srgb, var(--foreground) 56%, transparent);
-  white-space: nowrap;
-}
-.expired {
+.cleared {
   display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
+  gap: 0.28em;
+  align-items: baseline;
   color: color-mix(
     in srgb,
     var(--color-emerald-300) 65%,
     var(--color-emerald-400)
   );
   font-weight: 649;
-  white-space: nowrap;
 }
-.expired svg {
-  stroke-width: 2.75;
+.cleared svg {
   width: 1em;
   height: 1em;
+  align-self: center;
+  stroke-width: 3.2;
 }
 @media (max-width: 420px) {
-  .readout {
-    padding-inline: 5px;
-  }
-  .timelineRow {
-    gap: 3px;
-  }
-  .ruleLine {
-    flex-basis: 5px;
-  }
-  .readout time small {
+  .timePair small {
     position: absolute;
     clip-path: inset(50%);
   }
-  .timelineRow[data-tone="total"] .result {
-    max-width: 43%;
-  }
 }
-
 .readoutHeader {
   display: flex;
   align-items: center;

@@ -2,18 +2,18 @@
 
 import { type ReactNode } from "react";
 import { LockKeyholeOpen } from "lucide-react";
-import { toLocalInput, type Intake } from "@/lib/domain";
+import { toLocalInput } from "@/lib/domain";
 import { intervalText } from "./timing-rules";
 import { useRuleClock } from "./use-rule-clock";
 import { TimingSubjectGlyph } from "./timing-subject-glyph";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
 import type { LockPreview, TimingRule } from "./timing-rules";
+import {
+  readoutHistory,
+  lockContribution,
+  type HistoryEntry,
+} from "./calculation/readout-history";
 import styles from "./timing-status.module.css";
-
-function durationLabel(ms: number) {
-  if (ms > 0 && ms < 60_000) return "<1m";
-  return intervalText(Math.floor(Math.max(0, ms) / 60_000));
-}
 
 function elapsedLabel(ms: number) {
   const seconds = Math.floor(ms / 1000);
@@ -66,146 +66,198 @@ export function TimingReadoutHeader({
   );
 }
 
+/** Common status for a saved intake, a draft, and the resulting projected lock. */
+function LockStatus({
+  now,
+  clears,
+  computation,
+  added,
+}: {
+  now: number;
+  clears: number;
+  computation?: string;
+  added?: number;
+}) {
+  if (clears <= now)
+    return (
+      <span className={styles.cleared}>
+        <LockKeyholeOpen aria-hidden="true" /> Cleared{" "}
+        <span>
+          <Duration ms={now - clears} />
+        </span>
+      </span>
+    );
+  const remaining = elapsedLabel(Math.ceil((clears - now) / 1000) * 1000);
+  return (
+    <span
+      className={styles.status}
+      title={[
+        computation,
+        remaining + " left",
+        added !== undefined && "+" + elapsedLabel(added) + " added",
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+    >
+      <span className={styles.countdown}>{remaining} left</span>
+      {computation && <span className={styles.computation}>{computation}</span>}
+      {added !== undefined && (
+        <strong className={styles.added}>· +{elapsedLabel(added)}</strong>
+      )}
+    </span>
+  );
+}
+
+function Duration({ ms }: { ms: number }) {
+  return (
+    <>
+      {elapsedLabel(ms)
+        .split(/(\d+)/)
+        .map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}
+    </>
+  );
+}
+
+function entryStatus(
+  at: number,
+  clears: number,
+  previous: number | undefined,
+  quantity: number,
+  rule: TimingRule,
+  now: number,
+) {
+  const { carried, added } = lockContribution(at, clears, previous);
+  const unit = intervalText(rule.minutes);
+  const capped =
+    carried + Math.round(quantity * rule.minutes * 60_000) >
+    rule.minutes * 60_000;
+  const computation =
+    (carried ? elapsedLabel(carried) + " + " : "") +
+    quantity +
+    " × " +
+    unit +
+    (capped ? " (cap " + unit + ")" : "");
+  return (
+    <LockStatus
+      now={now}
+      clears={clears}
+      computation={computation}
+      added={added}
+    />
+  );
+}
+
 export function TimingReadout({
-  entry,
-  priorIntervalMinutes,
-  subject,
+  history,
+  historyRule,
+  quantity,
   projection,
-  proposed,
   now,
   zone,
 }: {
-  entry?: Intake;
-  priorIntervalMinutes?: number;
-  subject?: string;
+  history: readonly HistoryEntry[];
+  quantity: number;
+  historyRule?: TimingRule;
   projection?: LockPreview;
-  proposed: number;
   now: number;
   zone: string;
 }) {
-  const validTime = Number.isFinite(proposed) && proposed > 0;
-  const priorAt = entry ? Date.parse(entry.takenAt) : 0;
-  // This row describes the configured minimum measured from the displayed log.
-  // The draft projection and the Save button use the quantity-adjusted rule balance.
-  const priorDeadline =
-    entry && priorIntervalMinutes !== undefined
-      ? priorAt + priorIntervalMinutes * 60_000
-      : undefined;
-  // Only the first hour after expiry displays seconds. Wake at expiry as well.
-  const expiryHourEnd = (priorDeadline ?? 0) + 3_600_000;
-  const nearExpiry =
-    priorDeadline !== undefined &&
-    now >= priorDeadline - 60_000 &&
-    now < expiryHourEnd;
-  const displayNow = useRuleClock(
-    nearExpiry ? expiryHourEnd : (priorDeadline ?? 0),
-    now,
-    nearExpiry ? 1000 : 60_000,
-  );
-  if (!entry && !projection) return null;
-  const carried = projection
-    ? Math.max(0, (projection.prior?.clears ?? proposed) - proposed)
-    : 0;
-  const total = projection ? projection.clears - proposed : 0;
-  const day = toLocalInput(new Date(validTime ? proposed : now), zone).slice(
-    0,
-    10,
-  );
-  function time(at: number) {
-    const date = new Date(at);
-    const local = toLocalInput(date, zone);
-    return (
-      <time dateTime={date.toISOString()} title={local.replace("T", " ")}>
-        {local.slice(11)}
-        {local.slice(0, 10) !== day && <small>{local.slice(0, 10)}</small>}
-      </time>
-    );
-  }
+  // One clock serves the whole list, including the first hour of seconds after
+  // clearance. Beyond that point the journal's minute clock is sufficient.
+  const latest = history.at(-1);
+  const until =
+    Math.max(latest?.clears ?? latest?.at ?? 0, projection?.clears ?? 0) +
+    3_600_000;
+  const displayNow = useRuleClock(until, now);
+  const rows = readoutHistory(history, displayNow);
+  if (!rows.length && !projection) return null;
+  const day = toLocalInput(new Date(displayNow), zone).slice(0, 10);
   function row(
+    key: string,
     tone: string,
     at: number,
     label: string,
-    name: string | undefined,
-    value: ReactNode,
+    result: ReactNode,
   ) {
-    const isCurrent = tone === "total";
-    const elapsed = Math.abs(displayNow - at);
-    const duration =
-      tone === "draft" ? elapsedLabel(elapsed) : durationLabel(elapsed);
+    const local = toLocalInput(new Date(at), zone);
     return (
-      <div className={styles.timelineRow} data-tone={tone}>
+      <div key={key} className={styles.timelineRow} data-tone={tone}>
+        <span className="sr-only">{label}</span>
         <span className={styles.timePair}>
-          <b className={styles.startTime}>{time(at)}</b>
-          <span
-            className={styles.elapsed}
-            title={
-              isCurrent
-                ? "Current time"
-                : at > displayNow
-                  ? "Time until this entry"
-                  : "Time since this entry"
-            }
+          <time
+            dateTime={new Date(at).toISOString()}
+            title={label + " · " + local.replace("T", " ")}
           >
+            {local.slice(11)}
+            {local.slice(0, 10) !== day && <small>{local.slice(0, 10)}</small>}
+          </time>
+          <span className={styles.elapsed}>
             <span aria-hidden="true">/ </span>
-            {isCurrent ? (
+            {tone === "total" ? (
               "now"
             ) : (
               <>
                 {at > displayNow && "in "}
-                {duration
-                  .split(/(\d+)/)
-                  .map((part, index) =>
-                    index % 2 ? <b key={index}>{part}</b> : part,
-                  )}
+                <Duration ms={Math.abs(displayNow - at)} />
                 {at <= displayNow && <span className="sr-only"> ago</span>}
               </>
             )}
           </span>
         </span>
         <span className={styles.ruleLine} aria-hidden="true" />
-        <span className={styles.rowLabel} title={label + " - " + name}>
-          {label} - <b className={styles.priorMedication}>{name}</b>
-        </span>
-        <span className={styles.result}>{value}</span>
+        <span className={styles.result}>{result}</span>
       </div>
     );
   }
-  const priorStatus =
-    priorDeadline === undefined ? null : displayNow < priorDeadline ? (
-      <span className={styles.lockDuration}>
-        {durationLabel(priorDeadline - displayNow)} left
-      </span>
-    ) : (
-      <span className={styles.expired}>
-        <LockKeyholeOpen aria-hidden="true" /> Expired Since{" "}
-        {elapsedLabel(displayNow - priorDeadline)}
-      </span>
-    );
   return (
     <div className={styles.readout} data-timing-readout>
-      {entry &&
-        row("prior", priorAt, "Prior Log", entry.medicationName, priorStatus)}
+      {rows.map(({ entry, at, clears, previousDeadline }) =>
+        row(
+          "saved-" + entry.id,
+          "prior",
+          at,
+          "Saved log · " + entry.medicationName,
+          clears !== undefined && historyRule
+            ? entryStatus(
+                at,
+                clears,
+                previousDeadline,
+                entry.quantity,
+                historyRule,
+                displayNow,
+              )
+            : null,
+        ),
+      )}
       {projection && (
         <>
           {row(
             "draft",
-            proposed,
-            "Draft Log",
-            subject,
-            <b>+{durationLabel(total - carried)}</b>,
+            "draft",
+            projection.at,
+            "Draft log",
+            entryStatus(
+              projection.at,
+              projection.clears,
+              projection.prior?.clears,
+              quantity,
+              projection.rule,
+              displayNow,
+            ),
           )}
           {row(
             "total",
+            "total",
             displayNow,
-            "Updated Lock",
-            subject,
-            <>
-              <b>{durationLabel(total)}</b>
-              {total === projection.rule.minutes * 60_000 && " (cap)"}{" "}
-              <span className={styles.deadline}>
-                until {time(projection.clears)}
-              </span>
-            </>,
+            "Updated lock",
+            <LockStatus
+              now={displayNow}
+              clears={projection.clears}
+              computation={
+                "until " +
+                toLocalInput(new Date(projection.clears), zone).slice(11)
+              }
+            />,
           )}
         </>
       )}

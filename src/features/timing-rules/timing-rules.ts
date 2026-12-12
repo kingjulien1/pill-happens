@@ -124,7 +124,7 @@ export function latestWindow(series?: Series): TimingWindow | undefined {
 }
 
 /** First entry strictly after the requested instant, including when several logs share a timestamp. */
-function afterInstant(entries: TimingWindow[], at: number) {
+export function afterInstant(entries: readonly { at: number }[], at: number) {
   let lo = 0,
     hi = entries.length;
   while (lo < hi) {

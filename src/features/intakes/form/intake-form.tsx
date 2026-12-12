@@ -30,9 +30,9 @@ import {
   ruleLabel,
   sameIntakeTiming,
   timingConflictsAcknowledged,
-  type TimingRule,
 } from "@/features/timing-rules/timing-rules";
 import { LockHint } from "@/features/timing-rules/lock-hint";
+import { untimedHistory } from "@/features/timing-rules/calculation/readout-history";
 import { TimingReadout, TimingReadoutHeader } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import { IntakeReceiptCard } from "./intake-receipt-card";
@@ -275,10 +275,6 @@ export function IntakeForm({
     data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1,
   );
   const { applicable, preview } = logging;
-  // A rule may refer to another medication of the same type or category.
-  // Never label the intake currently being edited as its own previous log.
-  const priorWindow = logging.projection?.prior ?? logging.prior;
-  const priorLog = priorWindow?.entry ?? previousIntake;
   const locked = logging.blocked && !logging.unlocked;
   const rawDose = validQuantity ? strength * effectiveQuantity! : null;
   const calculatedDose =
@@ -372,10 +368,18 @@ export function IntakeForm({
   }
 
   const draftMedicationName = medication?.name ?? fallbackIntake?.medicationName;
-  const timingRule = logging.projection?.rule ?? applicable.reduce<TimingRule | undefined>(
-    (longest, { rule }) => !longest || rule.minutes > longest.minutes ? rule : longest,
-    undefined,
+  const timingSeries = applicable.find(({ rule }) => rule === logging.projection?.rule)
+    ?? applicable.reduce<(typeof applicable)[number] | undefined>(
+      (longest, candidate) => !longest || candidate.rule.minutes > longest.rule.minutes ? candidate : longest,
+      undefined,
+    );
+  const timingRule = timingSeries?.rule;
+  const untimedMedicationId = timingSeries ? undefined : medicationId;
+  const untimedEntries = useMemo(
+    () => untimedMedicationId ? untimedHistory(savedIntakes, untimedMedicationId, intake?.id) : [],
+    [savedIntakes, untimedMedicationId, intake?.id],
   );
+  const history = timingSeries?.entries ?? untimedEntries;
   const timingSubject = timingRule ? ruleLabel(timingRule, data!.medications) : draftMedicationName;
   const footerActions = (
     <DraftResetFooter
@@ -869,13 +873,12 @@ export function IntakeForm({
             />
           )}
           <div className={checkStyles.sectionDivider} role="separator" />
-          {(priorLog || medicationId) && (
+          {medicationId && (
             <TimingReadout
-              entry={priorLog}
-              priorIntervalMinutes={priorWindow?.rule.minutes}
+              history={history}
+              historyRule={timingRule}
+              quantity={effectiveQuantity ?? 1}
               projection={validQuantity ? logging.projection : undefined}
-              proposed={logging.proposed}
-              subject={timingSubject}
               now={logging.clock}
               zone={timezone}
             />
