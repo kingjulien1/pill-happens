@@ -13,12 +13,17 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.readout,
+.readoutHeader {
+  padding-inline: clamp(2px, 1vw, 12px);
+  --time-size: 14.3px;
+  --time-weight: 649;
+}
 .readout {
   display: grid;
   min-width: 0;
   grid-template-columns: max-content clamp(10px, 4%, 27px) minmax(0, 1fr);
   gap: 7px clamp(3px, 1vw, 8px);
-  padding-inline: clamp(2px, 1vw, 12px);
   color: var(--muted-foreground);
   font-size: 11px;
   line-height: 1.5;
@@ -43,9 +48,9 @@
   display: flex;
   align-items: baseline;
   gap: 0.3em;
-  font-weight: 649;
+  font-weight: var(--time-weight);
   color: var(--foreground);
-  font-size: 1.3em;
+  font-size: var(--time-size);
 }
 .timePair small {
   margin-inline-start: 0.25em;
@@ -114,10 +119,9 @@
   gap: 0.4em;
   min-width: 0;
   margin: 0;
-  padding-inline: 5px;
   color: var(--foreground);
-  font-size: calc(11px * 1.125 * (1 + 1 / 6.3) * (1 + 1 / 6.5));
-  font-weight: 675;
+  font-size: calc(var(--time-size) * 8 / 7);
+  font-weight: var(--time-weight);
   line-height: 1.35;
   text-align: start;
 }
@@ -156,6 +160,12 @@
 .headerInterval {
   margin-inline-start: auto;
   padding-inline-start: 0.4em;
-  color: var(--color-fuchsia-300);
+  color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
+}
+
+.headerNote strong,
+.headerInterval strong {
+  color: var(--color-fuchsia-300);
+  font-weight: 649;
 }

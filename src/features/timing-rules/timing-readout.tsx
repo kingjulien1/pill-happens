@@ -3,11 +3,11 @@
 import { type ReactNode } from "react";
 import { LockKeyholeOpen } from "lucide-react";
 import { toLocalInput } from "@/lib/domain";
-import { intervalText } from "./timing-rules";
+import { afterInstant, intervalText } from "./timing-rules";
 import { useRuleClock } from "./use-rule-clock";
 import { TimingSubjectGlyph } from "./timing-subject-glyph";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
-import type { LockPreview, TimingRule } from "./timing-rules";
+import type { LockPreview, TimingRule, TimingWindow } from "./timing-rules";
 import {
   readoutHistory,
   lockContribution,
@@ -27,14 +27,21 @@ function elapsedLabel(ms: number) {
 export function TimingReadoutHeader({
   rule,
   name,
+  savedWindows,
+  now,
   medicationIcon,
   medicationColor,
 }: {
   rule?: TimingRule;
   name: string;
+  savedWindows?: readonly TimingWindow[];
+  now: number;
   medicationIcon?: string;
   medicationColor?: string;
 }) {
+  const clock = useRuleClock(savedWindows?.at(-1)?.clears ?? 0, now);
+  const latest = savedWindows?.[afterInstant(savedWindows, clock) - 1];
+  const remaining = Math.max(0, (latest?.clears ?? clock) - clock);
   return (
     <h3 className={styles.readoutHeader} data-timing-heading>
       <span
@@ -56,11 +63,24 @@ export function TimingReadoutHeader({
       <span className={styles.headerName} title={name}>
         {name}
       </span>
-      <span className={styles.headerNote}>
-        <span aria-hidden="true">·</span> {rule ? "Per unit" : "Timing"}
-      </span>
+      {rule && (
+        <span
+          className={styles.headerNote}
+          title="Configured lock for one unit"
+        >
+          <span aria-hidden="true">·</span>
+          <strong>{elapsedLabel(rule.minutes * 60_000)}</strong>
+        </span>
+      )}
       <span className={styles.headerInterval}>
-        {rule ? intervalText(rule.minutes) : "No timing rule"}
+        {rule ? (
+          <>
+            Currently Lock -{" "}
+            <strong>{elapsedLabel(Math.ceil(remaining / 1000) * 1000)}</strong>
+          </>
+        ) : (
+          "No timing rule"
+        )}
       </span>
     </h3>
   );

@@ -27,6 +27,7 @@ import { IntakeSaveButton } from "@/components/buttons/intake-launch-button";
 import { IntakeMedicationSelect } from "./intake-medication-select";
 import {
   assessTiming,
+  timingIndex,
   ruleLabel,
   sameIntakeTiming,
   timingConflictsAcknowledged,
@@ -374,6 +375,12 @@ export function IntakeForm({
       undefined,
     );
   const timingRule = timingSeries?.rule;
+  // The preview excludes the intake being edited; the current saved lock includes it.
+  const savedIndex = useMemo(
+    () => intake && data?.timingRules?.length ? timingIndex(data) : undefined,
+    [data, intake],
+  );
+  const savedSeries = timingRule && savedIndex?.series.get(timingRule.scope + ":" + timingRule.target);
   const untimedMedicationId = timingSeries ? undefined : medicationId;
   const untimedEntries = useMemo(
     () => untimedMedicationId ? untimedHistory(savedIntakes, untimedMedicationId, intake?.id) : [],
@@ -864,25 +871,29 @@ export function IntakeForm({
           data-form-footer
           data-draft-action-footer
         >
-          {timingSubject && (
-            <TimingReadoutHeader
-              name={timingSubject}
-              rule={timingRule}
-              medicationIcon={medication?.icon}
-              medicationColor={medication?.color}
-            />
-          )}
-          <div className={checkStyles.sectionDivider} role="separator" />
-          {medicationId && (
-            <TimingReadout
-              history={history}
-              historyRule={timingRule}
-              quantity={effectiveQuantity ?? 1}
-              projection={validQuantity ? logging.projection : undefined}
-              now={logging.clock}
-              zone={timezone}
-            />
-          )}
+          <div className={timingSubject ? styles.timingSummary : undefined}>
+            {timingSubject && (
+              <TimingReadoutHeader
+                name={timingSubject}
+                savedWindows={(savedSeries ?? timingSeries)?.entries}
+                now={logging.clock}
+                rule={timingRule}
+                medicationIcon={medication?.icon}
+                medicationColor={medication?.color}
+              />
+            )}
+            <div className={checkStyles.sectionDivider} role="separator" />
+            {medicationId && (
+              <TimingReadout
+                history={history}
+                historyRule={timingRule}
+                quantity={effectiveQuantity ?? 1}
+                projection={validQuantity ? logging.projection : undefined}
+                now={logging.clock}
+                zone={timezone}
+              />
+            )}
+          </div>
           {logging.blocked && preview && (
             <LockHint
               id={formId + "-lock"}
