@@ -276,7 +276,8 @@ export function IntakeForm({
   const { applicable, preview } = logging;
   // A rule may refer to another medication of the same type or category.
   // Never label the intake currently being edited as its own previous log.
-  const priorLog = logging.projection?.prior?.entry ?? logging.prior?.entry ?? previousIntake;
+  const priorWindow = logging.projection?.prior ?? logging.prior;
+  const priorLog = priorWindow?.entry ?? previousIntake;
   const locked = logging.blocked && !logging.unlocked;
   const rawDose = validQuantity ? strength * effectiveQuantity! : null;
   const calculatedDose =
@@ -857,9 +858,8 @@ export function IntakeForm({
           {(priorLog || medicationId) && (
             <TimingReadout
               entry={priorLog}
-              priorIcon={data?.medications.find((item) => item.id === priorLog?.medicationId)?.icon}
+              priorIntervalMinutes={priorWindow?.rule.minutes}
               medicationName={medication?.name ?? fallbackIntake?.medicationName}
-              medicationIcon={medication?.icon}
               projection={validQuantity ? logging.projection : undefined}
               proposed={logging.proposed}
               subject={logging.projection && ruleLabel(logging.projection.rule, data!.medications)}

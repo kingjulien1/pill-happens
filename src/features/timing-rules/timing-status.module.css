@@ -55,7 +55,7 @@
 .result b {
   white-space: nowrap;
 }
-.timelineRow[data-tone="upcoming"] .startTime {
+.timelineRow[data-tone="upcoming"] .timePair {
   opacity: 0.556;
 }
 .timelineRow[data-tone="draft"] .startTime,
@@ -77,23 +77,76 @@
   display: block;
   font-size: 0.73em;
 }
-.readout b {
+.timePair {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
   color: var(--foreground);
   font-size: calc(1.125em * (1 + 1 / 6.3));
   font-weight: 649;
 }
+.timelineRow[data-tone="draft"] .timePair {
+  color: var(--draft-ink);
+}
+.startTime {
+  font-weight: inherit;
+}
+.elapsed,
+.lockDuration,
+.expired {
+  font-size: 0.778em;
+  font-weight: 505;
+}
+.elapsed {
+  color: color-mix(in srgb, currentColor 64%, transparent);
+  white-space: nowrap;
+}
+.result b {
+  color: var(--foreground);
+  font-size: inherit;
+  font-weight: 649;
+}
 .priorMedication {
-  display: inline;
-  gap: 0.3em;
-  max-width: 100%;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
-.priorMedication > :is(svg, span) {
-  display: inline-block;
-  vertical-align: -0.1em;
-  margin-inline-end: 0.25em;
-  flex: none;
+.expiry {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0 0.45em;
+}
+.timelineRow[data-tone="prior"] .result {
+  font-size: calc(1.125em * (1 + 1 / 6.3));
+}
+.lockDuration {
+  color: color-mix(in srgb, var(--foreground) 56%, transparent);
+  white-space: nowrap;
+}
+.expired {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--color-emerald-400);
+  white-space: nowrap;
+}
+.expired svg {
   width: 1em;
   height: 1em;
-  stroke-width: 2.35;
+}
+@media (max-width: 420px) {
+  .readout {
+    padding-inline: 5px;
+  }
+  .timePair {
+    flex-wrap: wrap;
+    max-width: 9ch;
+    row-gap: 0;
+  }
+  .result {
+    max-width: 12ch;
+  }
 }

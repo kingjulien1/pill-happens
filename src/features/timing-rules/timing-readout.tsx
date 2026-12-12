@@ -1,10 +1,10 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { MedicationGlyph } from "@/features/medications/medication-icon";
+import { LockKeyholeOpen } from "lucide-react";
 import { toLocalInput, type Intake } from "@/lib/domain";
 import { intervalText } from "./timing-rules";
-import { TimingSubjectGlyph } from "./timing-subject-glyph";
+import { useRuleClock } from "./use-rule-clock";
 import type { LockPreview } from "./timing-rules";
 import styles from "./timing-status.module.css";
 
@@ -15,9 +15,8 @@ function durationLabel(ms: number) {
 
 export function TimingReadout({
   entry,
-  priorIcon,
+  priorIntervalMinutes,
   medicationName,
-  medicationIcon,
   subject,
   projection,
   proposed,
@@ -25,9 +24,8 @@ export function TimingReadout({
   zone,
 }: {
   entry?: Intake;
-  priorIcon?: string;
+  priorIntervalMinutes?: number;
   medicationName?: string;
-  medicationIcon?: string;
   subject?: string;
   projection?: LockPreview;
   proposed: number;
@@ -35,8 +33,15 @@ export function TimingReadout({
   zone: string;
 }) {
   const validTime = Number.isFinite(proposed) && proposed > 0;
-  if (!entry && !(validTime && medicationName)) return null;
   const priorAt = entry ? Date.parse(entry.takenAt) : 0;
+  // This row describes the configured minimum measured from the displayed log.
+  // The draft projection and the Save button use the quantity-adjusted rule balance.
+  const priorDeadline =
+    entry && priorIntervalMinutes !== undefined
+      ? priorAt + priorIntervalMinutes * 60_000
+      : undefined;
+  const displayNow = useRuleClock(priorDeadline ?? 0, now, 60_000);
+  if (!entry && !(validTime && medicationName)) return null;
   const carried = projection
     ? Math.max(0, (projection.prior?.clears ?? proposed) - proposed)
     : 0;
@@ -59,31 +64,50 @@ export function TimingReadout({
     tone: string,
     at: number,
     label: string,
-    glyph: ReactNode,
     name: string | undefined,
     value: ReactNode,
   ) {
     return (
       <div className={styles.timelineRow} data-tone={tone}>
-        <b className={styles.startTime}>{time(at)}</b>
+        <span className={styles.timePair}>
+          <b className={styles.startTime}>{time(at)}</b>
+          <span
+            className={styles.elapsed}
+            title={
+              at > displayNow
+                ? "Time until this entry"
+                : "Time since this entry"
+            }
+          >
+            <span aria-hidden="true">/ </span>
+            {at > displayNow ? "in " : ""}
+            {durationLabel(Math.abs(displayNow - at))}
+            <span className="sr-only">{at > displayNow ? "" : " ago"}</span>
+          </span>
+        </span>
         <span className={styles.ruleLine} aria-hidden="true" />
         <span>
-          {label}{" "}
-          <b className={styles.priorMedication}>
-            {glyph}
-            {name}
-          </b>
+          {label} <b className={styles.priorMedication}>{name}</b>
         </span>
         <span className={styles.result}>{value}</span>
       </div>
     );
   }
-  const scopeGlyph = projection && (
-    <TimingSubjectGlyph
-      rule={projection.rule}
-      medicationIcon={medicationIcon}
-    />
-  );
+  const priorStatus =
+    priorDeadline === undefined ? null : displayNow < priorDeadline ? (
+      <span className={styles.lockDuration}>
+        {durationLabel(priorDeadline - displayNow)} left
+      </span>
+    ) : (
+      <span className={styles.expiry}>
+        <span className={styles.expired}>
+          <LockKeyholeOpen aria-hidden="true" /> Lock Expired
+        </span>
+        <span className={styles.lockDuration}>
+          {durationLabel(displayNow - priorDeadline)} ago
+        </span>
+      </span>
+    );
   return (
     <div className={styles.readout} data-timing-readout>
       {entry &&
@@ -91,12 +115,8 @@ export function TimingReadout({
           "prior",
           priorAt,
           "Prior Log Of",
-          <MedicationGlyph icon={priorIcon} />,
           entry.medicationName,
-          <>
-            <b>{durationLabel(Math.abs(now - priorAt))}</b>{" "}
-            {now >= priorAt ? "ago" : "from now"}
-          </>,
+          priorStatus,
         )}
       {validTime &&
         medicationName &&
@@ -104,7 +124,6 @@ export function TimingReadout({
           "upcoming",
           proposed,
           "About to Log",
-          <MedicationGlyph icon={medicationIcon} />,
           medicationName,
           projection &&
             (carried > 0 ? (
@@ -121,15 +140,13 @@ export function TimingReadout({
             "draft",
             proposed,
             "Draft Log for",
-            scopeGlyph,
             subject,
             <b>+{durationLabel(total - carried)}</b>,
           )}
           {row(
             "total",
-            now,
+            displayNow,
             "Sets new Lock for",
-            scopeGlyph,
             subject,
             <>
               <b>{durationLabel(total)}</b>
