@@ -11,18 +11,22 @@ import type { TimingRule } from "./timing-rules";
 export function TimingSubjectGlyph({
   rule,
   medicationIcon,
+  colored = false,
 }: {
-  rule: TimingRule;
+  rule?: TimingRule;
+  colored?: boolean;
   medicationIcon?: string;
 }) {
-  return rule.scope === "category" ? (
+  return rule?.scope === "category" ? (
     <MedicationCategoryGlyph
       category={rule.target as MedicationCategory}
-      outline
+      outline={!colored}
     />
-  ) : rule.scope === "type" ? (
+  ) : rule?.scope === "type" ? (
     <MedicationTypeIcon type={rule.target as MedicationType} />
   ) : (
-    <MedicationGlyph icon={getMedicationOutlineIcon(medicationIcon)} />
+    <MedicationGlyph
+      icon={colored ? medicationIcon : getMedicationOutlineIcon(medicationIcon)}
+    />
   );
 }

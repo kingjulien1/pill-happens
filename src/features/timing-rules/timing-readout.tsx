@@ -5,7 +5,9 @@ import { LockKeyholeOpen } from "lucide-react";
 import { toLocalInput, type Intake } from "@/lib/domain";
 import { intervalText } from "./timing-rules";
 import { useRuleClock } from "./use-rule-clock";
-import type { LockPreview } from "./timing-rules";
+import { TimingSubjectGlyph } from "./timing-subject-glyph";
+import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
+import type { LockPreview, TimingRule } from "./timing-rules";
 import styles from "./timing-status.module.css";
 
 function durationLabel(ms: number) {
@@ -19,6 +21,49 @@ function draftElapsedLabel(ms: number) {
   if (minutes >= 60) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
   if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
   return `${seconds}s`;
+}
+
+/** Show the configured interval for one unit, independently of the current draft quantity. */
+export function TimingReadoutHeader({
+  rule,
+  name,
+  medicationIcon,
+  medicationColor,
+}: {
+  rule?: TimingRule;
+  name: string;
+  medicationIcon?: string;
+  medicationColor?: string;
+}) {
+  return (
+    <h3 className={styles.readoutHeader} data-timing-heading>
+      <span
+        className={styles.headerGlyph}
+        aria-hidden="true"
+        style={{
+          color:
+            rule && rule.scope !== "medication"
+              ? undefined
+              : getMedicationColor(medicationColor).hex,
+        }}
+      >
+        <TimingSubjectGlyph
+          rule={rule}
+          medicationIcon={medicationIcon}
+          colored
+        />
+      </span>
+      <span className={styles.headerName} title={name}>
+        {name}
+      </span>
+      <span className={styles.headerNote}>
+        <span aria-hidden="true">·</span> {rule ? "Per unit" : "Timing"}
+      </span>
+      <span className={styles.headerInterval}>
+        {rule ? intervalText(rule.minutes) : "No timing rule"}
+      </span>
+    </h3>
+  );
 }
 
 export function TimingReadout({

@@ -30,9 +30,10 @@ import {
   ruleLabel,
   sameIntakeTiming,
   timingConflictsAcknowledged,
+  type TimingRule,
 } from "@/features/timing-rules/timing-rules";
 import { LockHint } from "@/features/timing-rules/lock-hint";
-import { TimingReadout } from "@/features/timing-rules/timing-readout";
+import { TimingReadout, TimingReadoutHeader } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import { IntakeReceiptCard } from "./intake-receipt-card";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
@@ -371,6 +372,11 @@ export function IntakeForm({
   }
 
   const draftMedicationName = medication?.name ?? fallbackIntake?.medicationName;
+  const timingRule = logging.projection?.rule ?? applicable.reduce<TimingRule | undefined>(
+    (longest, { rule }) => !longest || rule.minutes > longest.minutes ? rule : longest,
+    undefined,
+  );
+  const timingSubject = timingRule ? ruleLabel(timingRule, data!.medications) : draftMedicationName;
   const footerActions = (
     <DraftResetFooter
       initialReview={initialReview}
@@ -854,6 +860,14 @@ export function IntakeForm({
           data-form-footer
           data-draft-action-footer
         >
+          {timingSubject && (
+            <TimingReadoutHeader
+              name={timingSubject}
+              rule={timingRule}
+              medicationIcon={medication?.icon}
+              medicationColor={medication?.color}
+            />
+          )}
           <div className={checkStyles.sectionDivider} role="separator" />
           {(priorLog || medicationId) && (
             <TimingReadout
@@ -861,7 +875,7 @@ export function IntakeForm({
               priorIntervalMinutes={priorWindow?.rule.minutes}
               projection={validQuantity ? logging.projection : undefined}
               proposed={logging.proposed}
-              subject={logging.projection && ruleLabel(logging.projection.rule, data!.medications)}
+              subject={timingSubject}
               now={logging.clock}
               zone={timezone}
             />
