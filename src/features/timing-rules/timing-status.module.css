@@ -55,13 +55,6 @@
 .result b {
   white-space: nowrap;
 }
-.timelineRow[data-tone="upcoming"] .timePair {
-  opacity: 0.556;
-}
-.timelineRow[data-tone="draft"] .startTime,
-.timelineRow[data-tone="upcoming"] .result b {
-  color: var(--draft-ink);
-}
 .timelineRow[data-tone="draft"] .result b,
 .deadline {
   color: color-mix(in srgb, var(--draft-ink), var(--color-fuchsia-300));
@@ -85,8 +78,8 @@
   font-size: calc(1.125em * (1 + 1 / 6.3));
   font-weight: 649;
 }
-.timelineRow[data-tone="draft"] .timePair {
-  color: var(--draft-ink);
+.timelineRow[data-tone="draft"] .elapsed {
+  color: inherit;
 }
 .startTime {
   font-weight: inherit;

@@ -13,10 +13,17 @@ function durationLabel(ms: number) {
   return intervalText(Math.floor(Math.max(0, ms) / 60_000));
 }
 
+function draftElapsedLabel(ms: number) {
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  if (minutes >= 60) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
+  return `${seconds}s`;
+}
+
 export function TimingReadout({
   entry,
   priorIntervalMinutes,
-  medicationName,
   subject,
   projection,
   proposed,
@@ -25,7 +32,6 @@ export function TimingReadout({
 }: {
   entry?: Intake;
   priorIntervalMinutes?: number;
-  medicationName?: string;
   subject?: string;
   projection?: LockPreview;
   proposed: number;
@@ -41,7 +47,7 @@ export function TimingReadout({
       ? priorAt + priorIntervalMinutes * 60_000
       : undefined;
   const displayNow = useRuleClock(priorDeadline ?? 0, now, 60_000);
-  if (!entry && !(validTime && medicationName)) return null;
+  if (!entry && !projection) return null;
   const carried = projection
     ? Math.max(0, (projection.prior?.clears ?? proposed) - proposed)
     : 0;
@@ -81,7 +87,9 @@ export function TimingReadout({
           >
             <span aria-hidden="true">/ </span>
             {at > displayNow ? "in " : ""}
-            {durationLabel(Math.abs(displayNow - at))}
+            {tone === "draft"
+              ? draftElapsedLabel(Math.abs(displayNow - at))
+              : durationLabel(Math.abs(displayNow - at))}
             <span className="sr-only">{at > displayNow ? "" : " ago"}</span>
           </span>
         </span>
@@ -117,22 +125,6 @@ export function TimingReadout({
           "Prior Log Of",
           entry.medicationName,
           priorStatus,
-        )}
-      {validTime &&
-        medicationName &&
-        row(
-          "upcoming",
-          proposed,
-          "About to Log",
-          medicationName,
-          projection &&
-            (carried > 0 ? (
-              <>
-                <b>{durationLabel(carried)}</b> before lock clears
-              </>
-            ) : (
-              "No prior lock"
-            )),
         )}
       {projection && (
         <>

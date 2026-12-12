@@ -859,7 +859,6 @@ export function IntakeForm({
             <TimingReadout
               entry={priorLog}
               priorIntervalMinutes={priorWindow?.rule.minutes}
-              medicationName={medication?.name ?? fallbackIntake?.medicationName}
               projection={validQuantity ? logging.projection : undefined}
               proposed={logging.proposed}
               subject={logging.projection && ruleLabel(logging.projection.rule, data!.medications)}
