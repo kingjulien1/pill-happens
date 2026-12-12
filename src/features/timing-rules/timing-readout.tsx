@@ -15,7 +15,7 @@ function durationLabel(ms: number) {
   return intervalText(Math.floor(Math.max(0, ms) / 60_000));
 }
 
-function draftElapsedLabel(ms: number) {
+function elapsedLabel(ms: number) {
   const seconds = Math.floor(ms / 1000);
   const minutes = Math.floor(seconds / 60);
   if (minutes >= 60) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
@@ -91,7 +91,17 @@ export function TimingReadout({
     entry && priorIntervalMinutes !== undefined
       ? priorAt + priorIntervalMinutes * 60_000
       : undefined;
-  const displayNow = useRuleClock(priorDeadline ?? 0, now, 60_000);
+  // Only the first hour after expiry displays seconds. Wake at expiry as well.
+  const expiryHourEnd = (priorDeadline ?? 0) + 3_600_000;
+  const nearExpiry =
+    priorDeadline !== undefined &&
+    now >= priorDeadline - 60_000 &&
+    now < expiryHourEnd;
+  const displayNow = useRuleClock(
+    nearExpiry ? expiryHourEnd : (priorDeadline ?? 0),
+    now,
+    nearExpiry ? 1000 : 60_000,
+  );
   if (!entry && !projection) return null;
   const carried = projection
     ? Math.max(0, (projection.prior?.clears ?? proposed) - proposed)
@@ -133,14 +143,14 @@ export function TimingReadout({
             <span aria-hidden="true">/ </span>
             {at > displayNow ? "in " : ""}
             {tone === "draft"
-              ? draftElapsedLabel(Math.abs(displayNow - at))
+              ? elapsedLabel(Math.abs(displayNow - at))
               : durationLabel(Math.abs(displayNow - at))}
             <span className="sr-only">{at > displayNow ? "" : " ago"}</span>
           </span>
         </span>
         <span className={styles.ruleLine} aria-hidden="true" />
-        <span>
-          {label} <b className={styles.priorMedication}>{name}</b>
+        <span className={styles.rowLabel} title={label + " - " + name}>
+          {label} - <b className={styles.priorMedication}>{name}</b>
         </span>
         <span className={styles.result}>{value}</span>
       </div>
@@ -152,38 +162,28 @@ export function TimingReadout({
         {durationLabel(priorDeadline - displayNow)} left
       </span>
     ) : (
-      <span className={styles.expiry}>
-        <span className={styles.expired}>
-          <LockKeyholeOpen aria-hidden="true" /> Lock Expired
-        </span>
-        <span className={styles.lockDuration}>
-          {durationLabel(displayNow - priorDeadline)} ago
-        </span>
+      <span className={styles.expired}>
+        <LockKeyholeOpen aria-hidden="true" /> Expired Since{" "}
+        {elapsedLabel(displayNow - priorDeadline)}
       </span>
     );
   return (
     <div className={styles.readout} data-timing-readout>
       {entry &&
-        row(
-          "prior",
-          priorAt,
-          "Prior Log Of",
-          entry.medicationName,
-          priorStatus,
-        )}
+        row("prior", priorAt, "Prior Log", entry.medicationName, priorStatus)}
       {projection && (
         <>
           {row(
             "draft",
             proposed,
-            "Draft Log for",
+            "Draft Log",
             subject,
             <b>+{durationLabel(total - carried)}</b>,
           )}
           {row(
             "total",
             displayNow,
-            "Sets new Lock for",
+            "Updated Lock",
             subject,
             <>
               <b>{durationLabel(total)}</b>

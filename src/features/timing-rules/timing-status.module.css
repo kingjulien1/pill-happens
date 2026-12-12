@@ -20,11 +20,9 @@
     var(--color-fuchsia-500) 44.44%
   );
   display: grid;
-  grid-template-columns: max-content clamp(12px, 4%, 27px) minmax(
-      0,
-      1fr
-    ) minmax(min-content, max-content);
-  gap: 6px clamp(4px, 1vw, 8px);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
   padding-inline: 15px;
   color: var(--muted-foreground);
   font-size: 11px;
@@ -34,23 +32,34 @@
   text-align: start;
 }
 .timelineRow {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
+  display: flex;
+  gap: clamp(3px, 1vw, 8px);
+  white-space: nowrap;
+  min-width: 0;
   align-items: center;
 }
 .timelineRow[data-tone="total"] {
   margin-top: 6px;
 }
 .ruleLine {
+  flex: 0 1 1.65em;
+  min-width: 3px;
   height: 2px;
   border-radius: 2px;
   background: color-mix(in srgb, currentColor 42%, transparent);
 }
 .result {
   text-align: end;
-  max-width: 16ch;
-  justify-self: end;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rowLabel {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .result b {
   white-space: nowrap;
@@ -67,19 +76,17 @@
   white-space: nowrap;
 }
 .readout time small {
-  display: block;
+  margin-inline-start: 0.25em;
   font-size: 0.73em;
 }
 .timePair {
+  flex: none;
   display: flex;
   align-items: baseline;
   gap: 0.3em;
   color: var(--foreground);
   font-size: calc(1.125em * (1 + 1 / 6.3));
   font-weight: 649;
-}
-.timelineRow[data-tone="draft"] .elapsed {
-  color: inherit;
 }
 .startTime {
   font-weight: inherit;
@@ -91,7 +98,8 @@
   font-weight: 505;
 }
 .elapsed {
-  color: color-mix(in srgb, currentColor 64%, transparent);
+  color: inherit;
+  font-weight: inherit;
   white-space: nowrap;
 }
 .result b {
@@ -105,13 +113,6 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.expiry {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 0 0.45em;
-}
 .timelineRow[data-tone="prior"] .result {
   font-size: calc(1.125em * (1 + 1 / 6.3));
 }
@@ -123,10 +124,16 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  color: var(--color-emerald-400);
+  color: color-mix(
+    in srgb,
+    var(--color-emerald-300) 65%,
+    var(--color-emerald-400)
+  );
+  font-weight: 649;
   white-space: nowrap;
 }
 .expired svg {
+  stroke-width: 2.75;
   width: 1em;
   height: 1em;
 }
@@ -134,13 +141,18 @@
   .readout {
     padding-inline: 5px;
   }
-  .timePair {
-    flex-wrap: wrap;
-    max-width: 9ch;
-    row-gap: 0;
+  .timelineRow {
+    gap: 3px;
   }
-  .result {
-    max-width: 12ch;
+  .ruleLine {
+    flex-basis: 5px;
+  }
+  .readout time small {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .timelineRow[data-tone="total"] .result {
+    max-width: 43%;
   }
 }
 
