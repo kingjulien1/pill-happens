@@ -236,7 +236,7 @@ export function LockHint({
       <div role="tooltip" id={id} className={styles.surfaces}>
         <div className={styles.surface}>
           <div className={styles.liveLock}>
-            <CurrentLock remaining={remaining} />
+            <CurrentLock remaining={remaining} stacked />
           </div>
           <LockMessage {...message} />
           <span className={styles.instruction} aria-live="polite">

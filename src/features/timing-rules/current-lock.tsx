@@ -22,11 +22,18 @@ export function useCurrentLock(
   return Math.max(0, (latest?.clears ?? clock) - clock);
 }
 
-export function CurrentLock({ remaining }: { remaining: number }) {
+export function CurrentLock({
+  remaining,
+  stacked = false,
+}: {
+  remaining: number;
+  stacked?: boolean;
+}) {
   return (
-    <span className={styles.currentLock} data-current-lock>
-      Current lock ·{" "}
+    <span className={styles.currentLock} data-current-lock data-stacked={stacked || undefined}>
+      {!stacked && "Current lock · "}
       <strong>{elapsedLabel(Math.ceil(remaining / 1000) * 1000)}</strong>
+      {stacked && <span className={styles.countdownLabel}>Remaining lock</span>}
     </span>
   );
 }

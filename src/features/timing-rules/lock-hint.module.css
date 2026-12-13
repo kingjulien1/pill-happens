@@ -52,7 +52,7 @@
 .hint[data-unlocked="false"] .badge {
   background: linear-gradient(145deg, #553951, #35253f 78%);
   border-color: #caa3c9;
-  color: #ffe4fa;
+  color: var(--color-fuchsia-300);
 }
 .hint[data-unlocked="true"] {
   --tint: color-mix(in srgb, var(--color-emerald-400), var(--color-teal-400));
