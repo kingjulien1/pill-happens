@@ -223,7 +223,7 @@
 }
 
 .encouragement {
-  margin: 8px calc(var(--intake-card-radius, 21px) + 2px) 2px;
+  margin: 9.23px calc(var(--intake-card-radius, 21px) + 2px) 2px;
   height: 15px;
   overflow: hidden;
   white-space: nowrap;
@@ -231,5 +231,6 @@
   font-size: 11px;
   line-height: 15px;
   font-weight: 580;
-  color: color-mix(in srgb, var(--color-violet-400) 48%, transparent);
+  color: color-mix(in srgb, var(--foreground) 33.333%, var(--color-violet-400));
+  opacity: 0.4255;
 }
