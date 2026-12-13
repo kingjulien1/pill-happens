@@ -52,7 +52,7 @@ export function lockContribution(
  * @param now Current wall-clock instant, independent of the draft's Time Taken.
  * @returns Newest-first rows with their predecessor's deadline for the calculation.
  */
-export function readoutHistory(entries: readonly HistoryEntry[], now: number) {
+export function readoutHistory<T extends HistoryEntry>(entries: readonly T[], now: number) {
   const rows = [];
   for (let i = afterInstant(entries, now) - 1; i >= 0; i--) {
     const row = entries[i];

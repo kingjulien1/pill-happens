@@ -53,6 +53,11 @@
   touch-action: manipulation;
 }
 
+.button[data-intake-submit] {
+  padding-block: calc(7.46px * (1 + 1 / 8.5));
+  min-height: calc(22px + (var(--draft-save-height, 80px) * .8 - 26.42px) * 1.125 * (1 + 1 / 8.5));
+}
+
 .button:has(.copy[data-active="true"]) {
   --launch-motion: running;
 }
