@@ -36,9 +36,25 @@
   align-items: center;
   white-space: nowrap;
 }
-.timelineRow[data-tone="draft"] {
-  margin-top: 6px;
+.listHeading {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--foreground);
+  font-weight: 649;
 }
+.listHeading:not(:first-child) {
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding-top: 8px;
+  margin-top: 3px;
+}
+.listHeading span {
+  color: var(--muted-foreground);
+  font-size: 0.95em;
+  font-weight: 505;
+}
+
 .ruleLine {
   height: 2px;
   border-radius: 2px;
@@ -74,13 +90,16 @@
   justify-content: flex-end;
   gap: 0.35em;
 }
-.computation {
+.savedResult {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.5em;
+}
+.savedMedication {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--muted-foreground);
-  opacity: 0.76;
-  font-size: 0.92em;
 }
 .countdown {
   flex: none;
@@ -168,4 +187,16 @@
 .headerInterval strong {
   color: var(--color-fuchsia-300);
   font-weight: 649;
+}
+.currentLock {
+  font-size: 12.715px;
+  line-height: 1.35;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 505;
+  color: var(--muted-foreground);
+}
+.currentLock strong {
+  font-weight: 649;
+  color: var(--color-fuchsia-300);
 }

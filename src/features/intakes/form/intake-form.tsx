@@ -32,6 +32,7 @@ import {
   sameIntakeTiming,
   timingConflictsAcknowledged,
 } from "@/features/timing-rules/timing-rules";
+import { useCurrentLock } from "@/features/timing-rules/current-lock";
 import { LockHint } from "@/features/timing-rules/lock-hint";
 import { untimedHistory } from "@/features/timing-rules/calculation/readout-history";
 import { TimingReadout, TimingReadoutHeader } from "@/features/timing-rules/timing-readout";
@@ -369,7 +370,8 @@ export function IntakeForm({
   }
 
   const draftMedicationName = medication?.name ?? fallbackIntake?.medicationName;
-  const timingSeries = applicable.find(({ rule }) => rule === logging.projection?.rule)
+  const footerProjection = (logging.blocked && preview) || logging.projection;
+  const timingSeries = applicable.find(({ rule }) => rule === footerProjection?.rule)
     ?? applicable.reduce<(typeof applicable)[number] | undefined>(
       (longest, candidate) => !longest || candidate.rule.minutes > longest.rule.minutes ? candidate : longest,
       undefined,
@@ -381,12 +383,14 @@ export function IntakeForm({
     [data, intake],
   );
   const savedSeries = timingRule && savedIndex?.series.get(timingRule.scope + ":" + timingRule.target);
+  const savedWindows = (savedSeries ?? timingSeries)?.entries;
+  const remaining = useCurrentLock(savedWindows, logging.clock);
   const untimedMedicationId = timingSeries ? undefined : medicationId;
   const untimedEntries = useMemo(
-    () => untimedMedicationId ? untimedHistory(savedIntakes, untimedMedicationId, intake?.id) : [],
-    [savedIntakes, untimedMedicationId, intake?.id],
+    () => untimedMedicationId ? untimedHistory(savedIntakes, untimedMedicationId) : [],
+    [savedIntakes, untimedMedicationId],
   );
-  const history = timingSeries?.entries ?? untimedEntries;
+  const history = savedWindows ?? untimedEntries;
   const timingSubject = timingRule ? ruleLabel(timingRule, data!.medications) : draftMedicationName;
   const footerActions = (
     <DraftResetFooter
@@ -875,8 +879,7 @@ export function IntakeForm({
             {timingSubject && (
               <TimingReadoutHeader
                 name={timingSubject}
-                savedWindows={(savedSeries ?? timingSeries)?.entries}
-                now={logging.clock}
+                remaining={remaining}
                 rule={timingRule}
                 medicationIcon={medication?.icon}
                 medicationColor={medication?.color}
@@ -887,8 +890,7 @@ export function IntakeForm({
               <TimingReadout
                 history={history}
                 historyRule={timingRule}
-                quantity={effectiveQuantity ?? 1}
-                projection={validQuantity ? logging.projection : undefined}
+                projection={validQuantity ? footerProjection : undefined}
                 now={logging.clock}
                 zone={timezone}
               />
@@ -898,6 +900,7 @@ export function IntakeForm({
             <LockHint
               id={formId + "-lock"}
               preview={preview}
+              remaining={remaining}
               timezone={timezone}
               subjectName={ruleLabel(preview.rule, data!.medications)}
               medicationIcon={medication?.icon}

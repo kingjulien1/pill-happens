@@ -2,7 +2,8 @@ import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { toLocalInput } from "@/lib/domain";
 import { TimingSubjectGlyph } from "./timing-subject-glyph";
-import { intervalText, type LockPreview } from "./timing-rules";
+import { CurrentLock } from "./current-lock";
+import { type LockPreview } from "./timing-rules";
 import styles from "./lock-hint.module.css";
 
 type MessageProps = {
@@ -18,22 +19,13 @@ function LockMessage({
   subjectName,
   medicationIcon,
 }: MessageProps) {
-  const { rule, prior, next, at, clears } = preview;
+  const { rule, prior, next, at } = preview;
   const day = toLocalInput(new Date(at), timezone).slice(0, 10);
   function time(instant: number) {
     const local = toLocalInput(new Date(instant), timezone);
     return (
       <strong className={styles.interval}>
         {local.startsWith(day) ? local.slice(11) : local.replace("T", " ")}
-      </strong>
-    );
-  }
-  function duration(ms: number, highlight = false) {
-    const minutes = Math.floor(ms / 60000);
-    const label = ms > 0 && minutes === 0 ? "under 1m" : intervalText(minutes);
-    return (
-      <strong className={highlight ? styles.remaining : styles.interval}>
-        {label}
       </strong>
     );
   }
@@ -47,33 +39,18 @@ function LockMessage({
   );
   return (
     <>
-      {subject} has a maximum logging interval of{" "}
-      {duration(rule.minutes * 60000)}.{" "}
-      {prior && (
+      {subject}
+      {" · "}
+      {next ? (
+        <>This entry’s interval overlaps the next log at {time(next.at)}.</>
+      ) : prior ? (
         <>
-          The last{" "}
-          {rule.scope !== "medication" && (
-            <>
-              <strong className={styles.interval}>
-                {prior.entry.medicationName}
-              </strong>{" "}
-            </>
-          )}
-          intake was at {time(prior.at)}, {duration(at - prior.at)} before this
-          entry.{" "}
+          At the selected time, the previous log is locked until{" "}
+          {time(prior.clears)}.
         </>
+      ) : (
+        <>The selected time falls inside a logging interval.</>
       )}
-      {prior && prior.clears > at && (
-        <>Time left on the lock: {duration(prior.clears - at, true)}. </>
-      )}
-      {next && (
-        <>
-          The next intake at {time(next.at)} would be{" "}
-          {duration(clears - next.at, true)} inside this lock.{" "}
-        </>
-      )}
-      Saving this amount would set the lock to {duration(clears - at)}, until{" "}
-      {time(clears)}.
     </>
   );
 }
@@ -242,9 +219,11 @@ export function LockHint({
   unlocked,
   disabled,
   onToggle,
+  remaining,
   ...message
 }: MessageProps & {
   id: string;
+  remaining: number;
   unlocked: boolean;
   disabled: boolean;
   onToggle: () => void;
@@ -256,11 +235,14 @@ export function LockHint({
     <div className={styles.hint} data-intake-lock-hint data-unlocked={unlocked}>
       <div role="tooltip" id={id} className={styles.surfaces}>
         <div className={styles.surface}>
+          <div className={styles.liveLock}>
+            <CurrentLock remaining={remaining} />
+          </div>
           <LockMessage {...message} />
           <span className={styles.instruction} aria-live="polite">
             {unlocked
-              ? "Unlocked for this entry. Tap the lock to switch back."
-              : "Tap the lock to unlock this entry only."}
+              ? "Override on for this entry. Tap to relock."
+              : "Tap the lock to allow this entry."}
           </span>
         </div>
       </div>
