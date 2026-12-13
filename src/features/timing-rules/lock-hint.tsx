@@ -2,11 +2,19 @@ import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { toLocalInput } from "@/lib/domain";
 import { TimingSubjectGlyph } from "./timing-subject-glyph";
-import { CurrentLock } from "./current-lock";
-import { type LockPreview } from "./timing-rules";
+import { CurrentLock, elapsedLabel } from "./current-lock";
+import { lockContribution } from "./calculation/readout-history";
+import {
+  intervalText,
+  type TimingWindow,
+  type LockPreview,
+} from "./timing-rules";
 import styles from "./lock-hint.module.css";
 
 type MessageProps = {
+  latest?: TimingWindow;
+  previousDeadline?: number;
+  remaining: number;
   preview: LockPreview;
   timezone: string;
   subjectName: string;
@@ -14,6 +22,9 @@ type MessageProps = {
 };
 
 function LockMessage({
+  latest,
+  previousDeadline,
+  remaining,
   preview,
   timezone,
   subjectName,
@@ -37,20 +48,48 @@ function LockMessage({
       <span>{subjectName}</span>
     </strong>
   );
+  const active = remaining > 0 ? latest : undefined;
+  const contribution =
+    active && lockContribution(active.at, active.clears, previousDeadline);
   return (
     <>
       {subject}
       {" · "}
-      {next ? (
-        <>This entry’s interval overlaps the next log at {time(next.at)}.</>
-      ) : prior ? (
+      {active && contribution ? (
         <>
-          At the selected time, the previous log is locked until{" "}
-          {time(prior.clears)}.
+          At {time(active.at)}, you logged{" "}
+          <strong>
+            {active.entry.quantity}{" "}
+            {active.entry.quantity === 1 ? "unit" : "units"}
+          </strong>
+          . Each unit adds <strong>{intervalText(rule.minutes)}</strong>.
+          {contribution.carried > 0 && (
+            <>
+              {" "}
+              You still had{" "}
+              <strong>{elapsedLabel(contribution.carried)}</strong> on the
+              timer.
+            </>
+          )}{" "}
+          The timer started at{" "}
+          <strong>{elapsedLabel(active.clears - active.at)}</strong>
+          {active.clears - active.at === rule.minutes * 60_000
+            ? ", the rule’s maximum"
+            : ""}
+          , and clears at {time(active.clears)}.
         </>
       ) : (
-        <>The selected time falls inside a logging interval.</>
+        <>The timer is clear now. </>
       )}
+      {next ? (
+        <> Your selected time overlaps the next log at {time(next.at)}.</>
+      ) : prior && prior.entry.id !== active?.entry.id ? (
+        <>
+          {" "}
+          At the selected time, the previous log was locked until{" "}
+          {time(prior.clears)}.
+        </>
+      ) : null}
     </>
   );
 }
@@ -223,7 +262,6 @@ export function LockHint({
   ...message
 }: MessageProps & {
   id: string;
-  remaining: number;
   unlocked: boolean;
   disabled: boolean;
   onToggle: () => void;
@@ -238,12 +276,7 @@ export function LockHint({
           <div className={styles.liveLock}>
             <CurrentLock remaining={remaining} stacked />
           </div>
-          <LockMessage {...message} />
-          <span className={styles.instruction} aria-live="polite">
-            {unlocked
-              ? "Override on for this entry. Tap to relock."
-              : "Tap the lock to allow this entry."}
-          </span>
+          <LockMessage {...message} remaining={remaining} />
         </div>
       </div>
       <button
@@ -254,6 +287,9 @@ export function LockHint({
         disabled={disabled}
         onClick={onToggle}
       >
+        <span className={styles.toggleLabel} aria-hidden="true">
+          Press to {unlocked ? "lock" : "unlock"}
+        </span>
         <LockGlyph unlocked={unlocked} />
       </button>
     </div>

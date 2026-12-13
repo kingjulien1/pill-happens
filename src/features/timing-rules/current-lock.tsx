@@ -18,8 +18,13 @@ export function useCurrentLock(
   now: number,
 ) {
   const clock = useRuleClock(windows?.at(-1)?.clears ?? 0, now);
-  const latest = windows?.[afterInstant(windows, clock) - 1];
-  return Math.max(0, (latest?.clears ?? clock) - clock);
+  const index = windows ? afterInstant(windows, clock) - 1 : -1;
+  const latest = windows?.[index];
+  return {
+    latest,
+    previousDeadline: windows?.[index - 1]?.clears,
+    remaining: Math.max(0, (latest?.clears ?? clock) - clock),
+  };
 }
 
 export function CurrentLock({

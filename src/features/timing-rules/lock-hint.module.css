@@ -3,8 +3,8 @@
   isolation: isolate;
   justify-self: center;
   inline-size: min(100%, 32rem);
-  margin-block-start: 22px;
-  color: #dcd1e6;
+  margin-block-start: 40px;
+  color: color-mix(in oklab, #ddd6e2 88%, var(--tint));
   font-variant-numeric: tabular-nums;
   font-size: calc(12px * (1 + 1 / 7.6));
   font-weight: 442;
@@ -36,26 +36,17 @@
   overflow-wrap: anywhere;
 }
 .hint {
-  --surface: rgb(52 36 68 / 94%);
-  --far: rgb(34 28 54 / 93%);
-  --tip: #2a203b;
-  --rim: #a585bc99;
-  --gleam: #e5c4ff15;
-  --emphasis: #fff0ff;
-  --tint: color-mix(in srgb, var(--color-fuchsia-400), var(--color-pink-400));
-}
-.hint[data-unlocked="false"] {
-  --rim: #b289b99e;
-  --gleam: #ffe1fa25;
-  --crown: #ec9dd919;
-}
-.hint[data-unlocked="false"] .badge {
-  background: linear-gradient(145deg, #553951, #35253f 78%);
-  border-color: #caa3c9;
-  color: var(--color-fuchsia-300);
+  --tint: var(--color-fuchsia-300);
+  --surface: oklch(from var(--tint) .29 .055 h / .94);
+  --far: oklch(from var(--tint) .225 .035 h / .93);
+  --tip: oklch(from var(--tint) .25 .045 h);
+  --rim: oklch(from var(--tint) .72 .09 h / .62);
+  --gleam: oklch(from var(--tint) .92 .04 h / .15);
+  --crown: oklch(from var(--tint) .79 .12 h / .10);
+  --emphasis: oklch(from var(--tint) .95 .035 h);
 }
 .hint[data-unlocked="true"] {
-  --tint: color-mix(in srgb, var(--color-emerald-400), var(--color-teal-400));
+  --tint: color-mix(in oklab, var(--color-emerald-300), var(--color-teal-300));
 }
 .hint .surface {
   --wash: color-mix(in srgb, var(--tint) 5%, transparent);
@@ -78,9 +69,16 @@
   margin: 3px auto 14px;
   text-align: center;
 }
-.instruction {
-  display: block;
-  margin-top: 0.35em;
+.toggleLabel {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: 9px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
 }
 .surface::after {
   content: "";
@@ -147,13 +145,13 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1.5px solid #b695c9;
+  border: 1.5px solid oklch(from var(--tint) .76 .075 h);
   border-radius: 50%;
-  background: #36263f;
+  background: linear-gradient(145deg, oklch(from var(--tint) .36 .065 h), var(--tip));
   box-shadow:
     inset 0 1px #ebceff26,
     0 2px 4px #17102144;
-  color: #f3d9ff;
+  color: var(--tint);
   cursor: pointer;
 }
 .badge::after {

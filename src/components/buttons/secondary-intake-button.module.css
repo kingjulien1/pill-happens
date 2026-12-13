@@ -170,6 +170,10 @@
   color: #484156;
   cursor: not-allowed;
 }
+.button[data-intake-submit]:is(:disabled, [aria-disabled="true"]) {
+  opacity: calc(1 / 2.75);
+  filter: saturate(.83);
+}
 .button:is(:disabled, [aria-disabled="true"]) .rim {
   background: none;
   border: 2px dashed #81778f;
