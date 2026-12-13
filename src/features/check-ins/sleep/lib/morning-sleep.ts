@@ -2,6 +2,7 @@ import {
   reportMetrics,
   sleepCycleMetrics,
   type ReportMetric,
+  type ReportValues,
 } from "./sleep-cycle-report";
 
 /** Optional, self-reported sleep details. Clock differences are estimates, not instants. */
@@ -175,6 +176,17 @@ export function withSleepStageTotals(
     draft.extraSleepMinutes === calculated.extraSleepMinutes
     ? draft
     : { ...draft, ...calculated };
+}
+
+/** Import the stages as one set so a missing reading cannot carry over from an older draft. */
+export function reviewSleepReport(opening: MorningSleepDraft, readings: ReportValues) {
+  const merged = { ...opening, ...readings };
+  if (sleepStageKeys.some(key => readings[key] !== undefined)) {
+    for (const key of sleepStageKeys) {
+      if (readings[key] === undefined) delete merged[key];
+    }
+  }
+  return withSleepStageTotals(merged);
 }
 
 export function morningSleepDefaults(

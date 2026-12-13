@@ -91,7 +91,7 @@ function DurationField({
                 max={max}
                 step={1}
                 value={value}
-                placeholder="0"
+                placeholder={readOnly ? "—" : "0"}
                 readOnly={readOnly}
                 disabled={disabled}
                 onChange={(event) => {
@@ -221,6 +221,14 @@ export function SleepReadingSections({
             {duration("lightMinutes", "Light Sleep")}
             {duration("dreamMinutes", "Dream Sleep · REM")}
             {duration("deepMinutes", "Deep Sleep")}
+            <DurationField
+              id={`${id}-total-sleep`}
+              label="Total recorded sleep"
+              hours={value.sleepHours}
+              minutes={value.sleepMinutes}
+              disabled={disabled}
+              readOnly
+            />
             <DurationField
               id={`${id}-extra-sleep`}
               label="More Sleep You Wanted"

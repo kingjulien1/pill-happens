@@ -7,6 +7,7 @@ import { StatisticsLoading, type LoadingWork } from "@/components/statistics/sta
 import { reportLabels } from "./lib/sleep-cycle-report";
 import {
   parseMorningSleepDraft,
+  reviewSleepReport,
   withSleepStageTotals,
   type MorningSleepDraft,
   type SleepReportDraft,
@@ -58,7 +59,7 @@ export function SleepReportReview({
   const [error, setError] = useState("");
   const [opening] = useState(initial);
   const baseline = draft?.baseline ?? opening;
-  const values = draft?.values ?? opening;
+  const values = withSleepStageTotals(draft?.values ?? opening);
   const edit = (values: MorningSleepDraft) => onDraft({ baseline, values });
   const readReport: LoadingWork = async (signal, progress) => {
     if (!("image" in source)) return;
@@ -77,7 +78,7 @@ export function SleepReportReview({
       throw Error(
         "No readings found. Try the full portrait report from Sleep Cycle.",
       );
-    const converted = withSleepStageTotals({ ...opening, ...result });
+    const converted = reviewSleepReport(opening, result);
     onDraft({ baseline: converted, values: converted });
   };
   if (phase === "error")

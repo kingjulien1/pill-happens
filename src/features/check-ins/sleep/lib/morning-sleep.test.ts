@@ -9,6 +9,7 @@ import {
   morningSleepDefaults,
   nightFeelingPercent,
   parseMorningSleepDraft,
+  reviewSleepReport,
   withSleepStageTotals,
 } from "./morning-sleep";
 
@@ -326,4 +327,23 @@ test("night feeling scales answered ratings from 0 to 100 and reverses sleepines
     50,
   );
   assert.equal(nightFeelingPercent({ ...empty, restfulness: 7 }), 67);
+});
+
+test("a partial image replaces the old stage set and keeps its total through review, save and reopen", () => {
+  const opening = morningSleepDefaults();
+  const previous = reviewSleepReport(opening, { lightMinutes: "180", dreamMinutes: "60", deepMinutes: "45" });
+  for (const missing of ["lightMinutes", "dreamMinutes", "deepMinutes"] as const) {
+    const readings = { lightMinutes: "140", dreamMinutes: "30", deepMinutes: "0" };
+    const expected = 170 - Number(readings[missing]);
+    const partial = { ...readings } as Partial<typeof readings>;
+    delete partial[missing];
+    const review = reviewSleepReport(previous, partial);
+    assert.equal(review[missing], undefined);
+    const saved = parseMorningSleepDraft(review);
+    assert.equal(saved.error, null);
+    assert.equal(saved.value?.totalSleepMinutes, expected);
+    const reopened = morningSleepDefaults(saved.value);
+    assert.equal(reopened.sleepHours, String(Math.floor(expected / 60)));
+    assert.equal(reopened.sleepMinutes, String(expected % 60));
+  }
 });
