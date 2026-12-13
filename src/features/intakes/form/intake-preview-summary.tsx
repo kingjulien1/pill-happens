@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
-import { MoveRight, Stamp } from "lucide-react";
+import { type ReactNode } from "react";
+import { MoveRight } from "lucide-react";
 import { formatDay, formatDose, type Medication } from "@/lib/domain";
 import { InlineMedicationMark } from "@/features/medications/cards/medication-card-icon";
 import styles from "./intake-form.module.css";
@@ -15,17 +15,6 @@ const ordinalSuffix = (count: number) => {
     "th"
   );
 };
-
-export function IntakeReceiptStamp() {
-  return (
-    <Stamp
-      aria-hidden="true"
-      className={styles.receiptStamp}
-      size="1em"
-      strokeWidth={2.1}
-    />
-  );
-}
 
 function DraftTotal({ mg }: { mg: number }) {
   return (
@@ -54,19 +43,16 @@ function ChangeReading({
 }
 
 export function IntakePreviewChangeRow({
-  saved = false,
   priorCount,
   projectedCount,
   priorMg,
   projectedMg,
 }: {
-  saved?: boolean;
   priorCount: number;
   projectedCount: number;
   priorMg: number;
   projectedMg: number;
 }) {
-  const gradientId = useId();
   const readings = [
     {
       label: "Intakes",
@@ -78,12 +64,8 @@ export function IntakePreviewChangeRow({
   ];
   return (
     <dl
-      className={saved ? change.row : `${change.row} ${change.draftRow}`}
-      aria-label={
-        saved
-          ? "Tracking-day totals without and with this saved intake"
-          : "Tracking-day totals if you save this intake"
-      }
+      className={change.row}
+      aria-label="Tracking-day totals without and with this saved intake"
     >
       {readings.map(({ label, before, after, dosage }) => (
         <div key={label} className={change.metric}>
@@ -91,16 +73,7 @@ export function IntakePreviewChangeRow({
           <dd>
             <span className="sr-only">From </span>
             <ChangeReading value={before} dosage={dosage} />
-            <MoveRight className={change.transfer} aria-hidden="true" stroke={saved ? "currentColor" : `url(#${gradientId})`}>
-              {!saved && !dosage && (
-                <defs>
-                  <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="12" y2="12">
-                    <stop stopColor="var(--arrow-start)" />
-                    <stop offset="1" stopColor="var(--arrow-end)" />
-                  </linearGradient>
-                </defs>
-              )}
-            </MoveRight>
+            <MoveRight className={change.transfer} aria-hidden="true" />
             <span className="sr-only"> to </span>
             <ChangeReading value={after} dosage={dosage} projected />
           </dd>

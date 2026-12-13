@@ -1,0 +1,91 @@
+.history {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin-top: -8px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.history p {
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 650;
+}
+.history p span {
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.history ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  max-height: 7rem;
+  overflow-y: auto;
+  list-style: none;
+  padding: 2px 0;
+  margin: 0;
+}
+.history li {
+  border-inline-start: 2px solid
+    color-mix(
+      in srgb,
+      var(--medication-frame-pigment) 55%,
+      var(--muted-foreground)
+    );
+  padding-inline-start: 7px;
+  display: grid;
+  align-content: start;
+  font-variant-numeric: tabular-nums;
+}
+.history time {
+  color: var(--foreground);
+  font-weight: 650;
+}
+.history small {
+  color: var(--color-violet-300);
+}
+.comparison {
+  composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, 2vw, 14px);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  font-size: clamp(10px, 2.8vw, 12px);
+  line-height: 1.55;
+}
+.comparison div > span:not(:first-child) {
+  display: inline-block;
+}
+.comparison div:last-child {
+  text-align: start;
+  color: color-mix(
+    in srgb,
+    var(--intake-artwork-inner-rim) 66.667%,
+    var(--foreground)
+  );
+}
+.comparison svg {
+  width: 1.45em;
+  height: 1.45em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .comparison svg {
+    animation: retrace 5s ease-in-out infinite;
+  }
+}
+@keyframes retrace {
+  0%,
+  74%,
+  100% {
+    transform: none;
+  }
+  84% {
+    transform: translateX(-1px) rotate(-12deg);
+  }
+  93% {
+    transform: rotate(3deg);
+  }
+}

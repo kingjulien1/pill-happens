@@ -42,10 +42,8 @@ import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
 import { IntakeGoalProjection } from "@/features/goals/intake-goal-projection";
 import { FinalLookHeading } from "./final-look-heading";
-import {
-  IntakeReceiptStamp,
-  IntakePreviewChangeRow,
-} from "./intake-preview-summary";
+import { ReceiptHistory, ReceiptComparison } from "./receipt-day-preview";
+import timingStyles from "./intake-date-time-fields.module.css";
 import {
   IntakeSectionContext,
   MedicationSectionDescription,
@@ -79,7 +77,6 @@ import {
   dayIntakes,
   doseMg,
   formatDay,
-  formatDose,
   totalsForDay,
   type AppData,
   type Intake,
@@ -764,16 +761,11 @@ export function IntakeForm({
         />
         <DialogSubsection
           recap
-          caption="Dose Receipt"
-          context={belongsTo ? formatDay(belongsTo, { weekday: undefined, month: "short" }) + " log" : "Day pending"}
+          caption="Review your intake"
+          context={intake ? "Changes to this entry" : "Before you save"}
           headingId={`${formId}-receipt`}
-          detail={
-            <span className={styles.receiptStats}>
-              {calculatedDose !== null && effectiveQuantity !== null && (medication || fallbackIntake) ? (
-                <>{formatQuantityShortcut(effectiveQuantity)} {effectiveQuantity === 1 ? type.unit : type.units} · <strong>{formatDose(calculatedDose)} mg</strong></>
-              ) : "Dose pending"}
-            </span>
-          }
+          detail={belongsTo ? formatDay(belongsTo, { weekday: undefined, month: "short" }) : "Date pending"}
+          footer={<p id={previewHintId} className={timingStyles.pinGuide}>{previewHint}</p>}
         >
           <div
             className={styles.receiptBody}
@@ -791,10 +783,19 @@ export function IntakeForm({
                 receiptGlow
                 motion={false}
               />
+              {belongsTo && draftMedicationName && (
+                <ReceiptHistory
+                  entries={dayEntries}
+                  medicationId={medicationId}
+                  medicationName={draftMedicationName}
+                  timezone={timezone}
+                  editingId={intake?.id}
+                />
+              )}
               {hasPreview &&
                 includingDraftCount !== null &&
                 includingDraftMg !== null && (
-                  <IntakePreviewChangeRow
+                  <ReceiptComparison
                     priorCount={otherIntakes.savedCount}
                     projectedCount={includingDraftCount}
                     priorMg={otherIntakes.savedMg}
@@ -831,19 +832,6 @@ export function IntakeForm({
                 <IntakePreviewSkeleton />
               )}
             </section>
-            <p
-              id={previewHintId}
-              className={
-                hasPreview
-                  ? `${styles.footerCaption} ${styles.savePreviewHint}`
-                  : styles.previewHint
-              }
-            >
-              <IntakeReceiptStamp />
-              <span className={hasPreview ? styles.saveCaption : undefined}>
-                {previewHint}
-              </span>
-            </p>
           </div>
         </DialogSubsection>
         {data && previewGoals.length > 0 && (

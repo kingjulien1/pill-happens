@@ -53,7 +53,6 @@ export function NotificationIntakeReceipt({
         </div>
         {after.dayTotal && (
           <IntakePreviewChangeRow
-            saved
             priorCount={after.dayTotal.count - 1}
             projectedCount={after.dayTotal.count}
             priorMg={Number(

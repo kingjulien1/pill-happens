@@ -19,17 +19,6 @@
   padding-block-start: 39.2px;
 }
 
-.previewHint {
-  justify-self: center;
-  max-inline-size: min(48ch, 96%);
-  margin: 0;
-  text-align: center;
-  color: color-mix(in srgb, var(--muted-foreground) 84%, transparent);
-  font-size: 0.75rem;
-  line-height: 1.45;
-  text-wrap: balance;
-}
-
 .medicationLabelRow {
   display: flex;
   align-items: center;
@@ -145,13 +134,6 @@
 .receiptBody > dl {
   --lift: calc(var(--receipt-gap) * 0.4);
   margin-block: calc(-1 * var(--lift)) var(--lift);
-}
-.receiptBody:has(> .savePreviewHint) {
-  padding-block-end: clamp(17px, 4.25vw, 23px);
-}
-.receiptStamp {
-  display: block;
-  margin-inline: auto;
 }
 .preview {
   display: grid;
@@ -278,67 +260,6 @@
   text-align: center;
   text-wrap: balance;
 }
-.savePreviewHint {
-  --stamp-ink: color-mix(
-    in srgb,
-    var(--checkin-line, var(--intake-section-pigment)) calc(3 * var(--intake-section-edge-opacity)),
-    transparent
-  );
-  padding-inline: clamp(4px, 1.5vw, 10px);
-  color: color-mix(in srgb, var(--stamp-ink) 67%, var(--foreground));
-}
-.savePreviewHint .receiptStamp {
-  width: 0.84em;
-  height: 0.84em;
-  margin-block-end: 4px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .savePreviewHint .receiptStamp {
-    overflow: visible;
-  }
-  /* The handle and base move together. The last path is the ink impression. */
-  .savePreviewHint .receiptStamp path:not(:last-of-type) {
-    transform-origin: 12px 18px;
-    animation: receiptStampPress 3.2s ease-in-out infinite;
-  }
-  .savePreviewHint .receiptStamp path:last-of-type {
-    transform-origin: 12px 22px;
-    animation: receiptStampInk 3.2s ease-in-out infinite;
-  }
-}
-@keyframes receiptStampPress {
-  0%,
-  100% {
-    transform: none;
-  }
-  42% {
-    transform: translateY(-2.5px) rotate(-7deg);
-    animation-timing-function: cubic-bezier(0.48, 0, 0.84, 0.36);
-  }
-  56% {
-    transform: translateY(3px) scale(1.045, 0.94);
-    animation-timing-function: ease-out;
-  }
-  68% {
-    transform: translateY(-0.75px) rotate(2deg);
-  }
-}
-@keyframes receiptStampInk {
-  0%,
-  48%,
-  100% {
-    transform: scaleX(0.78);
-    opacity: 0.55;
-  }
-  58% {
-    transform: scaleX(1.12);
-    opacity: 1;
-  }
-}
-.saveCaption {
-  font-weight: 600;
-}
-
 .preview[data-preview-empty="true"] [data-preview-title-pill] {
   --final-look-copy: var(--preview-empty-copy);
   --final-look-muted: var(--preview-empty-muted);
@@ -361,10 +282,4 @@
   .inputTypography {
     --intake-input-font-size: 14px;
   }
-}
-
-.receiptStats { color: var(--color-fuchsia-300); font-variant-numeric: tabular-nums; }
-.preview:has(> dl) { row-gap: 0; }
-.preview > [data-final-look-heading] + dl {
-  margin-block: clamp(32px, 7vw, 42px) clamp(16px, 4vw, 22px);
 }
