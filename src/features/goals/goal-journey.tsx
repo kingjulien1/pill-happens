@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteReferences } from "@/features/journal/note-references";
 import { StatisticMeter } from "@/components/statistics/statistic-bar";
 import { useMemo, useState, useId, type ReactNode } from "react";
 import Link from "next/link";
@@ -57,14 +58,14 @@ import styles from "./goals-page.module.css";
 const dated = (day: string) =>
   formatDay(day, { weekday: undefined, month: "short", year: "numeric" });
 
-function CheckpointNote({ note }: { note: string }) {
+function CheckpointNote({ note, day }: { note: string; day: string }) {
   return note.length > 180 ? (
     <details className={styles.fullNote}>
       <summary>Read full note</summary>
-      <p className={styles.noteCopy}>{note}</p>
+      <p className={styles.noteCopy}><NoteReferences value={note} day={day} /></p>
     </details>
   ) : (
-    <p className={styles.noteCopy}>{note}</p>
+    <p className={styles.noteCopy}><NoteReferences value={note} day={day} /></p>
   );
 }
 
@@ -314,7 +315,7 @@ export function GoalJourney({
               <Quote aria-hidden="true" size={16} />
               <div>
                 <strong>Your note</strong>
-                <CheckpointNote note={featured.note} />
+                <CheckpointNote note={featured.note} day={featured.startsOn} />
               </div>
             </blockquote>
           )}
@@ -521,7 +522,7 @@ export function GoalJourney({
                         : ""}
                     </p>
                     {g.note && g.id !== featured.id && (
-                      <CheckpointNote note={g.note} />
+                      <CheckpointNote note={g.note} day={g.startsOn} />
                     )}
                     {g.startsOn <= today && !replacedSameDay && (
                       <button

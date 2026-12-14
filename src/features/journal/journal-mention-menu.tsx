@@ -51,7 +51,7 @@ type Edit = NonNullable<ReturnType<typeof applyJournalMention>>;
 type Position = { left: number; top: number; width: number; maxHeight: number };
 
 /** Measure a wrapping textarea's caret without changing its value, selection or scroll. */
-function caretRect(field: HTMLTextAreaElement, caret: number) {
+function caretRect(field: HTMLTextAreaElement | HTMLInputElement, caret: number) {
   const bounds = field.getBoundingClientRect();
   const style = getComputedStyle(field);
   const mirror = document.createElement("div");
@@ -122,10 +122,14 @@ export function useJournalMentionMenu({
   scope,
   onCommit,
   onFeedback,
+  external = false,
+  referenceDay,
 }: {
   value: string;
   caret: { start: number; end: number };
-  field: RefObject<HTMLTextAreaElement | null>;
+  field: RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
+  external?: boolean;
+  referenceDay?: string;
   enabled: boolean;
   scope: string;
   onCommit: (edit: Edit) => void;
@@ -212,12 +216,13 @@ export function useJournalMentionMenu({
           today,
           token.trigger,
           now ?? undefined,
+          referenceDay,
         ),
       });
       setActive({ key, index: 0 });
     }, JOURNAL_MENTION_DELAY);
     return () => clearTimeout(timer);
-  }, [visible, key, token, data, today, now]);
+  }, [visible, key, token, data, today, now, referenceDay]);
 
   useLayoutEffect(() => {
     const node = field.current;
@@ -228,6 +233,27 @@ export function useJournalMentionMenu({
     const measure = () => {
       frame = 0;
       if (!node.isConnected) return;
+      if (external) {
+        const rect = node.getBoundingClientRect();
+        const visual = window.visualViewport;
+        const top = visual?.offsetTop ?? 0;
+        const bottom = top + (visual?.height ?? innerHeight);
+        const left = visual?.offsetLeft ?? 0;
+        const right = left + (visual?.width ?? innerWidth);
+        const width = Math.min(340, right - left - 16);
+        const below = bottom - rect.bottom - 8;
+        const above = rect.top - top - 8;
+        const down = below >= Math.min(220, above);
+        const maxHeight = Math.max(0, Math.min(280, bottom - top - 8, down ? below : above));
+        const anchor = down ? rect.bottom + 3 : rect.top - maxHeight - 3;
+        setPosition({
+          left: Math.max(left + 8, Math.min(rect.left, right - width - 8)),
+          top: Math.max(top + 4, Math.min(anchor, bottom - maxHeight - 4)),
+          width,
+          maxHeight,
+        });
+        return;
+      }
       const parent = pane.getBoundingClientRect();
       const clip = viewport?.getBoundingClientRect() ?? parent;
       const visibleTop = Math.max(parent.top, clip.top);
@@ -293,6 +319,7 @@ export function useJournalMentionMenu({
     if (viewport) observer?.observe(viewport);
     node.addEventListener("scroll", schedule, { passive: true });
     viewport?.addEventListener("scroll", schedule, { passive: true });
+    if (external) document.addEventListener("scroll", schedule, true);
     window.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("scroll", schedule);
@@ -301,11 +328,12 @@ export function useJournalMentionMenu({
       observer?.disconnect();
       node.removeEventListener("scroll", schedule);
       viewport?.removeEventListener("scroll", schedule);
+      document.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("scroll", schedule);
     };
-  }, [visible, token, field, scope]);
+  }, [visible, token, field, scope, external]);
 
   useLayoutEffect(() => {
     const box = list.current;
@@ -341,7 +369,7 @@ export function useJournalMentionMenu({
       current.selectionEnd !== caret.end
     )
       return;
-    const edit = applyJournalMention(value, token, item);
+    const edit = applyJournalMention(value, token, item, current.maxLength >= 0 ? current.maxLength : undefined, external && current instanceof HTMLInputElement);
     if (!edit) {
       const message =
         "Not enough space for this link. Shorten the entry a little, then try again.";
@@ -427,8 +455,8 @@ export function useJournalMentionMenu({
         setActive({ key, index: optionIndex });
     },
   });
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!visible || event.nativeEvent.isComposing || composing) return false;
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement> | globalThis.KeyboardEvent) => {
+    if (!visible || ("nativeEvent" in event ? event.nativeEvent : event).isComposing || composing) return false;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -524,7 +552,7 @@ export function useJournalMentionMenu({
     },
     help: (
       <span id={helpId} className="sr-only">
-        Type @ for medications, ingredients and categories, or / for days, weeks
+        Type @ for medications, types, ingredients and categories, or / for days, weeks
         and journals. Pause for suggestions. Up and Down browse; Right opens
         linked intakes or journals, Left closes them. Enter or Tab inserts the
         highlighted link. A space after the trigger or Escape dismisses
@@ -536,7 +564,7 @@ export function useJournalMentionMenu({
         className={styles.menu}
         style={
           position
-            ? { ...position, visibility: "visible" }
+            ? { ...position, ...(external && { position: "fixed", margin: 0 }), visibility: "visible" }
             : { visibility: "hidden" }
         }
         data-journal-mention-menu
@@ -642,12 +670,13 @@ export function useJournalMentionMenu({
                           ? Clock3
                           : item.kind === "category"
                             ? FolderHeart
-                            : item.kind === "medication"
+                            : (item.kind === "medication" || item.kind === "type")
                               ? Pill
                               : CalendarDays;
                 const type = {
                   medication: "Medication",
                   ingredient: "Ingredient",
+                  type: "Medication type",
                   category: "Category",
                   intake: "Intake",
                   day: "Day",
@@ -783,7 +812,7 @@ export function useJournalMentionMenu({
           <span>
             {token?.trigger === "/"
               ? "Days / weeks · expand for journals"
-              : "Medications / categories · expand for today’s intakes"}
+              : "Medications, types and categories · expand for intakes"}
           </span>
           <span>↵ link · → open</span>
         </div>

@@ -490,6 +490,10 @@ export function ReflectionJournalReference(
 
 export function JournalReference(props: ReferenceProps) {
   switch (props.reference.kind) {
+    case "type": {
+      const label = getMedicationType(props.reference.form).label;
+      return <ReferenceLink {...props} title={label} label={`Medication type: ${label}`} pigment="var(--color-violet-300)">{label}</ReferenceLink>;
+    }
     case "medication":
       return (
         <MedicationJournalReference {...props} reference={props.reference} />

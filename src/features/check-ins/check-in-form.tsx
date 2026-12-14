@@ -375,6 +375,7 @@ export function CheckInForm({
             detail={`${remindersCount(helped)} ${remindersCount(helped) === 1 ? "Item" : "Items"}`}
           >
             <SmallReminders
+              day={day}
               id={`${id}-helped`}
               items={reminderItems(helped, draft.value.helpedList)}
               onChange={setReminders}

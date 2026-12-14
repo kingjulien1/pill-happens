@@ -202,7 +202,7 @@ export function journalEnhancementReferences(input: JournalEnhancementInput) {
       const kind = parseJournalMentionHref(reference.href)?.kind;
       if (!kind || /^[@/]/u.test(reference.label)) return [reference];
       const marker =
-        kind === "medication" || kind === "ingredient" || kind === "category"
+        kind === "medication" || kind === "ingredient" || kind === "category" || kind === "type"
           ? "@"
           : "/";
       return [

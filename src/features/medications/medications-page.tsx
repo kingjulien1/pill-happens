@@ -1,5 +1,6 @@
 "use client";
 
+import { getMedicationType } from "./lib/medication-types";
 import { sortMedicationsByUsage } from "./lib/medication-usage";
 import {
   normalizeJournalMentionText,
@@ -49,27 +50,16 @@ export function MedicationsPage() {
   const { data, derived, mutate, busy, notificationScope, now } = useJournal();
   const search = useSearchParams();
   const [rotationFilter, setRotationFilter] = useState<RotationFilter>(null);
-  const medicationReferences = search.getAll("medication");
-  const ingredientReferences = search.getAll("ingredient");
-  const hasReference =
-    medicationReferences.length > 0 || ingredientReferences.length > 0;
-  // Only one reference type/value can own the list. Unrelated query context survives Clear.
-  const referenceQuery =
-    medicationReferences.length === 1 && ingredientReferences.length === 0
-      ? new URLSearchParams({ medication: medicationReferences[0] })
-      : ingredientReferences.length === 1 && medicationReferences.length === 0
-        ? new URLSearchParams({ ingredient: ingredientReferences[0] })
-        : null;
-  const reference = referenceQuery
-    ? parseJournalMentionHref(`/medications?${referenceQuery}`)
-    : null;
+  const referenceQuery = new URLSearchParams();
   const clearQuery = new URLSearchParams(search.toString());
-  clearQuery.delete("medication");
-  clearQuery.delete("ingredient");
+  for (const key of ["medication", "ingredient", "type"]) {
+    for (const value of search.getAll(key)) referenceQuery.append(key, value);
+    clearQuery.delete(key);
+  }
+  const hasReference = referenceQuery.size > 0;
+  const referenceKey = referenceQuery.toString();
+  const reference = hasReference ? parseJournalMentionHref(`/medications?${referenceKey}`) : null;
   const clearReferenceHref = `/medications${clearQuery.size ? `?${clearQuery}` : ""}`;
-  const referenceKey = hasReference
-    ? JSON.stringify([medicationReferences, ingredientReferences])
-    : "";
   const referenceVisit = useRef("");
   const historyNoticeShown = useRef(false);
   const {
@@ -148,6 +138,7 @@ export function MedicationsPage() {
       hasReference
         ? reference?.kind === "medication"
           ? item.id === reference.id
+          : reference?.kind === "type" ? item.form === reference.form
           : reference?.kind === "ingredient"
             ? normalizeJournalMentionText(item.activeIngredient ?? "") ===
               normalizeJournalMentionText(reference.ingredient)
@@ -172,7 +163,7 @@ export function MedicationsPage() {
   const referenceAvailable = medications.length > 0;
   const ReferenceIcon = reference?.kind === "ingredient" ? FlaskConical : Pill;
   const referenceTitle =
-    reference?.kind === "ingredient"
+    reference?.kind === "type" ? getMedicationType(reference.form).label : reference?.kind === "ingredient"
       ? medications[0]?.activeIngredient?.trim() || reference.ingredient
       : reference?.kind === "medication"
         ? medications[0]?.name || "Medication unavailable"
@@ -294,7 +285,7 @@ export function MedicationsPage() {
             <p className={mentionStyles.eyebrow}>
               {reference?.kind === "ingredient"
                 ? "Active ingredient"
-                : "Linked medication"}
+                : reference?.kind === "type" ? "Medication type" : "Linked medication"}
             </p>
             <h2 className={mentionStyles.title} title={referenceTitle}>
               {referenceTitle}

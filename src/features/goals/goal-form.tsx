@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteReferenceLinks } from "@/features/journal/note-references";
 import {
   goalHref,
   goalLimit,
@@ -750,6 +751,7 @@ export function GoalForm({
           <Textarea
             id={`${id}-note`}
             name="note"
+            data-reference-day={startsOn}
             value={note}
             onChange={(event) => setNote(event.target.value)}
             placeholder="A reminder, intention, or note from your clinician…"
@@ -757,6 +759,7 @@ export function GoalForm({
             rows={2}
             className="min-h-16 rounded-xl px-3 py-2 text-base md:text-sm"
           />
+          <NoteReferenceLinks value={note} day={startsOn} />
         </div>
       </fieldset>
 

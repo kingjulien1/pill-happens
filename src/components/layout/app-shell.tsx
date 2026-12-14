@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { usePageRefresh } from "./page-refresh";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { CardEntrySequence } from "@/components/motion/card-entry-sequence";
+import { JournalFieldReferences } from "@/features/journal/journal-field-references";
 import { JournalReferenceArrival } from "@/features/journal/journal-reference-arrival";
 import { SharedSleepImageReceiver } from "@/features/check-ins/sleep/shared-sleep-image-receiver";
 import layoutStyles from "./page-layout.module.css";
@@ -84,6 +85,7 @@ export function AppShell({
             className={`min-w-0 flex-1 ${intakePage ? "" : "page-enter"} ${path === "/" ? "flex flex-col" : ""}`}
           >
             <JournalReferenceArrival />
+            <JournalFieldReferences />
             {children}
           </CardEntrySequence>
         )}

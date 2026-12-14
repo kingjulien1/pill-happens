@@ -1,3 +1,4 @@
+import { MEDICATION_TYPES, MEDICATION_TYPE_VALUES, type MedicationType } from "@/features/medications/lib/medication-types";
 import { DAILY_JOURNAL_MAX_LENGTH, dailyJournalPages } from "./daily-journal";
 import {
   type DailyCheckIn,
@@ -50,6 +51,7 @@ export type JournalMention = {
 
 export type JournalMentionReference =
   | { kind: "medication"; id: string }
+  | { kind: "type"; form: MedicationType }
   | { kind: "ingredient"; ingredient: string }
   | { kind: "day"; day: string }
   | { kind: "category"; category: MedicationCategory }
@@ -299,7 +301,7 @@ export function parseJournalMentionHref(
       return null;
     }
   }
-  if (!/^\/medications\?(?:medication|ingredient)=[^&]+$/.test(href))
+  if (!/^\/medications\?(?:medication|ingredient|type)=[^&]+$/.test(href))
     return null;
   try {
     decodeURIComponent(href.slice(href.indexOf("?") + 1));
@@ -315,6 +317,7 @@ export function parseJournalMentionHref(
       return null;
     if (key === "medication" && validReferenceId(value))
       return { kind: "medication", id: value };
+    if (key === "type" && MEDICATION_TYPE_VALUES.includes(value as MedicationType)) return { kind: "type", form: value as MedicationType };
     if (key === "ingredient") return { kind: "ingredient", ingredient: value };
     return null;
   } catch {
@@ -551,6 +554,7 @@ export function searchJournalMentions(
   today: string,
   trigger: "@" | "/" = "@",
   now: Date | string = new Date(),
+  referenceDay?: string,
 ): JournalMention[] {
   const search = normalizeJournalMentionText(query);
   if (search.length > QUERY_LIMIT || /^\s/u.test(query)) return [];
@@ -668,6 +672,11 @@ export function searchJournalMentions(
         order,
       );
     }
+    for (const [order, form] of MEDICATION_TYPES.entries()) {
+      add({ key: `type:${form.value}`, kind: "type", label: form.label,
+        detail: "Medication type", href: `/medications?type=${form.value}` },
+        matchScore(search, form.value, form.label, form.units), order);
+    }
     for (const [order, category] of MEDICATION_CATEGORIES.entries()) {
       const count = medications.filter((medication) =>
         getMedicationCategories(medication).includes(category.value),
@@ -696,7 +705,7 @@ export function searchJournalMentions(
     const catalog = createJournalReferenceCatalog(data, today);
     const days = new Map([...catalog.days].filter(([key]) => key <= today));
     days.set(today, days.get(today) ?? { intakes: 0, checkIns: 0 });
-    const exact = parseJournalCalendarReference(query, today);
+    const exact = parseJournalCalendarReference(query, today, referenceDay);
     if (exact?.kind === "day" || exact?.kind === "reflection")
       days.set(exact.day, days.get(exact.day) ?? { intakes: 0, checkIns: 0 });
     const sortedDays = [...days].sort(([a], [b]) => b.localeCompare(a));
@@ -798,12 +807,12 @@ export function searchJournalMentions(
   const selected = new Set<string>();
   const kinds =
     trigger === "@"
-      ? ["medication", "ingredient", "category"]
+      ? ["medication", "ingredient", "category", "type"]
       : ["day", "week", "reflection"];
   for (const kind of kinds)
     for (const item of candidates
       .filter((item) => item.mention.kind === kind)
-      .slice(0, 4))
+      .slice(0, Math.floor(RESULT_LIMIT / kinds.length)))
       selected.add(item.mention.key);
   for (const item of candidates) {
     if (selected.size >= RESULT_LIMIT) break;
@@ -827,6 +836,7 @@ export function applyJournalMention(
   token: JournalMentionToken,
   mention: JournalMention,
   maxLength = DAILY_JOURNAL_MAX_LENGTH,
+  labelOnly = false,
 ) {
   const current = getJournalMentionToken(value, token.end);
   const reference = parseJournalMentionHref(mention.href);
@@ -839,7 +849,7 @@ export function applyJournalMention(
     !reference ||
     reference.kind !== mention.kind ||
     (token.trigger === "@") !==
-      ["medication", "ingredient", "category", "intake"].includes(
+      ["medication", "ingredient", "category", "type", "intake"].includes(
         reference.kind,
       ) ||
     !Number.isSafeInteger(maxLength) ||
@@ -851,7 +861,7 @@ export function applyJournalMention(
   const replacementEnd = token.replacementEnd ?? token.end;
   const tail = value.slice(replacementEnd);
   const space = tail && /^[\s,.;:!?)}\]]/u.test(tail) ? "" : " ";
-  const inserted = `[${token.trigger}${label}](${mention.href})${space}`;
+  const inserted = labelOnly ? mention.label + space : `[${token.trigger}${label}](${mention.href})${space}`;
   const next = value.slice(0, token.start) + inserted + tail;
   if (next.length > maxLength) return null;
   const caret = token.start + inserted.length;

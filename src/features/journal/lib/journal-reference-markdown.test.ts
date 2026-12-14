@@ -239,12 +239,14 @@ test("yearless typed dates stay anchored to their check-in day when reread in la
     );
 });
 
-test("typed references use @ exclusively for medications, ingredients and categories; / for calendar links", () => {
+test("typed references use @ exclusively for medications, ingredients, types and categories; / for calendar links", () => {
   assert.deepEqual(
     refs(
-      "@stimulants @Benzo @sleep-aid @Methylphenidate /Today /Yesterday /ThisWeek /LastWeek /2020-W53",
+      "@tablets @drops @stimulants @Benzo @sleep-aid @Methylphenidate /Today /Yesterday /ThisWeek /LastWeek /2020-W53",
     ).map((item) => item.href),
     [
+      "/medications?type=tablet",
+      "/medications?type=drops",
       "/medications/categories/stimulant",
       "/medications/categories/benzodiazepine",
       "/medications/categories/sleep-aid",
@@ -261,8 +263,7 @@ test("typed references use @ exclusively for medications, ingredients and catego
     "@2026-11-09",
     "/Ritalin",
     "/Stimulant",
-    "@tablets",
-    "@drops",
+    "@unknown-type",
     "@ Name",
     "@ Ritalin",
     "/ Today",

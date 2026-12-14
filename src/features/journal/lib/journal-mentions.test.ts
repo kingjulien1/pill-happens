@@ -233,7 +233,7 @@ test("empty @ balances medications, deduplicated ingredients and manual categori
   assert.ok(results.length <= 12);
   assert.deepEqual(
     new Set(results.map((item) => item.kind)),
-    new Set(["medication", "ingredient", "category"]),
+    new Set(["medication", "ingredient", "category", "type"]),
   );
   const medications = results.filter((item) => item.kind === "medication");
   assert.equal(medications[0].medication?.id, "v10");
@@ -351,7 +351,7 @@ test("a crowded library still leaves room for ingredients and manual categories"
   );
   const results = searchJournalMentions(data, "", today);
   assert.equal(results.length, 12);
-  for (const kind of ["medication", "ingredient", "category"])
+  for (const kind of ["medication", "ingredient", "category", "type"])
     assert.ok(results.filter((item) => item.kind === kind).length >= 2);
   assert.equal(new Set(results.map((item) => item.key)).size, results.length);
 });
@@ -614,13 +614,13 @@ test("calendar tokens have the same code, Markdown link and escape shielding as 
   }
 });
 
-test("@ offers manual categories and ingredients but never dosage forms, dates or flattened intakes", () => {
+test("@ offers medication types, manual categories and ingredients separately from calendar entries", () => {
   const data = fixture();
   data.medications[0].categories = ["benzodiazepine", "sleep-aid"];
   const results = searchJournalMentions(data, "", today, "@");
   assert.ok(
     results.every((item) =>
-      ["medication", "ingredient", "category"].includes(item.kind),
+      ["medication", "ingredient", "category", "type"].includes(item.kind),
     ),
   );
   assert.equal(
@@ -630,8 +630,8 @@ test("@ offers manual categories and ingredients but never dosage forms, dates o
     "benzodiazepine",
   );
   assert.ok(
-    searchJournalMentions(data, "tablets", today, "@").every(
-      (item) => item.label !== "Tablet" && !item.href.includes("/types/"),
+    searchJournalMentions(data, "tablets", today, "@").some(
+      (item) => item.kind === "type" && item.href === "/medications?type=tablet",
     ),
   );
   assert.deepEqual(searchJournalMentions(data, "Today", today, "@"), []);
@@ -838,4 +838,15 @@ test("the live catalog resolves missing records safely and sorts ingredient targ
   assert.equal(catalog.timezone, "Europe/Vienna");
   assert.equal(catalog.today, today);
   assert.equal(createJournalReferenceCatalog(null, today).ingredients.size, 0);
+});
+
+test("a reopened note resolves relative dates against its day; lookup fields insert just the label", () => {
+  const data = fixture();
+  const day = searchJournalMentions(data, "yesterday", today, "/", today, "2026-11-06")[0];
+  assert.equal(day.href, "/history/2026-11-05");
+  const type = searchJournalMentions(data, "tablets", today)[0];
+  const token = getJournalMentionToken("@tab", 4)!;
+  assert.equal(applyJournalMention("@tab", token, type, 7, true)?.value, "Tablet ");
+  assert.equal(applyJournalMention("@tab", token, type, 7), null);
+  assert.deepEqual(parseJournalMentionHref(type.href), { kind: "type", form: "tablet" });
 });

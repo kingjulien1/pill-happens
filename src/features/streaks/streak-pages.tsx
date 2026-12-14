@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteReferences } from "@/features/journal/note-references";
 import { StatisticMeter } from "@/components/statistics/statistic-bar";
 import {
   useEffect,
@@ -651,24 +652,23 @@ function CheckInMemories({ analytics }: { analytics: MilestoneAnalytics }) {
       {memories.length ? (
         <div className={styles.memoryList}>
           {memories.map((entry) => (
-            <Link
+            <article
               key={entry.day}
-              href={`/history/${entry.day}`}
               data-card-entry
             >
-              <span className={styles.memoryDate}>
+              <Link href={`/history/${entry.day}`} className={styles.memoryDate}>
                 <MoonStarsIcon size={14} weight="bold" aria-hidden="true" />
                 {shortDate(entry.day)}
                 <ActionIcon name="external" className="size-3" />
-              </span>
+              </Link>
               {entry.note && <p>{reflectionStats(entry.note).excerpt}</p>}
               {entry.helped && (
                 <span className={styles.helped}>
                   <strong>Helped · </strong>
-                  {entry.helped}
+                  <NoteReferences value={entry.helped} day={entry.day} />
                 </span>
               )}
-            </Link>
+            </article>
           ))}
         </div>
       ) : (

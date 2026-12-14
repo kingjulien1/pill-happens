@@ -1,3 +1,4 @@
+import { getMedicationType } from "@/features/medications/lib/medication-types";
 import { DAILY_JOURNAL_MAX_LENGTH } from "./daily-journal";
 import type { Definition, Root, RootContent } from "mdast";
 import { unified } from "unified";
@@ -63,6 +64,7 @@ function referenceKey(reference: JournalMentionReference) {
       return `medication:${reference.id}`;
     case "ingredient":
       return `ingredient:${normalizeJournalMentionText(reference.ingredient)}`;
+    case "type": return `type:${reference.form}`;
     case "category":
       return `category:${reference.category}`;
     case "intake":
@@ -92,6 +94,7 @@ function referenceLabel(
       )?.[0];
       return safeLabel(medication?.activeIngredient ?? "", "Active Ingredient");
     }
+    case "type": return getMedicationType(reference.form).label;
     case "category":
       return getMedicationCategory(reference.category).label;
     case "day":

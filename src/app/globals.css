@@ -3637,3 +3637,19 @@ input[type="time"] {
     padding-inline-end: 4px;
   }
 }
+
+.journal-field-picker {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  overflow: visible;
+}
+.journal-field-picker > * { pointer-events: auto; }
+.journal-note-links { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .8em; }
+.journal-note-link { color: var(--primary); text-decoration: underline; text-underline-offset: .17em; }

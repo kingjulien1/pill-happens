@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteReferences } from "@/features/journal/note-references";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { memo, useId, useState } from "react";
@@ -274,7 +275,7 @@ export const GoalCard = memo(function GoalCard({
             {goal.note && (
               <blockquote>
                 <NotebookPen size={14} aria-hidden="true" />
-                {goal.note}
+                <NoteReferences value={goal.note} day={goal.startsOn} />
               </blockquote>
             )}
             {goal.category && unit === "mg" && (

@@ -860,7 +860,7 @@
   font-size: 10px;
   font-weight: 550;
 }
-.memoryList a {
+.memoryList > article {
   display: block;
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
@@ -991,7 +991,7 @@
   }
   .upcomingCard:hover,
   .dayGrid a:hover,
-  .memoryList a:hover {
+  .memoryList > article:hover {
     border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
   }
 }
@@ -1059,7 +1059,7 @@
   .coverageCard,
   .ratingComparison,
   .medicationComparison,
-  .memoryList a {
+  .memoryList > article {
     background: var(--surface-reading);
     box-shadow: inset 0 0 0 1.5px var(--border);
   }

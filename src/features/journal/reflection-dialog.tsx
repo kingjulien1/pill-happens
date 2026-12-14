@@ -608,6 +608,7 @@ export function ReflectionDialog({
     field: input,
     enabled: open && canFormat && !help,
     scope: `${day}:${period}:${view}`,
+    referenceDay: day,
     onCommit: (next) => {
       setFeedback("");
       selection.current = {
@@ -1063,6 +1064,7 @@ export function ReflectionDialog({
               aria-label="Markdown source"
             >
               <Textarea
+                data-journal-writer
                 ref={writingRef}
                 id={`${id}-writing`}
                 value={value}

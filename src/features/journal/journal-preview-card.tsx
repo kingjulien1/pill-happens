@@ -75,6 +75,10 @@ function ReferenceChip({
       icon = <FlaskConical />;
       kind = "Active ingredient";
       break;
+    case "type":
+      icon = <MedicationGlyph />;
+      kind = "Medication type";
+      break;
     case "category":
       icon = <MedicationIndicatorMark kind={reference.category} size={18} />;
       kind = "Medication category";

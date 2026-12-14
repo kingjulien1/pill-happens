@@ -1,3 +1,4 @@
+import { MEDICATION_TYPES } from "@/features/medications/lib/medication-types";
 import type { Root, RootContent, Text } from "mdast";
 import { formatDose, type AppData } from "@/lib/domain";
 import { MEDICATION_CATEGORIES } from "@/features/medications/lib/medication-categories";
@@ -43,6 +44,10 @@ export function createJournalReferenceAliases(data: AppData | null) {
   }
   for (const ingredient of ingredients.values())
     add(ingredient, `/medications?${new URLSearchParams({ ingredient })}`);
+  for (const form of MEDICATION_TYPES) {
+    for (const label of [form.value, form.label, form.units])
+      add(label, `/medications?type=${form.value}`);
+  }
   for (const category of MEDICATION_CATEGORIES) {
     const href = `/medications/categories/${category.value}`;
     for (const label of [
@@ -132,7 +137,7 @@ export function findTypedJournalReferences(
         if (
           kind === "medication" ||
           kind === "ingredient" ||
-          kind === "category"
+          kind === "type" || kind === "category"
         ) {
           references.push({
             start: at,

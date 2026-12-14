@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteReferenceLinks } from "@/features/journal/note-references";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Menu } from "@base-ui/react/menu";
 import {
@@ -111,12 +112,14 @@ function ReminderInput({
 }
 
 export function SmallReminders({
+  day,
   items,
   onChange,
   disabled,
   id,
 }: {
   items: ReminderItem[];
+  day: string;
   onChange: (items: ReminderItem[]) => void;
   disabled: boolean;
   id: string;
@@ -296,11 +299,11 @@ export function SmallReminders({
       role="group"
       aria-labelledby={`${id}-heading`}
       data-check-in-section="helped"
+      data-reference-day={day}
     >
       <p className={styles.hint}>
         Name the thing and why it helped: a walk, a person, a meal, a boundary.
-        Future you may need the recipe when memory becomes an unreliable
-        witness.
+        Type @ to reference a medication, type or category, or / to link a day.
       </p>
       <ol className={styles.list} ref={list} aria-label="Small reminders">
         {rows.map((item, index) => (
@@ -403,6 +406,7 @@ export function SmallReminders({
           </li>
         ))}
       </ol>
+      <NoteReferenceLinks value={text} day={day} />
       <div className={styles.actions}>
         <Button
           type="button"
