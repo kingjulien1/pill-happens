@@ -1155,3 +1155,11 @@
   .hero[data-plan-detail] .editGoal span { display: none; }
   .hero[data-plan-detail] .editGoal { width: 36px; }
 }
+.planSummary {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:13px var(--inset);color:#d8d0f0;font-size:11px;border-bottom:1px solid #bba3ed31;}
+.planSummary span:first-child {display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#e3c9f9;}
+.planContext {margin:8px 0;color:#d4cce1;font-size:11px;}
+.hero[data-plan-detail] {overflow:hidden;background:linear-gradient(120deg,#30233b,#191829);border-color:#ad96d055;}
+.hero[data-plan-detail] .heroFace {border-radius:0;background:linear-gradient(108deg,#b79ed011,transparent 55%,#7bcff511);}
+.hero[data-plan-detail] .heroNumbers { align-items:end; border-top:0; margin-top:14px; padding:12px 14px; border-radius:12px; background:#15112070; }
+.hero[data-plan-detail] .planLimit dd { color:#bfe6ff; }
+.hero[data-plan-detail] .planLimit + div dd { font-size:clamp(22px,4vw,31px); }

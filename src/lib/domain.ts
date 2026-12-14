@@ -57,6 +57,8 @@ export type Goal = GoalTarget &
     id: string;
     startsOn: string;
     endsOn: string | null;
+    /** End follows the next checkpoint rather than a manually reserved date. */
+    autoEndsOn?: true;
     note: string;
     createdAt: string;
   };

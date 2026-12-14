@@ -17,6 +17,8 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
   const difference = Number((limit - amount).toFixed(8));
   const over = difference < 0;
   const extent = Math.max(limit, amount);
+  const loggedWithin = Math.min(savedAmount, limit);
+  const draftWithin = Math.min(draftAmount, Math.max(0, limit - loggedWithin));
   const amountLabel = (value: number) => (
     <>{formatDose(value)} <small>{unitLabel(unit, value)}</small></>
   );
@@ -43,13 +45,12 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
           label={`${name}, ${formatDose(amount)} of ${formatDose(limit)} ${unitLabel(unit, limit)}`}
           height=".48rem"
           maximum={extent}
-          marker={over ? limit : undefined}
           segments={[
-            { label: "Logged", value: savedAmount, display: amountLabel(savedAmount) },
-            { label: "Draft", value: draftAmount, display: <>+{amountLabel(draftAmount)}</> },
+            { label: "Logged", value: loggedWithin, display: amountLabel(loggedWithin) },
+            { label: "Draft", value: draftWithin, display: <>+{amountLabel(draftWithin)}</> },
             {
               label: over ? "Over" : "Left",
-              value: Math.max(0, difference),
+              value: Math.abs(difference),
               display: amountLabel(Math.abs(difference)),
             },
           ]}

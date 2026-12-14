@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { ArrowLeft, RouteOff } from "lucide-react";
+import { RouteOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ActionIcon } from "@/components/icons/action-icon";
 import { toast } from "@/features/notifications/journal-toast";
@@ -134,9 +133,6 @@ export function GoalsPage({ planKey }: { planKey?: string }) {
           className={styles.page}
           style={journalDashboardPaint(data.medications)}
         >
-          <Link className={styles.back} href="/goals">
-            <ArrowLeft size={15} /> All goals
-          </Link>
           {history.length ? (
             <GoalJourney
               key={planKey + ":" + focusDay}

@@ -19,7 +19,7 @@ import {
   type UndoTargetSource,
 } from "./journal-undo";
 import { intakeEditMutation } from "./intake-edit";
-import { editGoal } from "./goal-write";
+import { addGoal, editGoal, updateCheckpointDates } from "./goal-write";
 
 const secret = "Synthetic undo tests only. Not an application secret.";
 const now = Date.parse("2026-11-14T12:00:00Z");
@@ -276,7 +276,7 @@ test("goal add and delete undo preserve goal identity and other goals", async ()
     state.goals = [];
   });
   f.concurrent((state) => {
-    state.goals.push({ ...goal, id: "unrelated-goal" });
+    state.goals.push({ ...goal, id: "unrelated-goal", category: "opioid", medicationId: undefined });
   });
   const result = await f.undo(removed);
   assert.deepEqual(
@@ -310,7 +310,30 @@ test("editing a checkpoint can change its target and unit in place, and undo res
   const repeat = await save();
   assert.ok(repeat._unchanged);
   assert.equal(repeat._undo, undefined);
-  assert.deepEqual((await f.undo(saved)).goals, [goal, sibling]);
+  assert.deepEqual((await f.undo(saved)).goals, [{ ...goal, endsOn: "2026-12-31", autoEndsOn: true }, sibling]);
+});
+
+test("undoing middle checkpoint removal restores both adjacent calendar boundaries", async () => {
+  const f = fixture();
+  for (const [id, startsOn] of [["middle", "2026-11-15"], ["last", "2026-11-16"]]) {
+    await f.save({ kind: "goal", id }, state => addGoal(state, { ...goal, id, startsOn }));
+  }
+  const scheduled = f.state().goals;
+  const removed = await f.save({ kind: "goal", id: "middle" }, state => {
+    state.goals = state.goals.filter(g => g.id !== "middle");
+    updateCheckpointDates(state, new Set([goal.medicationId]));
+  });
+  assert.equal(removed.goals[0].endsOn, "2026-11-15");
+  const restored = await f.undo(removed);
+  for (const g of scheduled) assert.deepEqual(restored.goals.find(item => item.id === g.id), g);
+});
+
+test("undo cannot restore a goal onto a date a new checkpoint has claimed", async () => {
+  const f = fixture();
+  const removed = await f.save({ kind: "goal", id: goal.id }, state => { state.goals = []; });
+  f.concurrent(state => addGoal(state, { ...goal, id: "new-period" }));
+  await assert.rejects(f.undo(removed), status(409));
+  assert.deepEqual(f.state().goals.map(g => g.id), ["new-period"]);
 });
 
 test("a goal can keep its benched medication but cannot switch to another benched medication", async () => {

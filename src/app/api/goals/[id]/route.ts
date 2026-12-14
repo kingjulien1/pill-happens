@@ -1,5 +1,6 @@
 import { api, ApiError, jsonBody } from "@/lib/server/api";
-import { editGoal } from "@/lib/server/goal-write";
+import { goalPlanKey } from "@/features/goals/lib/goal-target";
+import { editGoal, updateCheckpointDates } from "@/lib/server/goal-write";
 import { mutateStateWithUndo } from "@/lib/server/store";
 import { goalSchema } from "@/lib/server/validation";
 
@@ -33,7 +34,8 @@ export function DELETE(
       return mutateStateWithUndo({ kind: "goal", id }, (state) => {
         const index = state.goals.findIndex((item) => item.id === id);
         if (index < 0) throw new ApiError(404, "This goal was not found.");
-        state.goals.splice(index, 1);
+        const [removed] = state.goals.splice(index, 1);
+        updateCheckpointDates(state, new Set([goalPlanKey(removed)]));
       });
     },
     { mutation: true },

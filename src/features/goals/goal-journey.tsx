@@ -8,7 +8,6 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   CalendarDays,
-  Flag,
   Quote,
   Footprints,
   ListChecks,
@@ -17,13 +16,12 @@ import {
   Infinity as InfinityIcon,
   PencilLine,
   Sprout,
-  Trash2,
   FilePenLine,
 } from "lucide-react";
 
 import { MedicationIcon } from "@/features/medications/medication-icon";
 import { MedicationClassBadges } from "@/features/medications/medication-class-badge";
-import { DialogPrimaryButton } from "@/components/buttons/dialog-primary-button";
+import { CheckpointTimeline } from "./checkpoint-timeline";
 import {
   goalTargetName,
   goalUnit,
@@ -49,7 +47,6 @@ import {
   formatDay,
   formatDose,
   goalForDay,
-  shiftDayKey,
   type AppData,
   type Goal,
 } from "@/lib/domain";
@@ -151,6 +148,10 @@ export function GoalJourney({
       data-plan-detail={actions ? "" : undefined}
     >
       {!actions && <CheckInCardBorder palette="sky-indigo" />}
+      {actions && <div className={styles.planSummary}>
+        <span><Footprints size={15} /> Goal timeline</span>
+        <span>{history.length} {history.length === 1 ? "period" : "periods"} · Since {dated(start)}</span>
+      </div>}
       <div className={styles.heroFace}>
         {medicationCard ? (
           <div className={styles.checkpointCard}>{medicationCard}</div>
@@ -203,6 +204,9 @@ export function GoalJourney({
           </div>
         )}
         <dl className={styles.heroNumbers}>
+          {actions && (
+            <div className={styles.planLimit}><dt>Daily maximum</dt><dd>{formatDose(limit)} <small>{unitLabel(unit, limit)}</small></dd></div>
+          )}
           {active && (
             <div>
               <dt>
@@ -229,13 +233,16 @@ export function GoalJourney({
               )}
             </div>
           )}
+          {!actions && (
           <div>
-            <dt>{medicationCard || actions ? "Daily maximum" : "Daily goal"}</dt>
+            <dt>{medicationCard ? "Daily maximum" : "Daily goal"}</dt>
             <dd>
               {formatDose(limit)} <small>{unitLabel(unit, limit)}</small>
             </dd>
           </div>
+          )}
         </dl>
+        {actions && <p className={styles.planContext}>{checkpointLabel} · {active ? `${count} saved ${count === 1 ? "entry" : "entries"} on ${shortGoalDate(day)}` : dated(featured.startsOn)}</p>}
         {active && <GoalMeter amount={taken} limit={limit} />}
         <div className={styles.heroStatus}>
           <div className={styles.checkpointBadges}>
@@ -468,125 +475,13 @@ export function GoalJourney({
         longerView
       )}
       {actions && (
-        <section id="checkpoints" className={styles.steps} aria-labelledby="goal-history-title">
-          <header className={styles.sectionHeading}>
-            <DialogSubsectionHeader
-              caption={
-                <>
-                  <Footprints /> Checkpoints
-                </>
-              }
+        <CheckpointTimeline history={history} today={today} currentId={current?.id} actions={actions}
+          canAdd={Boolean(subject.category || (med && !med.archived))}
+          onInspect={(selectedDay) => {
+            setChartEnd(selectedDay);
+            document.getElementById(plotId)?.scrollIntoView({ block: "nearest" });
+          }} />
 
-              headingId="goal-history-title"
-              detail={history.length + " saved"}
-            />
-          </header>
-          <ol>
-            {history.map((g, i) => {
-              const replacement = history[i - 1];
-              const superseded =
-                !!replacement &&
-                replacement.startsOn <= today &&
-                (!g.endsOn || replacement.startsOn <= g.endsOn);
-              const visibleEnd =
-                replacement &&
-                replacement.startsOn > g.startsOn &&
-                (!g.endsOn || replacement.startsOn <= g.endsOn)
-                  ? shiftDayKey(replacement.startsOn, -1)
-                  : g.endsOn;
-              const replacedSameDay = replacement?.startsOn === g.startsOn;
-              const label = replacedSameDay
-                ? "Replaced"
-                  : g.id === current?.id
-                  ? "Current"
-                  : g.startsOn > today
-                    ? "Upcoming"
-                    : superseded
-                      ? "Replaced"
-                      : "Ended";
-              return (
-                <li key={g.id} data-state={label.toLowerCase()}>
-                  <i aria-hidden="true" />
-                  <div>
-                    <div className={styles.stepAmount}>
-                      <b>
-                        {formatDose(goalLimit(g))}{" "}
-                        {unitLabel(unit, goalLimit(g))}
-                      </b>
-                      <span>{label}</span>
-                    </div>
-                    <p>
-                      {dated(g.startsOn)}
-                      {visibleEnd && !replacedSameDay
-                        ? " — " + dated(visibleEnd)
-                        : ""}
-                    </p>
-                    {g.note && g.id !== featured.id && (
-                      <CheckpointNote note={g.note} day={g.startsOn} />
-                    )}
-                    {g.startsOn <= today && !replacedSameDay && (
-                      <button
-                        type="button"
-                        className={styles.inline}
-                        onClick={() => {
-                          setChartEnd(
-                            visibleEnd && visibleEnd < today
-                              ? visibleEnd
-                              : today,
-                          );
-                          document
-                            .getElementById(plotId)
-                            ?.scrollIntoView({ block: "nearest" });
-                        }}
-                      >
-                        View period <ArrowUpRight size={12} />
-                      </button>
-                    )}
-                  </div>
-                  <div className={styles.stepActions}>
-                    <button
-                      type="button"
-                      className={styles.stepButton}
-                      onClick={() => actions.onEdit(g.id)}
-                      aria-label={`Edit ${formatDose(goalLimit(g))} ${unitLabel(unit, goalLimit(g))} goal starting ${dated(g.startsOn)}`}
-                    >
-                      <PencilLine size={15} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.stepButton}
-                      aria-label={`Remove ${formatDose(goalLimit(g))} ${unitLabel(unit, goalLimit(g))} goal starting ${dated(g.startsOn)}`}
-                      onClick={() => actions.onRemove(g.id)}
-                    >
-                      <Trash2 size={15} aria-hidden="true" />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          {(subject.category || (med && !med.archived)) && (
-            <DialogPrimaryButton
-              type="button"
-              className="w-full"
-              leadingIcon={<Flag />}
-              trailingIcon={null}
-              onClick={() =>
-                actions.onAdd(
-                  subject.category || unit === "intakes"
-                    ? subject.id
-                    : subject.medicationId,
-                )
-              }
-            >
-              Add a checkpoint
-            </DialogPrimaryButton>
-          )}
-          <p className={styles.tip}>
-            Editing changes a saved checkpoint. Adding one sets a new target
-            from the date you choose.
-          </p>
-        </section>
       )}
     </div>
   );

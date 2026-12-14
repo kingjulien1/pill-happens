@@ -1,3 +1,6 @@
+import { goalPlanKey } from "@/features/goals/lib/goal-target";
+import { checkpointConflict } from "@/features/goals/lib/checkpoint-dates";
+import { updateCheckpointDates } from "./goal-write";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
@@ -344,11 +347,23 @@ function restoreRecord(state: AppData, target: UndoTarget, before: UndoRecord) {
       const rest = state.goals.filter((entry) => entry.id !== target.id);
       if (before && rest.length >= 10_000)
         conflict("Your goal list is full. This goal cannot be restored yet.");
+      const current = state.goals.find(g => g.id === target.id);
+      const restored = before ? copy(before) as unknown as Goal : null;
+      if (restored) {
+        // Removing a middle checkpoint extends its linked predecessor. Undo may
+        // shorten that automatic edge again, but never a manually reserved period.
+        const problem = checkpointConflict(rest, restored.autoEndsOn ? { ...restored, endsOn: null } : restored, true);
+        if (problem) conflict(problem);
+      }
       state.goals = replaceRecord(
         state.goals,
         (entry) => entry.id === target.id,
-        before ? (copy(before) as unknown as Goal) : null,
+        restored,
       );
+      const affected = new Set<string>();
+      if (current) affected.add(goalPlanKey(current));
+      if (restored) affected.add(goalPlanKey(restored));
+      updateCheckpointDates(state, affected);
     }
     return;
   }
@@ -379,6 +394,13 @@ export async function undoJournalMutation(
   const receipt = readReceipt(token, journalId, secret, now);
   return mutateJournalState(repository, journalId, (state) => {
     const current = snapshot(state, receipt.target);
+    // A restored legacy open period may now carry its computed end. Treat
+    // repeated Undo as complete when only that derived boundary differs.
+    if (receipt.target.kind === "goal" && current?.autoEndsOn && receipt.before?.endsOn === null) {
+      const editable = { ...current, endsOn: null };
+      delete (editable as Record<string, unknown>).autoEndsOn;
+      if (isDeepStrictEqual(editable, receipt.before)) return;
+    }
     if (isDeepStrictEqual(current, receipt.before)) return;
     if (!isDeepStrictEqual(current, receipt.after))
       throw new ApiError(

@@ -1,5 +1,6 @@
 "use client";
 
+import { checkpointConflict, nextCheckpointStart } from "./lib/checkpoint-dates";
 import { NoteReferenceLinks } from "@/features/journal/note-references";
 import {
   goalHref,
@@ -152,6 +153,7 @@ export function GoalForm({
   const checkpoint = data?.goals.find((g) => g.id === checkpointId);
   const source = editingGoal ?? checkpoint;
   const fixed = !!checkpoint || medications.some((m) => m.id === checkpointId);
+  const today = dayKey(new Date(), data?.settings.timezone ?? "Europe/Vienna");
   const freshGoal = (): GoalDraft => ({
     scope:
       source?.category || (!source && !checkpointId && !medications.length)
@@ -167,8 +169,8 @@ export function GoalForm({
     limit: editingGoal ? String(goalLimit(editingGoal)) : "",
     startsOn:
       editingGoal?.startsOn ??
-      dayKey(new Date(), data?.settings.timezone ?? "Europe/Vienna"),
-    endsOn: editingGoal?.endsOn ?? "",
+      (checkpoint ? nextCheckpointStart(data?.goals ?? [], checkpoint, today) : today),
+    endsOn: editingGoal?.autoEndsOn ? "" : editingGoal?.endsOn ?? "",
     note: editingGoal?.note ?? "",
   });
   const draft = usePersistentDraft(draftKey, freshGoal, isGoalDraft);
@@ -283,6 +285,17 @@ export function GoalForm({
           ? { dailyLimitMg: maximum }
           : { dailyLimitIntakes: maximum };
       const planKey = goalPlanKey({ ...target, ...amount });
+      const conflict = checkpointConflict(data?.goals ?? [], {
+        ...target, ...amount, startsOn, endsOn: endsOn || null,
+        id: editingGoal?.id ?? "", createdAt: "", note,
+      });
+      const samePeriod = editingGoal && planKey === goalPlanKey(editingGoal) &&
+        startsOn === editingGoal.startsOn &&
+        (endsOn || null) === (editingGoal.autoEndsOn ? null : editingGoal.endsOn);
+      if (conflict && !samePeriod) {
+        setError(fieldIssue(conflict, '[name="startsOn"]', "Review dates"));
+        return;
+      }
       const submitted = store.getSnapshot().drafts[draftKey];
       const saved = await mutate(
         editingGoal ? `goals/${encodeURIComponent(editingGoal.id)}` : "goals",
@@ -341,7 +354,7 @@ export function GoalForm({
               `Your daily goal for ${name} is ${formatDose(maximum)} ${unitLabel(unit, maximum)}. See the projection below Final Look, or follow your totals in Goal Check-In and your goal chart.`,
               editingGoal
                 ? "The revised checkpoint now applies to its date range."
-                : "New checkpoints replace earlier ones for the same goal and unit from the date you choose.",
+                : "The new period starts on the selected date. Earlier checkpoints keep their history.",
             ],
             facts: [
               {
@@ -625,7 +638,7 @@ export function GoalForm({
             {data?.settings.timezone ?? "Europe/Vienna"}.{" "}
             {dated
               ? "The goal includes the end date you choose."
-              : "This checkpoint stays open until you choose a new one."}
+              : "An open checkpoint ends the day before the next one starts."}
           </p>
         </GoalFields>
         <div className="space-y-2">
