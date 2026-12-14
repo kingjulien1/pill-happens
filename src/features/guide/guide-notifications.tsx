@@ -1120,7 +1120,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         underneath. Longer copy and expanded previews may increase the card
         height. The host is top-center, <code>min(460px, 100vw − 32px)</code>{" "}
         wide, with up to 20 cards and a 10px gap. Mobile side offsets are
-        16px and top offsets include the safe area. The translucent blue face shares its gradient and motion with Log Intake. A 32px backdrop blur softens the page behind it. The status badge and countdown carry the notification color.
+        16px and top offsets include the safe area. Each notification type has its own moving gradient. A 32px backdrop blur softens the page behind it. The status badge and countdown carry the notification color.
       </p>
       <ReferenceTable
         label="Exact Presentation Values"
@@ -1148,7 +1148,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           ],
           [
             "Surface / countdown",
-            "A low-opacity veil softens the moving blue face. The countdown blends the status accent with pale violet.",
+            "A low-opacity veil softens the moving gradient. The countdown blends the status accent with pale violet.",
           ],
           [
             "Last-seconds marker",

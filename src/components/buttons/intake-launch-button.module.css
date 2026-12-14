@@ -43,7 +43,7 @@
 }
 
 /* The fine outboard stroke sits immediately inside the separate colored rim. */
-.frame[data-heart-action] .button[data-intake-launch] {
+.frame[data-launch-style] .button[data-launch-face] {
   --entry-fine-rim-width: 0px;
   --entry-inner-rim-offset: calc(var(--entry-rim-width) + var(--face-growth));
   border-radius: calc(var(--entry-card-radius) + var(--face-growth));
@@ -54,12 +54,36 @@
   box-shadow: inset 0 0 9px #9bddff54, 0 0 12px #579af737;
 }
 
-.frame .button[data-intake-launch]::before { content: none; }
+.frame .button[data-launch-face]::before { content: none; }
 
-.frame[data-heart-action] .button[data-intake-launch]::after {
+.frame[data-launch-style] .button[data-launch-face]::after {
   border-radius: calc(var(--entry-card-radius) - var(--entry-rim-width) - var(--entry-inner-radius-trim, 0px));
   --entry-inner-rim-color: var(--launch-secondary);
 }
+
+.frame[data-launch-style="brand"] .button[data-launch-face] {
+  --launch-ink: #271c39;
+  --launch-secondary: #382342;
+  background: linear-gradient(110deg, #78c8ff, #bfb9ee 48%, #ffa4bb);
+  box-shadow: inset 0 0 8px #f4dcff60, 0 0 12px #9951bd35;
+}
+.frame[data-launch-style="brand"] .button[data-launch-face]::after {
+  --entry-inner-rim-color: #efdcff;
+}
+.frame[data-launch-style="brand"] .copy::before { content: none; }
+.brandOutline {
+  width: var(--launch-heart-size);
+  height: var(--launch-heart-size);
+  flex: none;
+  margin-inline-end: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brandOutline {
+    animation: brand-turn 36s linear infinite;
+    animation-play-state: var(--launch-motion);
+  }
+}
+@keyframes brand-turn { to { transform: rotate(1turn); } }
 
 @media (max-width: 359px) {
   .frame .button {
@@ -107,12 +131,12 @@
 .copy :global(.intake-primary-aside) {
   opacity: 1;
 }
-.frame[data-heart-action] .copy :global(.intake-primary-label) {
+.frame[data-launch-style] .copy :global(.intake-primary-label) {
   color: var(--launch-secondary);
   font-size: calc(1em * 8 / 9);
   font-weight: 780;
 }
-.frame[data-heart-action] .copy :global(.intake-primary-aside) {
+.frame[data-launch-style] .copy :global(.intake-primary-aside) {
   font-size: calc(.86em * 7 / 8);
 }
 .copy :global(.intake-primary-dot) {
@@ -131,26 +155,26 @@
   width: calc(var(--launch-heart-size) * 0.71);
   height: auto;
 }
-.frame[data-heart-action] .arrow svg {
+.frame[data-launch-style] .arrow svg {
   width: calc(var(--launch-heart-size) * .8 * 8.7 / 7.7);
   stroke-width: 3.08;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .frame[data-heart-action] .button[data-intake-launch] {
+  .frame[data-launch-style="sparkling"] .button[data-launch-face] {
     animation: var(--intake-face-motion);
     animation-play-state: var(--launch-motion);
   }
-  .copy {
+  .frame[data-launch-style="sparkling"] .copy {
     animation: label-drift 7s ease-in-out infinite;
   }
-  .copy::before {
+  .frame[data-launch-style="sparkling"] .copy::before {
     animation: var(--intake-face-highlight-motion);
   }
-  .copy,
-  .copy::before {
+  .frame[data-launch-style="sparkling"] .copy,
+  .frame[data-launch-style="sparkling"] .copy::before {
     animation-play-state: var(--launch-motion);
   }
-  .frame[data-heart-action] .arrow svg {
+  .frame[data-launch-style="sparkling"] .arrow svg {
     animation: arrow-heartbeat calc(var(--launch-beat) * 2) cubic-bezier(.22, .71, .28, 1) infinite;
     animation-play-state: var(--launch-motion);
   }
@@ -207,6 +231,6 @@
   font-size: 11px;
   line-height: 15px;
   font-weight: 580;
-  color: color-mix(in srgb, var(--foreground) 33.333%, var(--color-violet-400));
-  opacity: 0.4255;
+  color: color-mix(in srgb, color-mix(in srgb, var(--foreground) 33.333%, var(--color-violet-400)) 75%, var(--color-violet-100));
+  opacity: 0.491;
 }

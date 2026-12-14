@@ -161,7 +161,7 @@ export function InteractionReference() {
           logout clears the matching queue.
         </p>
         <p className={styles.sectionIntro}>
-          The blue face shares Log Intake’s slow sweep and gentle highlight.
+          Each notification type has a distinct gradient with a slow sweep and gentle highlight.
           A pale violet rim and matching icon tile frame each notice. The
           status badge and countdown carry its accent in either color mode.
         </p>

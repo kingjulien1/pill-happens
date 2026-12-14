@@ -234,11 +234,9 @@ export function SurfaceReference() {
           </p>
           <p>
             IntakeLaunchButton opens the intake dialog from Today. It keeps the
-            80px footprint and 21px corners of the timeline cards. A 26px heart
-            beats to the left of the label, with a signal that appears during
-            each double beat. The arrow sits at the far right. The specular edge
-            moves with the face on press. Reduced motion shows a still heart
-            outline and rim.
+            80px footprint and 21px corners of the timeline cards. The outlined brand mark turns slowly beside the label on a sky-to-rose
+            gradient. Reduced motion keeps the mark still. SparklingButton
+            preserves the original heart and animated star field for reuse.
           </p>
           <p>
             IntakePrimaryButton supplies the satin face and outboard frame for

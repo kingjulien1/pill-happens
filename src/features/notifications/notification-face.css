@@ -1,27 +1,51 @@
 /* The face moves independently of the card's entrance, reading clock and gestures. */
 .journal-toaster [data-kind="success"] {
   --notice-pigment: #76e4be;
+  --notice-shade: #103d35;
+  --notice-body: #17644d;
+  --notice-crest: #26765a;
 }
 .journal-toaster [data-kind="error"] {
   --notice-pigment: #ffa1b4;
+  --notice-shade: #4e1b31;
+  --notice-body: #70233a;
+  --notice-crest: #88384f;
 }
 .journal-toaster [data-kind="warning"] {
   --notice-pigment: #ffcd84;
+  --notice-shade: #412d18;
+  --notice-body: #68411c;
+  --notice-crest: #80582c;
 }
 .journal-toaster [data-kind="info"] {
   --notice-pigment: #8edaff;
+  --notice-shade: #243468;
+  --notice-body: #125475;
+  --notice-crest: #4761a4;
 }
 .journal-toaster [data-kind="loading"] {
   --notice-pigment: #c2b0ff;
+  --notice-shade: #302757;
+  --notice-body: #46357b;
+  --notice-crest: #604b91;
 }
 .journal-toaster [data-kind="update"] {
   --notice-pigment: #eab5ff;
+  --notice-shade: #422147;
+  --notice-body: #683363;
+  --notice-crest: #884273;
 }
 .journal-toaster [data-variant="intake-saved"] {
   --notice-pigment: #87e3db;
+  --notice-shade: #123239;
+  --notice-body: #15565a;
+  --notice-crest: #2e6e72;
 }
 .journal-toaster [data-variant="unchanged"] {
   --notice-pigment: #d7cbdf;
+  --notice-shade: #302932;
+  --notice-body: #493f4a;
+  --notice-crest: #625364;
 }
 
 .journal-toaster .journal-notification[data-kind][data-phase] {
@@ -58,7 +82,7 @@
   inset: -2px;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--within-goal-face) var(--intake-face-start) /
+  background: linear-gradient(112deg, var(--notice-shade), var(--notice-body) 32%, var(--notice-crest) 58%, var(--notice-body) 82%, var(--notice-shade)) var(--intake-face-start) /
     var(--intake-face-size);
   opacity: 0.93;
 }
@@ -70,7 +94,7 @@
 }
 .journal-notice-face::before {
   inset: 0 15%;
-  background: var(--intake-face-highlight);
+  background: radial-gradient(ellipse at center, var(--notice-pigment), transparent 68%);
   transform-origin: left center;
   opacity: 0.16;
 }
