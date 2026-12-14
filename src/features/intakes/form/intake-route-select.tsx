@@ -24,13 +24,13 @@ export function IntakeRouteSelect({
   value,
   onValueChange,
   disabled = false,
-  routes = INTAKE_ROUTES,
+  getRoutes = () => INTAKE_ROUTES,
 }: {
   id?: string;
   value?: IntakeRoute;
   onValueChange: (route: IntakeRoute) => void;
   disabled?: boolean;
-  routes?: readonly (typeof INTAKE_ROUTES)[number][];
+  getRoutes?: () => readonly (typeof INTAKE_ROUTES)[number][];
 }) {
   const selected = INTAKE_ROUTES.find((route) => route.value === value);
   const label = selected?.label ?? "Choose route";
@@ -67,28 +67,37 @@ export function IntakeRouteSelect({
         align="end"
         sideOffset={6}
       >
-        <ChoiceMenuHeader title="Intake Route" count={INTAKE_ROUTES.length} />
-        {routes.map((route) => {
-          const current = route.value === value;
-          return (
-            <SelectItem
-              key={route.value}
-              value={route.value}
-              label={route.label}
-              data-choice-option
-              data-choice-secondary={route.value === "other" || undefined}
-              data-current={current || undefined}
-              data-intake-route-option={route.value}
-              className="min-h-10 cursor-pointer py-2 pl-2.5 pr-9 text-xs"
-            >
-              <ChoiceOptionContent
-                icon={<MedicationChoiceIcon kind="route" value={route.value} />}
-                label={route.label}
-                current={current}
-              />
-            </SelectItem>
-          );
-        })}
+        {() => (
+          <>
+            <ChoiceMenuHeader
+              title="Intake Route"
+              count={INTAKE_ROUTES.length}
+            />
+            {getRoutes().map((route) => {
+              const current = route.value === value;
+              return (
+                <SelectItem
+                  key={route.value}
+                  value={route.value}
+                  label={route.label}
+                  data-choice-option
+                  data-choice-secondary={route.value === "other" || undefined}
+                  data-current={current || undefined}
+                  data-intake-route-option={route.value}
+                  className="min-h-10 cursor-pointer py-2 pl-2.5 pr-9 text-xs"
+                >
+                  <ChoiceOptionContent
+                    icon={
+                      <MedicationChoiceIcon kind="route" value={route.value} />
+                    }
+                    label={route.label}
+                    current={current}
+                  />
+                </SelectItem>
+              );
+            })}
+          </>
+        )}
       </SelectContent>
     </Select>
   );

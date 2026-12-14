@@ -20,7 +20,7 @@ import { useSearchParams } from "next/navigation";
 import { FlaskConical, Pill, X } from "lucide-react";
 import { toast } from "@/features/notifications/journal-toast";
 import { medicationNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournal, useDailyDerived } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { MedicationLibraryCard } from "./cards/medication-library-card";
@@ -47,7 +47,8 @@ const MedicationForm = dynamic(() =>
 );
 
 export function MedicationsPage() {
-  const { data, derived, mutate, busy, notificationScope, now } = useJournal();
+  const { data, mutate, busy, notificationScope, now } = useJournal();
+  const derived = useDailyDerived();
   const search = useSearchParams();
   const [rotationFilter, setRotationFilter] = useState<RotationFilter>(null);
   const referenceQuery = new URLSearchParams();

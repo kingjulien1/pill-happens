@@ -106,15 +106,7 @@
 .medicationGoal[data-slot][data-dialog-surface] {
   --dialog-surface-paint: var(--color-mauve-950, #211921);
 }
-.allGoals {
-  --themed-dialog-edge-opacity: 93.8%;
-  --goal-corner-ink: color-mix(in srgb, var(--color-purple-950) 50%, var(--color-fuchsia-900));
-  --goal-corner-wash: color-mix(in srgb, var(--goal-corner-ink) 33%, transparent);
-  --themed-dialog-edge-paint:
-    linear-gradient(to bottom right, var(--goal-corner-wash), transparent 49%),
-    linear-gradient(to top left, var(--goal-corner-wash), transparent 49%),
-    var(--theme-paint-edges);
-}
+
 .editSurface::after { content: ""; --goal-fade-height: min(36%, 15rem); }
 .editSurface::after, .headerFades {
   position: absolute;

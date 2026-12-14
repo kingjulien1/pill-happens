@@ -59,6 +59,12 @@ function SelectTrigger({
   );
 }
 
+/** Invoke option builders inside the popup portal. Closed fields can display
+ * their selected label without sorting history or constructing the option tree. */
+function DeferredOptions({ render }: { render: () => React.ReactNode }) {
+  return render();
+}
+
 function SelectContent({
   className,
   children,
@@ -69,8 +75,9 @@ function SelectContent({
   collisionPadding = 12,
   alignItemWithTrigger = true,
   ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<
+}: Omit<SelectPrimitive.Popup.Props, "children"> & {
+  children: React.ReactNode | (() => React.ReactNode);
+} & Pick<
     SelectPrimitive.Positioner.Props,
     | "align"
     | "alignOffset"
@@ -100,7 +107,13 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List>
+            {typeof children === "function" ? (
+              <DeferredOptions render={children} />
+            ) : (
+              children
+            )}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>

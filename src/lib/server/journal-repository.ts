@@ -22,6 +22,8 @@ export interface JournalRepository {
     version: number,
     credential: JournalCredential,
   ): Promise<boolean>;
+  /** Read only the revision for an authenticated conditional GET. */
+  stateVersion?(journalId: string): Promise<string | undefined>;
   readState(journalId: string): Promise<AppData>;
   mutateState(
     journalId: string,
@@ -117,6 +119,13 @@ export function createPostgresJournalRepository(
         ],
       );
       return rows.length === 1;
+    },
+    async stateVersion(journalId) {
+      await initialize();
+      const [row] = await query(
+        "SELECT version, updated_at::text AS stamp FROM pill_happens_state WHERE id = $1", [journalId],
+      );
+      return row ? String(row.version) + "/" + String(row.stamp) : undefined;
     },
     async readState(journalId) {
       await initialize();

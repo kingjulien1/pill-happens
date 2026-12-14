@@ -9,7 +9,7 @@ import {
   unitLabel,
   type GoalUnit,
 } from "./lib/goal-target";
-import { sortMedicationsByUsage } from "@/features/medications/lib/medication-usage";
+import { MedicationSelect } from "@/features/medications/selection/medication-select";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
 import { intakeLaunchFace } from "@/lib/design/today-control-paint";
@@ -26,13 +26,7 @@ import {
 } from "@/components/dialogs/dialog-error-panel";
 import dialogButtonStyles from "@/components/buttons/dialog-primary-button.module.css";
 import { sameDraftRevision } from "@/lib/journal-drafts";
-import {
-  ChoiceMenuHeader,
-  ChoiceOptionContent,
-} from "@/components/ui/choice-menu";
 import { MedicationIndicatorMark } from "@/features/medications/medication-indicator-mark";
-import { getMedicationIndicatorKinds } from "@/features/medications/medication-indicator";
-import { MedicationIcon } from "@/features/medications/medication-icon";
 import {
   getMedicationCategories,
   MEDICATION_CATEGORY_VALUES,
@@ -147,7 +141,7 @@ export function GoalForm({
   checkpointId?: string;
   editingGoal?: Goal;
 }) {
-  const { data, mutate, busy, derived } = useJournalState();
+  const { data, mutate, busy } = useJournalState();
   const { store } = useJournalWorkspace();
   const id = useId();
   const medications =
@@ -155,11 +149,6 @@ export function GoalForm({
       (medication) =>
         !medication.archived || medication.id === editingGoal?.medicationId,
     ) ?? [];
-  const medicationOptions = sortMedicationsByUsage(
-    medications,
-    data?.intakes ?? [],
-    derived?.medicationUsage,
-  );
   const checkpoint = data?.goals.find((g) => g.id === checkpointId);
   const source = editingGoal ?? checkpoint;
   const fixed = !!checkpoint || medications.some((m) => m.id === checkpointId);
@@ -483,7 +472,7 @@ export function GoalForm({
                     {category && getMedicationCategory(category).label}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent>{() => <>
                   {MEDICATION_CATEGORIES.map((item) => (
                     <SelectItem
                       key={item.value}
@@ -498,7 +487,7 @@ export function GoalForm({
                       {item.label}
                     </SelectItem>
                   ))}
-                </SelectContent>
+                </>}</SelectContent>
               </Select>
               {category && (
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -510,113 +499,11 @@ export function GoalForm({
           ) : (
             <div className="space-y-2">
               <Label htmlFor={`${id}-medication`}>Medication</Label>
-              <Select
-                name="medicationId"
-                value={medicationId || null}
-                highlightItemOnHover={false}
-                onValueChange={(value) => {
-                  if (value) {
-                    setMedicationId(value);
-                    if (
-                      error?.jump?.selector === `#${CSS.escape(id)}-medication`
-                    )
-                      setError(null);
-                  }
-                }}
-                disabled={busy || medications.length === 0 || fixed}
-                required
-              >
-                <SelectTrigger id={`${id}-medication`} className={selectClass}>
-                  <SelectValue placeholder="Choose a medication">
-                    {selectedMedication ? (
-                      <>
-                        <MedicationIcon
-                          icon={selectedMedication.icon}
-                          rotation={selectedMedication.iconRotation}
-                          color={selectedMedication.color}
-                          small
-                          className="size-5 rounded-md"
-                        />
-                        <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                          <span
-                            className="min-w-0 truncate"
-                            title={selectedMedication.name}
-                          >
-                            {selectedMedication.name}
-                          </span>
-                          <span className="shrink-0 text-xs">
-                            · {formatDose(selectedMedication.strengthMg)} mg
-                          </span>
-                          {getMedicationIndicatorKinds(selectedMedication).map(
-                            (kind) => (
-                              <MedicationIndicatorMark
-                                key={kind}
-                                kind={kind}
-                                size={20}
-                              />
-                            ),
-                          )}
-                        </span>
-                      </>
-                    ) : null}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent
-                  data-choice-menu="medication"
-                  align="start"
-                  alignItemWithTrigger={false}
-                  sideOffset={6}
-                >
-                  <ChoiceMenuHeader
-                    title="Medication"
-                    count={medications.length}
-                  />
-                  {medicationOptions.map((medication) => {
-                    const current = medicationId === medication.id;
-                    return (
-                      <SelectItem
-                        key={medication.id}
-                        value={medication.id}
-                        label={`${medication.name} ${formatDose(medication.strengthMg)} mg`}
-                        className="min-h-10 pl-2.5 pr-9 text-xs"
-                        data-choice-option
-                        data-current={current || undefined}
-                      >
-                        <ChoiceOptionContent
-                          current={current}
-                          currentLabel="This goal"
-                          icon={
-                            <MedicationIcon
-                              icon={medication.icon}
-                              rotation={medication.iconRotation}
-                              color={medication.color}
-                              small
-                              className="size-6 rounded-md"
-                            />
-                          }
-                          label={
-                            <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-                              <span>
-                                {medication.name} ·{" "}
-                                {formatDose(medication.strengthMg)} mg
-                              </span>
-                              {getMedicationIndicatorKinds(medication).map(
-                                (kind) => (
-                                  <MedicationIndicatorMark
-                                    key={kind}
-                                    kind={kind}
-                                    size={20}
-                                  />
-                                ),
-                              )}
-                            </span>
-                          }
-                        />
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
+              <MedicationSelect id={`${id}-medication`} medications={medications} value={medicationId}
+                intakeRoutes={false} disabled={busy || fixed} onValueChange={(value) => {
+                  setMedicationId(value);
+                  if (error?.jump?.selector === `#${CSS.escape(id)}-medication`) setError(null);
+                }} />
             </div>
           )}
         </GoalFields>

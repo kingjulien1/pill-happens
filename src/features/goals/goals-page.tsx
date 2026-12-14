@@ -178,7 +178,7 @@ export function GoalsPage({ planKey }: { planKey?: string }) {
         }}
         showFooterNavigation={!editingGoal}
         headerVariant={editingGoal ? "check-in" : undefined}
-        surfaceClassName={editingGoal ? `${themed.themed} ${recap.dialog} ${recap.allGoals} ${recap.editSurface}` : undefined}
+        surfaceClassName={editingGoal ? `${themed.themed} ${recap.dialog} ${recap.allGoals} ${themed.goalPalette} ${recap.editSurface}` : undefined}
         scrollKey={formKey}
         title={
           editingGoal

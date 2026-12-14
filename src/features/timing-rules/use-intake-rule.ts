@@ -1,5 +1,7 @@
 "use client";
 
+import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
+
 import { useMemo, useState } from "react";
 import type { AppData, Intake } from "@/lib/domain";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
@@ -8,7 +10,6 @@ import {
   latestWindow,
   sameIntakeTiming,
   timingConflictsAcknowledged,
-  timingIndex,
 } from "./timing-rules";
 import { useRuleClock } from "./use-rule-clock";
 
@@ -23,7 +24,7 @@ export function useIntakeRule(
   quantity: number,
 ) {
   const index = useMemo(
-    () => timingIndex(data, original?.id),
+    () => snapshotTimingIndex(data, original?.id),
     [data, original?.id],
   );
   const applicable = index.forMedication(medicationId, form);

@@ -144,7 +144,7 @@ function GoalCheckInDialog({
         {trigger}
         <ResponsiveDialog open={open} onOpenChange={setOpen}>
           <ResponsiveDialogSurface
-            className={`${modalStyles.surface} ${modalStyles.checkInSurface} ${themedStyles.themed} ${styles.dialog} ${styles.allGoals}`}
+            className={`${modalStyles.surface} ${modalStyles.checkInSurface} ${themedStyles.themed} ${styles.dialog} ${styles.allGoals} ${themedStyles.goalPalette}`}
             finalFocus={() => document.getElementById(id)}
           >
             <span aria-hidden="true" className={styles.headerFades} />

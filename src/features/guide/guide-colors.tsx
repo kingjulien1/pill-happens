@@ -212,7 +212,9 @@ export function GuideColors() {
               ["json", "Copy JSON", GUIDE_THEME_JSON],
             ] as const
           ).map(([key, label, value]) => (
-            <Button variant="ghost" size="sm"
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               key={key}
               className={styles.copyAction}
@@ -343,7 +345,9 @@ export function GuideColors() {
                 >
                   {role.label}
                 </h4>
-                <Button variant="ghost" size="sm"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   className={styles.tokenButton}
                   onClick={() =>
@@ -378,7 +382,9 @@ export function GuideColors() {
                 {MODES.map((mode) => {
                   const key = `${role.id}-${mode}`;
                   return (
-                    <Button variant="ghost" size="sm"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       type="button"
                       key={mode}
                       className={styles.hexField}
@@ -478,7 +484,9 @@ export function GuideColors() {
                       const key = `table-${role.id}-${mode}`;
                       return (
                         <td key={mode}>
-                          <Button variant="ghost" size="sm"
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             type="button"
                             className={styles.tableValue}
                             onClick={() =>
@@ -612,39 +620,47 @@ export function GuideColors() {
                 align="end"
                 alignItemWithTrigger={false}
               >
-                <SelectItem
-                  value="all"
-                  label="All families"
-                  className={styles.controlItem}
-                >
-                  <SwatchesIcon size={16} weight="duotone" aria-hidden="true" />
-                  All families
-                </SelectItem>
-                {GUIDE_COLOR_FAMILIES.map((name) => (
-                  <SelectItem
-                    key={name}
-                    value={name}
-                    label={name}
-                    className={styles.controlItem}
-                  >
-                    <span
-                      className={styles.familySwatch}
-                      style={{
-                        backgroundColor:
-                          GUIDE_MEDICATION_COLORS.find(
-                            (color) =>
-                              color.family === name &&
-                              color.label.endsWith(" 500"),
-                          )?.hex ??
-                          GUIDE_MEDICATION_COLORS.find(
-                            (color) => color.family === name,
-                          )?.hex,
-                      }}
-                      aria-hidden="true"
-                    />
-                    {name}
-                  </SelectItem>
-                ))}
+                {() => (
+                  <>
+                    <SelectItem
+                      value="all"
+                      label="All families"
+                      className={styles.controlItem}
+                    >
+                      <SwatchesIcon
+                        size={16}
+                        weight="duotone"
+                        aria-hidden="true"
+                      />
+                      All families
+                    </SelectItem>
+                    {GUIDE_COLOR_FAMILIES.map((name) => (
+                      <SelectItem
+                        key={name}
+                        value={name}
+                        label={name}
+                        className={styles.controlItem}
+                      >
+                        <span
+                          className={styles.familySwatch}
+                          style={{
+                            backgroundColor:
+                              GUIDE_MEDICATION_COLORS.find(
+                                (color) =>
+                                  color.family === name &&
+                                  color.label.endsWith(" 500"),
+                              )?.hex ??
+                              GUIDE_MEDICATION_COLORS.find(
+                                (color) => color.family === name,
+                              )?.hex,
+                          }}
+                          aria-hidden="true"
+                        />
+                        {name}
+                      </SelectItem>
+                    ))}
+                  </>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -728,7 +744,9 @@ export function GuideColors() {
               <ActionIcon name="discover" className="size-7" />
               <p>No colors found.</p>
               <span>Try a name, shade number or hex value.</span>
-              <Button variant="ghost" size="sm"
+              <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 className={styles.copyAction}
                 onClick={() => {

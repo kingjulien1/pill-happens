@@ -10,7 +10,12 @@ export function POST(request: Request) {
     async () => {
       const response = NextResponse.json(
         { ok: true },
-        { headers: { "Cache-Control": "private, no-store" } },
+        {
+          headers: {
+            "Cache-Control": "private, no-store",
+            "Clear-Site-Data": '"cache"',
+          },
+        },
       );
       response.cookies.set(SESSION_COOKIE, "", {
         ...cookieOptions(),

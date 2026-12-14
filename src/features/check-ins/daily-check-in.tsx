@@ -22,7 +22,7 @@ import {
 import { recordedSleepAverage } from "@/lib/daily-derived-values";
 import { getCheckInCardMetric } from "./lib/check-in-card-metric";
 import { getCheckInCardProgress } from "./lib/check-in-card-progress";
-import { useJournalState } from "@/providers/journal-provider";
+import { useJournalState, useDailyDerived } from "@/providers/journal-provider";
 import {
   useJournalWorkspace,
   useWorkspaceSnapshot,
@@ -81,7 +81,8 @@ export function DailyCheckInSection({
   period = "evening",
   intakeSpacing,
 }: CheckInProps) {
-  const { data, busy, derived } = useJournalState();
+  const { data, busy } = useJournalState();
+  const derived = useDailyDerived(period === "morning");
   const workspace = useJournalWorkspace();
   const morning = period === "morning";
   const title = `${morning ? "Morning" : "Evening"} Check-In`;

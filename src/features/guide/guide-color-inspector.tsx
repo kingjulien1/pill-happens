@@ -106,7 +106,9 @@ function ValueField({
             className={styles.valueInput}
           />
         )}
-        <Button variant="ghost" size="icon"
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           className={styles.copyButton}
           onClick={onCopy}
@@ -321,20 +323,24 @@ export function GuideColorInspector({
                 align="start"
                 alignItemWithTrigger={false}
               >
-                <SelectItem
-                  value="light"
-                  label="Light"
-                  className={styles.selectItem}
-                >
-                  Light
-                </SelectItem>
-                <SelectItem
-                  value="dark"
-                  label="Dark"
-                  className={styles.selectItem}
-                >
-                  Dark
-                </SelectItem>
+                {() => (
+                  <>
+                    <SelectItem
+                      value="light"
+                      label="Light"
+                      className={styles.selectItem}
+                    >
+                      Light
+                    </SelectItem>
+                    <SelectItem
+                      value="dark"
+                      label="Dark"
+                      className={styles.selectItem}
+                    >
+                      Dark
+                    </SelectItem>
+                  </>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -365,20 +371,24 @@ export function GuideColorInspector({
                 align="end"
                 alignItemWithTrigger={false}
               >
-                <SelectItem
-                  value="hex"
-                  label="HEX first"
-                  className={styles.selectItem}
-                >
-                  HEX first
-                </SelectItem>
-                <SelectItem
-                  value="rgb"
-                  label="sRGB first"
-                  className={styles.selectItem}
-                >
-                  sRGB first
-                </SelectItem>
+                {() => (
+                  <>
+                    <SelectItem
+                      value="hex"
+                      label="HEX first"
+                      className={styles.selectItem}
+                    >
+                      HEX first
+                    </SelectItem>
+                    <SelectItem
+                      value="rgb"
+                      label="sRGB first"
+                      className={styles.selectItem}
+                    >
+                      sRGB first
+                    </SelectItem>
+                  </>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -523,7 +533,9 @@ export function GuideColorInspector({
               onFocus={(event) => event.target.select()}
               className={styles.manualTextarea}
             />
-            <Button variant="ghost" size="sm"
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               onClick={() => setManual(null)}
               className={styles.hideManual}

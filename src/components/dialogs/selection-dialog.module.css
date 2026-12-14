@@ -1,0 +1,30 @@
+.surface[data-dialog-surface] {
+  color: #faf6ff;
+  gap: 0;
+  padding: 1.15rem clamp(0.85rem, 3vw, 1.35rem)
+    max(1.05rem, env(safe-area-inset-bottom));
+}
+.heading {
+  padding: 0.3rem 2.8rem 0.85rem 0.22rem;
+}
+.heading h2 {
+  font-size: clamp(1.3rem, 4vw, 1.58rem);
+  font-weight: 690;
+  letter-spacing: -0.035em;
+}
+.heading p {
+  margin-top: 0.22rem;
+  font-size: 0.8rem;
+  color: #d5c9e6;
+  line-height: 1.45;
+}
+.list {
+  display: grid;
+  align-content: start;
+  gap: 0.52rem;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.7rem 0.18rem 0.3rem;
+  scrollbar-width: thin;
+}

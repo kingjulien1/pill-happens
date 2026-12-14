@@ -1,5 +1,7 @@
 "use client";
 
+import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
+
 /** Shared create/edit workflow: restore the scoped draft, resolve its medication
  * and timestamp, preview the day totals, then validate and persist one intake.
  * The dialog shells own navigation and deletion; this form owns save receipts.
@@ -7,7 +9,6 @@
 
 import { PillBottle } from "lucide-react";
 import { getMedicationFramePigment } from "@/features/medications/lib/medication-preview-colors";
-import { sortMedicationsByUsage } from "@/features/medications/lib/medication-usage";
 
 import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
@@ -24,10 +25,9 @@ import {
 import Link from "next/link";
 import { intakeLaunchFace } from "@/lib/design/today-control-paint";
 import { IntakeSaveButton } from "@/components/buttons/intake-launch-button";
-import { IntakeMedicationSelect } from "./intake-medication-select";
+import { MedicationSelect } from "@/features/medications/selection/medication-select";
 import {
   assessTiming,
-  timingIndex,
   ruleLabel,
   sameIntakeTiming,
   timingConflictsAcknowledged,
@@ -63,7 +63,7 @@ import {
   getMedicationType,
   medicationQuantityControls,
 } from "@/features/medications/lib/medication-types";
-import { useJournal } from "@/providers/journal-provider";
+import { useJournal, useDailyDerived } from "@/providers/journal-provider";
 import { usePersistentDraft } from "@/providers/journal-drafts";
 import {
   intakeDraftDisplayTime,
@@ -117,22 +117,18 @@ export function IntakeForm({
   onDelete?: IntakeDeletionActions;
   deletionSnapshot?: AppData;
 }) {
-  const { data: liveData, mutate, busy, derived, now, refresh } = useJournal();
+  const { data: liveData, mutate, busy, now, refresh } = useJournal();
+  const derived = useDailyDerived();
   const data = deletionSnapshot ?? liveData;
   const formId = useId();
   const submitPending = useRef(false);
-  const { medications: catalog, intakes: savedIntakes } = data!;
+  const { medications: catalog } = data!;
   const medications = useMemo(
     () =>
       catalog.filter(
         (m) => !m.archived || m.id === intake?.medicationId,
       ),
     [catalog, intake?.medicationId],
-  );
-  // Sorting choices never selects a medication for a fresh draft.
-  const medicationOptions = useMemo(
-    () => sortMedicationsByUsage(medications, savedIntakes, derived?.medicationUsage),
-    [medications, savedIntakes, derived?.medicationUsage],
   );
   const timezone = data!.settings.timezone;
   const reminderMedication = reminder
@@ -375,7 +371,7 @@ export function IntakeForm({
   const timingRule = timingSeries?.rule;
   // The preview excludes the intake being edited; the current saved lock includes it.
   const savedIndex = useMemo(
-    () => intake && data?.timingRules?.length ? timingIndex(data) : undefined,
+    () => intake && data?.timingRules?.length ? snapshotTimingIndex(data) : undefined,
     [data, intake],
   );
   const savedSeries = timingRule && savedIndex?.series.get(timingRule.scope + ":" + timingRule.target);
@@ -606,22 +602,24 @@ export function IntakeForm({
                   <Label htmlFor="intake-medication">Medication</Label>
                   <IntakeFieldLockStatus locked={locked} />
                 </div>
-                <IntakeMedicationSelect
-                  medications={medicationOptions}
+                <MedicationSelect
+                  medications={medications}
+                  route={route}
+                  excludeId={intake?.id}
                   value={medicationId}
                   fallbackIntake={fallbackIntake}
-                  onValueChange={(value) => {
+                  onValueChange={(value, selectedRoute) => {
                     if (error?.jump?.selector === "#intake-medication")
                       setError(null);
                     draft.setValue((current) => ({
                       ...current,
                       medicationId: value,
-                      route:
+                      route: selectedRoute ?? (
                         !intake && value !== current.medicationId
                           ? ((!current.medicationId
                               ? current.route
                               : undefined) ?? preferredRoute(value))
-                          : current.route,
+                          : current.route),
                       quantity:
                         !intake && value !== current.medicationId
                           ? String(
@@ -637,7 +635,7 @@ export function IntakeForm({
                 <Label htmlFor="intake-route">Intake route</Label>
                 <IntakeRouteSelect
                   value={route}
-                  routes={sortIntakeRoutesByUsage(
+                  getRoutes={() => sortIntakeRoutesByUsage(
                     medicationId,
                     data!.intakes,
                     derived

@@ -1,5 +1,8 @@
 "use client";
 
+import { MedicationSelect } from "@/features/medications/selection/medication-select";
+import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
+
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,7 +28,6 @@ import {
   intervalText,
   latestWindow,
   ruleLabel,
-  timingIndex,
   timingScopes,
   type TimingRule,
   type TimingScope,
@@ -69,19 +71,10 @@ function RuleEditor({
   useEffect(() => {
     heading.current?.focus();
   }, []);
-  const choices =
-    scope === "category"
-      ? MEDICATION_CATEGORIES
-      : scope === "type"
-        ? MEDICATION_TYPES
-        : data.medications
-            .filter(
-              (m) =>
-                !m.archived ||
-                (rule?.scope === "medication" && m.id === rule.target),
-            )
-            .map((m) => ({ value: m.id, label: m.name }))
-            .sort((a, b) => a.label.localeCompare(b.label));
+  const medications = useMemo(() => data.medications.filter(m =>
+    !m.archived || (rule?.scope === "medication" && m.id === rule.target)
+  ), [data.medications, rule]);
+  const choices = scope === "category" ? MEDICATION_CATEGORIES : MEDICATION_TYPES;
   async function save(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -143,34 +136,19 @@ function RuleEditor({
             );
           })}
         </div>
-        <label className={styles.field}>
+        {scope === "medication" ? <div className={styles.field}>
+          <label htmlFor="rule-medication">Medication</label>
+          <MedicationSelect id="rule-medication" medications={medications} value={target}
+            intakeRoutes={false} disabled={busy} onValueChange={setTarget}
+            fallbackLabel={target ? "Removed medication" : undefined} />
+        </div> : <label className={styles.field}>
           {timingScopes[scope]}
-          <select
-            required
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-          >
-            <option value="">
-              Choose{" "}
-              {scope === "medication"
-                ? "a medication"
-                : scope === "type"
-                  ? "a type"
-                  : "a category"}
-            </option>
-            {choices.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-            {rule &&
-              rule.scope === scope &&
-              !choices.some((c) => c.value === rule.target) && (
-                <option value={rule.target}>Removed medication</option>
-              )}
+          <select required value={target} onChange={(e) => setTarget(e.target.value)}>
+            <option value="">{scope === "type" ? "Choose a type" : "Choose a category"}</option>
+            {choices.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
-        </label>
-        {scope === "medication" && !choices.length && (
+        </label>}
+        {scope === "medication" && !medications.length && (
           <Link href="/medications" className={styles.textLink}>
             Open medications <ArrowUpRight />
           </Link>
@@ -384,7 +362,7 @@ export function TimingRuleDetail({ id }: { id: string }) {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   const edit = useRef<HTMLButtonElement>(null);
-  const index = useMemo(() => (data ? timingIndex(data) : null), [data]);
+  const index = useMemo(() => (data ? snapshotTimingIndex(data) : null), [data]);
   if (!data || !now || !index) return null;
   const rule = data.timingRules?.find((r) => r.id === id);
   const back = (

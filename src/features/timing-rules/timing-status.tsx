@@ -1,5 +1,7 @@
 "use client";
 
+import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
+
 import {
   createContext,
   useCallback,
@@ -11,7 +13,6 @@ import {
 import { LockKeyhole } from "lucide-react";
 import type { AppData } from "@/lib/domain";
 import {
-  timingIndex,
   timingBadgeSchedule,
   type TimingWindow,
 } from "./timing-rules";
@@ -22,7 +23,7 @@ import { cardCountdown } from "./calculation/lock-time";
  * The countdown inside a visible badge owns the faster, display-only clock.
  */
 function createBadgeStore(data: AppData) {
-  const index = timingIndex(data);
+  const index = snapshotTimingIndex(data);
   let snapshot = new Map<string, TimingWindow>();
   let timer: ReturnType<typeof setTimeout>;
   const listeners = new Set<() => void>();

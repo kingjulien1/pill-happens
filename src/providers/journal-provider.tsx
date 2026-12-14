@@ -18,6 +18,7 @@ import {
   createDailyDerivedCache,
   type DailyDerivedValues,
 } from "@/lib/daily-derived-values";
+import { decodeJournalSnapshot } from "@/lib/journal-snapshot";
 import type { AppData, Intake } from "@/lib/domain";
 import { probeSession, recoverSession } from "@/lib/session-recovery";
 import { dailyJournalForDay } from "@/features/journal/lib/daily-journal";
@@ -48,6 +49,7 @@ type JournalContext = {
   notificationScope: string;
   data: AppData | null;
   derived?: DailyDerivedValues;
+  requestDerived: () => void;
   error: string | null;
   refresh: () => Promise<void>;
   mutate: (
@@ -79,12 +81,15 @@ export function JournalProvider({
     [notificationScope],
   );
   const [derived, setDerived] = useState<DailyDerivedValues>();
+  const [needsDerived, setNeedsDerived] = useState(false);
+  const requestDerived = useCallback(() => setNeedsDerived(true), []);
+  const validated = useRef<{ tag: string; data: AppData } | null>(null);
   const acceptData = useCallback(
     (next: AppData) => {
-      setDerived(cache.get(next));
+      validated.current = null;
       setData(next);
     },
-    [cache],
+    [],
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,6 +117,7 @@ export function JournalProvider({
     // Finish any pending checkpoint before deleting this journal's queue.
     unbindNotifications();
     clearJournalNotifications(notificationScope);
+    validated.current = null;
     cache.clear();
     setDerived(undefined);
   }, [notificationScope, unbindNotifications, cache]);
@@ -127,8 +133,8 @@ export function JournalProvider({
       controller.abort();
     }, 20_000);
     const load = () =>
-      fetch("/api/state", {
-        cache: "no-store",
+      fetch("/api/state?view=workspace", {
+        cache: "no-cache",
         credentials: "same-origin",
         signal: controller.signal,
       });
@@ -152,12 +158,18 @@ export function JournalProvider({
           if (res.status === 401)
             throw new Error("Session is still restoring.");
         }
-        const body = await res.json();
-        if (!res.ok)
-          throw new Error(body.error || "Your journal couldn't be loaded.");
+        if (!res.ok) throw new Error("Your journal couldn't be loaded.");
+        const tag = res.headers.get("etag");
+        const previous = validated.current;
+        let body: AppData;
+        if (tag && previous?.tag === tag) body = previous.data;
+        else if (res.headers.get("x-journal-format") === "collections-v1")
+          body = decodeJournalSnapshot(await res.text());
+        else body = await res.json();
         if (controller.signal.aborted || signingOut.current) return;
         if (!pending.current && startedAtRevision === revision.current) {
           acceptData(body);
+          validated.current = tag ? { tag, data: body } : null;
           setNow(new Date());
         }
         setError(null);
@@ -178,14 +190,8 @@ export function JournalProvider({
   }, [clearNotifications, acceptData]);
 
   useEffect(() => {
-    if (
-      data &&
-      now &&
-      derived &&
-      (derived.expiresAt <= now.getTime() || derived.createdAt > now.getTime())
-    )
-      void refresh();
-  }, [data, now, derived, refresh]);
+    if (needsDerived && data && now) setDerived(cache.get(data, now));
+  }, [needsDerived, cache, data, now]);
 
   useEffect(() => {
     const update = () => setNow(new Date());
@@ -510,6 +516,7 @@ export function JournalProvider({
       saveReflection,
       signOut,
       busy,
+      requestDerived,
       derived: derived?.scope === notificationScope ? derived : undefined,
     }),
     [
@@ -522,6 +529,7 @@ export function JournalProvider({
       signOut,
       busy,
       derived,
+      requestDerived,
     ],
   );
 
@@ -549,4 +557,13 @@ export function useJournal() {
   const state = useJournalState();
   const now = useJournalClock();
   return useMemo(() => ({ ...state, now }), [state, now]);
+}
+
+/** Load shared daily aggregates only when a visible feature requests them. */
+export function useDailyDerived(enabled = true) {
+  const { derived, requestDerived } = useJournalState();
+  useEffect(() => {
+    if (enabled) requestDerived();
+  }, [enabled, requestDerived]);
+  return enabled ? derived : undefined;
 }

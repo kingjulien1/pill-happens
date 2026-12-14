@@ -71,37 +71,43 @@ export function MedicationTypeSelect({
         align="end"
         sideOffset={6}
       >
-        <ChoiceMenuHeader
-          title="Medication Type"
-          count={MEDICATION_TYPES.length}
-        />
-        {MEDICATION_TYPES.map((type) => {
-          const current = type.value === value;
-          return (
-            <SelectItem
-              key={type.value}
-              value={type.value}
-              label={type.label}
-              indicator={
-                <CircleCheckBig
-                  className="pointer-events-none size-3.5"
-                  strokeWidth={2.25}
-                />
-              }
-              data-choice-option
-              data-choice-secondary={type.value === "other" || undefined}
-              data-current={current || undefined}
-              data-medication-type-option={type.value}
-              className="min-h-10 cursor-pointer py-2 pl-2.5 pr-9 text-xs"
-            >
-              <ChoiceOptionContent
-                icon={<MedicationChoiceIcon kind="type" value={type.value} />}
-                label={type.label}
-                current={current}
-              />
-            </SelectItem>
-          );
-        })}
+        {() => (
+          <>
+            <ChoiceMenuHeader
+              title="Medication Type"
+              count={MEDICATION_TYPES.length}
+            />
+            {MEDICATION_TYPES.map((type) => {
+              const current = type.value === value;
+              return (
+                <SelectItem
+                  key={type.value}
+                  value={type.value}
+                  label={type.label}
+                  indicator={
+                    <CircleCheckBig
+                      className="pointer-events-none size-3.5"
+                      strokeWidth={2.25}
+                    />
+                  }
+                  data-choice-option
+                  data-choice-secondary={type.value === "other" || undefined}
+                  data-current={current || undefined}
+                  data-medication-type-option={type.value}
+                  className="min-h-10 cursor-pointer py-2 pl-2.5 pr-9 text-xs"
+                >
+                  <ChoiceOptionContent
+                    icon={
+                      <MedicationChoiceIcon kind="type" value={type.value} />
+                    }
+                    label={type.label}
+                    current={current}
+                  />
+                </SelectItem>
+              );
+            })}
+          </>
+        )}
       </SelectContent>
     </Select>
   );
