@@ -41,7 +41,7 @@
 .headerInterval time { display: inline-block; min-width: 5ch; }
 .readout {
   display: grid;
-  gap: 7px;
+  gap: 9px;
   color: var(--muted-foreground);
   font-size: clamp(10px, 2.8vw, 12px);
   line-height: 1.5;
@@ -56,7 +56,7 @@
 }
 .listHeading {
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 4px;
   color: color-mix(in srgb, var(--color-violet-300) 67%, transparent);
   font-weight: 505;
 }
@@ -73,9 +73,18 @@
 .savedMedication { min-width: 0; }
 .result, .cleared, .draftMath { margin-inline-start: auto; }
 .result, .draftMath, .finalPair { color: var(--color-fuchsia-300); font-weight: 649; }
-.cleared { display: inline-flex; align-items: baseline; gap: .25em; color: var(--color-emerald-300); }
+.cleared { display: inline-flex; align-items: center; gap: .3em; color: var(--color-emerald-300); }
+.timelineRow .cleared { min-inline-size: 13ch; }
 .cleared svg { width: 1em; height: 1em; align-self: center; }
-.timelineRow[data-tone="draft"] { margin-top: 8px; }
+.timelineRow[data-tone="draft"] {
+  margin-top: 5px;
+  padding-block: 9px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-fuchsia-300) 7%, transparent) 55%, transparent);
+}
+.timelineRow[data-tone="draft"] .timePair small {
+  color: var(--color-fuchsia-300);
+}
 .finalPair { margin-inline-start: clamp(4px, 2vw, 16px); }
 .finalPair time { opacity: .67; }
 @media (max-width: 380px) {

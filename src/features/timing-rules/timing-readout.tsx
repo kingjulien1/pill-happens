@@ -21,6 +21,21 @@ function ClockTime({ at, zone }: { at: number; zone: string }) {
   );
 }
 
+/** The live rule status and expired entries share the same open-lock marker. */
+function UnlockedStatus({ elapsed }: { elapsed?: number }) {
+  return (
+    <span className={styles.cleared}>
+      <LockKeyholeOpen aria-hidden="true" />
+      {elapsed === undefined ? "Unlocked" : (
+        <span>
+          <span className="sr-only">Lock expired </span>
+          {elapsedLabel(Math.max(0, elapsed))} ago
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function TimingReadoutHeader({
   rule,
   name,
@@ -41,9 +56,7 @@ export function TimingReadoutHeader({
         {elapsedLabel(rule.minutes * 60_000)} <small>/per 1 Entry</small>
       </span>
       {deadline === undefined ? (
-        <span className={styles.cleared}>
-          <LockKeyholeOpen aria-hidden="true" /> Unlocked
-        </span>
+        <UnlockedStatus />
       ) : (
         <span className={styles.headerInterval}>
           <b>Locked Until</b>{" "}<ClockTime at={deadline} zone={zone} />
@@ -123,10 +136,7 @@ export function TimingReadout({
               <Duration ms={clears - clock} />
             </span>
           ) : (
-            <span className={styles.cleared}>
-              <LockKeyholeOpen aria-hidden="true" /> Cleared{" "}
-              <Duration ms={clock - clears} /> ago
-            </span>
+            <UnlockedStatus elapsed={clock - clears} />
           )}
         </div>
       ))}
