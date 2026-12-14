@@ -1,3 +1,4 @@
+import { IntakeBorderTabs } from "@/features/intakes/timeline/intake-border-tabs";
 import type { HTMLAttributes } from "react";
 import { MedicationCard } from "@/features/medications/cards/medication-card";
 import { MedicationCardDose } from "@/features/medications/cards/medication-card-dose";
@@ -15,8 +16,10 @@ export type IntakeDetailDecoration = HTMLAttributes<HTMLElement> & {
 export function MedicationPreview({
   record,
   decorate,
+  showcase = false,
 }: {
   record: Extract<NotificationPreviewRecord, { kind: "intake" | "medication" }>;
+  showcase?: boolean;
   decorate?: (field: IntakeReceiptField) => IntakeDetailDecoration | undefined;
 }) {
   const intake = record.kind === "intake";
@@ -32,6 +35,8 @@ export function MedicationPreview({
   return (
     <MedicationCard
       readOnly
+      showArtworkQuantity={!(intake && showcase)}
+      decoration={intake && showcase ? <IntakeBorderTabs quantity={record.quantity} /> : undefined}
       medication={medication}
       name={name}
       form={form}

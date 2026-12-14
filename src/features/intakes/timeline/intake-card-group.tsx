@@ -96,22 +96,22 @@ function StackSlot({
   count: number;
   controls: string;
   onActivate: () => void;
-  onAction: (review?: IntakeReview) => void;
+  onAction?: (review?: IntakeReview) => void;
   onNaturalHeight: (id: string, height: number) => void;
 }) {
   const measure = useStackMeasurement(entry.id, ".intake-card-content", onNaturalHeight);
 
   const exposed = face.head || face.expanded;
-  const hold = useCardHold(exposed && !face.hidden);
+  const hold = useCardHold(Boolean(onAction) && exposed && !face.hidden);
   const time = toLocalInput(entry.takenAt, timeZone).slice(11);
   return (
-    <IntakeStackSlot face={face} collapsed={!face.expanded}>
+    <IntakeStackSlot face={face} collapsed={!face.expanded} hidePreview={!onAction}>
       <div
         ref={measure}
         className={`intake-stack-measure ${menuStyles.hold}`}
         data-hold={hold.phase}
         {...hold.handlers}
-        data-intake-entrance={entry.id}
+        data-intake-entrance={onAction ? entry.id : undefined}
         data-entrance-parent={face.headId}
         data-entrance-exposed={exposed}
         data-entrance-preview={!exposed && !face.hidden}
@@ -124,9 +124,10 @@ function StackSlot({
           disabled={face.hidden}
           shineEligible={exposed}
           showBorderLabels={exposed && !face.hidden}
-          onEdit={onActivate}
+          showcase={!onAction}
+          onEdit={onAction || (collapsed && face.head) ? onActivate : undefined}
           actionLabel={
-            collapsed
+            collapsed && (onAction || face.head)
               ? `Reveal all ${count} intakes in this group; ${entry.medicationName} at ${time}`
               : undefined
           }
@@ -134,7 +135,7 @@ function StackSlot({
           expanded={collapsed ? false : undefined}
         />
       </div>
-      <IntakeCardMenu
+      {onAction && <IntakeCardMenu
         anchor={measure}
         entryId={entry.id}
         name={entry.medicationName}
@@ -142,7 +143,7 @@ function StackSlot({
         open={hold.phase === "open"}
         close={hold.close}
         choose={onAction}
-      />
+      />}
     </IntakeStackSlot>
   );
 }
@@ -158,10 +159,10 @@ export function IntakeCardGroup({
   medications: Medication[];
   day: string;
   timeZone: string;
-  onEdit: (entry: Intake, review?: IntakeReview) => void;
+  onEdit?: (entry: Intake, review?: IntakeReview) => void;
 }) {
   const remembered = usePersistentIntakeStackView(day, group.entries);
-  const [display, setDisplay] = useState(() => initialDisplay(remembered.view));
+  const [display, setDisplay] = useState(() => initialDisplay(onEdit ? remembered.view : EMPTY_INTAKE_STACK_VIEW));
   const [announcement, setAnnouncement] = useState("");
   const [naturalHeights, setNaturalHeights] = useState<Record<string, number>>(
     {},
@@ -171,7 +172,7 @@ export function IntakeCardGroup({
   const cards = useRef<HTMLDivElement>(null);
   const view = normalizeIntakeStackView(
     group.entries,
-    display.moving ? display.view : remembered.view,
+    !onEdit || display.moving ? display.view : remembered.view,
   );
   const layout = layoutIntakeStacks({
     entries: group.entries,
@@ -232,11 +233,11 @@ export function IntakeCardGroup({
       serial: current.serial + 1,
     }));
     // Store final intent immediately, without saving animation frames or timers.
-    remembered.saveView(target);
+    if (onEdit) remembered.saveView(target);
     if (!bulk)
       setAnnouncement(
         showing
-          ? `All ${count} intakes shown. Select an intake to edit.`
+          ? `All ${count} intakes shown.${onEdit ? " Select an intake to edit." : ""}`
           : `${count} intakes folded together.`,
       );
   };
@@ -244,7 +245,7 @@ export function IntakeCardGroup({
     day,
     id: group.id,
     controls: cardsId,
-    enabled: grouped,
+    enabled: grouped && !!onEdit,
     open,
     onChange: applyOpen,
   });
@@ -259,13 +260,14 @@ export function IntakeCardGroup({
       )
         changeOpen(true);
     };
+    if (!onEdit) return;
     document.addEventListener(JOURNAL_REFERENCE_REVEAL_EVENT, revealReference);
     return () =>
       document.removeEventListener(
         JOURNAL_REFERENCE_REVEAL_EVENT,
         revealReference,
       );
-  }, [group.entries, grouped, open, changeOpen]);
+  }, [group.entries, grouped, open, changeOpen, onEdit]);
 
   const activate = (entry: Intake) => {
     if (collapsed) {
@@ -275,7 +277,7 @@ export function IntakeCardGroup({
     setDisplay((current) =>
       current.moving ? settleDisplay(current) : current,
     );
-    onEdit(entry);
+    onEdit?.(entry);
   };
 
   const classes = getMedicationClasses({
@@ -321,7 +323,7 @@ export function IntakeCardGroup({
       data-intake-group={group.id}
       data-group-size={count}
       data-grouped={grouped}
-      data-group-entry-state={grouped ? "pending" : undefined}
+      data-group-entry-state={grouped && onEdit ? "pending" : undefined}
       data-expanded={open}
       data-stack-moving={display.moving}
       data-stack-head-count={view.heads.length}
@@ -369,7 +371,7 @@ export function IntakeCardGroup({
               count={count}
               controls={cardsId}
               onActivate={() => activate(entry)}
-              onAction={(review) => onEdit(entry, review)}
+              onAction={onEdit ? (review) => onEdit(entry, review) : undefined}
               onNaturalHeight={onNaturalHeight}
             />
           );
@@ -386,11 +388,11 @@ export function IntakeCardGroup({
               className="intake-group-toggle"
               aria-expanded={open}
               aria-controls={cardsId}
-              aria-label={`${open ? "Collapse" : "Reveal"} ${count} intakes grouped by consecutive gaps of 13 minutes or less${classificationContext}`}
+              aria-label={`${open ? "Collapse" : "Reveal"} ${count} intakes${onEdit ? " grouped by consecutive gaps of 13 minutes or less" : " in this day’s preview"}${classificationContext}`}
               onClick={(event) => {
                 const showing = !open;
                 changeOpen(showing);
-                if (showing && event.detail === 0) {
+                if (onEdit && showing && event.detail === 0) {
                   requestAnimationFrame(() => {
                     cards.current
                       ?.querySelector<HTMLButtonElement>(

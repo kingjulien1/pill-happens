@@ -1,49 +1,3 @@
-.history {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-  margin-top: -8px;
-  color: var(--muted-foreground);
-  font-size: 11px;
-}
-.history p {
-  margin: 0;
-  color: var(--foreground);
-  font-weight: 650;
-}
-.history p span {
-  color: var(--muted-foreground);
-  overflow-wrap: anywhere;
-}
-.history ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  max-height: 7rem;
-  overflow-y: auto;
-  list-style: none;
-  padding: 2px 0;
-  margin: 0;
-}
-.history li {
-  border-inline-start: 2px solid
-    color-mix(
-      in srgb,
-      var(--medication-frame-pigment) 55%,
-      var(--muted-foreground)
-    );
-  padding-inline-start: 7px;
-  display: grid;
-  align-content: start;
-  font-variant-numeric: tabular-nums;
-}
-.history time {
-  color: var(--foreground);
-  font-weight: 650;
-}
-.history small {
-  color: var(--color-violet-300);
-}
 .comparison {
   composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
   display: grid;
@@ -55,6 +9,12 @@
   color: var(--foreground);
   font-size: clamp(10px, 2.8vw, 12px);
   line-height: 1.55;
+  font-weight: 457;
+  margin-bottom: calc(10px - clamp(28px, 7vw, 38px));
+}
+.comparison b {
+  font-size: 1.118em;
+  font-weight: 817;
 }
 .comparison div > span:not(:first-child) {
   display: inline-block;

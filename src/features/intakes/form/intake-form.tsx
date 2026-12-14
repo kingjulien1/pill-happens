@@ -779,9 +779,8 @@ export function IntakeForm({
                 <ReceiptHistory
                   entries={dayEntries}
                   medicationId={medicationId}
-                  medicationName={draftMedicationName}
-                  timezone={timezone}
-                  editingId={intake?.id}
+                  data={data!}
+                  day={belongsTo}
                 />
               )}
               {hasPreview &&
@@ -805,6 +804,7 @@ export function IntakeForm({
                       ? intakeNotificationSnapshot(fallbackIntake, medication, timezone)
                       : undefined
                   }
+                  showcase
                   medicationChanged={false}
                   after={{
                     kind: "intake",

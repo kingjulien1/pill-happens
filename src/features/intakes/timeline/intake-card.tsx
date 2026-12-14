@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { IntakeBorderTabs } from "./intake-border-tabs";
 import Link from "next/link";
 import { useId } from "react";
 import { usePathname } from "next/navigation";
@@ -37,6 +37,7 @@ export function IntakeCard({
   day,
   timeZone,
   onEdit,
+  showcase = false,
   disabled = false,
   shineEligible = true,
   showBorderLabels = true,
@@ -48,7 +49,8 @@ export function IntakeCard({
   medication?: Medication;
   day: string;
   timeZone: string;
-  onEdit: () => void;
+  onEdit?: () => void;
+  showcase?: boolean;
   disabled?: boolean;
   shineEligible?: boolean;
   showBorderLabels?: boolean;
@@ -59,7 +61,7 @@ export function IntakeCard({
   const pathname = usePathname();
   const interval = useIntakeTimingWindow(entry.id);
   const intervalId = useId();
-  const linkMedication = pathname === "/" && medication !== undefined;
+  const linkMedication = !showcase && pathname === "/" && medication !== undefined;
   const type = entry.medicationForm ?? medication?.form;
   const hasType = type !== undefined && MEDICATION_TYPE_VALUES.includes(type);
   const units = getMedicationType(type) ?? getMedicationType();
@@ -87,28 +89,26 @@ export function IntakeCard({
       ingredient={ingredient}
       quantity={entry.quantity}
       showArtworkQuantity={false}
+      readOnly={showcase && !onEdit}
       onClick={onEdit}
       disabled={disabled}
       aria-label={
-        actionLabel ??
-        `Edit ${entry.medicationName}${classes.map((kind) => `, ${getMedicationCategory(kind).label.toLowerCase()}`).join("")}, ${hasType ? typeLabel : "medication type not set"}, ${ingredient ? `active ingredient ${ingredient}` : "active ingredient not set"}, ${calculation}, ${totalMg} milligrams total, ${time}${nextMorning ? ", next morning" : ""}`
+        actionLabel ?? (showcase ? undefined :
+        `Edit ${entry.medicationName}${classes.map((kind) => `, ${getMedicationCategory(kind).label.toLowerCase()}`).join("")}, ${hasType ? typeLabel : "medication type not set"}, ${ingredient ? `active ingredient ${ingredient}` : "active ingredient not set"}, ${calculation}, ${totalMg} milligrams total, ${time}${nextMorning ? ", next morning" : ""}`)
       }
       aria-controls={controls}
       aria-expanded={expanded}
-      data-intake-card={entry.id}
+      data-intake-card={showcase ? "" : entry.id}
+      data-showcase-entry={showcase ? entry.id : undefined}
       aria-describedby={showBorderLabels && interval ? intervalId : undefined}
-      data-intake-card-action
+      data-intake-card-action={onEdit ? true : undefined}
       data-shine-eligible={shineEligible}
       decoration={
         <>
           {showBorderLabels && (
-            <span className={styles.borderTabs}>
-              <span className={styles.borderTab} data-intake-quantity={entry.quantity}
-                title={`Amount taken: ${entry.quantity}`} aria-hidden="true">
-                {entry.quantity}<X aria-hidden="true" />
-              </span>
+            <IntakeBorderTabs quantity={entry.quantity}>
               {interval && <IntakeTimingBadge id={intervalId} window={interval} className={styles.borderTab} />}
-            </span>
+            </IntakeBorderTabs>
           )}
           <IntakeCardShine seed={entry.id} eligible={shineEligible} />
           <span aria-hidden="true" className={menuStyles.frost} />
@@ -145,7 +145,7 @@ export function IntakeCard({
                 !event.altKey
               ) {
                 event.preventDefault();
-                onEdit();
+                onEdit?.();
               }
             }}
           />

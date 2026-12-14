@@ -1,50 +1,44 @@
 import { memo, useMemo } from "react";
 import { IterationCcw } from "lucide-react";
-import { doseMg, formatDose, toLocalInput, type Intake } from "@/lib/domain";
+import { formatDose, type AppData, type Intake } from "@/lib/domain";
+import { IntakeCardGroup } from "../timeline/intake-card-group";
+import { TimelineTimingRules } from "@/features/timing-rules/timing-status";
 import styles from "./receipt-day-preview.module.css";
 
-/** Order the saved snapshots by dose time, including the original when editing. */
+/** One local showcase stack for the selected medication and tracking day. */
 export const ReceiptHistory = memo(function ReceiptHistory({
   entries,
   medicationId,
-  medicationName,
-  timezone,
-  editingId,
+  day,
+  data,
 }: {
   entries: Intake[];
   medicationId: string;
-  medicationName: string;
-  timezone: string;
-  editingId?: string;
+  day: string;
+  data: AppData;
 }) {
-  const history = useMemo(
-    () =>
-      entries
+  const group = useMemo(
+    () => ({
+      id: `review-${day}-${medicationId}`,
+      entries: entries
         .filter((entry) => entry.medicationId === medicationId)
-        .sort((a, b) => Date.parse(a.takenAt) - Date.parse(b.takenAt)),
-    [entries, medicationId],
+        .sort((a, b) => Date.parse(b.takenAt) - Date.parse(a.takenAt)),
+    }),
+    [day, entries, medicationId],
   );
+  if (!group.entries.length) return null;
   return (
-    <div className={styles.history}>
-      <p>
-        Saved this day <span>· {medicationName}</span>
-      </p>
-      {history.length ? (
-        <ol aria-label={`Saved intakes of ${medicationName}, earliest first`}>
-          {history.map((entry) => (
-            <li key={entry.id}>
-              <time dateTime={entry.takenAt}>
-                {toLocalInput(entry.takenAt, timezone).slice(-5)}
-              </time>
-              <span>{formatDose(doseMg(entry))} mg</span>
-              {entry.id === editingId && <small>Editing</small>}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <span>No entries yet</span>
-      )}
-    </div>
+    <TimelineTimingRules data={data}>
+      <div className="intake-timeline" data-receipt-history>
+        <IntakeCardGroup
+          key={group.id}
+          group={group}
+          medications={data.medications}
+          day={day}
+          timeZone={data.settings.timezone}
+        />
+      </div>
+    </TimelineTimingRules>
   );
 });
 
@@ -52,10 +46,10 @@ function Reading({ count, mg }: { count: number; mg: number }) {
   return (
     <>
       <span>
-        <b>{count}</b> {count === 1 ? "intake" : "intakes"}
+        <b>{count}</b> {count === 1 ? "Intake" : "Intakes"}
       </span>{" "}
       <span>
-        in total <b>{formatDose(mg)} mg</b>
+        with <b>{formatDose(mg)} mg</b> total
       </span>
     </>
   );

@@ -90,10 +90,12 @@ export function IntakeReceiptCard({
   before,
   after,
   medicationChanged,
+  showcase = false,
 }: {
   before?: IntakeSnapshot;
   after: IntakeSnapshot;
   medicationChanged?: boolean;
+  showcase?: boolean;
 }) {
   const id = useId();
   const [selected, setSelected] = useState<
@@ -102,7 +104,7 @@ export function IntakeReceiptCard({
   const changes = before
     ? intakeReceiptChanges(before, after, medicationChanged)
     : [];
-  if (!changes.length) return <MedicationPreview record={after} />;
+  if (!changes.length) return <MedicationPreview showcase={showcase} record={after} />;
   const active = (side: Side) =>
     changes.find(({ field }) => field === selected[side]) ??
     changes.find(({ field }) => sideOf(field) === side);
@@ -140,7 +142,7 @@ export function IntakeReceiptCard({
   return (
     <div className={styles.stage} data-intake-change-stage>
       {tooltip("top")}
-      <MedicationPreview record={after} decorate={decorate} />
+      <MedicationPreview showcase={showcase} record={after} decorate={decorate} />
       {tooltip("bottom")}
     </div>
   );
