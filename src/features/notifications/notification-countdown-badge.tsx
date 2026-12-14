@@ -11,10 +11,10 @@ import styles from "./notification-countdown-badge.module.css";
 
 const rollEase = "cubic-bezier(.22,.8,.2,1)";
 const windowMs = 3_000;
-const rose = ["#fecdd3", "#fda4af", "#fb7185", "#e11d48", "#9f1239"];
-const lightingFrames: Keyframe[] = rose.map((color, index) => ({
+const tones = ["var(--base-neutral-bright)", "var(--toast-soft)", "var(--toast-bright)", "var(--toast-soft)", "var(--toast-accent)"];
+const lightingFrames: Keyframe[] = tones.map((color, index) => ({
   color,
-  offset: index / (rose.length - 1),
+  offset: index / (tones.length - 1),
 }));
 
 
@@ -110,9 +110,9 @@ export function NotificationCountdownBadge({
     const elapsed = windowMs - remaining;
     const progress = elapsed / windowMs;
     // These static fallbacks are also the complete reduced-motion rendering.
-    const segment = Math.min(rose.length - 2, Math.floor(progress * 4));
+    const segment = Math.min(tones.length - 2, Math.floor(progress * 4));
     const mix = (progress * 4 - segment) * 100;
-    light.style.color = `color-mix(in srgb, ${rose[segment]} ${100 - mix}%, ${rose[segment + 1]})`;
+    light.style.color = `color-mix(in srgb, ${tones[segment]} ${100 - mix}%, ${tones[segment + 1]})`;
     ring.style.strokeDashoffset = String(progress * 100);
     aura.style.opacity = String(0.46 + progress * 0.24);
     aura.style.transform = `translate(${progress * 2}px, ${progress}px) scale(${1 + progress * 0.25})`;

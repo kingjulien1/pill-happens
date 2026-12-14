@@ -44,8 +44,8 @@
 }
 
 .badge[data-notification-status="update"] {
-  --status-tone: var(--color-amber-400, #ffb900);
-  --status-ink: var(--color-amber-200, #fee685);
+  --status-tone: var(--color-fuchsia-400, #e879f9);
+  --status-ink: var(--color-fuchsia-200, #f5d0fe);
 }
 .badge[data-notification-status="unchanged"] {
   --status-tone: var(--color-mauve-300, #d1c8d2);
@@ -100,8 +100,8 @@
   }
 
   .badge[data-notification-status="update"] {
-    --status-tone: var(--color-amber-600, #d97706);
-    --status-ink: var(--color-amber-800, #92400e);
+    --status-tone: var(--color-fuchsia-600, #c026d3);
+    --status-ink: var(--color-fuchsia-800, #86198f);
   }
   .badge[data-notification-status="unchanged"] {
     --status-tone: var(--color-mauve-500, #7b6a7e);

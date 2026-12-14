@@ -154,19 +154,16 @@ export function InteractionReference() {
         <p className={styles.sectionIntro}>
           Reveal a notification stack first, then open the chosen card’s
           details. Every notice keeps its own countdown, with an eased finish,
-          Rose urgency and a short final grace; the reference below separates
+          status-colored urgency and a short final grace; the reference below separates
           clock, stack, motion and server-checked recovery ownership.
           Journal-scoped browser storage preserves notices and their exact
           active-time countdown across reloads and app restarts, while confirmed
           logout clears the matching queue.
         </p>
         <p className={styles.sectionIntro}>
-          Light Mode uses opaque reading paper with soft Rose/Lilac tints, deep
-          Plum text and stronger status colors. The bell keeps its dark artwork
-          tile and light outline; only its check uses the success pigment.
-          Expanded previews, footer actions and countdown badges use the same
-          paired reading roles. Surface changes never change the stored timer,
-          hold-to-pause behavior or Undo ownership.
+          The blue face shares Log Intake’s slow sweep and gentle highlight.
+          A pale violet rim and matching icon tile frame each notice. The
+          status badge and countdown carry its accent in either color mode.
         </p>
         <GuideNotifications>
           <GuideNotificationDemo />

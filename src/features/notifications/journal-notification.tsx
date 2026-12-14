@@ -26,7 +26,7 @@ import {
   Info,
   LoaderCircle,
   Minimize2,
-  MoonStar,
+  Moon,
   PillBottle,
   Stamp,
   Target,
@@ -138,7 +138,7 @@ function linkPresentation(href: string, label: string) {
     if (/[?&]intake=/.test(href))
       return { Icon: BookOpenText, caption: "Entry" };
     if (/[?&]checkin=/.test(href))
-      return { Icon: MoonStar, caption: "Check-In" };
+      return { Icon: Moon, caption: "Check-In" };
     return { Icon: CalendarDays, caption: "Day" };
   }
   if (/^\/history(?:[?#]|$)/.test(href))
@@ -1255,16 +1255,8 @@ export function JournalNotification({
         paused={counter.paused}
         hidden={counter.hidden}
       />
-      <span className="journal-notification-closed-wash" aria-hidden="true" />
-      <span className="journal-notification-frame" aria-hidden="true" />
-      <span className="journal-notification-footer-fade" aria-hidden="true" />
-      {kind === "update" && (
-        <span className="journal-update-exit-trails" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      )}
+      <span className="journal-notice-face" aria-hidden="true" />
+      <span className="journal-notice-rim" aria-hidden="true" />
       <NotificationPullIndicator ref={pullIndicator} expanded={expanded} />
       <div className="journal-notification-header">
         <button

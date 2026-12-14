@@ -419,7 +419,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           [
             <code key="success">toast.success</code>,
             "Change saved",
-            "8.633s bar + 1s active grace · BellCheck.",
+            "8.633s bar + 1s active grace · CircleCheck.",
           ],
           [
             <code key="error">toast.error</code>,
@@ -429,7 +429,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           [
             <code key="info">toast.info</code>,
             "Journal notice",
-            "8.633s bar + 1s active grace · The bulb lights from within on a 4.6-second loop. A softer gold outline frames the bright glass. Two sets of rays drift outward, with the shorter rays drifting outward twice above the bulb during its bright hold. Reduced motion shows a steady yellow bulb.",
+            "8.633s bar + 1s active grace · Lightbulb lifts and tilts.",
           ],
           [
             <code key="warning">toast.warning</code>,
@@ -439,12 +439,12 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           [
             <code key="loading">toast.loading</code>,
             "In progress",
-            "Always infinite · RefreshCcw; no swipe, Escape or Cancel.",
+            "Always infinite · LoaderCircle; no swipe, Escape or Cancel.",
           ],
           [
             <code key="update">toast.update</code>,
             "Update available",
-            "8.633s bar + 1s active grace unless overridden · amber-powered Rocket.",
+            "8.633s bar + 1s active grace unless overridden · Rocket lifting off.",
           ],
         ]}
       />
@@ -474,7 +474,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           ["warning", "Warning / TriangleAlert", "Amber"],
           ["info", "Info / Info", "Sky"],
           ["loading", "Loading / LoaderCircle", "Violet"],
-          ["update", "Update / Sparkles", "Amber"],
+          ["update", "Update / Rocket", "Orchid"],
         ]}
       />
       <p>
@@ -754,13 +754,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
       <p>
         Expanded content uses inset separators: the first divider has 4px of
         space above and 20px below, and the footer divider has 20px above and
-        below. Preview rows have a 16px gap. A four-layer footer wash reaches
-        200px or 59.2% of the card, whichever is smaller, at two-thirds opacity. Its longest, strongest
-        dark Fuchsia900 base fades from 70% alpha to 36% halfway up, then to
-        zero at the full height. Fuchsia600 starts at 18% and ends at 70% of
-        that height; Pink400 starts at 10% and ends at 45%; Pink300 starts at 7%
-        and ends at 28%. All paint stays behind the live tools and text, never
-        changing their hit targets. Update, medication-policy and intake notices keep
+        below. Preview rows have a 16px gap. The blue surface continues behind the footer actions. Update, medication-policy and intake notices keep
         one brief footer context line, using the available width with 8px of
         inline padding. Other receipts explain snapshots and available Undo in
         their main content. Navigation stays in the existing destination tools,
@@ -972,7 +966,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           ],
           [
             "40% → 10%",
-            "The existing gradient gradually mixes toward Rose500, independently of the pulse clock.",
+            "The existing gradient gradually mixes toward the status accent, independently of the pulse clock.",
           ],
           [
             "30% → 10%",
@@ -980,7 +974,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           ],
           [
             "10% → 0%",
-            "Half-speed finish and full Rose color; pulse speed continues rising toward its fastest restrained cycle at zero.",
+            "Half-speed finish and full status color; pulse speed continues rising toward its fastest restrained cycle at zero.",
           ],
           [
             "Last 3 active seconds",
@@ -1060,37 +1054,17 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           [
             "Urgency pulse / tiny marker",
             "1,400ms → 450ms effective; badge 480ms in / 520ms beat / 360ms out",
-            "Bar and paint-only card pulse share the 50% → 0% ramp, separate from 40% → 10% Rose color urgency. The corner clock grows from inside the card and settles across its rim. Clipped incoming digits flip into place while old digits lift away; the same 260ms departure carries the final 1 out. A circular remaining-time arc, a brief casing rebound and one bounded ring pulse follow each change. Its opaque face uses 14.5px/800 tabular digits, with a matching daytime palette. Values follow actual active time. Holds settle to a readable digit; hidden and reduced-motion badges have no running effects. Every finite animation is removed when complete, with no extra timer or frame loop.",
+            "Bar and paint-only card pulse share the 50% → 0% ramp, separate from 40% → 10% status color urgency. The corner clock grows from inside the card and settles across its rim. Clipped incoming digits flip into place while old digits lift away; the same 260ms departure carries the final 1 out. A circular remaining-time arc, a brief casing rebound and one bounded ring pulse follow each change. Its opaque face uses 14.5px/800 tabular digits, with a matching daytime palette. Values follow actual active time. Holds settle to a readable digit; hidden and reduced-motion badges have no running effects. Every finite animation is removed when complete, with no extra timer or frame loop.",
           ],
           [
-            "Main artwork / glyph",
-            "1,320ms + 90ms / 720ms + 160ms",
-            "The illustration unfurls and settles; a separate glyph transform keeps its reveal independent.",
+            "Shared surface",
+            "8s sweep / 7s highlight",
+            "The blue gradient travels across the card while the pale highlight blooms and fades. Both stop under reduced motion.",
           ],
           [
-            "Halo / echo / flash",
-            "760ms + 590ms / 900ms + 710ms / 620ms + 620ms",
-            "Coordinated finite rings and a soft central flash answer the landing.",
-          ],
-          [
-            "Sparks / plate unfold",
-            "8 × 640ms + (640ms + 18ms/index) / 940ms + 120/180ms",
-            "Eight staggered glints and separate rear-plate wrappers finish their entrance once; nested spin wrappers and inner plate faces own the later rotation and sway independently.",
-          ],
-          [
-            "Rear-card rotation",
-            "4.5s turns after the artwork entrance",
-            "The violet base turns counterclockwise and the nearer pink card turns clockwise, on independent CSS wrappers. Matching seam speeds give each turn a gentle, continuous pace change. The nearer pink plate is reduced by another quarter to about 34.43px; the violet base by another fifth to about 37.28px, before the complete artwork’s 8/7 scale. The front tile and illustration rail remain unchanged. Offscreen layers pause; reduced motion keeps both still.",
-          ],
-          [
-            "Status motion",
-            "Bell 4.8s after 1,660ms; Loading 2.4s",
-            "The success bell rings continuously with fast → slow → fast pacing and matched neutral seam velocities. Both loops follow data-motion-paused independently of reading pauses; there is no idle bell interval.",
-          ],
-          [
-            "BellRing accents",
-            "4.8s envelope / 200ms twitch after 1,660ms",
-            "Side curves are fully visible at 0–12% and 88–100%, fade at 12–18% and 82–88%, and stay hidden at 18–82%. Mirrored outward twitches add a small rotation and 0.7 → 1 → 0.7 opacity, exactly 24 times per bell cycle. They inherit the bell rotation, pause in phase when outside the visible list, and hide during reverse, static and reduced-motion states.",
+            "Status glyph",
+            "4.8s gestures / 2s loading turn",
+            "The rocket lifts, the check settles, the bulb tips and the warning leans. Errors nudge sideways. An unchanged result stays still.",
           ],
           [
             "Undo feedback",
@@ -1105,7 +1079,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           [
             <code key="anticipate">anticipate</code>,
             "180ms",
-            "Pull down 12px and grow to 1.045 before the complete upward launch; artwork reverses over 300ms.",
+            "Pull down 12px and grow to 1.045 before the complete upward launch.",
           ],
           [
             <code key="depart">depart</code>,
@@ -1131,8 +1105,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         280ms detail collapse. Completion follows the card’s own animation-end
         event, with a 200ms fallback margin and an 80ms static reduced-motion
         handoff. One bounded extension lets a late-painted launch finish before
-        the fallback commits. Its measured exit vector clears the viewport to the right;
-        charge light and three short trails share that single finite timeline.
+        the fallback commits. Its measured exit vector clears the viewport to the right.
         It creates no render loop. Later and ordinary dismissals keep the normal
         exit, with their icon stack intact until the whole card leaves.
       </p>
@@ -1147,21 +1120,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         underneath. Longer copy and expanded previews may increase the card
         height. The host is top-center, <code>min(460px, 100vw − 32px)</code>{" "}
         wide, with up to 20 cards and a 10px gap. Mobile side offsets are
-        16px and top offsets include the safe area. The entire card keeps
-        <code> --toast-fuchsia-surface</code>: Fuchsia950 at 47% color alpha
-        above a strong 32px standard/Safari backdrop blur. A 50/50
-        Fuchsia950–Purple950 mix at 67% covers the Pink300 highlight. During the final third of the
-        countdown, a Pink800 and Rose800 wash rises from 0% to 17%. Page content behind it is softened while the
-        notification’s own text and controls stay sharp. Reduced transparency
-        uses an opaque same-hue surface. Every icon tile keeps its Fuchsia900
-        layer at 69% alpha and adds the same deep Fuchsia/Purple mix at 78% on
-        its front face. There is no ambient background field; the late-countdown
-        glow remains a separate paint-only overlay. This translucent surface is
-        separate from the application canvas: opaque Plum/Black
-        <code> #29213b</code> beneath the unblurred violet light field,
-        Pink300 at 21% and Purple900 at 69%. Loading and fallback
-        views share a violet still with those same washes. Semantic reading
-        panels retain light/dark roles.
+        16px and top offsets include the safe area. The translucent blue face shares its gradient and motion with Log Intake. A 32px backdrop blur softens the page behind it. The status badge and countdown carry the notification color.
       </p>
       <ReferenceTable
         label="Exact Presentation Values"
@@ -1169,7 +1128,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         rows={[
           [
             "Artwork scale",
-            "The complete 49px artwork renders at 8/7 scale in a reserved 56px rail: the front tile, glyph, rear cards, borders and glow all grow together. The 35.94px face renders at about 41.07px, and the 27.5625px glyph at 31.5px. Violet and pink rear plates retain independent opacity and opposite turns. Arrival and exit transforms stay on their original owners. Summary left padding remains 15px on desktop and 14px on phones.",
+            "A 41px neutral tile holds a 28px monochrome glyph in the reserved 56px rail.",
           ],
           [
             "Main text / context",
@@ -1185,15 +1144,15 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           ],
           [
             "Static layered frame",
-            "The inner pink edge and expansion-only middle band retain their existing geometry. The static outer rim uses the front icon’s resolved background color, including its transparency. An outward box shadow restores the earlier layered frame with its 18px corners and restrained Pink400 exterior glow; the rim has no moving highlights.",
+            "A 4.57px inward stroke uses the same pale violet mix as the icon tile. A narrow strip of animated background remains visible beyond it.",
           ],
           [
             "Surface / countdown",
-            "Card uses a translucent Fuchsia950 surface at 65% of its 47% alpha above one 32px standard/Safari backdrop blur, a Pink300 highlight at 11%, then a 67% Fuchsia950/Purple950 depth layer. Icon tiles add Fuchsia900 at 69% over their original bases; the front face adds the same mixed depth color at 78% and a 2.25px inward accent rim. Separate owners control arrival, ambient art, countdown and final rose pulse; pause and reduced-motion gates cover every layer.",
+            "A low-opacity veil softens the moving blue face. The countdown blends the status accent with pale violet.",
           ],
           [
             "Last-seconds marker",
-            "28×28px dial with a 10px radius, centred at 6px/6px on the top-left border. The 14px/750 digits roll through a clipped dark face while a fine progress rim and soft glow deepen from Rose200 to Rose800 over the final three active seconds. Native animations seek to the reading clock, freeze during holds and stop when hidden; reduced motion keeps static, readable digits. No pointer target, layout growth or accessible countdown chatter; infinite notices omit it. The scrollable list reserves 18px above and 16px at the sides, preserving the cards’ width while protecting the corner dial.",
+            "28×28px dial with a 10px radius, centred at 6px/6px on the top-left border. The 14px/750 digits roll through a clipped dark face while a fine progress rim and soft glow shift toward the card’s status accent over the final three active seconds. Native animations seek to the reading clock, freeze during holds and stop when hidden; reduced motion keeps static, readable digits. No pointer target, layout growth or accessible countdown chatter; infinite notices omit it. The scrollable list reserves 18px above and 16px at the sides, preserving the cards’ width while protecting the corner dial.",
           ],
           [
             "Header / unavailable Undo",
@@ -1201,22 +1160,16 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           ],
           [
             "Expanded backdrop / footer",
-            "One viewport shield per owning wrapper: Mauve900 at 31% with a 220ms fade. Expanded cards share Base UI’s reference-counted page scroll lock with dialogs; the always-visible collapsed list alone does not lock the page. Touch and wheel guards allow notification scrolling while blocking pans on the header, at scroll boundaries and outside the card. The shield captures an outside press through its release and consumes the click before collapsing without dismissing. Focus stays inside the notification list while any card is expanded. The first divider has 4px above/20px below; the footer divider has 20px above and below, uses 10% ink and stops 13px short of the card edges. Tools use 12px gaps and include a far-edge Dismiss action. The bottom wash is min(200px, 59.2%) at two-thirds opacity: Fuchsia900 70% holds through half its height, then fades to zero; Fuchsia600 18%, Pink400 10% and Pink300 7% finish at 70%, 45% and 28% of that height.",
+            "One viewport shield per owning wrapper: Mauve900 at 31% with a 220ms fade. Expanded cards share Base UI’s reference-counted page scroll lock with dialogs; the always-visible collapsed list alone does not lock the page. Touch and wheel guards allow notification scrolling while blocking pans on the header, at scroll boundaries and outside the card. The shield captures an outside press through its release and consumes the click before collapsing without dismissing. Focus stays inside the notification list while any card is expanded. The first divider has 4px above/20px below; the footer divider has 20px above and below, uses 10% ink and stops 13px short of the card edges. Tools use 12px gaps and include a far-edge Dismiss action. ",
           ],
           [
-            "Artwork / bell",
-            "Successful saves use a two-tone BellCheck: the bell, clapper and two installed Lucide BellRing curves use primary text ink; only .journal-toast-bell-check uses Emerald600 (oklch(59.6% 0.145 163.225)). The glyph retains 27.5625px sizing and 2.9 stroke. Its independent --toast-icon-surface keeps the existing dark base below a Fuchsia900 69% overlay and the shared Fuchsia950/Purple950 mix at 78%. Other kinds retain their own base pigments below the same depth layers. The old corner bell, chevron and StarCheck shape remain absent.",
+            "Success artwork",
+            "Successful saves use a check, and intake saves use a checked clipboard.",
           ],
         ]}
       />
       <p>
-        Successful saves use BellCheck; Error, Info, Warning and Loading keep
-        fitting status symbols on their Mauve tile. Update uses a split
-        Rocket drawing: a 4.8-second coast-and-boost loop warms the rear fins,
-        with amber exhaust, a soft engine glow and six staggered dust particles
-        that travel beyond the icon tile. The fixed SVG scene uses native CSS
-        animation, pauses when hidden and respects reduced motion. Icon artwork paints above
-        the rest of its card, and the Update badge uses Amber. Its expanded card
+        The update rocket uses the same mauve ink as the other glyphs. Its expanded card
         replaces generic
         actions with a Pink300-tinted overview, a separate handoff section with
         two compact build/record stats and a 2:1 row of 58px Apply Now and Later

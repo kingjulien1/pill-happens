@@ -1,56 +1,3 @@
-.notice.notice:global([data-variant="unchanged"]) {
-  --toast-deep-mix: var(--color-mauve-900, #211922);
-  --toast-deep-overlay: color-mix(
-    in srgb,
-    var(--toast-deep-mix) 76%,
-    transparent
-  );
-  --toast-surface-layers: linear-gradient(
-    color-mix(in srgb, var(--color-mauve-600, #594c5b) 65%, transparent) 0 0
-  );
-  --toast-icon-fill: var(--color-mauve-700, #463948);
-  --toast-icon-background: color-mix(
-    in srgb,
-    var(--color-mauve-500, #7b6a7e) 79%,
-    transparent
-  );
-  --toast-tile: var(--toast-icon-fill);
-  --toast-soft: var(--color-mauve-200, #e8e3e8);
-  --toast-accent: var(--color-mauve-300, #d1c8d2);
-  --toast-bright: var(--color-mauve-100, #f3f1f3);
-  --toast-pink-edge: color-mix(in srgb, var(--toast-accent) 38%, transparent);
-  --toast-rim-muted: color-mix(in srgb, var(--toast-soft) 22%, transparent);
-  --toast-quiet-fill: color-mix(in srgb, var(--toast-soft) 8%, transparent);
-}
-.notice :global(.journal-notification-closed-wash) {
-  background: color-mix(
-    in srgb,
-    var(--color-mauve-600, #594c5b) 64%,
-    transparent
-  );
-}
-.notice :global(.journal-notification-footer-fade) {
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--toast-deep-mix) 55%, transparent),
-    transparent
-  );
-}
-.notice :global(.journal-toast-plate-back) {
-  --plate-pigment: var(--color-mauve-400, #ad9aaf);
-}
-.notice :global(.journal-toast-plate-middle) {
-  --plate-pigment: var(--color-mauve-500, #7b6a7e);
-}
-.notice.notice
-  :global([data-toast-variant="unchanged"])
-  :global(.journal-toast-glyph) {
-  width: 27.5625px;
-  height: 27.5625px;
-  top: 0;
-  color: var(--toast-ink);
-  stroke: currentColor;
-}
 .notice :global(.journal-toast-heading-dot) {
   background: var(--toast-accent);
 }
@@ -166,21 +113,6 @@
   }
 }
 @media (prefers-color-scheme: light) {
-  .notice.notice:global([data-variant="unchanged"]) {
-    --toast-deep-mix: var(--color-mauve-200, #e8e3e8);
-    --toast-icon-fill: var(--color-mauve-100, #f3f1f3);
-    --toast-icon-background: color-mix(
-      in srgb,
-      var(--color-mauve-400, #ad9aaf) 55%,
-      transparent
-    );
-    --toast-soft: var(--color-mauve-600, #594c5b);
-    --toast-accent: var(--color-mauve-500, #7b6a7e);
-    --toast-bright: var(--color-mauve-700, #463948);
-    --toast-surface-layers: linear-gradient(
-      color-mix(in srgb, var(--color-mauve-100, #f3f1f3) 85%, transparent) 0 0
-    );
-  }
   .panel {
     --still-ink: var(--color-mauve-900, #211922);
     --still-muted: var(--color-mauve-700, #463948);

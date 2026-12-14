@@ -14,7 +14,7 @@ import {
   Clock3,
   Coffee,
   History,
-  MoonStar,
+  Moon,
   Target,
   Trash2,
   Info,
@@ -255,7 +255,7 @@ function RecordPreview({ record }: { record: NotificationPreviewRecord }) {
     const moods = DAILY_MOOD_VALUES.filter((mood) =>
       record.moods.includes(mood),
     );
-    const Icon = record.period === "morning" ? Coffee : MoonStar;
+    const Icon = record.period === "morning" ? Coffee : Moon;
     return (
       <Panel
         kind="check-in"
@@ -315,7 +315,7 @@ function RecordPreview({ record }: { record: NotificationPreviewRecord }) {
             </Metric>
           )}
           {record.bedtime && (
-            <Metric icon={MoonStar} label={"Bedtime " + record.bedtime}>
+            <Metric icon={Moon} label={"Bedtime " + record.bedtime}>
               {record.bedtime}
             </Metric>
           )}

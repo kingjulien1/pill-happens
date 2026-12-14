@@ -7,7 +7,7 @@ import {
   Info,
   LoaderCircle,
   RefreshCw,
-  Sparkles,
+  Rocket,
   Trash2,
   TriangleAlert,
   Undo2,
@@ -27,7 +27,7 @@ const kinds = [
   { kind: "info", label: "Info", Icon: Info },
   { kind: "warning", label: "Warning", Icon: TriangleAlert },
   { kind: "loading", label: "Loading", Icon: LoaderCircle },
-  { kind: "update", label: "Update", Icon: Sparkles },
+  { kind: "update", label: "Update", Icon: Rocket },
 ] as const;
 
 const summaries: Record<JournalToastKind, string> = {

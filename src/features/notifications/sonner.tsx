@@ -7,22 +7,23 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
-  useId,
   useRef,
   useSyncExternalStore,
   useState,
   type CSSProperties,
-  type SVGProps,
 } from "react";
 import { Toaster as Sonner, useSonner, type ToasterProps } from "sonner";
 import {
   CircleAlert,
   CircleEqual,
-  RefreshCcw,
+  CircleCheck,
+  ClipboardCheck,
+  Lightbulb,
+  LoaderCircle,
+  Rocket,
   TriangleAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { NotificationRocket } from "./notification-rocket";
 import { useNotificationModal } from "./use-notification-modal";
 import { NOTIFICATION_DEFAULT_DURATION } from "./lib/journal-notification-lifecycle";
 import {
@@ -37,6 +38,7 @@ import {
 } from "./lib/notification-admission";
 
 import "./sonner.css";
+import "./notification-face.css";
 
 type ToastSymbolKind =
   "success" | "error" | "info" | "warning" | "loading" | "update";
@@ -46,103 +48,18 @@ export const NOTIFICATION_COLLAPSE_EVENT =
 
 export type NotificationCollapseDetail = { target: HTMLElement };
 
-function NotificationBulb(props: SVGProps<SVGSVGElement>) {
-  const haloId = useId();
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <defs>
-        <radialGradient id={haloId}>
-          <stop stopColor="#fff8ca" />
-          <stop offset=".667" stopColor="#fff8ca" stopOpacity=".8" />
-          <stop offset=".86" stopColor="#fff8ca" stopOpacity=".32" />
-          <stop offset="1" stopColor="#fff8ca" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`${haloId}-crown`}>
-          <rect x="-10" y="-14" width="44" height="23" />
-        </clipPath>
-      </defs>
-      <ellipse
-        className="journal-bulb-halo"
-        cx="12"
-        cy="7"
-        rx="14"
-        ry="13"
-        fill={`url(#${haloId})`}
-        stroke="none"
-      />
-      <path
-        className="journal-bulb-glass"
-        d="M9 18c0-2.2-.7-3.3-2.2-5A7 7 0 1 1 17.2 13c-1.5 1.7-2.2 2.8-2.2 5Z"
-      />
-      <path d="M9 21.5h6 M10.5 25h3" stroke="currentColor" strokeWidth="2" />
-      <g className="journal-bulb-rays" strokeWidth="1.5">
-        {["M12 -1v-3", "M4 2 2 0", "M20 2l2-2", "M2.5 9H0", "M21.5 9H24"].map(
-          (d) => (
-            <path key={d} pathLength="1" d={d} />
-          ),
-        )}
-      </g>
-      <g clipPath={`url(#${haloId}-crown)`}>
-        <g className="journal-bulb-echo-rays" strokeWidth="1.15">
-          {[-67.5, -22.5, 22.5, 67.5].map((angle) => (
-            <path
-              key={angle}
-              d="M12 -1v-2"
-              transform={`rotate(${angle} 12 9)`}
-            />
-          ))}
-        </g>
-      </g>
-    </svg>
-  );
-}
-
 const symbols = {
-  success: BellCheck,
+  success: CircleCheck,
   error: CircleAlert,
-  info: NotificationBulb,
+  info: Lightbulb,
   warning: TriangleAlert,
-  loading: RefreshCcw,
-  update: NotificationRocket,
+  loading: LoaderCircle,
+  update: Rocket,
+  unchanged: CircleEqual,
+  "intake-saved": ClipboardCheck,
 };
 
-/** Lucide-format local BellCheck for the installed icon set's missing export. */
-function BellCheck(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.9}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h10" />
-      <path d="M10.3 21a2 2 0 0 0 3.4 0" />
-      <path className="journal-toast-bell-check" d="m16 16 2 2 4-4" />
-      <g className="journal-toast-bell-rings">
-        <path
-          className="journal-toast-bell-ring-mark journal-toast-bell-ring-left"
-          d="M4 2C2.8 3.7 2 5.7 2 8"
-        />
-        <path
-          className="journal-toast-bell-ring-mark journal-toast-bell-ring-right"
-          d="M22 8c0-2.3-.8-4.3-2-6"
-        />
-      </g>
-    </svg>
-  );
-}
-
-/** Rear cards turn independently of each other and the status glyph. */
+/** The status silhouette and its motion share one ink on a stationary tile. */
 export function ToastSymbol({
   kind,
   variant,
@@ -152,40 +69,11 @@ export function ToastSymbol({
   variant?: "intake-saved" | "unchanged";
   reversed?: boolean;
 }) {
-  const Icon = variant === "unchanged" ? CircleEqual : symbols[kind];
+  const Icon = symbols[variant ?? kind];
   return (
-    <span
-      className="journal-toast-symbol"
-      data-toast-symbol={kind}
-      data-toast-variant={variant}
-      data-toast-reversed={reversed}
-      aria-hidden="true"
-    >
-      <span
-        className="journal-toast-art-arrival"
-        key={`${kind}-${variant ?? "default"}`}
-      >
-        <span className="journal-toast-plate-arrival journal-toast-plate-arrival-middle">
-          <span className="journal-toast-plate-spin journal-toast-plate-spin-middle">
-            <span className="journal-toast-plate journal-toast-plate-middle" />
-          </span>
-        </span>
-        <span className="journal-toast-plate-arrival journal-toast-plate-arrival-back">
-          <span className="journal-toast-plate-spin journal-toast-plate-spin-back">
-            <span className="journal-toast-plate journal-toast-plate-back" />
-          </span>
-        </span>
-        <span className="journal-toast-tile">
-          <span className="journal-toast-glyph-enter">
-            <Icon
-              className="journal-toast-glyph"
-              width={27.5625}
-              height={27.5625}
-              strokeWidth={kind === "success" ? 2.9 : 2.8}
-            />
-          </span>
-        </span>
-      </span>
+    <span className="journal-notice-symbol" data-toast-symbol={kind}
+      data-toast-variant={variant} data-toast-reversed={reversed} aria-hidden="true">
+      <Icon size={28} strokeWidth={2.5} />
     </span>
   );
 }

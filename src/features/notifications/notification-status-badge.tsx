@@ -4,7 +4,7 @@ import {
   Equal,
   Info,
   LoaderCircle,
-  Sparkles,
+  Rocket,
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
@@ -20,7 +20,7 @@ export const NOTIFICATION_STATUS_REGISTRY = {
   warning: { label: "Warning", Icon: TriangleAlert },
   info: { label: "Info", Icon: Info },
   loading: { label: "Loading", Icon: LoaderCircle },
-  update: { label: "Update", Icon: Sparkles },
+  update: { label: "Update", Icon: Rocket },
   unchanged: { label: "Same", Icon: Equal },
 } as const satisfies Record<
   JournalToastKind | "unchanged",

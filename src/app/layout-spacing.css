@@ -1,5 +1,11 @@
 /* Three related inline clearances; component padding and touch targets stay separate. */
 :root {
+  --base-neutral-bright: color-mix(in srgb, color-mix(in srgb, var(--color-violet-50, #f5f3ff), var(--color-violet-100, #ede9fe)) 90%, var(--color-violet-300, #c4b5fd));
+  --intake-face-size: 165% 100%;
+  --intake-face-start: 16% 50%;
+  --intake-face-highlight: radial-gradient(ellipse closest-side at 48% 50%, var(--color-blue-300, #8ec5ff) 34%, transparent 100%);
+  --intake-face-highlight-motion: journal-face-highlight 7s cubic-bezier(0.32, 0, 0.24, 1) infinite;
+  --intake-face-motion: journal-face-tide 8s ease-in-out infinite alternate;
   --within-goal-face: linear-gradient(
     110deg,
     #243468 15%,
@@ -99,5 +105,26 @@
     --content-min-gap-primary: 11.5px;
     --content-min-gap-secondary: 10px;
     --content-min-gap-tertiary: 8.5px;
+  }
+}
+
+@keyframes journal-face-tide {
+  to { background-position: 84% 50%; }
+}
+
+@keyframes journal-face-highlight {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.05);
+  }
+  38%,
+  58% {
+    opacity: 0.16;
+    transform: scaleX(1);
+  }
+  86% {
+    opacity: 0;
+    transform: scaleX(1);
   }
 }
