@@ -10,7 +10,7 @@ import type { IntakeRoute } from "@/features/intakes/lib/intake-routes";
 
 const Picker = dynamic(() => import("./medication-picker"), { ssr: false });
 
-/** The trigger only needs the selected record. History, search and route
+/** The trigger only needs the selected record. History and route
  * ranking belong to the dialog and initialize on its first opening. */
 export function MedicationSelect({
   medications,

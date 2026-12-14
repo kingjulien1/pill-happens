@@ -24,7 +24,7 @@ export function SelectionDialog({
   trigger: RefObject<HTMLButtonElement | null>;
   title: string;
   description: string;
-  controls: ReactNode;
+  controls?: ReactNode;
   children: ReactNode;
 }) {
   return (
