@@ -5,13 +5,16 @@ import styles from "./intake-card.module.css";
 /** Shared bottom-rim placement for the amount and optional saved lock timer. */
 export function IntakeBorderTabs({
   quantity,
+  draft = false,
   children,
 }: {
   quantity: number;
+  draft?: boolean;
   children?: ReactNode;
 }) {
   return (
     <span className={styles.borderTabs}>
+      {draft && <span className={styles.borderTab}>Draft/Unsaved Log</span>}
       <span
         className={styles.borderTab}
         data-intake-quantity={quantity}

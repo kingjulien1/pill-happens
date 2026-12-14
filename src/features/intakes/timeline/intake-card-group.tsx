@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import { ChevronDown } from "lucide-react";
 import { JOURNAL_REFERENCE_REVEAL_EVENT } from "@/features/journal/lib/journal-reference-navigation";
@@ -148,17 +149,33 @@ function StackSlot({
   );
 }
 
+/** Include change callouts in the draft slot's measured height. */
+function ReceiptHead({ face, content, onHeight }: {
+  face: IntakeStackFace;
+  content: ReactNode;
+  onHeight: (id: string, height: number) => void;
+}) {
+  const ref = useStackMeasurement(face.id, "[data-receipt-head]", onHeight);
+  return (
+    <IntakeStackSlot face={face} collapsed={!face.expanded}>
+      <div ref={ref}><div data-receipt-head>{content}</div></div>
+    </IntakeStackSlot>
+  );
+}
+
 export function IntakeCardGroup({
   group,
   medications,
   day,
   timeZone,
+  receiptHead,
   onEdit,
 }: {
   group: IntakeGroup;
   medications: Medication[];
   day: string;
   timeZone: string;
+  receiptHead?: ReactNode;
   onEdit?: (entry: Intake, review?: IntakeReview) => void;
 }) {
   const remembered = usePersistentIntakeStackView(day, group.entries);
@@ -357,6 +374,9 @@ export function IntakeCardGroup({
       >
         {group.entries.map((entry, index) => {
           const face = layout.frames[index];
+          if (index === 0 && receiptHead) {
+            return <ReceiptHead key={entry.id} face={face} content={receiptHead} onHeight={onNaturalHeight} />;
+          }
           return (
             <StackSlot
               key={entry.id}

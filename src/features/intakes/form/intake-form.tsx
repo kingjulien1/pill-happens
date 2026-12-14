@@ -41,7 +41,7 @@ import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
 import { IntakeGoalProjection } from "@/features/goals/intake-goal-projection";
 import { FinalLookHeading } from "./final-look-heading";
-import { ReceiptHistory, ReceiptComparison } from "./receipt-day-preview";
+import { ReceiptHistory, ReceiptComparison, ReceiptTotal } from "./receipt-day-preview";
 import timingStyles from "./intake-date-time-fields.module.css";
 import {
   IntakeSectionContext,
@@ -350,15 +350,8 @@ export function IntakeForm({
       "Set the date and time you took this dose to see it on your card.";
   } else if (route === undefined) {
     previewHint = "Choose how you took this medication to complete your card.";
-  } else if (intake && intake.medicationId !== medicationId) {
-    previewHint =
-      "Saving replaces the original intake. The dose moves to this medication’s total and counts just once.";
-  } else if (intake) {
-    previewHint =
-      "Saving updates the entry you opened. This dose counts just once. Your day’s total uses the revised amount.";
   } else {
-    previewHint =
-      "Saving adds one intake to your log. The total above includes this dose. The time you chose sets which day it counts toward.";
+    previewHint = "";
   }
 
   const draftMedicationName = medication?.name ?? fallbackIntake?.medicationName;
@@ -376,6 +369,13 @@ export function IntakeForm({
   );
   const savedSeries = timingRule && savedIndex?.series.get(timingRule.scope + ":" + timingRule.target);
   const savedWindows = (savedSeries ?? timingSeries)?.entries;
+  const receiptEntries = useMemo(() => {
+    const shared = timingRule && timingRule.scope !== "medication";
+    const related = shared ? new Set(savedWindows?.map(({ entry }) => entry.id)) : undefined;
+    return dayEntries.filter((entry) => entry.id !== intake?.id &&
+      (entry.medicationId === medicationId || related?.has(entry.id)))
+      .sort((a, b) => Date.parse(b.takenAt) - Date.parse(a.takenAt));
+  }, [dayEntries, intake?.id, medicationId, timingRule, savedWindows]);
   const currentLock = useCurrentLock(savedWindows, logging.clock);
   const footerActions = (
     <DraftResetFooter
@@ -773,7 +773,13 @@ export function IntakeForm({
           context={intake ? "Changes to this entry" : "Before you save"}
           headingId={`${formId}-receipt`}
           detail={belongsTo ? formatDay(belongsTo, { weekday: undefined, month: "short" }) : "Date pending"}
-          footer={<p id={previewHintId} className={timingStyles.pinGuide}>{previewHint}</p>}
+          footer={
+            previewHint && (
+              <p id={previewHintId} className={timingStyles.pinGuide}>
+                {previewHint}
+              </p>
+            )
+          }
         >
           <div
             className={styles.receiptBody}
@@ -806,38 +812,70 @@ export function IntakeForm({
               effectiveQuantity !== null &&
               route !== undefined &&
               (medication || fallbackIntake) ? (
-                <IntakeReceiptCard
-                  before={
-                    fallbackIntake
-                      ? intakeNotificationSnapshot(fallbackIntake, medication, timezone)
-                      : undefined
-                  }
-                  showcase
-                  medicationChanged={false}
-                  after={{
-                    kind: "intake",
-                    name: medication?.name ?? fallbackIntake!.medicationName,
-                    medication: medication
-                      ? medicationNotificationSnapshot(medication)
-                      : undefined,
-                    strengthMg: strength,
-                    quantity: effectiveQuantity,
-                    form: medicationForm,
-                    route,
-                    takenAt: previewTime,
-                    timeZone: timezone,
-                  }}
-                />
+                <>
+                  <ReceiptHistory
+                    day={belongsTo}
+                    data={data!}
+                    saved={receiptEntries}
+                    draft={{
+                      id: "receipt-draft",
+                      medicationId,
+                      medicationName: draftMedicationName!,
+                      medicationForm,
+                      route,
+                      strengthMg: strength,
+                      quantity: effectiveQuantity,
+                      takenAt: previewTime,
+                      createdAt: previewTime,
+                      note: "",
+                    }}
+                  >
+                    <IntakeReceiptCard
+                      before={
+                        fallbackIntake
+                          ? intakeNotificationSnapshot(
+                              fallbackIntake,
+                              medication,
+                              timezone,
+                            )
+                          : undefined
+                      }
+                      showcase
+                      medicationChanged={false}
+                      after={{
+                        kind: "intake",
+                        name:
+                          medication?.name ?? fallbackIntake!.medicationName,
+                        medication: medication
+                          ? medicationNotificationSnapshot(medication)
+                          : undefined,
+                        strengthMg: strength,
+                        quantity: effectiveQuantity,
+                        form: medicationForm,
+                        route,
+                        takenAt: previewTime,
+                        timeZone: timezone,
+                      }}
+                    />
+                  </ReceiptHistory>
+                  {includingDraftMg !== null && (
+                    <ReceiptTotal
+                      saved={receiptEntries}
+                      medicationId={medicationId}
+                      quantity={effectiveQuantity}
+                      strength={strength}
+                      mg={includingDraftMg}
+                      name={draftMedicationName!}
+                      count={otherIntakes.count + 1}
+                      hintId={previewHintId}
+                      shared={Boolean(
+                        timingRule && timingRule.scope !== "medication",
+                      )}
+                    />
+                  )}
+                </>
               ) : (
                 <IntakePreviewSkeleton />
-              )}
-              {belongsTo && draftMedicationName && (
-                <ReceiptHistory
-                  entries={dayEntries}
-                  medicationId={medicationId}
-                  data={data!}
-                  day={belongsTo}
-                />
               )}
             </section>
           </div>

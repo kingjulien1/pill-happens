@@ -49,3 +49,41 @@
     transform: rotate(3deg);
   }
 }
+.history :global(.intake-group)[data-grouped="true"] {
+  padding-block-start: 0;
+}
+.history :global(.intake-group-glass) {
+  mask-image: linear-gradient(to bottom, transparent 20px, black 80px);
+}
+.total {
+  composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
+  margin-block-start: clamp(16px, 5vw, 26px);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(
+    in srgb,
+    var(--intake-artwork-inner-rim) 66.667%,
+    var(--foreground)
+  );
+  font-size: clamp(10px, 2.8vw, 12px);
+  line-height: 1.55;
+}
+.total b {
+  font-size: 1.118em;
+  font-weight: 817;
+}
+.total span {
+  white-space: nowrap;
+}
+.total svg {
+  display: inline-block;
+  vertical-align: -0.1em;
+  width: 1em;
+  height: 1em;
+  stroke-width: 4.825;
+}
+.total p + p {
+  margin-top: 10px;
+  font-size: 10px;
+  color: color-mix(in srgb, var(--foreground) 67%, transparent);
+}
