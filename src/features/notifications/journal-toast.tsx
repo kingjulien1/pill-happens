@@ -682,6 +682,11 @@ export function bindJournalNotifications(
   setDismissed([]);
   active = binding;
   const restore = (record: SavedNotice) => {
+    // Older versions queued the library reminder for replay after a reload.
+    if (record.id === "medication-history-policy") {
+      binding.store.remove(record.id, issueTime(), record.createdAt);
+      return;
+    }
     const descriptor = updateTramalNotification(
       updateCompensanNotification(record.descriptor, record.createdAt),
       record.createdAt,

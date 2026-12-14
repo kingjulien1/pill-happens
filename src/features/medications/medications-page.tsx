@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  claimMedicationHistoryNotice,
+  medicationHistoryNoticeId,
+} from "./lib/medication-history-notice";
 import { getMedicationType } from "./lib/medication-types";
 import { sortMedicationsByUsage } from "./lib/medication-usage";
 import {
@@ -62,7 +66,7 @@ export function MedicationsPage() {
   const reference = hasReference ? parseJournalMentionHref(`/medications?${referenceKey}`) : null;
   const clearReferenceHref = `/medications${clearQuery.size ? `?${clearQuery}` : ""}`;
   const referenceVisit = useRef("");
-  const historyNoticeShown = useRef(false);
+  const noticeDay = data && now ? dayKey(now, data.settings.timezone) : null;
   const {
     dialog,
     openDialog,
@@ -102,37 +106,58 @@ export function MedicationsPage() {
       closeDialog(medicationDialog);
   }, [data, medicationDialog, editing, closeDialog]);
   useEffect(() => {
-    if (!data || historyNoticeShown.current) return;
-    historyNoticeShown.current = true;
-    const linkedMedications = new Set(
-      data.intakes.map((entry) => entry.medicationId),
-    ).size;
-    toast.info(
-      "Strength edits recalculate doses · Logged details stay as entered",
-      {
-        id: "medication-history-policy",
-        journalScope: notificationScope,
-        heading: "Medication edits update history.",
-        duration: 18_000,
-        details: {
-          paragraphs: [
-            "Medication edits stay in sync across your journal, including entries you recorded before the change.",
-          ],
-          facts: [
-            { label: "Entries", value: String(data.intakes.length) },
-            { label: "Library", value: String(data.medications.length) },
-            {
-              label: "Dose totals",
-              value: `${linkedMedications} logged medication${linkedMedications === 1 ? "" : "s"}`,
-            },
-          ],
-          links: [{ label: "Medication Library", href: "/medications" }],
-          footer:
-            "Names, strengths and appearance stay consistent wherever that medication appears.",
+    if (!data || !noticeDay) return;
+    let active = true;
+    const show = () => {
+      if (!active || document.hidden) return;
+      const day = dayKey(new Date(), data.settings.timezone);
+      if (!claimMedicationHistoryNotice(notificationScope, day, () => localStorage))
+        return;
+      const linkedMedications = new Set(
+        data.intakes.map((entry) => entry.medicationId),
+      ).size;
+      toast.info(
+        "Strength edits recalculate doses · Logged details stay as entered",
+        {
+          id: medicationHistoryNoticeId,
+          persistence: false,
+          journalScope: notificationScope,
+          heading: "Medication edits update history.",
+          duration: 18_000,
+          details: {
+            paragraphs: [
+              "Medication edits stay in sync across your journal, including entries you recorded before the change.",
+            ],
+            facts: [
+              { label: "Entries", value: String(data.intakes.length) },
+              { label: "Library", value: String(data.medications.length) },
+              {
+                label: "Dose totals",
+                value: `${linkedMedications} logged medication${linkedMedications === 1 ? "" : "s"}`,
+              },
+            ],
+            links: [{ label: "Medication Library", href: "/medications" }],
+            footer:
+              "Names, strengths and appearance stay consistent wherever that medication appears.",
+          },
         },
-      },
-    );
-  }, [data, notificationScope]);
+      );
+    };
+    const check = () => {
+      if (document.hidden) return;
+      if (navigator.locks)
+        void navigator.locks
+          .request(medicationHistoryNoticeId + ":" + notificationScope, show)
+          .catch(show);
+      else show();
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [data, noticeDay, notificationScope]);
   if (!data) return null;
   const rankedMedications = sortMedicationsByUsage(
     data.medications.filter((item) =>
