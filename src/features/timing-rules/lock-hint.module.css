@@ -164,44 +164,6 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-.stage {
-  display: grid;
-  pointer-events: none;
-}
-.stage [data-lock-ring] {
-  position: absolute;
-  inset: 1px;
-  pointer-events: none;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  opacity: 0;
-}
 .hint[data-unlocked="true"] [data-lock-ring] {
   color: #a4e7de;
-}
-.stage svg {
-  grid-area: 1 / 1;
-  width: 17px;
-  height: 17px;
-  stroke-width: 2.3;
-  overflow: visible;
-}
-.stage [data-lock-prop],
-.stage[data-moving] > :first-child {
-  visibility: hidden;
-}
-.stage[data-moving] [data-lock-prop] {
-  visibility: visible;
-}
-.stage [data-lock-prop] path {
-  transform-origin: 7px 10px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage[data-moving] > :first-child {
-    visibility: visible;
-  }
-  .stage[data-moving] [data-lock-prop],
-  .stage [data-lock-ring] {
-    visibility: hidden;
-  }
 }

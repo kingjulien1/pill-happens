@@ -18,7 +18,7 @@ import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useHoldPress } from "@/hooks/use-hold-press";
 import { timeLockCaption } from "./time-lock-countdown";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
-import { Button } from "@/components/ui/button";
+import { AnimatedLockButton } from "@/components/buttons/animated-lock-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toLocalInput } from "@/lib/domain";
@@ -122,11 +122,10 @@ function TimePinControl({
 }) {
   return (
     <div className={styles.pinAnchor}>
-      <Button
+      <AnimatedLockButton
         ref={buttonRef}
-        type="button"
-        variant="outline"
-        size="icon"
+        data-slot="button"
+        unlocked={!pinned || state === "resetting"}
         className={`${styles.lockControl} ${styles.resetButton}`}
         aria-label="Time Lock"
         {...hold.handlers}
@@ -137,14 +136,7 @@ function TimePinControl({
         data-base-ui-swipe-ignore=""
         data-state={state}
         data-feedback={hold.feedback ?? undefined}
-      >
-        <svg className={styles.pinIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path className={styles.shackle} d="M7 11V7a5 5 0 0 1 10 0v4" />
-          <rect x="3" y="10" width="18" height="12" rx="2" />
-          <circle cx="12" cy="16" r="1" />
-        </svg>
-      </Button>
+      />
     </div>
   );
 }

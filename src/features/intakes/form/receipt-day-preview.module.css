@@ -10,7 +10,7 @@
   font-size: clamp(10px, 2.8vw, 12px);
   line-height: 1.55;
   font-weight: 457;
-  margin-bottom: calc(10px - clamp(28px, 7vw, 38px));
+  margin-bottom: 2px;
 }
 .comparison b {
   font-size: 1.118em;

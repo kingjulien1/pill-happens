@@ -139,7 +139,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  gap: clamp(28px, 7vw, 38px);
+  gap: 8px;
+}
+.preview > [data-final-look-heading] {
+  margin-block-end: calc(clamp(28px, 7vw, 38px) - 8px);
 }
 .preview[data-preview-empty="true"] {
   --preview-empty-surface: var(--color-mauve-600, #594c5b);

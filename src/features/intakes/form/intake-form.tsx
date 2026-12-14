@@ -751,7 +751,7 @@ export function IntakeForm({
         />
         <DialogSubsection
           recap
-          caption="Review your intake"
+          caption="Review your Intake"
           context={intake ? "Changes to this entry" : "Before you save"}
           headingId={`${formId}-receipt`}
           detail={belongsTo ? formatDay(belongsTo, { weekday: undefined, month: "short" }) : "Date pending"}
@@ -773,14 +773,6 @@ export function IntakeForm({
                 receiptGlow
                 motion={false}
               />
-              {belongsTo && draftMedicationName && (
-                <ReceiptHistory
-                  entries={dayEntries}
-                  medicationId={medicationId}
-                  data={data!}
-                  day={belongsTo}
-                />
-              )}
               {hasPreview &&
                 includingDraftCount !== null &&
                 includingDraftMg !== null && (
@@ -820,6 +812,14 @@ export function IntakeForm({
                 />
               ) : (
                 <IntakePreviewSkeleton />
+              )}
+              {belongsTo && draftMedicationName && (
+                <ReceiptHistory
+                  entries={dayEntries}
+                  medicationId={medicationId}
+                  data={data!}
+                  day={belongsTo}
+                />
               )}
             </section>
           </div>

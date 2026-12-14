@@ -1,0 +1,38 @@
+.stage {
+  display: grid;
+  pointer-events: none;
+}
+.stage [data-lock-ring] {
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+.stage svg {
+  grid-area: 1 / 1;
+  width: var(--lock-glyph-size, 17px);
+  height: var(--lock-glyph-size, 17px);
+  stroke-width: var(--lock-glyph-stroke, 2.3);
+  overflow: visible;
+}
+.stage [data-lock-prop],
+.stage[data-moving] > :first-child {
+  visibility: hidden;
+}
+.stage[data-moving] [data-lock-prop] {
+  visibility: visible;
+}
+.stage [data-lock-prop] path {
+  transform-origin: 7px 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-moving] > :first-child {
+    visibility: visible;
+  }
+  .stage[data-moving] [data-lock-prop],
+  .stage [data-lock-ring] {
+    visibility: hidden;
+  }
+}

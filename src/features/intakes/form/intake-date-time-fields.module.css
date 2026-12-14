@@ -222,6 +222,10 @@
 .lockControl[data-slot="button"] {
   --lock-radius: 50%;
   --rim-width: 1.9px;
+  --lock-glyph-size: 1.07rem;
+  --lock-glyph-stroke: 2.15;
+  display: grid;
+  place-items: center;
   min-width: var(--time-lock-size);
   min-height: var(--time-lock-size);
   padding: 0;
@@ -256,14 +260,6 @@
   -webkit-touch-callout: none;
   scroll-margin-block: 3.25rem 1rem;
 }
-.lockControl[data-slot] .pinIcon {
-  width: 1.07rem;
-  height: 1.07rem;
-  overflow: visible;
-}
-.shackle { transform-origin: 7px 10px; }
-.lockControl[aria-pressed="false"] .shackle,
-.lockControl[data-state="resetting"] .shackle { transform: translateY(-1px) scaleX(.68) rotate(-17deg); }
 .resetButton:disabled {
   cursor: wait;
 }
@@ -287,16 +283,8 @@
   .labelStatus {
     transition: color 800ms, opacity 240ms, font-size 800ms ease-in-out, font-weight 800ms ease-in-out;
   }
-  .shackle { transition: transform 230ms cubic-bezier(.2, 1.4, .35, 1); }
-  .pinIcon { animation: pin-arrive 240ms ease-out both; }
-  .lockControl[data-state="charging"] .pinIcon { animation: pin-draw 2s ease-out both; }
-  .lockControl[data-state="ready"] .pinIcon { transform: scale(.9); }
-  .lockControl[data-feedback="released"] .pinIcon { animation: pin-seat 280ms ease-out; }
   .lockControl[data-state="fixed"]::before { animation: pin-glint 4s ease-in-out infinite; }
 }
-@keyframes pin-arrive { from { opacity: 0; transform: translateY(2px); } }
-@keyframes pin-draw { to { transform: scale(.9); } }
-@keyframes pin-seat { 45% { transform: translateY(1px) scale(1.09,.93); } }
 @keyframes pin-glint { 50% { opacity: .18; } }
 
 .timingBody[data-pinned="true"] .field input.input {

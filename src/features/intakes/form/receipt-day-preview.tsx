@@ -46,10 +46,10 @@ function Reading({ count, mg }: { count: number; mg: number }) {
   return (
     <>
       <span>
-        <b>{count}</b> {count === 1 ? "Intake" : "Intakes"}
+        <b>{count} {count === 1 ? "Intake" : "Intakes"}</b>
       </span>{" "}
       <span>
-        with <b>{formatDose(mg)} mg</b> total
+        - <b>{formatDose(mg)}mg</b> total
       </span>
     </>
   );
