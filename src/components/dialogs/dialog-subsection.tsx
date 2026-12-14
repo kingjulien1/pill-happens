@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { compactText } from "@/lib/compact-text";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import styles from "./dialog-subsection.module.css";
 
 type DialogSubsectionHeaderProps = {
@@ -10,6 +11,20 @@ type DialogSubsectionHeaderProps = {
   headingId?: string;
   description?: ReactNode;
 };
+
+/** Preserve markup and full accessible labels when shortening subsection copy. */
+function compactCopy(content: ReactNode): ReactNode {
+  if (typeof content === "string") return compactText(content);
+  if (Array.isArray(content)) {
+    const parts = content.map(compactCopy);
+    return parts.some((part, index) => part !== content[index]) ? parts : content;
+  }
+  if (isValidElement<{ children?: ReactNode }>(content) && typeof content.type === "string") {
+    const children = compactCopy(content.props.children);
+    if (children !== content.props.children) return cloneElement(content, { children });
+  }
+  return content;
+}
 
 export function DialogSubsectionHeader({
   caption,
@@ -26,22 +41,22 @@ export function DialogSubsectionHeader({
         <div className={styles.labelRow}>
           {headingId ? (
             <h3 id={headingId} className={styles.title}>
-              {caption}
+              {compactCopy(caption)}
             </h3>
           ) : (
-            <strong className={styles.title}>{caption}</strong>
+            <strong className={styles.title}>{compactCopy(caption)}</strong>
           )}
           {context && (
             <span className={styles.contextGroup}>
               <span aria-hidden="true">{contextSeparator}</span>
-              <span className={styles.context}>{context}</span>
+              <span className={styles.context}>{compactCopy(context)}</span>
             </span>
           )}
         </div>
-        {detail != null && <span className={styles.detail}>{detail}</span>}
+        {detail != null && <span className={styles.detail}>{compactCopy(detail)}</span>}
       </div>
       {action && <div className={styles.action}>{action}</div>}
-      {description && <p className={styles.description}>{description}</p>}
+      {description && <p className={styles.description}>{compactCopy(description)}</p>}
     </div>
   );
 }
@@ -72,7 +87,7 @@ export function DialogSubsection({
         {children}
         <span className={styles.glow} aria-hidden="true" />
       </div>
-      {footer}
+      {compactCopy(footer)}
     </div>
   );
 }

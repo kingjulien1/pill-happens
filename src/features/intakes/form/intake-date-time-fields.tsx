@@ -30,6 +30,7 @@ const TIME_LOCK_PULL_DISTANCE = 64;
 
 type Phase = "idle" | "resetting" | "refreshing";
 type IntakeTimingSectionProps = {
+  children?: ReactNode;
   headingId: string;
   context: ReactNode;
   value: string;
@@ -143,6 +144,7 @@ function TimePinControl({
 
 /** Date and time share one pin across intake logs. */
 export function IntakeTimingSection({
+  children,
   headingId,
   context,
   value,
@@ -323,6 +325,7 @@ export function IntakeTimingSection({
         >
           {status}. Tap for the current time. Hold or drag in any direction to pin.
         </span>
+        {children}
       </div>
     </DialogSubsection>
   );

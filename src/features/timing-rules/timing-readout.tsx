@@ -1,5 +1,6 @@
 "use client";
 
+import { compactText } from "@/lib/compact-text";
 import { LockKeyholeOpen } from "lucide-react";
 import { toLocalInput } from "@/lib/domain";
 import { useRuleClock } from "./use-rule-clock";
@@ -34,15 +35,20 @@ export function TimingReadoutHeader({
   return (
     <h3 className={styles.readoutHeader} data-timing-heading>
       <span className={styles.headerName} title={name}>
-        {name}
+        {compactText(name)}
       </span>
       <span className={styles.headerNote}>
         {elapsedLabel(rule.minutes * 60_000)} <small>/per 1 Entry</small>
       </span>
-      <span className={styles.headerInterval}>
-        <b>Locked Until</b>{" "}
-        {deadline === undefined ? "—" : <ClockTime at={deadline} zone={zone} />}
-      </span>
+      {deadline === undefined ? (
+        <span className={styles.cleared}>
+          <LockKeyholeOpen aria-hidden="true" /> Unlocked
+        </span>
+      ) : (
+        <span className={styles.headerInterval}>
+          <b>Locked Until</b>{" "}<ClockTime at={deadline} zone={zone} />
+        </span>
+      )}
     </h3>
   );
 }
@@ -108,7 +114,7 @@ export function TimingReadout({
               className={styles.savedMedication}
               title={entry.medicationName}
             >
-              {entry.medicationName}
+              {compactText(entry.medicationName)}
             </span>
           )}
           {clears > clock ? (

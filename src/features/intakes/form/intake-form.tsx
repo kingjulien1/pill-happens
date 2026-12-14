@@ -362,8 +362,8 @@ export function IntakeForm({
   }
 
   const draftMedicationName = medication?.name ?? fallbackIntake?.medicationName;
-  const footerProjection = (logging.blocked && preview) || logging.projection;
-  const timingSeries = applicable.find(({ rule }) => rule === footerProjection?.rule)
+  const draftProjection = (logging.blocked && preview) || logging.projection;
+  const timingSeries = applicable.find(({ rule }) => rule === draftProjection?.rule)
     ?? applicable.reduce<(typeof applicable)[number] | undefined>(
       (longest, candidate) => !longest || candidate.rule.minutes > longest.rule.minutes ? candidate : longest,
       undefined,
@@ -741,7 +741,25 @@ export function IntakeForm({
           onResettingChange={setTimingResetting}
           timezone={timezone}
           disabled={busy}
-        />
+        >
+          {timingRule && savedWindows && (
+            <div className={styles.timingSummary}>
+              <TimingReadoutHeader
+                name={ruleLabel(timingRule, data!.medications)}
+                rule={timingRule}
+                deadline={currentLock.remaining > 0 ? currentLock.latest?.clears : undefined}
+                zone={timezone}
+              />
+              <TimingReadout
+                history={savedWindows}
+                historyRule={timingRule}
+                projection={validQuantity ? draftProjection : undefined}
+                now={logging.clock}
+                zone={timezone}
+              />
+            </div>
+          )}
+        </IntakeTimingSection>
       </fieldset>
 
       <div className={styles.closingRegion}>
@@ -853,23 +871,6 @@ export function IntakeForm({
           data-form-footer
           data-draft-action-footer
         >
-          {timingRule && savedWindows && (
-            <div className={styles.timingSummary}>
-              <TimingReadoutHeader
-                name={ruleLabel(timingRule, data!.medications)}
-                rule={timingRule}
-                deadline={currentLock.remaining > 0 ? currentLock.latest?.clears : undefined}
-                zone={timezone}
-              />
-              <TimingReadout
-                history={savedWindows}
-                historyRule={timingRule}
-                projection={validQuantity ? footerProjection : undefined}
-                now={logging.clock}
-                zone={timezone}
-              />
-            </div>
-          )}
           {logging.blocked && preview && (
             <LockHint
               id={formId + "-lock"}

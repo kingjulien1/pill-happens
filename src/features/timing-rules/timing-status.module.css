@@ -14,7 +14,6 @@
   text-underline-offset: 2px;
 }
 .readout, .readoutHeader {
-  padding-inline: clamp(2px, 1vw, 12px);
   font-variant-numeric: tabular-nums;
 }
 .readoutHeader, .timelineRow, .listHeading {
@@ -26,6 +25,7 @@
 }
 .readoutHeader {
   margin: 0;
+  align-items: center;
   text-align: start;
   font-size: 13.42px;
   color: var(--foreground);
@@ -44,6 +44,14 @@
   gap: 7px;
   color: var(--muted-foreground);
   font-size: clamp(10px, 2.8vw, 12px);
+  line-height: 1.5;
+  margin-block-start: 14px;
+  padding: 14px 0 0;
+  border-block-start: 1px solid color-mix(in srgb, var(--color-violet-300) 27%, transparent);
+}
+.readoutHeader .cleared {
+  font-size: clamp(10px, 2.8vw, 12px);
+  font-weight: 400;
   line-height: 1.5;
 }
 .listHeading {

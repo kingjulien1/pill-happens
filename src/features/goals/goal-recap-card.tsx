@@ -1,5 +1,6 @@
 "use client";
 
+import { compactText } from "@/lib/compact-text";
 import { NoteReferences } from "@/features/journal/note-references";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -114,10 +115,10 @@ export const GoalCard = memo(function GoalCard({
           <h4 title={name}>
             {subject && !directory ? (
               <Link href={subject} onNavigate={onNavigate}>
-                {name}
+                {compactText(name)}
               </Link>
             ) : (
-              name
+              compactText(name)
             )}
           </h4>
           <span className={styles.goalUnit}>
@@ -223,7 +224,7 @@ export const GoalCard = memo(function GoalCard({
             <div className={styles.plan}>
               <CalendarRange size={19} aria-hidden="true" />
               <div>
-                <h5>{name}</h5>
+                <h5>{compactText(name)}</h5>
                 <p>
                   From{" "}
                   <time dateTime={goal.startsOn}>
