@@ -813,7 +813,7 @@ function NavigationMenu({
   const triggerContent = (
     <>
       <span aria-hidden="true" className={topbarStyles.iconOverlays} />
-      <NavigationMenuMark open={open} />
+      <NavigationMenuMark />
     </>
   );
   return (

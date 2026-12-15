@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import styles from "./navigation-menu-mark.module.css";
 
 /** Three familiar lines; one very small, unhurried ripple passes through them. */
-export function NavigationMenuMark({ open = false }: { open?: boolean }) {
+export function NavigationMenuMark() {
   const mark = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -39,17 +39,16 @@ export function NavigationMenuMark({ open = false }: { open?: boolean }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.25"
+      strokeWidth={2.25 * (1 + 1 / 8.25)}
       strokeLinecap="round"
       aria-hidden="true"
       focusable="false"
       data-menu-mark
-      data-menu-mark-open={open}
       data-menu-mark-paused="true"
     >
-      <path className={styles.line} d="M4 6h16" />
+      <path className={styles.line} d="M4 5.08h16" />
       <path className={styles.line} d="M4 12h16" />
-      <path className={styles.line} d="M4 18h16" />
+      <path className={styles.line} d="M4 18.92h16" />
     </svg>
   );
 }

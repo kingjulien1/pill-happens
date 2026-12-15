@@ -7,43 +7,30 @@
 
 .line {
   --line-direction: 1;
-  --line-delay: 0ms;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .line:nth-child(2) {
   --line-direction: -1;
-  --line-delay: 155ms;
-}
-
-.line:nth-child(3) {
-  --line-delay: 310ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .line {
-    animation: menu-line-ripple 8.4s ease-in-out
-      calc(var(--glyph-idle-delay, 0s) + var(--line-delay)) infinite;
-    animation-play-state: var(--page-entry-play-state, running);
+    animation: menu-line-ripple 2.8s ease-in-out infinite;
   }
 
-  .mark:is([data-menu-mark-open="true"], [data-menu-mark-paused="true"]) .line {
+  .mark[data-menu-mark-paused="true"] .line {
     animation-play-state: paused;
   }
 }
 
 @keyframes menu-line-ripple {
   0%,
-  12%,
-  36%,
   100% {
-    transform: none;
+    transform: translateX(calc(var(--line-direction) * -0.75px)) scaleX(0.95);
   }
-  22% {
-    transform: translateX(calc(var(--line-direction) * -1.1px)) scaleX(0.92);
-  }
-  28% {
-    transform: translateX(calc(var(--line-direction) * 0.55px)) scaleX(0.98);
+  50% {
+    transform: translateX(calc(var(--line-direction) * 0.75px)) scaleX(1);
   }
 }

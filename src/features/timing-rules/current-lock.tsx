@@ -21,24 +21,15 @@ export function useCurrentLock(
   const index = windows ? afterInstant(windows, clock) - 1 : -1;
   const latest = windows?.[index];
   return {
-    latest,
-    previousDeadline: windows?.[index - 1]?.clears,
     remaining: Math.max(0, (latest?.clears ?? clock) - clock),
   };
 }
 
-export function CurrentLock({
-  remaining,
-  stacked = false,
-}: {
-  remaining: number;
-  stacked?: boolean;
-}) {
+export function CurrentLock({ remaining }: { remaining: number }) {
   return (
-    <span className={styles.currentLock} data-current-lock data-stacked={stacked || undefined}>
-      {!stacked && "Current lock · "}
-      <strong>{elapsedLabel(Math.ceil(remaining / 1000) * 1000)}</strong>
-      {stacked && <span className={styles.countdownLabel}>Remaining lock</span>}
-    </span>
+    <strong className={styles.currentLock} data-current-lock>
+      <span className="sr-only">Time left: </span>
+      {elapsedLabel(Math.ceil(remaining / 1000) * 1000)}
+    </strong>
   );
 }

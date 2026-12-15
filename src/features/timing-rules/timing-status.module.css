@@ -83,29 +83,10 @@
   .equation { background-color: color-mix(in srgb, var(--surface-reading) 90%, var(--palette-rose)); }
 }
 .currentLock {
-  font-size: 12.715px;
+  font-size: 14.53px;
   line-height: 1.35;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  font-weight: 505;
-  color: var(--muted-foreground);
-}
-.currentLock strong {
-  font-weight: 649;
-  color: var(--color-fuchsia-300);
-}
-.currentLock[data-stacked] {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-}
-.currentLock[data-stacked] strong {
-  font-size: calc(1em * 8 / 7);
   font-weight: 762;
-}
-.countdownLabel {
-  color: var(--foreground);
-  opacity: .44;
-  font-size: .79em;
-  font-weight: 400;
+  color: var(--color-fuchsia-300);
 }

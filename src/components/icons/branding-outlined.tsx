@@ -44,6 +44,7 @@ export function BrandingOutlined({
   const named = Boolean(props["aria-label"] || props["aria-labelledby"]);
   return (
     <svg
+      overflow={animated ? "visible" : undefined}
       viewBox="-8 -8 144 144"
       width={size}
       height={size}

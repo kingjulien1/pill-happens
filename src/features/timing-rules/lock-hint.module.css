@@ -4,7 +4,12 @@
   justify-self: center;
   inline-size: min(100%, 32rem);
   margin-block-start: 40px;
-  color: color-mix(in oklab, #ddd6e2 88%, var(--tint));
+  --pigment: var(--checkin-line, var(--intake-section-pigment));
+  --rim: color-mix(in srgb, var(--pigment) 20%, transparent);
+  --face: color-mix(in srgb, var(--pigment) 14%, transparent);
+  --tint: var(--color-fuchsia-300);
+  --tip: oklch(from var(--tint) 0.25 0.045 h);
+  color: var(--foreground);
   font-variant-numeric: tabular-nums;
   font-size: calc(12px * (1 + 1 / 7.6));
   font-weight: 442;
@@ -16,54 +21,28 @@
   display: grid;
 }
 .surface {
-  --hint-layer: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--color-zinc-600) 50%, var(--color-zinc-700)) 14%,
-    transparent
-  );
-
   position: relative;
-  border: var(--hint-border, 2.25px) solid var(--rim);
-  border-radius: var(--hint-radius, 14px);
-  background:
-    linear-gradient(var(--hint-layer) 0 0),
-    linear-gradient(110deg, var(--surface), var(--far));
-  box-shadow:
-    inset 0 1px var(--gleam),
-    0 3px 8px #100d221c;
-  -webkit-backdrop-filter: blur(64px);
-  backdrop-filter: blur(64px);
+  padding: 21px 16px 13px;
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  background-color: var(--face);
   overflow-wrap: anywhere;
 }
-.hint {
-  --tint: var(--color-fuchsia-300);
-  --surface: oklch(from var(--tint) .29 .055 h / .94);
-  --far: oklch(from var(--tint) .225 .035 h / .93);
-  --tip: oklch(from var(--tint) .25 .045 h);
-  --rim: oklch(from var(--tint) .72 .09 h / .62);
-  --gleam: oklch(from var(--tint) .92 .04 h / .15);
-  --crown: oklch(from var(--tint) .79 .12 h / .10);
-  --emphasis: oklch(from var(--tint) .95 .035 h);
+.hint[data-unlocked="false"] .surface {
+  --pink: color-mix(in srgb, var(--color-pink-300), var(--color-pink-200));
+  --haze: color-mix(in srgb, var(--pink) 3%, transparent);
+  background-image:
+    radial-gradient(ellipse at top, var(--haze), transparent 70%),
+    linear-gradient(145deg, var(--haze), transparent 65%),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--tint) 3%, transparent),
+      transparent
+    );
 }
-.hint[data-unlocked="true"] {
+.hint[data-unlocked="true"] .badge {
   --tint: color-mix(in oklab, var(--color-emerald-300), var(--color-teal-300));
-}
-.hint .surface {
-  --wash: color-mix(in srgb, var(--tint) 5%, transparent);
-  padding: 21px 16px 13px;
-  background:
-    radial-gradient(
-      ellipse 52% 85% at 50% 0%,
-      var(--crown, transparent),
-      transparent 90%
-    ),
-    linear-gradient(var(--wash) 0 0), linear-gradient(var(--hint-layer) 0 0),
-    linear-gradient(110deg, var(--surface), var(--far));
-}
-.hint .surface::after {
-  background:
-    linear-gradient(var(--wash) 0 0), linear-gradient(var(--hint-layer) 0 0),
-    var(--tip);
+  --tip: oklch(from var(--tint) 0.25 0.045 h);
 }
 .liveLock {
   margin: 3px auto 14px;
@@ -77,26 +56,16 @@
   bottom: calc(var(--hint-tip-size, 10px) * -0.6);
   left: 50%;
   transform: translateX(-50%) rotate(45deg);
-  background: linear-gradient(var(--hint-layer) 0 0), var(--tip);
-  border-right: var(--hint-border, 2.25px) solid var(--rim);
-  border-bottom: var(--hint-border, 2.25px) solid var(--rim);
+  background: var(--face);
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  border-right: 1px solid var(--rim);
+  border-bottom: 1px solid var(--rim);
   pointer-events: none;
 }
 .subject,
-.remaining,
 .interval {
-  color: var(--emphasis);
-  font-size: calc(1em * (1 + 1 / 11));
-  font-weight: 615;
+  font-weight: 650;
 }
-.remaining {
-  color: color-mix(
-    in srgb,
-    var(--emphasis),
-    color-mix(in srgb, var(--color-pink-300) 70%, var(--color-pink-400)) 36.36%
-  );
-}
-.remaining,
 .interval {
   white-space: nowrap;
 }
@@ -137,8 +106,12 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  --lock-button-rim: oklch(from var(--tint) .76 .075 h);
-  --lock-button-face: linear-gradient(145deg, oklch(from var(--tint) .36 .065 h), var(--tip));
+  --lock-button-rim: oklch(from var(--tint) 0.76 0.075 h);
+  --lock-button-face: linear-gradient(
+    145deg,
+    oklch(from var(--tint) 0.36 0.065 h),
+    var(--tip)
+  );
   color: var(--tint);
   cursor: pointer;
 }
