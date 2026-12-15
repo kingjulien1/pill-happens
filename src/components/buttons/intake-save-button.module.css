@@ -71,3 +71,17 @@
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }
 }
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top left, color-mix(in srgb, var(--color-mauve-950) 10%, transparent) 10%, transparent), color-mix(in srgb, var(--color-mauve-950) 8%, transparent);
+}
+.save[data-intake-submit] { padding-inline-end: calc(clamp(12px, 4%, 22px) * (1 + 1 / 2.75)); }
+.save [data-button-leading] {
+  width: 25.38px;
+  height: 25.38px;
+  margin-inline-end: calc(clamp(4px, 2cqi, 8px) / 2.75);
+}
+.save [data-button-arrow] { width: 22.95px; height: 22.95px; stroke-width: 2.756; }

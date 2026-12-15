@@ -1,5 +1,4 @@
 .comparison {
-  composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -10,7 +9,7 @@
   font-size: clamp(10px, 2.8vw, 12px);
   line-height: 1.55;
   font-weight: 457;
-  margin-bottom: 2px;
+  margin-bottom: 14px;
 }
 .comparison b {
   font-size: 1.118em;
@@ -21,11 +20,7 @@
 }
 .comparison div:last-child {
   text-align: start;
-  color: color-mix(
-    in srgb,
-    var(--intake-artwork-inner-rim) 66.667%,
-    var(--foreground)
-  );
+  color: var(--receipt-highlight);
 }
 .comparison svg {
   width: 1.45em;
@@ -56,15 +51,10 @@
   mask-image: linear-gradient(to bottom, transparent 20px, black 80px);
 }
 .total {
-  composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
   margin-block-start: clamp(16px, 5vw, 26px);
   text-align: center;
   font-variant-numeric: tabular-nums;
-  color: color-mix(
-    in srgb,
-    var(--intake-artwork-inner-rim) 66.667%,
-    var(--foreground)
-  );
+  color: var(--receipt-highlight);
   font-size: clamp(10px, 2.8vw, 12px);
   line-height: 1.55;
 }
@@ -84,6 +74,12 @@
 }
 .total p + p {
   margin-top: 10px;
-  font-size: 10px;
-  color: color-mix(in srgb, var(--foreground) 67%, transparent);
+  font-size: 9px;
+  font-weight: 447;
+  color: color-mix(in srgb, var(--foreground) 63.636%, var(--receipt-highlight));
+  opacity: .67;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }

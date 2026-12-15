@@ -1,6 +1,6 @@
 "use client";
 
-import { brandPockets } from "@/lib/design/brand-artwork";
+import { BrandingOutlined } from "@/components/icons/branding-outlined";
 import Grainient from "@/components/layout/grainient";
 import { SecondaryIntakeButton } from "./secondary-intake-button";
 import styles from "./intake-save-button.module.css";
@@ -46,21 +46,7 @@ export function IntakeSaveButton({
           <Grainient {...lagoon} />
         </span>
       }
-      leadingIcon={
-        <svg
-          viewBox="-8 -8 144 144"
-          width="22"
-          height="22"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="8"
-          strokeLinejoin="round"
-        >
-          {brandPockets.map(({ path }) => (
-            <path key={path} d={path} />
-          ))}
-        </svg>
-      }
+      leadingIcon={<BrandingOutlined size={25.38} strokeWidth={10.13} />}
     >
       {pending ? "Saving…" : edit ? "Save Edits" : "Save Intake"}
     </SecondaryIntakeButton>

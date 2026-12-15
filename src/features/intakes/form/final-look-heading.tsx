@@ -65,7 +65,7 @@ export function FinalLookHeading({
           {(receiptGlow || color) && (
             <span
               className={`${styles.liveDot} motion-safe:animate-pulse motion-safe:before:animate-ping`}
-              style={{ backgroundColor: receiptGlow ? "var(--checkin-section-edge, var(--intake-section-pigment))" : color?.hex }}
+              style={{ backgroundColor: receiptGlow ? "var(--receipt-highlight)" : color?.hex }}
               role={receiptGlow ? undefined : "img"}
               aria-hidden={receiptGlow || undefined}
               aria-label={receiptGlow ? undefined : color?.label}

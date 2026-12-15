@@ -122,13 +122,16 @@
   margin-block-start: 28px;
 }
 
+.priorTotal { color: var(--color-fuchsia-300); font-size: 14px; font-weight: 650; }
 .receiptBody {
+  composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
+  --receipt-highlight: color-mix(in srgb, var(--intake-artwork-inner-rim) 66.667%, var(--foreground));
   --receipt-gutter: 18px;
   --receipt-gap: clamp(24px, 6vw, 32px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--receipt-gap);
-  padding: clamp(24px, 6vw, 32px) var(--receipt-gutter) clamp(32px, 8vw, 44px);
+  padding: clamp(24px, 6vw, 32px) var(--receipt-gutter) calc(clamp(32px, 8vw, 44px) * (1 - 1 / 2.75));
 }
 .receiptBody > dl {
   --lift: calc(var(--receipt-gap) * 0.4);
@@ -160,12 +163,14 @@
 }
 .preview [data-preview-title-pill] {
   --final-look-copy: var(--foreground);
-  --final-look-muted: var(--muted-foreground);
+  --final-look-muted: var(--receipt-highlight);
   justify-self: center;
   padding-inline: 16px;
   border: 0;
   box-shadow: none;
-  background: color-mix(in srgb, var(--color-violet-400) 19%, transparent);
+  --pastels: color-mix(in srgb, var(--color-violet-300), color-mix(in srgb, var(--color-purple-200), var(--color-indigo-200)));
+  --pill-base: color-mix(in srgb, color-mix(in srgb, var(--color-violet-400) 19%, transparent) 60%, var(--pastels));
+  background: color-mix(in srgb, var(--pill-base) 78.947%, var(--receipt-highlight));
 }
 .preview h3 {
   display: inline-flex;
@@ -264,8 +269,7 @@
 }
 .preview[data-preview-empty="true"] [data-preview-title-pill] {
   --final-look-copy: var(--preview-empty-copy);
-  --final-look-muted: var(--preview-empty-muted);
-  background: var(--preview-empty-surface);
+
   opacity: 0.82;
 }
 /* Timing owns the reference scale; all editable intake fields share it. */

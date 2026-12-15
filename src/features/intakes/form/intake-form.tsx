@@ -74,7 +74,7 @@ import {
   dayKey,
   dayIntakes,
   doseMg,
-  formatDay,
+  formatDose,
   totalsForDay,
   type AppData,
   type Intake,
@@ -767,10 +767,14 @@ export function IntakeForm({
         />
         <DialogSubsection
           recap
-          caption="Review your Intake"
-          context={intake ? "Changes to this entry" : "Before you save"}
+          caption="Review Intake"
+          context="Before saving"
           headingId={`${formId}-receipt`}
-          detail={belongsTo ? formatDay(belongsTo, { weekday: undefined, month: "short" }) : "Date pending"}
+          detail={belongsTo && medicationId ? (
+            <span className={styles.priorTotal}>
+              {otherIntakes.savedCount} {otherIntakes.savedCount === 1 ? "Intake" : "Intakes"} / {formatDose(otherIntakes.savedMg)}mg – prior
+            </span>
+          ) : undefined}
           footer={
             previewHint && (
               <p id={previewHintId} className={timingStyles.pinGuide}>
@@ -866,6 +870,7 @@ export function IntakeForm({
                       name={draftMedicationName!}
                       count={otherIntakes.count + 1}
                       hintId={previewHintId}
+                      editing={Boolean(intake)}
                       shared={Boolean(
                         timingRule && timingRule.scope !== "medication",
                       )}

@@ -13,18 +13,24 @@ export function IntakeBorderTabs({
   children?: ReactNode;
 }) {
   return (
-    <span className={styles.borderTabs}>
-      {draft && <span className={styles.borderTab}>Draft/Unsaved Log</span>}
-      <span
-        className={styles.borderTab}
-        data-intake-quantity={quantity}
-        title={`Amount taken: ${quantity}`}
-        aria-hidden="true"
-      >
-        {quantity}
-        <X aria-hidden="true" />
+    <>
+      {draft && (
+        <span className={`${styles.borderTab} ${styles.draftTab}`}>
+          Draft/Unsaved Log
+        </span>
+      )}
+      <span className={styles.borderTabs}>
+        <span
+          className={styles.borderTab}
+          data-intake-quantity={quantity}
+          title={`Amount taken: ${quantity}`}
+          aria-hidden="true"
+        >
+          {quantity}
+          <X aria-hidden="true" />
+        </span>
+        {children}
       </span>
-      {children}
-    </span>
+    </>
   );
 }

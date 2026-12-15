@@ -12,6 +12,13 @@
   gap: 4px;
   pointer-events: none;
 }
+.draftTab {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -66.667%);
+}
 .borderTab {
   display: inline-flex;
   align-items: center;

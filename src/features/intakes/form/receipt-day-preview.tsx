@@ -50,6 +50,7 @@ export function ReceiptTotal({
   count,
   hintId,
   shared,
+  editing,
 }: {
   saved: readonly Intake[];
   medicationId: string;
@@ -60,6 +61,7 @@ export function ReceiptTotal({
   count: number;
   hintId: string;
   shared: boolean;
+  editing: boolean;
 }) {
   const amounts = useMemo(() => {
     const byStrength = new Map<number, number>();
@@ -77,7 +79,6 @@ export function ReceiptTotal({
   return (
     <div className={styles.total} data-receipt-total>
       <p>
-        Updated{" "}
         <b>
           {count} {count === 1 ? "intake" : "intakes"}
         </b>{" "}
@@ -91,12 +92,14 @@ export function ReceiptTotal({
             <X aria-label="times" /> <b>{formatDose(dose)}mg</b>
           </span>
         ))}{" "}
-        = <b>{formatDose(mg)}mg</b> for the day
+        = <b>{formatDose(mg)}mg</b>
       </p>
       <p id={hintId}>
         {shared
-          ? `The stack includes medications sharing this timing rule. The total counts only ${name}.`
-          : `This total counts ${name} on the tracking day you selected. Each saved dose uses its recorded strength.`}
+          ? `Shared-rule entries appear here. Only ${name} counts toward this total.`
+          : editing
+            ? "Saving replaces the original entry. The total includes your edit once."
+            : "The total includes this draft. Earlier doses keep their recorded strengths."}
       </p>
     </div>
   );

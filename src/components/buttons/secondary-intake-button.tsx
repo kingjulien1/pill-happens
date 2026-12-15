@@ -79,7 +79,7 @@ export function SecondaryIntakeButton({
       {backdrop}
       <span aria-hidden="true" data-button-rim className={styles.rim} />
       <span className={styles.copy} ref={visibilityRef}>
-        <span className={styles.leading} aria-hidden="true">
+        <span data-button-leading className={styles.leading} aria-hidden="true">
           {pending ? (
             <LoaderCircle className={styles.spinner} />
           ) : isValidElement(LeadingIcon) ? (
@@ -106,7 +106,7 @@ export function SecondaryIntakeButton({
       {disabled && !pending ? (
         <LockKeyhole className={styles.arrow} aria-hidden="true" />
       ) : (
-        <ArrowRight className={styles.arrow} aria-hidden="true" />
+        <ArrowRight data-button-arrow className={styles.arrow} aria-hidden="true" />
       )}
     </Button>
   );
