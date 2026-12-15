@@ -162,16 +162,22 @@
     var(--entry-frame-pigment) 58.33%,
     transparent
   );
+  --entry-diagonal-strength: 23.94%;
   --entry-surface-paint:
     linear-gradient(
+      to top right,
+      color-mix(in srgb, var(--entry-wash-pigment) calc(var(--entry-diagonal-strength) * 17 / 13), transparent),
+      transparent
+    ),
+    linear-gradient(
       to top left,
-      color-mix(in srgb, var(--entry-wash-pigment) 23.94%, transparent),
+      color-mix(in srgb, var(--entry-wash-pigment) var(--entry-diagonal-strength), transparent),
       transparent 55%
     ),
     var(--entry-horizontal-wash);
 }
 
-/* Overlapping glass faces accumulate color. Let each grouped intake's wash
+/* Overlapping glass faces accumulate color. Let each grouped intake's horizontal wash
    clear completely at the left edge, including the exposed rear card strips. */
 :global([data-intake-group][data-grouped="true"]) .card[data-intake-card] {
   --entry-tint-left: transparent;
