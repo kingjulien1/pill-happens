@@ -140,7 +140,7 @@
   background: var(--header-button-surface);
   -webkit-backdrop-filter: blur(64px);
   backdrop-filter: blur(64px);
-  color: var(--color-violet-200);
+  color: var(--intake-launch-peach);
   box-shadow: none;
   cursor: pointer;
 }
@@ -187,17 +187,11 @@
   );
 }
 
-.iconButton[data-slot="button"] > svg {
+.iconButton[data-slot="button"] > svg:not([data-brand-mark]) {
   width: 23px;
   height: 23px;
 }
 
-.iconButton[data-slot="button"] > [data-brand-mark] {
-  /* Seven eighths of the previous mark (74% of a 44px inner tile). */
-  --brand-mark-size: calc(44px * 0.74 * 0.875);
-  width: var(--brand-mark-size);
-  height: var(--brand-mark-size);
-}
 
 .iconButton[data-slot="button"]:focus-visible {
   outline: 2px solid currentColor;

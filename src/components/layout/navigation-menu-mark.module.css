@@ -1,6 +1,6 @@
 .mark {
   display: block;
-  color: var(--color-violet-50);
+  color: inherit;
   overflow: visible;
   pointer-events: none;
 }

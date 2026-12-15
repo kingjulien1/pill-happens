@@ -1,0 +1,45 @@
+/* Each seam flexes between fixed endpoints. The center stays stitched together
+   while the four outer pockets wind up and release through a full revolution. */
+@media (prefers-reduced-motion: no-preference) {
+  .pinwheel {
+    transform-origin: 64px 63px;
+    animation: unfold 7.2s cubic-bezier(0.45, 0, 0.28, 1) infinite;
+    animation-play-state: var(--brand-motion, running);
+  }
+  .pinwheel .seam {
+    animation: tuck 7.2s ease-in-out infinite;
+    animation-play-state: var(--brand-motion, running);
+  }
+}
+@keyframes unfold {
+  0%,
+  12% {
+    transform: rotate(0) scale(1);
+  }
+  36% {
+    transform: rotate(-15deg) scale(0.93);
+  }
+  61% {
+    transform: rotate(278deg) scale(1.035);
+  }
+  84% {
+    transform: rotate(364deg) scale(0.99);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+@keyframes tuck {
+  0%,
+  12%,
+  84%,
+  100% {
+    d: path("M64 22 C83 40 94 69 70 66 Q67 65 64 63");
+  }
+  36% {
+    d: path("M64 22 C96 42 100 80 70 70 Q64 67 64 63");
+  }
+  61% {
+    d: path("M64 22 C69 38 81 59 70 62 Q66 62 64 63");
+  }
+}

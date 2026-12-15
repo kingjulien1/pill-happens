@@ -4,6 +4,8 @@
 @import "./dialog-shape.css";
 
 :root {
+  --intake-launch-peach: #e5b68f;
+  --intake-launch-ink: color-mix(in oklab, var(--color-taupe-800) 70%, var(--color-taupe-900));
   --neutral-focus-color: color-mix(
     in srgb,
     var(--color-mist-800) calc(100% / 2.8),
@@ -3170,6 +3172,26 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
       --intake-dock-fade-strength: 0.86;
     }
   }
+}
+/* The desktop wash follows the in-flow button. On mobile its containing
+   block is the fixed dock, so both tints stay behind the action on scroll. */
+.page-action-desktop:has([data-intake-launch]) {
+  position: relative;
+  isolation: isolate;
+}
+.page-action-desktop:has([data-intake-launch])::before,
+.intake-dock:has([data-intake-launch]) > .intake-dock-inner::before {
+  --launch-wash: color-mix(in oklab, var(--intake-launch-ink) 65%, var(--intake-launch-peach));
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset-inline: 0;
+  bottom: 0;
+  height: max(var(--launch-far-stop, 155%), var(--launch-near-stop, 115%));
+  background:
+    linear-gradient(to top, color-mix(in oklab, var(--launch-wash) 14%, transparent), transparent var(--launch-near-stop, 75%)),
+    linear-gradient(to top, color-mix(in oklab, var(--launch-wash) 6%, transparent), transparent var(--launch-far-stop, 100%));
 }
 /* Short landscape windows need reading room more than an empty halo gutter. */
 @media (max-width: 767px) and (max-height: 420px) {

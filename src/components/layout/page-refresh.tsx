@@ -15,7 +15,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import styles from "./page-refresh.module.css";
 import topbarStyles from "./page-topbar.module.css";
-import { brandPockets } from "@/lib/design/brand-artwork";
+import { BrandingOutlined, headerBrandSize, intakeBrandSize, intakeBrandStroke } from "@/components/icons/branding-outlined";
 import { useJournalState } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import {
@@ -267,20 +267,12 @@ export function CompactRefreshBrand() {
         onLostPointerCapture={() => endPull(true)}
       >
         <span aria-hidden="true" className={topbarStyles.iconOverlays} />
-        <svg
+        <BrandingOutlined
           data-brand-mark=""
-          viewBox="0 0 128 128"
-          aria-hidden="true"
-          focusable="false"
-        >
-          {brandPockets.map(({ tone, path }) => (
-            <path
-              key={path}
-              d={path}
-              fill={tone === "sky" ? "#cca7f6" : "#ee79f9"}
-            />
-          ))}
-        </svg>
+          size={headerBrandSize}
+          strokeWidth={intakeBrandStroke * (1 + (headerBrandSize / intakeBrandSize - 1) / 2)}
+          animated
+        />
       </button>
       <span className="sr-only" id={hintId}>
         Press to open Today. Pull down and release to refresh, or pull right and

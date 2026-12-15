@@ -1,9 +1,18 @@
 /** Single-stroke artwork for the four-pocket Pill Happens brand mark. */
 import type { ComponentProps } from "react";
 
+import styles from "./branding-outlined.module.css";
+
+/** Both placements share the same drawing and optical weight in viewBox units. */
+export const intakeBrandSize = 25 * (1 + 1 / 7.75);
+export const intakeBrandStroke = 16 * (1 - 1 / 6);
+export const headerBrandSize = 44 * 0.74 * 0.875;
+
 type BrandingOutlinedProps = Omit<ComponentProps<"svg">, "children"> & {
   /** Sets both dimensions. Individual width and height attributes can override it. */
   size?: number | string;
+  /** Wind the four seams around their shared center in a continuous loop. */
+  animated?: boolean;
 };
 
 const perimeter =
@@ -15,7 +24,9 @@ const artwork = (
   <>
     <path d={perimeter} />
     {[0, 90, 180, 270].map((turn) => (
-      <path key={turn} transform={`rotate(${turn} 64 63)`} d={seam} />
+      <g key={turn} transform={`rotate(${turn} 64 63)`}>
+        <path className={styles.seam} d={seam} />
+      </g>
     ))}
   </>
 );
@@ -27,6 +38,7 @@ const artwork = (
  */
 export function BrandingOutlined({
   size = "1em",
+  animated = false,
   ...props
 }: BrandingOutlinedProps) {
   const named = Boolean(props["aria-label"] || props["aria-labelledby"]);
@@ -45,7 +57,7 @@ export function BrandingOutlined({
       role={named ? "img" : undefined}
       {...props}
     >
-      {artwork}
+      <g className={animated ? styles.pinwheel : undefined}>{artwork}</g>
     </svg>
   );
 }
