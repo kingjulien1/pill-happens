@@ -37,6 +37,7 @@ export function TodayPage() {
       <IntakeAction
         onClick={openLog}
         face={intakeLaunchFace(data.medications)}
+        todayCount={todayEntries.length}
         pillCounts={pillCounts}
         opioidCount={countOpioidPills(todayEntries, data.medications)}
         stimulantCount={countStimulantPills(todayEntries, data.medications)}

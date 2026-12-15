@@ -10,11 +10,14 @@ import { MedicationIndicatorMark } from "@/features/medications/medication-indic
 import type { AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "./lib/pill-counts";
 import { formatDose } from "@/lib/domain";
+import { ExperimentalButton } from "@/components/buttons/experimental-button";
+import { IntakeEncouragement } from "@/components/buttons/intake-encouragement";
 import { IntakeLaunchButton } from "@/components/buttons/intake-launch-button";
 import { PageActionDock } from "@/components/layout/page-action-dock";
 
 // Temporary visibility switch: set true to restore the unchanged amounts bar.
 const SHOW_INTAKE_AMOUNTS = false;
+const USE_EXPERIMENTAL_BUTTON = true;
 
 /** One entrance survives responsive portal moves; ambient paint keeps its own clock. */
 function useIntakeActionEntrance() {
@@ -181,12 +184,14 @@ function CountSeparator() {
 export function IntakeAction({
   onClick,
   face,
+  todayCount,
   pillCounts,
   opioidCount,
   stimulantCount,
 }: {
   onClick: () => void;
   face: AppThemeHex;
+  todayCount: number;
   pillCounts: PillCounts;
   opioidCount: number;
   stimulantCount: number;
@@ -244,7 +249,14 @@ export function IntakeAction({
         className="intake-action-entry-button"
         data-intake-entry-part="button"
       >
-        <IntakeLaunchButton onClick={onClick} face={face} />
+        {USE_EXPERIMENTAL_BUTTON ? (
+          <>
+            <ExperimentalButton todayCount={todayCount} onClick={onClick} />
+            <IntakeEncouragement />
+          </>
+        ) : (
+          <IntakeLaunchButton onClick={onClick} face={face} />
+        )}
       </div>
     </div>
   );
