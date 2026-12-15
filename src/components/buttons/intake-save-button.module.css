@@ -1,0 +1,73 @@
+.save[data-intake-submit] {
+  --save-space: calc((1 + 1 / 8.5) * (1 - 1 / 8.75));
+  --save-ink: var(--color-violet-100, #ede9fe);
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: calc(7.46px * var(--save-space));
+  min-height: calc(
+    22px + (var(--draft-save-height, 80px) * 0.8 - 26.42px) * 1.125 *
+      var(--save-space)
+  );
+  background: transparent;
+  backdrop-filter: blur(100px);
+  -webkit-backdrop-filter: blur(100px);
+  color: var(--save-ink);
+  text-shadow:
+    0 1px 3px #210c49,
+    0 0 5px #210c4970;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.save[data-intake-submit] [data-button-rim] {
+  padding: 0;
+  border: 0;
+  background: none;
+  mask: none;
+  box-shadow: inset 0 0 0 calc(4px * (1 + 1 / 3.25)) var(--save-ink);
+}
+.save[data-intake-submit] [data-button-rim]::before {
+  content: none;
+}
+.save[data-intake-submit] [data-button-detail] {
+  color: inherit;
+}
+.save[data-intake-submit]:disabled {
+  background: transparent;
+  color: var(--save-ink);
+  opacity: 0.52;
+}
+@media (forced-colors: active) {
+  .backdrop {
+    display: none;
+  }
+  .save[data-intake-submit] {
+    color: ButtonText;
+    text-shadow: none;
+  }
+}
+
+/* WebGL can be unavailable on low-power devices. Keep a textured palette
+   behind the canvas until the first frame, or for the whole fallback. */
+.backdrop :global([data-rendered="false"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .3;
+  mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h96v96H0z'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop :global([data-rendered="false"]) {
+    background-size: 145% 145%;
+    animation: lagoon-drift 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes lagoon-drift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}

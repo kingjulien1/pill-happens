@@ -21,13 +21,6 @@ type IntakeButtonProps =
       disabled: boolean;
     }
   | {
-      action: "create" | "edit";
-      face: AppThemeHex;
-      pending: boolean;
-      disabled: boolean;
-      describedBy: string;
-    }
-  | {
       action: "check-in";
       face: AppThemeHex;
       pending: boolean;
@@ -37,8 +30,6 @@ type IntakeButtonProps =
 
 const buttonCopy = {
   log: ["Log Intake", "Pill me in"],
-  edit: ["Save Edits", "Update!"],
-  create: ["Save Intake", "Log it!"],
   "check-in": ["Save Check-In", "Seal it"],
   report: ["Apply Readings", "Night filed"],
 } as const;
@@ -61,7 +52,6 @@ export function IntakeLaunchButton(props: IntakeButtonProps) {
       pending={pending}
       onClick={submit ? undefined : props.onClick}
       aria-describedby={submit ? props.describedBy : undefined}
-      data-intake-submit={(submit && !checkIn) || undefined}
       data-check-in-launch={checkIn || report || undefined}
       data-sleep-apply={report || undefined}
     >
@@ -100,10 +90,4 @@ function PrimaryIntakeButton({ onClick }: { onClick: () => void }) {
       <IntakeEncouragement />
     </>
   );
-}
-
-export function IntakeSaveButton(
-  props: Extract<IntakeButtonProps, { action: "create" | "edit" }>,
-) {
-  return <IntakeLaunchButton {...props} />;
 }

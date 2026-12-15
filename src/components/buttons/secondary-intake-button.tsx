@@ -4,6 +4,7 @@ import {
   isValidElement,
   useId,
   type ReactElement,
+  type ReactNode,
   type ComponentProps,
   type CSSProperties,
 } from "react";
@@ -23,6 +24,7 @@ import styles from "./secondary-intake-button.module.css";
 type SecondaryIntakeButtonProps = ComponentProps<typeof Button> & {
   face?: AppThemeHex;
   detail?: string;
+  backdrop?: ReactNode;
   leadingIcon?: LucideIcon | ReactElement;
   pending?: boolean;
 };
@@ -31,6 +33,7 @@ export function SecondaryIntakeButton({
   children,
   detail,
   leadingIcon: LeadingIcon,
+  backdrop,
   face,
   pending = false,
   disabled,
@@ -73,7 +76,8 @@ export function SecondaryIntakeButton({
           : { ...paint, ...style }
       }
     >
-      <span aria-hidden="true" className={styles.rim} />
+      {backdrop}
+      <span aria-hidden="true" data-button-rim className={styles.rim} />
       <span className={styles.copy} ref={visibilityRef}>
         <span className={styles.leading} aria-hidden="true">
           {pending ? (
@@ -94,7 +98,7 @@ export function SecondaryIntakeButton({
         </span>
         <span id={id}>{children}</span>
         {showDetail && (
-          <span className={styles.detail} id={id + "-detail"}>
+          <span data-button-detail className={styles.detail} id={id + "-detail"}>
             {detail}
           </span>
         )}

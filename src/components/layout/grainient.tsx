@@ -24,7 +24,7 @@ import { APP_BACKGROUND_COLORS } from "@/lib/app-theme";
 export type GrainientType = "linear" | "radial";
 
 export interface GrainientProps extends Omit<
-  HTMLAttributes<HTMLDivElement>,
+  HTMLAttributes<HTMLSpanElement>,
   "style"
 > {
   colors?: string[];
@@ -396,7 +396,7 @@ const Grainient = ({
   style,
   ...rest
 }: GrainientProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLSpanElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
   const palette = (
     Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS
@@ -904,9 +904,9 @@ const Grainient = ({
       : `linear-gradient(${angle}deg, ${palette.join(", ")})`;
 
   return (
-    <div
+    <span
       ref={containerRef}
-      className={["relative h-full w-full overflow-hidden", className]
+      className={["relative block h-full w-full overflow-hidden", className]
         .filter(Boolean)
         .join(" ")}
       style={{

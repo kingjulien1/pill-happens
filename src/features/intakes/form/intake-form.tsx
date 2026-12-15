@@ -23,8 +23,7 @@ import {
   type DialogIssue,
 } from "@/components/dialogs/dialog-error-panel";
 import Link from "next/link";
-import { intakeLaunchFace } from "@/lib/design/today-control-paint";
-import { IntakeSaveButton } from "@/components/buttons/intake-launch-button";
+import { IntakeSaveButton } from "@/components/buttons/intake-save-button";
 import { MedicationSelect } from "@/features/medications/selection/medication-select";
 import {
   assessTiming,
@@ -552,7 +551,6 @@ export function IntakeForm({
     }
   };
 
-  const launchFace = intakeLaunchFace(data!.medications);
   return (
     <form
       id={formId}
@@ -924,7 +922,6 @@ export function IntakeForm({
           )}
           <IntakeSaveButton
             action={intake ? "edit" : "create"}
-            face={launchFace}
             describedBy={logging.blocked ? formId + "-lock" : previewHintId}
             disabled={busy || timingResetting || locked}
             pending={busy}
