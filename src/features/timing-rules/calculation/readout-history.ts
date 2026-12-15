@@ -45,22 +45,11 @@ export function lockContribution(
 }
 
 /**
- * Select all still-active saved entries and fill any remaining slots up to three
- * with the most recent cleared entries. Drafts are displayed separately. Future
- * intakes cannot displace a saved row before their Time Taken.
- * @param entries Chronological snapshots from one rule, or sorted untimed history.
- * @param now Current wall-clock instant, independent of the draft's Time Taken.
- * @returns Newest-first rows with their predecessor's deadline for the calculation.
+ * Show up to three saved records only after every matching lock has cleared.
+ * Binary search excludes future entries, even if they are already in storage.
  */
-export function readoutHistory<T extends HistoryEntry>(entries: readonly T[], now: number) {
-  const rows = [];
-  for (let i = afterInstant(entries, now) - 1; i >= 0; i--) {
-    const row = entries[i];
-    // For a fixed rule, advancing a nonnegative quantity cannot move its capped
-    // deadline backwards. After the first cleared row, every older row is cleared.
-    if (rows.length >= 3 && (row.clears === undefined || row.clears <= now))
-      break;
-    rows.push({ ...row, previousDeadline: entries[i - 1]?.clears });
-  }
-  return rows;
+export function clearedHistory<T extends HistoryEntry>(entries: readonly T[], now: number, active: boolean) {
+  if (active) return [];
+  const end = afterInstant(entries, now);
+  return entries.slice(Math.max(0, end - 3), end).reverse();
 }

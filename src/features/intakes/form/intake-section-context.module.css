@@ -43,6 +43,7 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+.context[data-intake-section-context="timing"]:has(.divider) .value strong { color: var(--color-fuchsia-300); }
 @media (prefers-reduced-motion: no-preference) {
   .context[data-intake-section-context="timing"] .value strong {
     display: inline-block;

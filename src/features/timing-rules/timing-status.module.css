@@ -13,112 +13,75 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.readout, .readoutHeader {
-  font-variant-numeric: tabular-nums;
-}
-.readoutHeader, .timelineRow, .listHeading {
-  display: flex;
-  align-items: baseline;
-  gap: .45em;
-  min-width: 0;
-  white-space: nowrap;
-}
-.readoutHeader {
-  margin: 0;
-  align-items: center;
-  text-align: start;
-  font-size: 13.42px;
-  color: var(--foreground);
-}
-.headerName, .savedMedication {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.headerNote { color: var(--color-fuchsia-300); }
-.headerNote small { font-size: .66em; color: var(--foreground); font-weight: 450; }
-.headerInterval { margin-inline-start: auto; font-size: 12px; }
-.headerInterval b { font-weight: 800; }
-.headerInterval time { display: inline-block; min-width: 5ch; }
 .readout {
   display: grid;
-  gap: 9px;
-  color: var(--muted-foreground);
-  font-size: clamp(10px, 2.8vw, 12px);
-  line-height: 1.5;
-  margin-block-start: 14px;
-  padding: 14px 0 0;
-  border-block-start: 1px solid color-mix(in srgb, var(--color-violet-300) 27%, transparent);
-}
-.readoutHeader .cleared {
-  font-size: clamp(10px, 2.8vw, 12px);
-  font-weight: 400;
-  line-height: 1.5;
-}
-.listHeading {
-  justify-content: space-between;
-  margin-bottom: 4px;
-  color: color-mix(in srgb, var(--color-violet-300) 67%, transparent);
-  font-weight: 505;
-}
-.timePair { color: var(--foreground); font-weight: 649; }
-.timePair time { font-size: 1.13em; }
-.timePair small, .elapsed { color: var(--muted-foreground); }
-.timePair small { margin-inline-start: .45em; }
-.duration {
-  display: inline-block;
-  inline-size: 8.5ch;
-  text-align: end;
-}
-.elapsed .duration { text-align: start; }
-.savedMedication { min-width: 0; }
-.result, .cleared { margin-inline-start: auto; }
-.result { color: var(--color-fuchsia-300); font-weight: 649; }
-.cleared { display: inline-flex; align-items: center; gap: .3em; color: var(--color-emerald-300); }
-.timelineRow .cleared { min-inline-size: 13ch; }
-.cleared svg { width: 1em; height: 1em; align-self: center; }
-.equation {
-  display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr) auto minmax(max-content, 1fr) minmax(max-content, 1.65fr);
-  column-gap: clamp(2px, 1cqi, 8px);
-  align-items: start;
-  margin: 6px -.5rem 0;
-  padding: 10px clamp(4px, 1.6cqi, 12px);
-  border: 1px solid #a5b4fc66;
-  border-radius: 13px;
-  background: linear-gradient(110deg, #312e8160, #581c8730, #0369a140);
-  backdrop-filter: blur(16px);
-  text-align: center;
-  font-size: clamp(9px, 3.2cqi, 12px);
-  line-height: 1.5;
-}
-.readout { container-type: inline-size; }
-.term, .outcome { display: grid; gap: 4px; }
-.equation strong, .equation .operator {
+  min-width: 0;
+  gap: .45rem;
   color: var(--foreground);
+  font-size: clamp(11px, 2.8vw, 12px);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.ruleNote, .source { margin: 0; }
+.ruleNote span, .ruleNote strong, .source time, .historyRow time { color: var(--color-fuchsia-300); font-weight: 680; }
+.source { color: var(--muted-foreground); }
+.history { display: grid; gap: .36rem; margin-top: .5rem; }
+.history h4 { font-size: inherit; margin: 0; font-weight: 650; }
+.historyRow, .previewTitle { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.historyRow > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.historyRow > :last-child { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; color: var(--muted-foreground); }
+.historyRow svg { width: .95em; height: .95em; color: var(--color-emerald-300); }
+.equation {
+  margin: 1.05rem -.5rem 0;
+  padding: .8rem clamp(.55rem, 3vw, 1rem) 0;
+  border: 1px solid var(--timing-border);
+  border-radius: var(--dialog-radius-control, 12px);
+  background-color: var(--timing-surface);
+  background-image: linear-gradient(var(--timing-tint), var(--timing-tint));
+}
+.previewTitle { color: var(--foreground); font-size: .96em; }
+.previewTitle span { color: var(--muted-foreground); }
+.previewTitle time { color: var(--color-fuchsia-300); }
+.terms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  margin-block: .85rem;
+  text-align: center;
+}
+.term { display: grid; gap: .38rem; }
+.term strong, .operator { line-height: 1.35; font-size: clamp(12px, 3.2vw, 15px); }
+.term strong { display: grid; place-items: center; min-height: 1.35em; color: var(--color-fuchsia-300); }
+.term svg { width: .82em; height: .82em; color: var(--foreground); opacity: .35; }
+.term small { font-size: .78em; font-weight: 560; opacity: .7; color: var(--foreground); }
+.capNote { margin: -.25rem 0 .65rem; text-align: center; font-size: .9em; color: var(--muted-foreground); }
+.operator { color: var(--muted-foreground); }
+.statusLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding-block: 14px;
+  font-size: 11px;
   font-weight: 650;
-  white-space: nowrap;
+  line-height: 1.4;
+  color: var(--color-fuchsia-300);
+  font-variant-numeric: tabular-nums;
 }
-.equation small { font-size: .88em; color: var(--muted-foreground); }
-.equation .duration { inline-size: auto; }
-.equation .operator { color: var(--color-violet-300); }
-.outcome {
-  border-inline-start: 1px solid #a5b4fc44;
-  padding-inline-start: .4em;
+.statusLine[data-active="false"] { color: var(--color-emerald-300); }
+.statusLine svg { flex: none; width: 1.25em; height: 1.25em; stroke-width: 2.67; }
+.statusLine[data-compact] {
+  min-width: 0;
+  border-top: 1px solid var(--timing-border);
+  text-align: center;
+  padding-block: .65rem;
 }
-.outcome strong { color: var(--color-fuchsia-300); }
-@container (max-width: 240px) {
-  .equation { grid-template-columns: 1fr auto 1fr auto 1fr; }
-  .outcome {
-    grid-column: 1 / -1;
-    justify-items: center;
-    gap: 2px;
-    border: 0;
-    border-block-start: 1px solid #a5b4fc44;
-    margin-top: 6px;
-    padding: 5px 0 0;
-  }
+.statusLine[data-compact] svg { width: 1em; height: 1em; }
+.statusLine[data-compact] span { white-space: nowrap; }
+.statusLine[data-compact] span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-color-scheme: light) {
+  .equation { background-color: color-mix(in srgb, var(--surface-reading) 90%, var(--palette-rose)); }
 }
-@media (max-width: 380px) { .timelineRow { gap: 3px; } }
 .currentLock {
   font-size: 12.715px;
   line-height: 1.35;

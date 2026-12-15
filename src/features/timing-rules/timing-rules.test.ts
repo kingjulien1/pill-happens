@@ -1,5 +1,5 @@
 import { advanceLockTime, cardCountdown } from "./calculation/lock-time";
-import { readoutHistory, untimedHistory, lockContribution } from "./calculation/readout-history";
+import { clearedHistory, untimedHistory, lockContribution } from "./calculation/readout-history";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { emptyData, type Intake, type Medication } from "@/lib/domain";
@@ -315,16 +315,16 @@ test("timeline wakes at future intakes, inclusive membership edges and expiry", 
   assert.equal(at(expiry).badges.size, 0);
 });
 
-test("footer history keeps every active log, fills to three at expiry, and excludes future and edited entries", () => {
+test("timing history stays hidden during a lock and shows three recent cleared entries after expiry", () => {
   const data = fixture();
   data.intakes = [0, 1, 2, 3, 4, 200].map(m => intake(String(m), "a", m));
   const history = timingIndex(data, "2").forMedication("a")[0].entries;
-  const ids = (minute: number) => readoutHistory(history, start + minute * 60_000).map(row => row.entry.id);
-  assert.deepEqual(ids(4), ["4","3","1","0"]);
-  assert.deepEqual(ids(63), ["4","3","1"]);
+  const ids = (minute: number) => clearedHistory(history, start + minute * 60_000, history.some(row => row.at <= start + minute * 60_000 && row.clears > start + minute * 60_000)).map(row => row.entry.id);
+  assert.deepEqual(ids(4), []);
+  assert.deepEqual(ids(63), []);
   assert.deepEqual(ids(100), ["4","3","1"]);
   assert.deepEqual(ids(-1), []);
-  const untimed = readoutHistory(untimedHistory(data.intakes, "a", "4"), start + 5 * 60_000);
+  const untimed = clearedHistory(untimedHistory(data.intakes, "a", "4"), start + 5 * 60_000, false);
   assert.deepEqual(untimed.map(row => row.entry.id), ["3","2","1"]);
   assert.ok(untimed.every(row => row.clears === undefined));
   assert.deepEqual(lockContribution(history[1].at, history[1].clears, history[0].clears), { carried: 59 * 60_000, added: 60_000 });

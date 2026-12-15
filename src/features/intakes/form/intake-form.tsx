@@ -33,7 +33,7 @@ import {
 } from "@/features/timing-rules/timing-rules";
 import { useCurrentLock } from "@/features/timing-rules/current-lock";
 import { LockHint } from "@/features/timing-rules/lock-hint";
-import { TimingReadout, TimingReadoutHeader } from "@/features/timing-rules/timing-readout";
+import { TimingReadout } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import { IntakeReceiptCard } from "./intake-receipt-card";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
@@ -742,15 +742,11 @@ export function IntakeForm({
         >
           {timingRule && savedWindows && (
             <div className={styles.timingSummary}>
-              <TimingReadoutHeader
-                name={ruleLabel(timingRule, data!.medications)}
-                rule={timingRule}
-                deadline={currentLock.remaining > 0 ? currentLock.latest?.clears : undefined}
-                zone={timezone}
-              />
               <TimingReadout
+                name={ruleLabel(timingRule, data!.medications)}
                 history={savedWindows}
                 historyRule={timingRule}
+                matching={savedIndex?.forMedication(medicationId, medicationForm) ?? applicable}
                 projection={validQuantity ? draftProjection : undefined}
                 now={logging.clock}
                 zone={timezone}
