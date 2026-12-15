@@ -2,33 +2,18 @@
 
 /** Shared date and time controls for new and existing intakes. The parent owns
  * the saved timestamp and pin preference. This module owns native field focus,
- * pin gestures and their inline state indicators.
+ * pin activation and their inline state indicators.
  */
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
-import { useHoldPress } from "@/hooks/use-hold-press";
-import { timeLockCaption } from "./time-lock-countdown";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { AnimatedLockButton } from "@/components/buttons/animated-lock-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toLocalInput } from "@/lib/domain";
-import hintStyles from "@/features/timing-rules/lock-hint.module.css";
 import styles from "./intake-date-time-fields.module.css";
 
-const TIME_LOCK_PRESS = { delay: 300, duration: 2333 };
-const TIME_LOCK_PULL_DISTANCE = 64;
-
-type Phase = "idle" | "resetting" | "refreshing";
 type IntakeTimingSectionProps = {
   children?: ReactNode;
   headingId: string;
@@ -38,22 +23,11 @@ type IntakeTimingSectionProps = {
   onReset: () => void;
   onFix: () => void;
   onEditingChange?: (focused: boolean) => void;
-  onResettingChange?: (resetting: boolean) => void;
+  ruleStatus: ReactNode;
   pinned: boolean;
   timezone: string;
   disabled?: boolean;
 };
-
-const reducedMotion = () =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const resetDuration = 280;
-const lockStatus = {
-  idle: "Unlocked",
-  fixed: "Locked",
-  resetting: "Unlocking…",
-  refreshing: "Refreshing…",
-} as const;
 
 /** Shared visual status for a medication logging rule or a pinned timestamp. */
 export function IntakeFieldLockStatus({ locked }: { locked: boolean }) {
@@ -105,43 +79,6 @@ function TimingField({
   );
 }
 
-/** Both fields share one pin. Its inline glyph follows the hold or pull gesture. */
-function TimePinControl({
-  buttonRef,
-  hold,
-  state,
-  pinned,
-  disabled,
-  describedBy,
-}: {
-  buttonRef: React.RefObject<HTMLButtonElement | null>;
-  hold: ReturnType<typeof useHoldPress>;
-  state: string;
-  pinned: boolean;
-  disabled: boolean;
-  describedBy: string;
-}) {
-  return (
-    <div className={styles.pinAnchor}>
-      <AnimatedLockButton
-        ref={buttonRef}
-        data-slot="button"
-        unlocked={!pinned || state === "resetting"}
-        className={`${styles.lockControl} ${styles.resetButton}`}
-        aria-label="Time Lock"
-        {...hold.handlers}
-        disabled={disabled}
-        aria-pressed={pinned}
-        aria-describedby={describedBy}
-        data-intake-time-reset
-        data-base-ui-swipe-ignore=""
-        data-state={state}
-        data-feedback={hold.feedback ?? undefined}
-      />
-    </div>
-  );
-}
-
 /** Date and time share one pin across intake logs. */
 export function IntakeTimingSection({
   children,
@@ -152,7 +89,7 @@ export function IntakeTimingSection({
   onReset,
   onFix,
   onEditingChange,
-  onResettingChange,
+  ruleStatus,
   pinned,
   timezone,
   disabled = false,
@@ -162,125 +99,52 @@ export function IntakeTimingSection({
   const date = separator < 0 ? value : value.slice(0, separator);
   const time = separator < 0 ? "" : value.slice(separator + 1);
   const localNow = toLocalInput(new Date(), timezone);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const button = useRef<HTMLButtonElement>(null);
-  const resetting = useRef(false);
-  const callbacks = useRef({ onReset, onResettingChange });
-  useEffect(() => {
-    callbacks.current = { onReset, onResettingChange };
-  }, [onReset, onResettingChange]);
-
-  const finishReset = useCallback(() => {
-    if (!resetting.current) return;
-    resetting.current = false;
-    callbacks.current.onReset();
-    callbacks.current.onResettingChange?.(false);
-  }, []);
-  useEffect(() => {
-    const leave = () => {
-      if (!resetting.current) return;
-      finishReset();
-      setPhase("idle");
-    };
-    window.addEventListener("pagehide", leave);
-    return () => {
-      window.removeEventListener("pagehide", leave);
-      finishReset();
-    };
-  }, [finishReset]);
-  const locked = disabled || phase === "resetting" || phase === "refreshing";
-
   const changeInput = (combined: string) => {
-    if (!locked && combined !== value) onChange(combined);
+    if (!disabled && combined !== value) onChange(combined);
   };
-  const resetTiming = () => {
-    if (locked || resetting.current) return;
-    resetting.current = true;
-    onResettingChange?.(true);
-    if (reducedMotion()) {
-      finishReset();
-      setPhase("idle");
-    } else setPhase(pinned ? "resetting" : "refreshing");
-  };
-  const fixTiming = () => {
-    if (locked || resetting.current) return;
-    onFix();
-    setPhase("idle");
-  };
-  const hold = useHoldPress(locked, resetTiming, fixTiming, {
-    ...TIME_LOCK_PRESS,
-    radialPull: {
-      distance: TIME_LOCK_PULL_DISTANCE,
-      onProgress(x, y) {
-        const anchor = button.current?.parentElement;
-        if (!anchor) return;
-        anchor.toggleAttribute("data-pulling", Boolean(x || y));
-        anchor.style.setProperty("--pull-x", x + "px");
-        anchor.style.setProperty("--pull-y", y + "px");
-      },
-    },
-  });
-  const state = hold.stage ?? (phase !== "idle" ? phase : pinned ? "fixed" : "idle");
-
-  useEffect(() => {
-    if (phase === "idle") return;
-    const timer = setTimeout(() => {
-      finishReset();
-      setPhase("idle");
-    }, resetDuration);
-    return () => clearTimeout(timer);
-  }, [phase, finishReset]);
-
-  const showPinned = pinned && phase !== "resetting";
-  const status = hold.stage
-    ? timeLockCaption(hold.stage, pinned)
-    : lockStatus[
-        phase === "resetting" || phase === "refreshing"
-          ? phase
-          : pinned
-            ? "fixed"
-            : "idle"
-      ];
   return (
     <DialogSubsection
       caption="When Taken"
       headingId={headingId}
       detail={context}
-      beforeHeader={
-        <div className={styles.hintSpace} data-pinned={showPinned}>
-          <div className={styles.zoneNote} aria-hidden={showPinned}>Journal time · {timezone.replaceAll("_", " ")}</div>
-          <div role="tooltip" aria-hidden={!showPinned} id={`${id}-pin-hint`} className={`${hintStyles.surface} ${styles.pinHint}`}>
-            This time is pinned for each intake you log. Tap the lock to use the current time again.
-          </div>
-        </div>
-      }
+      beforeHeader={ruleStatus}
       footer={
         <p className={styles.pinGuide} id={`${id}-timing-help`}>
-          Enter when you took the dose. To reuse that time across logs, hold the
-          lock or drag it in any direction.
+          Tap the lock to reuse this time across logs. Tap again to follow the
+          current time.
         </p>
       }
     >
       <div
         className={styles.timingBody}
-        data-pinned={showPinned}
-        data-timing-phase={state}
+        data-pinned={pinned}
+        data-timing-phase={pinned ? "fixed" : "idle"}
       >
-        <TimePinControl
-          buttonRef={button}
-          hold={hold}
-          state={state}
-          pinned={pinned}
-          disabled={locked}
-          describedBy={`${id}-timing-status ${id}-${showPinned ? "pin-hint" : "timing-help"}`}
-        />
+        <div className={styles.pinAnchor}>
+          <AnimatedLockButton
+            data-slot="button"
+            unlocked={!pinned}
+            className={styles.lockControl}
+            aria-label={
+              pinned
+                ? "Unpin time and use current time"
+                : "Pin time for subsequent logs"
+            }
+            aria-pressed={pinned}
+            aria-describedby={`${id}-timing-help`}
+            data-intake-time-reset
+            data-base-ui-swipe-ignore=""
+            disabled={disabled}
+            onClick={() => (pinned ? onReset() : onFix())}
+          />
+        </div>
         <div
           className={styles.fields}
           data-intake-date-time-fields
-          data-timing-pinned={showPinned}
+          data-timing-pinned={pinned}
         >
           <TimingField
-            pinned={showPinned}
+            pinned={pinned}
             id={`${id}-date`}
             name="takenAtDate"
             type="date"
@@ -291,13 +155,13 @@ export function IntakeTimingSection({
             }}
             onFocus={() => onEditingChange?.(true)}
             onBlur={() => onEditingChange?.(false)}
-            disabled={locked}
+            disabled={disabled}
             required
             aria-describedby={`${id}-timing-status`}
             data-intake-date
           />
           <TimingField
-            pinned={showPinned}
+            pinned={pinned}
             id={`${id}-time`}
             name="takenAtTime"
             type="time"
@@ -311,7 +175,7 @@ export function IntakeTimingSection({
             }}
             onFocus={() => onEditingChange?.(true)}
             onBlur={() => onEditingChange?.(false)}
-            disabled={locked}
+            disabled={disabled}
             required
             aria-describedby={`${id}-timing-status`}
             data-intake-clock
@@ -323,7 +187,7 @@ export function IntakeTimingSection({
           aria-atomic="true"
           id={`${id}-timing-status`}
         >
-          {status}. Tap for the current time. Hold or drag in any direction to pin.
+          {pinned ? "Time pinned." : "Time unpinned."}
         </span>
         {children}
       </div>

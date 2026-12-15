@@ -36,10 +36,19 @@ export function remainingSelectionLock(
   series: ReturnType<Index["forMedication"]>,
   now: number,
 ) {
-  let deadline = now;
-  for (const { entries } of series) {
+  return (activeSelectionLock(series, now)?.deadline ?? now) - now;
+}
+
+/** Keep the winning rule alongside its deadline for labeled countdowns. */
+export function activeSelectionLock(
+  series: ReturnType<Index["forMedication"]>,
+  now: number,
+) {
+  let active: { rule: (typeof series)[number]["rule"]; deadline: number } | undefined;
+  for (const { rule, entries } of series) {
     const latest = entries[afterInstant(entries, now) - 1];
-    if (latest) deadline = Math.max(deadline, latest.clears);
+    if (latest && latest.clears > (active?.deadline ?? now))
+      active = { rule, deadline: latest.clears };
   }
-  return deadline - now;
+  return active;
 }

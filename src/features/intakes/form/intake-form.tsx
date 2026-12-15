@@ -49,6 +49,7 @@ import {
 import { priorMedicationIntake } from "../lib/intake-context";
 import { IntakeQuantityShortcuts } from "./intake-quantity-shortcuts";
 import { IntakeAmountField } from "./intake-amount-field";
+import { TimingLockStatus } from "./timing-lock-status";
 import { IntakeFieldLockStatus, IntakeTimingSection } from "./intake-date-time-fields";
 import { reminderDraftKey } from "../lib/intake-reminders";
 import { useIntakeTiming } from "./use-intake-timing";
@@ -164,7 +165,6 @@ export function IntakeForm({
     if (reminder && !draft.value.reminderUsesTimeLock)
       draft.setValue((current) => ({ ...current, reminderUsesTimeLock: true }));
   }
-  const [timingResetting, setTimingResetting] = useState(false);
   const draftFeedback = {
     ...draft,
     hasDraft: draft.hasDraft || timing.pinned,
@@ -398,7 +398,7 @@ export function IntakeForm({
       keptDetail="Previously logged doses still count toward your daily totals. Your medication settings stay saved."
       draft={draftFeedback}
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
-      busy={busy || timingResetting}
+      busy={busy}
       onReset={reset}
       fadeActionsUntilBottom
       deletion={
@@ -452,7 +452,7 @@ export function IntakeForm({
    */
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy || timingResetting || submitPending.current) return;
+    if (busy || submitPending.current) return;
     const form = event.currentTarget;
     setError(null);
     try {
@@ -736,7 +736,7 @@ export function IntakeForm({
           onReset={timing.reset}
           pinned={timing.pinned}
           onEditingChange={timing.editingChanged}
-          onResettingChange={setTimingResetting}
+          ruleStatus={<TimingLockStatus data={data!} medicationId={medicationId} form={medicationForm} now={logging.clock} />}
           timezone={timezone}
           disabled={busy}
         >
@@ -921,14 +921,14 @@ export function IntakeForm({
               subjectName={ruleLabel(preview.rule, data!.medications)}
               medicationIcon={medication?.icon}
               unlocked={logging.unlocked}
-              disabled={busy || timingResetting}
+              disabled={busy}
               onToggle={logging.unlocked ? logging.resetOverride : logging.unlock}
             />
           )}
           <IntakeSaveButton
             action={intake ? "edit" : "create"}
             describedBy={logging.blocked ? formId + "-lock" : previewHintId}
-            disabled={busy || timingResetting || locked}
+            disabled={busy || locked}
             pending={busy}
           />
           {footerActions}

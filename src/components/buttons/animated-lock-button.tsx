@@ -8,16 +8,20 @@ import styles from "./animated-lock-button.module.css";
  * during the handoff, then return to the exact resting Lucide icon. */
 export function AnimatedLockButton({
   unlocked,
-  children,
+  onClick,
   ...props
 }: ComponentProps<"button"> & { unlocked: boolean }) {
   const stage = useRef<HTMLSpanElement>(null);
+  const clicked = useRef(false);
   const previous = useRef(unlocked);
   useLayoutEffect(() => {
     const node = stage.current;
     const wasOpen = previous.current;
     previous.current = unlocked;
     if (!node || wasOpen === unlocked) return;
+    const trace = node.querySelector<SVGCircleElement>(
+      "[data-lock-trace] circle",
+    )!;
     const prop = node.querySelector<SVGSVGElement>("[data-lock-prop]")!;
     const bar = prop.querySelector("path")!;
     // The full Lucide shackle is 3 + 5π + 3 units. The open arc ends at 150°.
@@ -27,7 +31,7 @@ export function AnimatedLockButton({
     const raised = "translateY(-13px) rotate(0deg) scale(2.8)";
     // Continue from the visible pose if the user toggles again mid-stroke.
     const moving = node.hasAttribute("data-moving");
-    const start = moving ? getComputedStyle(prop).transform : resting;
+    const start = moving ? getComputedStyle(node).transform : resting;
     const hinge = moving ? getComputedStyle(bar).transform : "none";
     const length = moving
       ? getComputedStyle(bar).strokeDasharray
@@ -36,15 +40,18 @@ export function AnimatedLockButton({
         : shut;
     for (const animation of node.getAnimations({ subtree: true }))
       animation.cancel();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const initiated = clicked.current;
+    clicked.current = false;
+    node.toggleAttribute("data-traced", initiated);
+    if (!initiated || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       node.removeAttribute("data-moving");
       return;
     }
     node.setAttribute("data-moving", "");
-    const duration = unlocked ? 1420 : 1280;
+    const duration = (unlocked ? 1420 : 1280) * 1.2;
     const timing: KeyframeAnimationOptions = { duration, fill: "both" };
     const ease = "cubic-bezier(.36,0,.2,1)";
-    const lift = prop.animate(
+    const lift = node.animate(
       [
         { transform: start, offset: 0, easing: ease },
         {
@@ -122,49 +129,50 @@ export function AnimatedLockButton({
       ],
       timing,
     );
-    // Release sends a ripple out from the hinge. The catch draws it inward.
-    const ring = node.querySelector<HTMLElement>("[data-lock-ring]")!;
-    ring.animate(
-      [
-        {
-          opacity: 0,
-          transform: unlocked ? "scale(.65)" : "scale(1.8)",
-          offset: 0,
-        },
-        {
-          opacity: 0,
-          transform: unlocked ? "scale(.65)" : "scale(1.8)",
-          offset: 0.38,
-        },
-        {
-          opacity: 0.68,
-          transform: unlocked ? "scale(1.04)" : "scale(1.32)",
-          offset: 0.55,
-          easing: ease,
-        },
-        {
-          opacity: 0,
-          transform: unlocked ? "scale(1.9)" : "scale(.81)",
-          offset: 0.79,
-        },
-        { opacity: 0, offset: 1 },
-      ],
-      { duration },
+    const sweep = trace.animate(
+      [{ strokeDashoffset: "1" }, { strokeDashoffset: "0" }],
+      { ...timing, easing: "linear" },
     );
     lift.onfinish = () => {
       node.removeAttribute("data-moving");
       lift.cancel();
       shackle.cancel();
+      sweep.cancel();
     };
   }, [unlocked]);
   const Icon = unlocked ? LockKeyholeOpen : LockKeyhole;
   return (
-    <button {...props} type="button">
-      {children}
+    <button
+      {...props}
+      type="button"
+      onClick={(event) => {
+        // Only a direct activation animates. Restored pins and typed times settle silently.
+        clicked.current = true;
+        onClick?.(event);
+        queueMicrotask(() => {
+          clicked.current = false;
+        });
+      }}
+    >
       <span ref={stage} className={styles.stage} aria-hidden="true">
         <Icon />
         <LockKeyhole data-lock-prop="" />
-        <span data-lock-ring="" />
+        <svg
+          className={styles.trace}
+          data-lock-trace=""
+          viewBox="0 0 100 100"
+          fill="none"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="47.5"
+            pathLength="1"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeDasharray="1"
+          />
+        </svg>
       </span>
     </button>
   );

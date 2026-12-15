@@ -104,12 +104,6 @@
 .fields[data-timing-pinned="true"] .field input.input:focus {
   border-color: var(--lock-cue);
 }
-.timingBody[data-timing-phase="resetting"] input.input {
-  color: var(--foreground);
-  -webkit-text-fill-color: currentColor;
-  opacity: 1;
-}
-
 .input::-webkit-calendar-picker-indicator,
 .input::-webkit-inner-spin-button,
 .input::-webkit-clear-button {
@@ -163,39 +157,26 @@
   --rim: var(--time-lock-open-rim);
   --icon-ink: var(--color-violet-50);
 }
-.lockControl[aria-pressed="true"]:not([data-state="resetting"]) {
+.lockControl[aria-pressed="true"] {
   --pin-face: var(--pin-face-fixed);
   --rim: var(--time-lock-fixed-rim);
   --icon-ink: var(--lock-ink);
 }
-.hintSpace {
-  display: grid;
-  place-items: center;
-  padding-block: 14px 6px;
+.ruleStatus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding-block: 14px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--color-fuchsia-300);
+  font-variant-numeric: tabular-nums;
 }
-.hintSpace > * { grid-area: 1 / 1; }
-.hintSpace[data-pinned="false"] .pinHint,
-.hintSpace[data-pinned="true"] .zoneNote { visibility: hidden; }
-.zoneNote { color: var(--muted-foreground); font-size: .68rem; }
-.pinHint {
-  --surface: var(--pin-face-fixed);
-  --far: color-mix(in srgb, var(--surface) 72%, var(--color-mauve-950));
-  --tip: color-mix(in srgb, var(--surface), var(--far));
-  --rim: color-mix(in srgb, var(--lock-cue) 65%, var(--far));
-  --gleam: #ffedff22;
-  --hint-border: 1.5px;
-  --hint-radius: 9.33px;
-  --hint-tip-size: 6.67px;
-  align-self: center;
-  inline-size: min(66.667%, 21.333rem);
-  margin: 0;
-  padding: 8px 10px;
-  color: var(--lock-ink);
-  text-align: center;
-  font-size: calc(12px * (1 + 1 / 7.6) * 2 / 3);
-  line-height: 1.45;
-  text-wrap: pretty;
+.ruleStatus[data-active="false"] {
+  color: var(--color-emerald-300);
 }
+.ruleStatus svg { width: 1.25em; height: 1.25em; stroke-width: 2.67; }
 .pinGuide {
   display: block;
   margin: 7px 0 0;
@@ -214,10 +195,7 @@
   left: 50%;
   display: grid;
   place-items: center;
-  translate: calc(-50% + var(--pull-x, 0px)) calc(-50% + var(--pull-y, 0px));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pinAnchor:not([data-pulling]) { transition: translate 340ms cubic-bezier(.19,1.28,.35,1); }
+  translate: -50% -50%;
 }
 .lockControl[data-slot="button"] {
   --lock-radius: 50%;
@@ -234,9 +212,12 @@
   overflow: visible;
   border: 0;
   border-radius: var(--lock-radius);
-  background: var(--pin-face);
+  background: transparent;
+  --lock-button-face: var(--pin-face);
+  --lock-button-rim: var(--rim);
+  --lock-button-rim-width: var(--rim-width);
   color: var(--icon-ink);
-  box-shadow: inset 0 0 0 var(--rim-width) var(--rim);
+  cursor: pointer;
 }
 @media (pointer: coarse) {
   .lockControl::after {
@@ -249,19 +230,6 @@
 .lockControl:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
-}
-.lockControl[data-state="resetting"] {
-  opacity: 1;
-}
-.resetButton {
-  width: var(--time-lock-size);
-  height: var(--time-lock-size);
-  touch-action: none;
-  -webkit-touch-callout: none;
-  scroll-margin-block: 3.25rem 1rem;
-}
-.resetButton:disabled {
-  cursor: wait;
 }
 @media (min-width: 768px) {
   .field .input {
@@ -283,21 +251,10 @@
   .labelStatus {
     transition: color 800ms, opacity 240ms, font-size 800ms ease-in-out, font-weight 800ms ease-in-out;
   }
-  .lockControl[data-state="fixed"]::before { animation: pin-glint 4s ease-in-out infinite; }
 }
-@keyframes pin-glint { 50% { opacity: .18; } }
 
 .timingBody[data-pinned="true"] .field input.input {
   color: var(--intake-locked-text);
   -webkit-text-fill-color: currentColor;
   font-weight: calc(var(--intake-input-font-weight, 400) * 1.25);
-}
-.lockControl[aria-pressed="true"]:not([data-state="resetting"])::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  box-shadow: 0 0 7px 1px var(--lock-glow);
-  opacity: .37;
 }

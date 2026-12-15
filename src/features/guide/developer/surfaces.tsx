@@ -808,11 +808,9 @@ export function SurfaceReference() {
             also offers Delete Intake. Both actions have a review and an
             explicit confirmation. Manual date/time changes use the shared,
             journal-scoped intake:timing draft. Saving an intake preserves the
-            pin. Editing either field pins the timestamp. A 64px drag in any
-            direction pins immediately. A stationary hold pins on release after
-            2⅓ seconds. Repeating either gesture refreshes the pin. A tap
-            returns to now after the animation. Closing mid-reset still honors
-            that reset. Fresh current-day forms and explicitly reset forms use
+            pin. Editing either field pins the timestamp. Tapping the open lock pins the displayed time.
+            Tapping the closed lock releases it and returns to the current time.
+            Manual changes update the lock silently. Fresh current-day forms and explicitly reset forms use
             the existing minute clock without draft writes. Untouched edits
             retain their recorded instant. Reduced motion shows each state as a
             still icon. Native number spinners and date/time icons are hidden.

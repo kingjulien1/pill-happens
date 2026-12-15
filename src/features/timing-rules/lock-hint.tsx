@@ -127,11 +127,7 @@ export function LockHint({
         aria-describedby={id}
         disabled={disabled}
         onClick={onToggle}
-      >
-        <span className={styles.toggleLabel} aria-hidden="true">
-          Press to {unlocked ? "lock" : "unlock"}
-        </span>
-      </AnimatedLockButton>
+      />
     </div>
   );
 }

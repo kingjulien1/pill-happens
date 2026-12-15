@@ -98,8 +98,7 @@ export function useIntakeTiming({
         pinnedIntakeTiming({ ...effectiveDraft, takenAt, timezone }),
       ),
     fixTime: () => {
-      // Preserve the displayed historical instant on the first hold. A live
-      // clock or a repeat hold captures the exact instant of release.
+      // Capture the displayed historical time or the live instant at activation.
       const fixed = withIntakeTiming(
         effectiveDraft,
         { mode: "automatic" },

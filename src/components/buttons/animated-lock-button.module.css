@@ -1,21 +1,31 @@
 .stage {
-  display: grid;
-  pointer-events: none;
-}
-.stage [data-lock-ring] {
   position: absolute;
-  inset: 1px;
+  inset: 0;
+  display: grid;
+  place-items: center;
   pointer-events: none;
-  border: 1px solid currentColor;
   border-radius: 50%;
-  opacity: 0;
+  background: var(--lock-button-face);
+  box-shadow: inset 0 0 0 var(--lock-button-rim-width, 1.5px)
+    var(--lock-button-rim);
 }
-.stage svg {
+.stage > svg:not(.trace) {
   grid-area: 1 / 1;
   width: var(--lock-glyph-size, 17px);
   height: var(--lock-glyph-size, 17px);
-  stroke-width: var(--lock-glyph-stroke, 2.3);
+  stroke-width: calc(var(--lock-glyph-stroke, 2.3) * (1 + 1 / 5.75));
   overflow: visible;
+}
+.trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  opacity: 0;
+}
+.stage[data-traced] .trace {
+  opacity: 1;
 }
 .stage [data-lock-prop],
 .stage[data-moving] > :first-child {
@@ -31,8 +41,7 @@
   .stage[data-moving] > :first-child {
     visibility: visible;
   }
-  .stage[data-moving] [data-lock-prop],
-  .stage [data-lock-ring] {
+  .stage[data-moving] [data-lock-prop] {
     visibility: hidden;
   }
 }
