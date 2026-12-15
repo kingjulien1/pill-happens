@@ -71,28 +71,54 @@
 }
 .elapsed .duration { text-align: start; }
 .savedMedication { min-width: 0; }
-.result, .cleared, .draftMath { margin-inline-start: auto; }
-.result, .draftMath, .finalPair { color: var(--color-fuchsia-300); font-weight: 649; }
+.result, .cleared { margin-inline-start: auto; }
+.result { color: var(--color-fuchsia-300); font-weight: 649; }
 .cleared { display: inline-flex; align-items: center; gap: .3em; color: var(--color-emerald-300); }
 .timelineRow .cleared { min-inline-size: 13ch; }
 .cleared svg { width: 1em; height: 1em; align-self: center; }
-.timelineRow[data-tone="draft"] {
-  margin-top: 5px;
-  padding-block: 9px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-fuchsia-300) 7%, transparent) 55%, transparent);
+.equation {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr) auto minmax(max-content, 1fr) minmax(max-content, 1.65fr);
+  column-gap: clamp(2px, 1cqi, 8px);
+  align-items: start;
+  margin: 6px -.5rem 0;
+  padding: 10px clamp(4px, 1.6cqi, 12px);
+  border: 1px solid #a5b4fc66;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #312e8160, #581c8730, #0369a140);
+  backdrop-filter: blur(16px);
+  text-align: center;
+  font-size: clamp(9px, 3.2cqi, 12px);
+  line-height: 1.5;
 }
-.timelineRow[data-tone="draft"] .timePair small {
-  color: var(--color-fuchsia-300);
+.readout { container-type: inline-size; }
+.term, .outcome { display: grid; gap: 4px; }
+.equation strong, .equation .operator {
+  color: var(--foreground);
+  font-weight: 650;
+  white-space: nowrap;
 }
-.finalPair { margin-inline-start: clamp(4px, 2vw, 16px); }
-.finalPair time { opacity: .67; }
-@media (max-width: 380px) {
-  .timelineRow { gap: 3px; }
-  .timelineRow[data-tone="draft"] { font-size: 10px; }
-  .timelineRow[data-tone="draft"] .duration { inline-size: 7ch; }
-  .finalPair { margin-inline-start: 2px; }
+.equation small { font-size: .88em; color: var(--muted-foreground); }
+.equation .duration { inline-size: auto; }
+.equation .operator { color: var(--color-violet-300); }
+.outcome {
+  border-inline-start: 1px solid #a5b4fc44;
+  padding-inline-start: .4em;
 }
+.outcome strong { color: var(--color-fuchsia-300); }
+@container (max-width: 240px) {
+  .equation { grid-template-columns: 1fr auto 1fr auto 1fr; }
+  .outcome {
+    grid-column: 1 / -1;
+    justify-items: center;
+    gap: 2px;
+    border: 0;
+    border-block-start: 1px solid #a5b4fc44;
+    margin-top: 6px;
+    padding: 5px 0 0;
+  }
+}
+@media (max-width: 380px) { .timelineRow { gap: 3px; } }
 .currentLock {
   font-size: 12.715px;
   line-height: 1.35;

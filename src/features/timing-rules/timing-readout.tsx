@@ -75,6 +75,44 @@ function Duration({ ms }: { ms: number }) {
   );
 }
 
+/** The equation is evaluated at Time Taken. Its live readout has a separate
+ * column so a backdated entry still adds up as the countdown ticks away. */
+function DraftEquation({ projection, clock, zone }: {
+  projection: LockPreview;
+  clock: number;
+  zone: string;
+}) {
+  const { at, clears, prior, rule } = projection;
+  const { carried, added } = lockContribution(at, clears, prior?.clears);
+  const duration = clears - at;
+  const future = clock < at;
+  const cleared = clock >= clears;
+  const rollover = toLocalInput(new Date(at), zone).slice(0, 10) !==
+    toLocalInput(new Date(clears), zone).slice(0, 10);
+  return (
+    <div className={styles.equation} data-tone="draft" role="group" aria-label="Projected timing lock">
+      <div className={styles.term}>
+        <strong><Duration ms={carried} /></strong>
+        <small>Carried</small>
+      </div>
+      <span className={styles.operator}>+</span>
+      <div className={styles.term}>
+        <strong><Duration ms={added} /></strong>
+        <small>Draft added</small>
+      </div>
+      <span className={styles.operator}>=</span>
+      <div className={styles.term}>
+        <strong><Duration ms={duration} /></strong>
+        <small>{duration >= rule.minutes * 60_000 ? "At cap" : "Lock"} · <ClockTime at={at} zone={zone} /></small>
+      </div>
+      <div className={styles.outcome}>
+        <strong><Duration ms={future ? duration : clears - clock} /> / <ClockTime at={clears} zone={zone} /></strong>
+        <small>{future ? "At start" : cleared ? "Expired" : "Left now"} / {cleared ? "cleared" : "clears"}{rollover && <> · {toLocalInput(new Date(clears), zone).slice(5, 10)}</>}</small>
+      </div>
+    </div>
+  );
+}
+
 export function TimingReadout({
   history,
   historyRule,
@@ -92,13 +130,6 @@ export function TimingReadout({
     Math.max(history.at(-1)?.clears ?? 0, projection?.clears ?? 0) + 3_600_000;
   const clock = useRuleClock(until, now);
   const rows = readoutHistory(history, clock).reverse();
-  const draft =
-    projection &&
-    lockContribution(
-      projection.at,
-      projection.clears,
-      projection.prior?.clears,
-    );
   if (!rows.length && !projection) return null;
   return (
     <div className={styles.readout} data-timing-readout>
@@ -140,27 +171,7 @@ export function TimingReadout({
           )}
         </div>
       ))}
-      {projection && draft && (
-        <div className={styles.timelineRow} data-tone="draft">
-          <span className={styles.timePair}>
-            <ClockTime at={projection.at} zone={zone} />
-            <small>Draft</small>
-          </span>
-          <span
-            className={styles.draftMath}
-            title="Time carried over at the selected time, plus time added by this draft"
-          >
-            <Duration ms={draft.carried} /> +<Duration ms={draft.added} />
-          </span>
-          <span
-            className={styles.finalPair}
-            title="Projected time remaining / clearance time"
-          >
-            <Duration ms={projection.clears - clock} /> /{" "}
-            <ClockTime at={projection.clears} zone={zone} />
-          </span>
-        </div>
-      )}
+      {projection && <DraftEquation projection={projection} clock={clock} zone={zone} />}
     </div>
   );
 }
