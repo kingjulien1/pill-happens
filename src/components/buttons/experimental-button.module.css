@@ -1,22 +1,45 @@
 .button {
+  --rim-inset: 7.5px;
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(24px, 1fr) auto minmax(0, 1fr);
+  column-gap: 6px;
   align-items: center;
   width: 100%;
   min-height: 64px;
   padding: 0.6rem clamp(0.8rem, 3.8vw, 1.15rem);
-  border: 3px solid transparent;
+  border: 0;
   border-radius: 23px;
-  background:
-    linear-gradient(110deg, #f3c592, #e5b68f 47%, #d7a086) padding-box,
-    linear-gradient(108deg, #eab778, #cc7840 24%, #b1512d 57%, #933d22)
-      border-box;
+  background: linear-gradient(110deg, #f3c592, #e5b68f 47%, #d7a086);
   box-shadow:
     0 0 0 1px #e9bd89,
     0 5px 20px -7px #e0b89584;
-  color: #31190f;
+  color: color-mix(
+    in oklab,
+    var(--color-taupe-700) 85%,
+    var(--color-taupe-800)
+  );
   cursor: pointer;
   touch-action: manipulation;
+}
+.button::before {
+  content: "";
+  position: absolute;
+  inset: var(--rim-inset);
+  padding: 3.8px;
+  border-radius: calc(23px - var(--rim-inset));
+  background: linear-gradient(
+    108deg,
+    #eab778,
+    #cc7840 24%,
+    #b1512d 57%,
+    #933d22
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .button .symbol {
   justify-self: start;
@@ -32,11 +55,11 @@
 .symbol :global(.intake-log-symbol-spark) {
   color: inherit;
 }
-.arrow {
-  justify-self: end;
-  width: 23px;
-  height: 23px;
-  stroke-width: 2.4;
+.brand {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin-inline-start: clamp(8px, 2.5vw, 15px);
 }
 .label {
   display: flex;
@@ -53,7 +76,11 @@
 .label small {
   font-size: 0.79em;
   font-weight: 650;
-  color: #694834;
+  color: color-mix(
+    in oklab,
+    var(--color-taupe-500) 60%,
+    var(--color-taupe-600)
+  );
 }
 .button:focus-visible {
   outline: 2px solid #351b10;
@@ -64,6 +91,6 @@
 }
 @media (forced-colors: active) {
   .button {
-    border-color: ButtonText;
+    border: 2px solid ButtonText;
   }
 }
