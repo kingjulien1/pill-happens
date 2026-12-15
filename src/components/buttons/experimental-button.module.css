@@ -26,7 +26,8 @@
   );
   box-shadow:
     0 0 0 1px #e9bd89,
-    0 5px 20px -7px #e0b89584;
+    0 0 12px -2px var(--intake-launch-glow),
+    0 3px 36px 2px var(--intake-launch-halo);
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;

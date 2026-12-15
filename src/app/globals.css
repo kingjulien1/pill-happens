@@ -5,6 +5,9 @@
 
 :root {
   --intake-launch-peach: #e5b68f;
+  --intake-launch-light: color-mix(in oklab, var(--intake-launch-peach) 84%, white);
+  --intake-launch-glow: color-mix(in srgb, var(--intake-launch-light) 96%, transparent);
+  --intake-launch-halo: color-mix(in srgb, var(--intake-launch-glow) 52%, transparent);
   --intake-launch-ink: color-mix(in oklab, var(--color-taupe-800) 70%, var(--color-taupe-900));
   --neutral-focus-color: color-mix(
     in srgb,
