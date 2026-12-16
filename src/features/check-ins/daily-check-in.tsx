@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo } from "react";
-import { Sunrise, MoonStar } from "lucide-react";
+import { Sun } from "lucide-react";
 import {
   getCheckInCardProgress,
   getCheckInCardHint,
@@ -140,7 +140,6 @@ export function DailyCheckInSection({
     : saved
       ? "Saved"
       : "Optional";
-  const Icon = morning ? Sunrise : MoonStar;
   const openCheckIn = () =>
     workspace.openDialog({ kind: "check-in", day, period });
   const closeCheckIn = () =>
@@ -192,9 +191,7 @@ export function DailyCheckInSection({
         disabled={busy}
         onClick={openCheckIn}
       >
-        <span className={styles.periodIcon}>
-          <Icon aria-hidden="true" />
-        </span>
+        <Sun className={styles.periodIcon} aria-hidden="true" />
         <span className={styles.cardText}>
           <strong data-check-in-title>{title}</strong>
           <span>{hint}</span>

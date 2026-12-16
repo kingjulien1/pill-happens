@@ -21,8 +21,8 @@
   background: var(--intake-launch-face);
   box-shadow:
     0 0 0 1px #e9bd89,
-    0 0 12px -2px var(--intake-launch-glow),
-    0 3px 36px 2px var(--intake-launch-halo);
+    0 0 6px 1px var(--intake-launch-glow),
+    0 2px 15px 0 var(--intake-launch-halo);
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;
@@ -59,7 +59,8 @@
 .note {
   display: inline;
   opacity: 0.77;
-  color: color-mix(in oklab, var(--old-ink) 65%, var(--ink));
+  --note-ink: color-mix(in oklab, var(--old-ink) 65%, var(--ink));
+  color: var(--note-ink);
   font-size: calc(
     clamp(0.91rem, 3.75vw, 1.05rem) * 0.79 * (1 + 1 / 8.5) * 0.875
   );
@@ -67,9 +68,12 @@
   line-height: 1.22;
 }
 .note b {
-  font-size: 1.16em;
-  font-weight: 738;
-  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--ink) 65%, var(--note-ink));
+  font-family: inherit;
+  font-size: 1.305em;
+  font-weight: 886;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: normal;
 }
 .dot {
   color: var(--old-ink);

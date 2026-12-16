@@ -223,14 +223,14 @@
 }
 
 .encouragement {
-  margin: 9.23px calc(var(--intake-card-radius, 21px) + 2px) 2px;
-  height: 15px;
+  margin: 10.5px calc(var(--intake-card-radius, 21px) + 2px) 2px;
+  height: 17px;
   overflow: hidden;
   white-space: nowrap;
   text-align: center;
-  font-size: 11px;
-  line-height: 15px;
-  font-weight: 580;
-  color: color-mix(in srgb, color-mix(in srgb, var(--foreground) 33.333%, var(--color-violet-400)) 75%, var(--color-violet-100));
-  opacity: 0.491;
+  font-size: 12.375px;
+  line-height: 17px;
+  font-weight: 646;
+  color: var(--intake-launch-peach);
+  opacity: 0.47;
 }
