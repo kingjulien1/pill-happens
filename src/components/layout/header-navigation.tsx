@@ -810,12 +810,7 @@ function NavigationMenu({
     className: cn(topbarStyles.iconButton, className),
     "data-navigation-trigger": "",
   };
-  const triggerContent = (
-    <>
-      <span aria-hidden="true" className={topbarStyles.iconOverlays} />
-      <NavigationMenuMark />
-    </>
-  );
+  const triggerContent = <NavigationMenuMark />;
   return (
     <>
       {mobile ? (

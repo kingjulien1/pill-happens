@@ -266,7 +266,6 @@ export function CompactRefreshBrand() {
         onPointerCancel={() => endPull(true)}
         onLostPointerCapture={() => endPull(true)}
       >
-        <span aria-hidden="true" className={topbarStyles.iconOverlays} />
         <BrandingOutlined
           data-brand-mark=""
           size={headerBrandSize}

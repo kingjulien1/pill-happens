@@ -18,12 +18,7 @@
     clamp(1rem, 3.8vw, 1.25rem);
   border: 0;
   border-radius: 23px;
-  background: linear-gradient(
-    110deg,
-    #f3c592,
-    var(--intake-launch-peach) 47%,
-    #d7a086
-  );
+  background: var(--intake-launch-face);
   box-shadow:
     0 0 0 1px #e9bd89,
     0 0 12px -2px var(--intake-launch-glow),

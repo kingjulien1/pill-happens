@@ -5,6 +5,12 @@
 
 :root {
   --intake-launch-peach: #e5b68f;
+  --intake-launch-face: linear-gradient(
+    110deg,
+    #f3c592,
+    var(--intake-launch-peach) 47%,
+    #d7a086
+  );
   --intake-launch-light: color-mix(in oklab, var(--intake-launch-peach) 84%, white);
   --intake-launch-glow: color-mix(in srgb, var(--intake-launch-light) 96%, transparent);
   --intake-launch-halo: color-mix(in srgb, var(--intake-launch-glow) 52%, transparent);
