@@ -494,3 +494,35 @@
   font-weight: inherit;
   color: inherit;
 }
+
+.timelineCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(9px, 2.8vw, 15px);
+  width: 100%;
+  min-height: 78px;
+  padding: 13px clamp(11px, 3vw, 19px);
+  border: 1px solid #a798db66;
+  border-radius: 17px;
+  color: #f0eaff;
+  background: linear-gradient(42deg, #423454, #282945 57%, #20283e);
+  box-shadow: inset 0 0 0 3px #bab1ff0b, 0 3px 12px #100f251c;
+  text-align: start;
+  cursor: pointer;
+}
+.timelineCard:focus-visible { outline: 2px solid #d5c3ff; outline-offset: 3px; }
+.timelineCard:disabled { opacity: .5; cursor: default; }
+.periodIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #dfcfff; background: #ad97ef15; border: 1px solid #bca3ff43; }
+.periodIcon svg { width: 23px; height: 23px; }
+.cardText, .cardStatus { display: grid; gap: 3px; }
+.cardText strong { font-size: clamp(14px, 3.8vw, 17px); line-height: 1.18; }
+.cardText > span, .cardStatus { font-size: 11px; line-height: 1.4; color: #c5bfd7; }
+.cardStatus { text-align: end; font-variant-numeric: tabular-nums; }
+.cardStatus b { font-size: 11px; color: #dacbff; }
+@media (prefers-color-scheme: light) {
+  .timelineCard { color: #242143; background: linear-gradient(42deg, #e1d7f0, #e5e5f7 57%, #d7e3f2); border-color: #8d81b680; }
+  .periodIcon { color: #594584; background: #d7cbed80; border-color: #9c87c566; }
+  .cardText > span, .cardStatus { color: #53506e; }
+  .cardStatus b { color: #514078; }
+}

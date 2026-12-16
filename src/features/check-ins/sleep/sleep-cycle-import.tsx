@@ -261,7 +261,6 @@ export function SleepCycleImport({
             } else if (file) load(file);
           }}
         />
-        <hr className={styles.introDivider} />
         <div
           className={styles.importActions}
           role="group"

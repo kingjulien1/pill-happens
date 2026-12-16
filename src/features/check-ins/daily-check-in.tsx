@@ -1,28 +1,12 @@
 "use client";
 
 import { useCallback, useId, useMemo } from "react";
+import { Sunrise, MoonStar } from "lucide-react";
 import {
-  BedDouble,
-  Clapperboard,
-  FlaskConical,
-  BookOpen,
-  BookOpenCheck,
-  PencilLine,
-  Sunset,
-} from "lucide-react";
-import { MedicationCardBase } from "@/features/medications/cards/medication-card-base";
-import frameStyles from "@/features/medications/cards/card-frame.module.css";
-import { CheckInCardBorder as SpecularCardBorder } from "./check-in-card-border";
-import { SavedCheckInHeading } from "./saved-check-in-heading";
-import {
-  CHECK_IN_CARD_COLOR,
-  CheckInCardArtwork,
-  CheckInCardSurface,
-} from "./check-in-card-artwork";
-import { recordedSleepAverage } from "@/lib/daily-derived-values";
-import { getCheckInCardMetric } from "./lib/check-in-card-metric";
-import { getCheckInCardProgress } from "./lib/check-in-card-progress";
-import { useJournalState, useDailyDerived } from "@/providers/journal-provider";
+  getCheckInCardProgress,
+  getCheckInCardHint,
+} from "./lib/check-in-card-progress";
+import { useJournalState } from "@/providers/journal-provider";
 import {
   useJournalWorkspace,
   useWorkspaceSnapshot,
@@ -31,7 +15,6 @@ import type { WorkspaceSnapshot } from "@/lib/journal-drafts";
 import { shallowEqual } from "@/lib/external-store-selector";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import dynamic from "next/dynamic";
-import { DailyMoodIndicators } from "./daily-mood-icon";
 import {
   dailyJournalForDay,
   dailyJournalDraftKey,
@@ -51,15 +34,9 @@ import {
   isCheckInDraft,
 } from "./lib/check-in-draft";
 import {
-  getCheckInCompletion,
-  getCheckInCardFeedback,
-  getMorningCheckInCompletion,
-} from "./lib/check-in-completion";
-import {
-  getCheckInOpenedTime,
-  getCheckInUpdatedTime,
+  isCheckInOpenedTimestamp,
+  getCheckInLoggedTime,
 } from "./lib/check-in-logged-time";
-import { cn } from "@/lib/utils";
 import styles from "./daily-check-in.module.css";
 
 const CheckInForm = dynamic(() =>
@@ -82,7 +59,6 @@ export function DailyCheckInSection({
   intakeSpacing,
 }: CheckInProps) {
   const { data, busy } = useJournalState();
-  const derived = useDailyDerived(period === "morning");
   const workspace = useJournalWorkspace();
   const morning = period === "morning";
   const title = `${morning ? "Morning" : "Evening"} Check-In`;
@@ -99,22 +75,15 @@ export function DailyCheckInSection({
   const open = ownsDialog && Boolean(remembered);
   const saved = variant === "saved" && Boolean(checkIn);
   const timeZone = data?.settings.timezone ?? "";
-  const logged = saved ? getCheckInUpdatedTime(checkIn, timeZone) : null;
   const previewId = useId();
   const journal = useMemo(
     () => dailyJournalForDay(data?.dailyCheckIns, day),
     [data?.dailyCheckIns, day],
   );
-  const savedDetails =
-    checkIn && journal ? { ...checkIn, note: journal.note } : checkIn;
-  const completion = morning
-    ? getMorningCheckInCompletion(saved ? savedDetails : undefined)
-    : getCheckInCompletion(saved ? savedDetails : undefined);
   const selectCardDraft = useCallback(
     (snapshot: WorkspaceSnapshot) => ({
-      draft: snapshot.drafts[checkInDraftKey(day, period)]?.value,
-      writing: snapshot.drafts[dailyJournalDraftKey(day)]?.value,
-      openedAt: snapshot.checkInOpenedAt[checkInDraftKey(day, period)],
+      draft: snapshot.drafts[checkInDraftKey(day, period)],
+      writing: snapshot.drafts[dailyJournalDraftKey(day)],
       status: snapshot.status,
     }),
     [day, period],
@@ -124,10 +93,12 @@ export function DailyCheckInSection({
     selectCardDraft,
     shallowEqual,
   );
-  const writingDraft = isDailyWritingDraft(snapshot.writing)
-    ? snapshot.writing
+  const writingDraft = isDailyWritingDraft(snapshot.writing?.value)
+    ? snapshot.writing.value
     : undefined;
-  const formDraft = isCheckInDraft(snapshot.draft) ? snapshot.draft : undefined;
+  const formDraft = isCheckInDraft(snapshot.draft?.value)
+    ? snapshot.draft.value
+    : undefined;
   const storedDraft =
     formDraft || writingDraft
       ? {
@@ -143,39 +114,33 @@ export function DailyCheckInSection({
   const baseline = currentCheckIn
     ? { ...currentCheckIn, note: journal?.note ?? "" }
     : undefined;
-  const hasChanges =
-    hasCheckInDraftChanges(formDraft, currentCheckIn, period) ||
-    Boolean(writingDraft && writingDraft.note !== (journal?.note ?? ""));
+  const formChanged = hasCheckInDraftChanges(formDraft, currentCheckIn, period);
+  const writingChanged = Boolean(
+    writingDraft && writingDraft.note !== (journal?.note ?? ""),
+  );
+  const hasChanges = formChanged || writingChanged;
+  const draftTime = Math.max(
+    formChanged ? (snapshot.draft?.updatedAt ?? 0) : 0,
+    writingChanged ? (snapshot.writing?.updatedAt ?? 0) : 0,
+  );
+  const savedDraft =
+    snapshot.status === "saved" && isCheckInOpenedTimestamp(draftTime)
+      ? getCheckInLoggedTime(new Date(draftTime).toISOString(), timeZone)
+      : null;
   const progress = getCheckInCardProgress({
     period,
     checkIn: baseline,
     draft: storedDraft,
   });
-  const hint = morning ? "Still here. Take stock." : "Survived? Leave notes.";
-  const openedAt = snapshot.openedAt;
-  const opened = getCheckInOpenedTime(openedAt, timeZone);
-  // Dialog visibility and draft progress must never replace the card's artwork.
-  const ownDialogOpen = open && targetDay === day;
-  const metric = getCheckInCardMetric(
-    period,
-    currentCheckIn,
-    hasChanges && isCheckInDraft(storedDraft) ? storedDraft : undefined,
-    morning
-      ? (derived?.sleepAverage ?? recordedSleepAverage(data?.dailyCheckIns))
-      : undefined,
-  );
-  const StateIcon = hasChanges ? PencilLine : saved ? BookOpenCheck : BookOpen;
-  const eveningMoods = morning
-    ? undefined
-    : (formDraft?.moods ?? currentCheckIn?.moods);
-  const feelingsId = eveningMoods?.length ? `${previewId}-feelings` : undefined;
-  const feedback = getCheckInCardFeedback({
-    period,
-    saved,
-    completion,
-    hasChanges,
-    deviceSaved: snapshot.status === "saved",
-  });
+  const hint = getCheckInCardHint(period, progress);
+  const stateLabel = hasChanges
+    ? savedDraft
+      ? "Draft saved"
+      : "In progress"
+    : saved
+      ? "Saved"
+      : "Optional";
+  const Icon = morning ? Sunrise : MoonStar;
   const openCheckIn = () =>
     workspace.openDialog({ kind: "check-in", day, period });
   const closeCheckIn = () =>
@@ -215,101 +180,43 @@ export function DailyCheckInSection({
       data-check-in-period={period}
     >
       {intakeSpacing === "before" && intakeSpacer}
-      <div className={styles.cardFrame}>
-        <SpecularCardBorder desktop />
-        <MedicationCardBase
-          color={CHECK_IN_CARD_COLOR}
-          background={<CheckInCardSurface period={period} />}
-          decoration={<SpecularCardBorder />}
-          icon={morning ? "sun" : "moon-star"}
-          leadingArtwork={<CheckInCardArtwork period={period} day={day} />}
-          className={cn(styles.card, frameStyles.checkInBands)}
-          data-check-in-card
-          data-check-in-dialog-open={ownDialogOpen}
-          data-filled={saved}
-          data-complete={saved && completion.complete}
-          onClick={() => openCheckIn()}
-          aria-label={
-            saved
-              ? `Edit ${title}. ${logged?.label ?? "Last update time unavailable"}.`
-              : `Write ${title}`
-          }
-          aria-describedby={
-            feelingsId ? `${feelingsId} ${previewId}` : previewId
-          }
-          aria-haspopup="dialog"
-          disabled={busy}
-        >
-          <div className="medication-card-details intake-card-details">
-            <SavedCheckInHeading
-              period={period}
-              openedAt={openedAt}
-              createdAt={saved ? checkIn?.createdAt : undefined}
-              updatedAt={saved ? checkIn?.updatedAt : undefined}
-              timeZone={timeZone}
-              trailing={
-                eveningMoods?.length ? (
-                  <DailyMoodIndicators
-                    compact
-                    id={feelingsId}
-                    className={styles.summaryIcons}
-                    moods={eveningMoods}
-                  />
-                ) : (
-                  <span className={styles.summaryIcons} aria-hidden="true">
-                    <span title={morning ? "Sleep duration" : "Last light"}>
-                      {morning ? <BedDouble /> : <Sunset />}
-                    </span>
-                    <span title={morning ? feedback.label : "That’s a wrap"}>
-                      {morning ? <StateIcon /> : <Clapperboard />}
-                    </span>
-                  </span>
-                )
-              }
-            />
-            <div
-              className="medication-card-bottom intake-card-bottom"
-              data-check-in-preview-row
-              data-check-in-status={feedback.state}
+      <button
+        type="button"
+        className={styles.timelineCard}
+        data-check-in-card
+        data-check-in-dialog-open={open && targetDay === day}
+        data-filled={saved}
+        aria-label={`${saved ? "Edit" : "Open"} ${title}`}
+        aria-describedby={previewId}
+        aria-haspopup="dialog"
+        disabled={busy}
+        onClick={openCheckIn}
+      >
+        <span className={styles.periodIcon}>
+          <Icon aria-hidden="true" />
+        </span>
+        <span className={styles.cardText}>
+          <strong data-check-in-title>{title}</strong>
+          <span>{hint}</span>
+        </span>
+        <span className={styles.cardStatus} id={previewId}>
+          <b>{stateLabel}</b>
+          {savedDraft && (
+            <time
+              dateTime={savedDraft.dateTime}
+              aria-label={`Draft saved at ${savedDraft.time}`}
             >
-              <div className="intake-card-ingredient-group">
-                <span
-                  className={cn("intake-card-ingredient", styles.preview)}
-                  data-check-in-completion-summary
-                  title={hint}
-                >
-                  {hint}
-                </span>
-              </div>
-              <span
-                className={cn(
-                  "intake-card-total",
-                  "sample" in metric && metric.sample && styles.sampleMetric,
-                )}
-                data-sleep-sample={
-                  ("sample" in metric && metric.sample) || undefined
-                }
-                aria-hidden="true"
-                title={metric.description}
-              >
-                {"sample" in metric && metric.sample && (
-                  <FlaskConical aria-hidden="true" />
-                )}
-                <span className="intake-card-total-value">
-                  {metric.value || "\u200b"}
-                </span>
-                <span className="intake-card-total-unit">{metric.unit}</span>
-              </span>
-            </div>
-          </div>
-          <span id={previewId} className="sr-only">
-            {metric.description} {feedback.description}
-            {opened && ` ${opened.label}.`}
-            {progress.visible &&
-              ` ${progress.percent}% complete: ${progress.completion.completedCount} of ${progress.completion.totalCount} optional sections${hasChanges ? ", including your current edits" : ""}.`}
-          </span>
-        </MedicationCardBase>
-      </div>
+              {savedDraft.time}
+            </time>
+          )}
+          {progress.visible && (
+            <span>
+              {progress.completion.completedCount}/
+              {progress.completion.totalCount} sections
+            </span>
+          )}
+        </span>
+      </button>
       {intakeSpacing === "after" && intakeSpacer}
       <ThemedDialog
         showFooterNavigation={false}

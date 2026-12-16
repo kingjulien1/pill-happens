@@ -1,0 +1,47 @@
+.notice {
+  --rim: color-mix(in srgb, var(--color-purple-400), var(--color-violet-400));
+  --tint: var(
+    --notice-tint,
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--color-blue-400), var(--color-indigo-400)) 80%,
+      var(--color-purple-500)
+    )
+  );
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: color-mix(
+    in srgb,
+    var(--tint) calc(100% * var(--notice-opacity)),
+    transparent
+  );
+  backdrop-filter: blur(26px);
+}
+.notice::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 4.5px;
+  background: color-mix(in srgb, var(--rim) 18%, transparent);
+  z-index: 1;
+  backdrop-filter: blur(40px);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* The inner edge casts a two-pixel highlight out into the wider glass rim. */
+.notice::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 4.5px;
+  border-radius: 9.5px;
+  box-shadow:
+    0 0 1px 0.4px color-mix(in srgb, var(--rim) 33%, transparent),
+    0 0 2px 1px color-mix(in srgb, var(--rim) 12%, transparent);
+}
