@@ -122,10 +122,10 @@
   margin-block-start: 28px;
 }
 
-.priorTotal { color: var(--color-fuchsia-300); font-size: 14px; font-weight: 650; }
 .receiptBody {
   composes: artworkRim from "../../medications/cards/medication-card-icon.module.css";
   --receipt-highlight: color-mix(in srgb, var(--intake-artwork-inner-rim) 66.667%, var(--foreground));
+  --receipt-pigment: var(--checkin-line, var(--intake-section-pigment));
   --receipt-gutter: 18px;
   --receipt-gap: clamp(24px, 6vw, 32px);
   display: grid;
@@ -163,14 +163,12 @@
 }
 .preview [data-preview-title-pill] {
   --final-look-copy: var(--foreground);
-  --final-look-muted: var(--receipt-highlight);
+  --final-look-muted: var(--foreground);
   justify-self: center;
   padding-inline: 16px;
   border: 0;
   box-shadow: none;
-  --pastels: color-mix(in srgb, var(--color-violet-300), color-mix(in srgb, var(--color-purple-200), var(--color-indigo-200)));
-  --pill-base: color-mix(in srgb, color-mix(in srgb, var(--color-violet-400) 19%, transparent) 60%, var(--pastels));
-  background: color-mix(in srgb, var(--pill-base) 78.947%, var(--receipt-highlight));
+  background: var(--checkin-section-edge, color-mix(in srgb, var(--receipt-pigment) 14%, transparent));
 }
 .preview h3 {
   display: inline-flex;

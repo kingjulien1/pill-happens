@@ -1,10 +1,68 @@
-import { useMemo, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
 import { IterationCcw, X } from "lucide-react";
 import { formatDose, type AppData, type Intake } from "@/lib/domain";
 import { IntakeCardGroup } from "../timeline/intake-card-group";
 import { TimelineTimingRules } from "@/features/timing-rules/timing-status";
 import { ReceiptToday } from "./receipt-day-overlay";
 import styles from "./receipt-day-preview.module.css";
+
+/** Shorten the count label only after the title suffix has yielded its space. */
+export function ReceiptHeading({
+  id,
+  name,
+  count,
+  mg,
+}: {
+  id: string;
+  name?: string;
+  count?: number;
+  mg: number;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  const subject = useRef<HTMLSpanElement>(null);
+  const full = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = row.current,
+      stat = full.current,
+      med = subject.current;
+    if (!el || !stat || !med) return;
+    const fit = () => {
+      const gap = parseFloat(getComputedStyle(el).columnGap);
+      el.dataset.short = String(
+        med.scrollWidth + stat.offsetWidth + gap + 16 > el.clientWidth,
+      );
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    for (const node of [el, stat, med]) observer.observe(node);
+    return () => observer.disconnect();
+  }, [name, count, mg]);
+  const prior = count === 1 ? "prior Intake" : "prior Intakes";
+  return (
+    <div ref={row} className={styles.heading}>
+      <h3 id={id} title={[name, "Intake Review"].filter(Boolean).join(" ")}>
+        {name && <span ref={subject}>{name}</span>}
+        <span>Intake Review</span>
+      </h3>
+      {count !== undefined && (
+        <span
+          className={styles.prior}
+          aria-label={`${count} ${prior} at ${formatDose(mg)} mg`}
+        >
+          <span className={styles.measure} ref={full} aria-hidden="true">
+            {count} {prior} at {formatDose(mg)} mg
+          </span>
+          {count}{" "}
+          <span className={styles.priorWordToken}>
+            <span>{prior}</span>
+            <span>{count === 1 ? "entry" : "entries"}</span>
+          </span>{" "}
+          at {formatDose(mg)} mg
+        </span>
+      )}
+    </div>
+  );
+}
 
 /** The draft anchors a local-only stack, including backdated and edited drafts. */
 export function ReceiptHistory({
@@ -129,23 +187,29 @@ function Reading({ count, mg }: { count: number; mg: number }) {
 }
 
 export function ReceiptComparison({
+  editing,
   priorCount,
   priorMg,
   projectedCount,
   projectedMg,
 }: {
+  editing: boolean;
   priorCount: number;
   priorMg: number;
   projectedCount: number;
   projectedMg: number;
 }) {
   return (
-    <div className={styles.comparison}>
-      <div>
-        <span className="sr-only">Currently saved: </span>
-        <Reading count={priorCount} mg={priorMg} />
-      </div>
-      <IterationCcw aria-hidden="true" strokeWidth={3.86} />
+    <div className={styles.comparison} data-editing={editing || undefined}>
+      {!editing && (
+        <>
+          <div>
+            <span className="sr-only">Currently saved: </span>
+            <Reading count={priorCount} mg={priorMg} />
+          </div>
+          <IterationCcw aria-hidden="true" strokeWidth={3.86} />
+        </>
+      )}
       <div>
         <span className="sr-only">After saving: </span>
         <Reading count={projectedCount} mg={projectedMg} />

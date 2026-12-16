@@ -8,6 +8,7 @@ import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selecti
  */
 
 import { PillBottle } from "lucide-react";
+import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
 import { getMedicationFramePigment } from "@/features/medications/lib/medication-preview-colors";
 
 import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -40,7 +41,7 @@ import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
 import { IntakeGoalProjection } from "@/features/goals/intake-goal-projection";
 import { FinalLookHeading } from "./final-look-heading";
-import { ReceiptHistory, ReceiptComparison, ReceiptTotal } from "./receipt-day-preview";
+import { ReceiptHeading, ReceiptHistory, ReceiptComparison, ReceiptTotal } from "./receipt-day-preview";
 import timingStyles from "./intake-date-time-fields.module.css";
 import {
   IntakeSectionContext,
@@ -763,14 +764,11 @@ export function IntakeForm({
         />
         <DialogSubsection
           recap
-          caption="Review Intake"
-          context="Before saving"
-          headingId={`${formId}-receipt`}
-          detail={belongsTo && medicationId ? (
-            <span className={styles.priorTotal}>
-              {otherIntakes.savedCount} {otherIntakes.savedCount === 1 ? "Intake" : "Intakes"} / {formatDose(otherIntakes.savedMg)}mg – prior
-            </span>
-          ) : undefined}
+          customHeader={
+            <ReceiptHeading id={formId + "-receipt"} name={draftMedicationName}
+              count={belongsTo && medicationId ? otherIntakes.savedCount : undefined}
+              mg={otherIntakes.savedMg} />
+          }
           footer={
             previewHint && (
               <p id={previewHintId} className={timingStyles.pinGuide}>
@@ -792,6 +790,7 @@ export function IntakeForm({
               <FinalLookHeading
                 id="intake-preview-title"
                 showIcon
+                color={getMedicationColor(medication?.color)}
                 receiptGlow
                 motion={false}
               />
@@ -799,6 +798,7 @@ export function IntakeForm({
                 includingDraftCount !== null &&
                 includingDraftMg !== null && (
                   <ReceiptComparison
+                    editing={Boolean(intake)}
                     priorCount={otherIntakes.savedCount}
                     projectedCount={includingDraftCount}
                     priorMg={otherIntakes.savedMg}

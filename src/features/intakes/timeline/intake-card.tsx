@@ -113,7 +113,7 @@ export function IntakeCard({
             </IntakeBorderTabs>
           )}
           <IntakeCardShine seed={entry.id} eligible={shineEligible} />
-          <span aria-hidden="true" className={menuStyles.frost} />
+          <span aria-hidden="true" className={menuStyles.frost} data-receipt-stack-wash={showcase || undefined} />
         </>
       }
       artworkControls={

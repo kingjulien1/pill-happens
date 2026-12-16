@@ -97,7 +97,7 @@
   pointer-events: none;
   background:
     linear-gradient(color-mix(in srgb, var(--other-day-ink) 17%, transparent) 0 0),
-    color-mix(in srgb, var(--color-mauve-950) 26%, transparent);
+    color-mix(in srgb, var(--receipt-pigment) 40%, transparent);
 }
 .dayBadge {
   display: none;
@@ -120,3 +120,32 @@
 }
 .history [data-intake-group][data-expanded="true"] .dayBadge { display: inline-flex; }
 .dayBadge svg { width: 10px; height: 10px; stroke-width: 2.8; }
+
+.heading, .heading h3, .prior { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
+.heading { justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 650; }
+.heading h3 { gap: .28em; }
+.heading h3 span, .priorWordToken { overflow: hidden; text-overflow: ellipsis; }
+.heading h3 span:first-child { flex: 0 0 auto; max-width: 100%; }
+.prior { position: relative; flex: none; gap: .25em; color: var(--color-fuchsia-300); }
+.priorWordToken > :last-child, .heading[data-short="true"] .priorWordToken > :first-child { display: none; }
+.heading[data-short="true"] .priorWordToken > :last-child { display: inline; }
+.heading[data-short="true"] .prior { max-width: 55%; }
+.measure { position: absolute; visibility: hidden; width: max-content; pointer-events: none; }
+.comparison[data-editing] { display: flex; justify-content: center; }
+.history [data-receipt-stack-wash] {
+  z-index: 11;
+  inset: calc(-1 * var(--entry-fine-rim-width));
+  border-radius: calc(var(--entry-card-radius) + var(--entry-fine-rim-width));
+  background: color-mix(in srgb, var(--receipt-pigment) 40%, transparent);
+  opacity: 0;
+}
+.history [data-expanded="false"] [data-stack-collapsed="true"] [data-receipt-stack-wash] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .history [data-receipt-stack-wash] { transition: opacity 45ms ease-out; }
+  .history [data-stack-stage="open"] :global(.intake-stack-slot) {
+    transition-delay: calc(var(--stack-delay, 0ms) + 48ms), calc(var(--stack-delay, 0ms) + 48ms), 48ms;
+  }
+  .history [data-stack-stage="open"] :global(.intake-group-cards) {
+    transition-delay: calc(var(--stack-height-delay, 0ms) + 48ms);
+  }
+}
