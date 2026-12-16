@@ -1,3 +1,4 @@
+import { ReceiptDayOverlay } from "@/features/intakes/form/receipt-day-overlay";
 import { IntakeBorderTabs } from "@/features/intakes/timeline/intake-border-tabs";
 import type { HTMLAttributes } from "react";
 import { MedicationCard } from "@/features/medications/cards/medication-card";
@@ -36,7 +37,7 @@ export function MedicationPreview({
     <MedicationCard
       readOnly
       showArtworkQuantity={!(intake && showcase)}
-      decoration={intake && showcase ? <><span aria-hidden="true" className={styles.draftWash} /><IntakeBorderTabs draft quantity={record.quantity} /></> : undefined}
+      decoration={intake && showcase ? <><ReceiptDayOverlay takenAt={record.takenAt} timeZone={record.timeZone} /><span aria-hidden="true" className={styles.draftWash} /><IntakeBorderTabs draft quantity={record.quantity} /></> : undefined}
       medication={medication}
       name={name}
       form={form}

@@ -812,6 +812,7 @@ export function IntakeForm({
               (medication || fallbackIntake) ? (
                 <>
                   <ReceiptHistory
+                    today={now ? dayKey(now, timezone) : undefined}
                     day={belongsTo}
                     data={data!}
                     saved={receiptEntries}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ReceiptDayOverlay } from "../form/receipt-day-overlay";
 import { IntakeBorderTabs } from "./intake-border-tabs";
 import Link from "next/link";
 import { useId } from "react";
@@ -105,6 +106,7 @@ export function IntakeCard({
       data-shine-eligible={shineEligible}
       decoration={
         <>
+          {showcase && <ReceiptDayOverlay takenAt={entry.takenAt} timeZone={timeZone} />}
           {showBorderLabels && (
             <IntakeBorderTabs quantity={entry.quantity}>
               {interval && <IntakeTimingBadge id={intervalId} window={interval} className={styles.borderTab} />}

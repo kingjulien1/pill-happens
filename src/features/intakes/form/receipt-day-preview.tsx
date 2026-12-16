@@ -3,6 +3,7 @@ import { IterationCcw, X } from "lucide-react";
 import { formatDose, type AppData, type Intake } from "@/lib/domain";
 import { IntakeCardGroup } from "../timeline/intake-card-group";
 import { TimelineTimingRules } from "@/features/timing-rules/timing-status";
+import { ReceiptToday } from "./receipt-day-overlay";
 import styles from "./receipt-day-preview.module.css";
 
 /** The draft anchors a local-only stack, including backdated and edited drafts. */
@@ -11,12 +12,14 @@ export function ReceiptHistory({
   saved,
   day,
   data,
+  today,
   children,
 }: {
   draft: Intake;
   saved: readonly Intake[];
   day: string;
   data: AppData;
+  today?: string;
   children: ReactNode;
 }) {
   const group = {
@@ -25,16 +28,21 @@ export function ReceiptHistory({
   };
   return (
     <TimelineTimingRules data={data}>
-      <div className={`intake-timeline ${styles.history}`} data-receipt-history>
-        <IntakeCardGroup
-          key={group.id}
-          group={group}
-          receiptHead={children}
-          medications={data.medications}
-          day={day}
-          timeZone={data.settings.timezone}
-        />
-      </div>
+      <ReceiptToday.Provider value={today}>
+        <div
+          className={`intake-timeline ${styles.history}`}
+          data-receipt-history
+        >
+          <IntakeCardGroup
+            key={group.id}
+            group={group}
+            receiptHead={children}
+            medications={data.medications}
+            day={day}
+            timeZone={data.settings.timezone}
+          />
+        </div>
+      </ReceiptToday.Provider>
     </TimelineTimingRules>
   );
 }

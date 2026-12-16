@@ -83,3 +83,40 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+
+.history {
+  --other-day-ink: color-mix(in srgb, var(--color-pink-700) 60%, var(--color-rose-700));
+}
+.history [data-intake-card]:has(> .dayWash) { opacity: .47; }
+.dayWash {
+  position: absolute;
+  /* The last stroke is a spread shadow just outside the card's border box. */
+  inset: calc(-1 * var(--entry-fine-rim-width, 0px));
+  border-radius: calc(var(--entry-card-radius) + var(--entry-fine-rim-width, 0px));
+  z-index: 9;
+  pointer-events: none;
+  background:
+    linear-gradient(color-mix(in srgb, var(--other-day-ink) 17%, transparent) 0 0),
+    color-mix(in srgb, var(--color-mauve-950) 26%, transparent);
+}
+.dayBadge {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  inset-block-start: 5px;
+  inset-inline-start: 8px;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  color: var(--other-day-ink);
+  background: color-mix(in srgb, currentColor 40%, transparent);
+  backdrop-filter: blur(40px);
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 780;
+  pointer-events: none;
+}
+.history [data-intake-group][data-expanded="true"] .dayBadge { display: inline-flex; }
+.dayBadge svg { width: 10px; height: 10px; stroke-width: 2.8; }
