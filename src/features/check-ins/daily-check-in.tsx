@@ -39,6 +39,8 @@ import {
   getCheckInLoggedTime,
   getCheckInUpdatedTime,
 } from "./lib/check-in-logged-time";
+import { validClock } from "@/features/today/lib/day-clock-averages";
+import { SleepScoreRing } from "./sleep-score-ring";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
 import styles from "./daily-check-in.module.css";
 
@@ -161,6 +163,13 @@ export function DailyCheckInSection({
   const score = draftReadings
     ? draftReadings.score
     : morningRecord?.morningSleep?.reportScore;
+  const savedBedtime = morning ? morningRecord?.morningSleep?.lightsOut : currentCheckIn?.bedtime;
+  const draftBedtime = morning ? formDraft?.morningSleep?.lightsOut : formDraft?.bedtime;
+  // A cleared field stays empty. An unfinished edit can still show the last valid clock.
+  const bedtime = snapshot.status === "saved" && (draftBedtime === "" || validClock(draftBedtime))
+    ? draftBedtime
+    : savedBedtime;
+  const bedtimeLabel = morning ? "Lights out" : "Planned bedtime";
   // A note-only Morning draft must not hide sleep stored in a legacy Evening record.
   const nightMinutes = draftReadings
     ? (draftReadings.minutes ??
@@ -236,46 +245,25 @@ export function DailyCheckInSection({
               <PeriodIcon />
             </span>
           </span>
-          <span
-            className="medication-card-details intake-card-details"
-            id={previewId}
-          >
-            <span className="medication-card-heading intake-card-heading">
-              <time
-                className="intake-card-time"
-                dateTime={stamp?.dateTime ?? wakeUp}
-                title={stampLabel}
-                aria-label={stampLabel}
-              >
-                {stamp?.time ?? wakeUp}
-              </time>
-              <strong
-                className="intake-card-name"
-                data-check-in-title
-                title={title}
-              >
-                {title}
-              </strong>
-              <span className={styles.score}>
-                <span>Sleep Score</span>{" "}
-                <b>{score == null ? "—" : `${score}%`}</b>
-              </span>
+          <span className={styles.cardReadings} id={previewId}>
+            <time className="intake-card-time" dateTime={stamp?.dateTime ?? wakeUp} title={stampLabel} aria-label={stampLabel}>
+              {stamp?.time ?? wakeUp}
+            </time>
+            <strong className={styles.cardTitle} data-check-in-title>{title}</strong>
+            <span className={styles.bedtime} title={bedtime ? `${bedtimeLabel} · ${bedtime}` : `No ${bedtimeLabel.toLowerCase()} recorded`}>
+              <BedDouble aria-hidden="true" />
+              <span className="sr-only">{bedtimeLabel} </span>
+              {bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}
             </span>
-            <span className="medication-card-bottom intake-card-bottom">
-              <span className={styles.hint}>{secondary}</span>
-              <span
-                className={styles.duration}
-                data-estimated={estimated || undefined}
-                title={durationLabel}
-              >
-                <BedDouble aria-hidden="true" />
-                <span className="sr-only">{durationLabel} </span>
-                {duration === null
-                  ? "—"
-                  : `${Math.floor(duration / 60)}h ${duration % 60}m`}
-                {estimated && " avg"}
-              </span>
+            <span className={styles.nightStat} data-estimated={estimated || undefined} title={`${durationLabel} · ${secondary}`}>
+              {duration === null ? secondary : (
+                <>
+                  {Math.floor(duration / 60)}h {duration % 60}m {estimated ? "avg sleep" : "sleep"}
+                  {hasChanges && " · Draft"}
+                </>
+              )}
             </span>
+            <SleepScoreRing score={score} />
           </span>
         </span>
       </button>

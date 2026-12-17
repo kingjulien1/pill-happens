@@ -1,4 +1,4 @@
-import { Blend, Sunrise, Sunset } from "lucide-react";
+import { Blend } from "lucide-react";
 import type { DayBoundaryTime } from "./lib/day-boundary-times";
 import styles from "./day-time-marker.module.css";
 
@@ -11,7 +11,6 @@ export function DayTimeMarker({
   position: "start" | "end";
 }) {
   const morning = position === "start";
-  const Icon = morning ? Sunrise : Sunset;
   const label = morning ? "Wakey Wakey" : "Nighty Night";
   const period = morning ? "Morning" : "Evening";
   const context =
@@ -29,19 +28,14 @@ export function DayTimeMarker({
       title={context}
       aria-label={`${label}, ${boundary.time}. ${context}`}
     >
-      <Icon className={styles.horizon} aria-hidden="true" />
-      <span className={styles.row}>
-        <span className={styles.clock}>
-          <time className="intake-card-time" dateTime={boundary.time}>
-            {boundary.time}
-          </time>
-          {boundary.source !== "saved" && (
-            <Blend className={styles.blend} aria-hidden="true" />
-          )}
-        </span>
-        <span className={styles.label}>
-          <span aria-hidden="true">·</span> {label}
-        </span>
+      <span className={styles.label}>{label}</span>
+      <span className={styles.clock}>
+        <time className="intake-card-time" dateTime={boundary.time}>
+          {boundary.time}
+        </time>
+        {boundary.source !== "saved" && (
+          <Blend className={styles.blend} aria-hidden="true" />
+        )}
       </span>
     </div>
   );

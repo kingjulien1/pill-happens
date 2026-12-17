@@ -520,34 +520,59 @@
   background: color-mix(in srgb, var(--frame-edge) 31%, transparent);
 }
 .periodIcon svg { width: 26px; height: 26px; }
-.timelineCard :global(.intake-card-heading) { column-gap: max(var(--entry-text-gap), 9px); }
-.score { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
-.score span, .hint { font-size: 12px; opacity: .84; }
-.score b { font-size: 15px; font-weight: 650; }
-.hint { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.duration {
+.cardReadings {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  grid-template-areas: "clock title score" "bedtime stat score";
+  gap: 2px clamp(5px, 2cqi, 10px);
+  align-items: center;
+}
+.cardReadings > time { grid-area: clock; }
+.cardTitle { grid-area: title; font-size: 15px; font-weight: 650; line-height: 1.05; }
+.bedtime {
+  grid-area: bedtime;
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bedtime svg { width: 1em; height: 1em; }
+.nightStat {
+  grid-area: stat;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  opacity: .84;
+}
+.nightStat[data-estimated] { opacity: .67; }
+.scoreRing {
+  position: relative;
+  grid-area: score;
+  display: grid;
+  place-items: center;
+  width: clamp(35px, 10cqi, 43px);
+  aspect-ratio: 1;
+  margin-right: 2px;
+}
+.scoreRing svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.scoreTrack { stroke: currentColor; stroke-opacity: .18; stroke-width: 2; }
+.scoreArc { stroke: var(--color-teal-800); stroke-width: 3; stroke-linecap: round; }
+.scoreValue {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-inline-start: auto;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 20px;
+  gap: 1px;
+  font-size: 12.78px;
+  font-weight: 578;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
-.duration svg { width: 1em; height: 1em; }
-.duration[data-estimated] { opacity: .67; }
-@container (max-width: 385px) {
-  .timelineCard [data-check-in-title] { white-space: normal; line-height: 1.05; }
-  .timelineCard :global(.intake-card-heading) { column-gap: 5px; }
-}
-
-@container (max-width: 310px) {
-  /* Split the label before shortening either the period name or the percentage. */
-  .score { align-items: center; }
-  .score span { max-width: 3em; font-size: 10px; line-height: 1; text-align: end; white-space: normal; }
-  .timelineCard :global(.medication-card-heading) { padding-inline-end: 2px; }
-}
-
+.scoreValue small { font-size: .5em; }
 .saveRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
