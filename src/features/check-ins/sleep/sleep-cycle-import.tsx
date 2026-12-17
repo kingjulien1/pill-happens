@@ -33,7 +33,8 @@ import styles from "./sleep-cycle-import.module.css";
 import reviewStyles from "./sleep-report-review.module.css";
 import checkInStyles from "../daily-check-in.module.css";
 import { SleepCycleExportHelp } from "./sleep-cycle-export-help";
-import { SleepCycleMark, SleepImportIntro } from "./sleep-import-intro";
+import { SleepReportExample } from "./sleep-report-example";
+import { SleepCycleMark, SleepImportIntro, type ReportGuide } from "./sleep-import-intro";
 import { SleepReportDraftCard } from "./sleep-report-draft-card";
 import { usePendingSleepImage } from "./use-pending-sleep-image";
 import {
@@ -95,13 +96,13 @@ export function SleepCycleImport({
   const saved = report.hasDraft ? report.value : undefined;
   const input = useRef<HTMLInputElement>(null);
   const section = useRef<HTMLElement>(null);
-  const helpButton = useRef<HTMLButtonElement>(null);
+  const guideTrigger = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const picker = useRef<((file: File | null) => void) | null>(null);
   const [source, setSource] = useState<ReportSource | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState("");
-  const [exportHelpOpen, setExportHelpOpen] = useState(false);
+  const [openGuide, setOpenGuide] = useState<ReportGuide | null>(null);
   const pendingImage = usePendingSleepImage();
   const open = useCallback((request: ReportSource) => {
     if (!request.retry)
@@ -168,7 +169,7 @@ export function SleepCycleImport({
   }
 
   useEffect(() => {
-    if (!pendingImage || disabled || source !== null || exportHelpOpen) return;
+    if (!pendingImage || disabled || source !== null || openGuide) return;
     let cancelled = false;
     // Receive the external handoff after commit; a replacement/closed form must
     // not consume a newer file or start a duplicate reader during effect replay.
@@ -180,14 +181,14 @@ export function SleepCycleImport({
     return () => {
       cancelled = true;
     };
-  }, [pendingImage, disabled, source, exportHelpOpen, load]);
+  }, [pendingImage, disabled, source, openGuide, load]);
 
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
       if (
         disabled ||
         source ||
-        exportHelpOpen ||
+        openGuide ||
         event.defaultPrevented ||
         isSleepImagePasteTarget(event.target)
       )
@@ -204,7 +205,7 @@ export function SleepCycleImport({
     };
     document.addEventListener("paste", paste);
     return () => document.removeEventListener("paste", paste);
-  }, [disabled, source, exportHelpOpen, load]);
+  }, [disabled, source, openGuide, load]);
 
   return (
     <DialogSubsection
@@ -224,7 +225,7 @@ export function SleepCycleImport({
         aria-labelledby={`${id}-heading`}
         onDragOver={(event) => {
           if (
-            !exportHelpOpen &&
+            !openGuide &&
             Array.from(event.dataTransfer.items).some(
               (item) => item.kind === "file" && item.type.startsWith("image/"),
             )
@@ -235,13 +236,15 @@ export function SleepCycleImport({
           const file = pastedSleepImage(event.dataTransfer);
           if (!file) return;
           event.preventDefault();
-          if (!disabled && !source && !exportHelpOpen) void load(file);
+          if (!disabled && !source && !openGuide) void load(file);
         }}
       >
         <SleepImportIntro
-          helpButton={helpButton}
-          helpOpen={exportHelpOpen}
-          onOpenHelp={() => setExportHelpOpen(true)}
+          openGuide={openGuide}
+          onOpenGuide={(guide, trigger) => {
+            guideTrigger.current = trigger;
+            setOpenGuide(guide);
+          }}
         />
         <input
           ref={input}
@@ -370,9 +373,14 @@ export function SleepCycleImport({
           )}
         </ThemedDialog>
         <SleepCycleExportHelp
-          open={exportHelpOpen}
-          onOpenChange={setExportHelpOpen}
-          returnFocus={helpButton}
+          open={openGuide === "export"}
+          onOpenChange={(open) => setOpenGuide(open ? "export" : null)}
+          returnFocus={guideTrigger}
+        />
+        <SleepReportExample
+          open={openGuide === "example"}
+          onOpenChange={(open) => setOpenGuide(open ? "example" : null)}
+          returnFocus={guideTrigger}
         />
       </section>
     </DialogSubsection>

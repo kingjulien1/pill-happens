@@ -21,7 +21,8 @@
   min-width: 0;
   margin: 0;
 }
-.section {
+.section,
+.checkInDialog {
   /* Match the original stops' perceptual lightness in the new hues. */
   --check-in-start: #2f4a77;
   --check-in-middle: #393052;
@@ -412,16 +413,6 @@
 }
 
 .checkInDialog[data-slot][data-dialog-surface] {
-  /* Original stops in OKLCH with only the hue rotated to Tailwind teal. */
-  --check-in-start: oklch(0.41017 0.08279 182.5);
-  --check-in-middle: oklch(0.33499 0.05950 182.5);
-  --check-in-wash: oklch(0.82175 0.14247 182.5 / 18.82%);
-  --check-in-ink: oklch(0.97981 0.01166 182.5);
-  --check-in-key: oklch(0.90038 0.06808 182.5);
-  --check-in-glyph: oklch(0.96222 0.01867 182.5);
-  --check-in-icon-background: oklch(0.27939 0.07763 182.5);
-  --check-in-outer-color: oklch(0.72557 0.11255 182.5);
-  --check-in-rim-glint: oklch(0.95629 0.02182 182.5);
   --themed-dialog-highlight: var(--check-in-start);
   --themed-dialog-base: var(--check-in-icon-background);
   --themed-dialog-shade: var(--check-in-middle);
@@ -430,8 +421,8 @@
   --muted-foreground: color-mix(in srgb, var(--check-in-ink) 76%, var(--check-in-middle));
   --border: color-mix(in srgb, var(--check-in-outer-color) 25%, transparent);
   --input: color-mix(in srgb, var(--check-in-outer-color) 48%, transparent);
-  --ring: var(--color-teal-300);
-  --dialog-control-wash: color-mix(in srgb, var(--color-teal-300) 9%, transparent);
+  --ring: var(--color-sky-300);
+  --dialog-control-wash: color-mix(in srgb, var(--color-sky-300) 9%, transparent);
   --surface-reading: color-mix(in srgb, var(--check-in-start) 35%, var(--check-in-middle));
   color: var(--foreground);
 }
@@ -460,7 +451,7 @@
   height: 26.75px;
   overflow: visible;
 }
-.form[data-check-in-form="morning"] .horizon { color: var(--color-teal-200); }
+.form[data-check-in-form="morning"] .horizon { color: var(--color-sky-200); }
 @media (prefers-reduced-motion: no-preference) {
   .form[data-check-in-form="morning"] .horizon path:last-child {
     animation: daybreak 7s ease-in-out infinite;
@@ -558,13 +549,15 @@
 }
 
 .saveRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 11px;
+  gap: clamp(6px, 2cqi, 12px);
   min-height: 80px;
   padding: 12px var(--entry-card-padding, 15px);
 }
-.saveRow :global(.intake-card-focus) { scale: calc(127 / 144); }
+.saveMark { width: 25px; height: 25px; justify-self: end; }
 .saveTitle { font-size: 15px; font-weight: 650; }
-.saveDetail { font-size: 13px; font-weight: 550; opacity: .8; }
-.saveArrow { width: 22px; height: 22px; margin-inline: auto 5px; }
+.saveAside { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.saveDetail { font-size: 13px; font-weight: 550; opacity: .8; white-space: nowrap; }
+.saveArrow { width: 20px; height: 20px; flex-shrink: 0; margin-left: auto; }

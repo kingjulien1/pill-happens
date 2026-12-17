@@ -1,9 +1,9 @@
-import type { Ref } from "react";
 import {
   BookOpenText,
   Compass,
   Footprints,
   Globe,
+  Image as ImageIcon,
   Info,
   ListChecks,
 } from "lucide-react";
@@ -31,45 +31,40 @@ const resources = [
   ["App", "Explore the app", "https://sleepcycle.com/the-app", Compass],
 ] as const;
 
+const reportTools = [
+  ["export", "Export", "How to export the full report", BookOpenText],
+  ["example", "Example", "View an example Sleep Cycle report", ImageIcon],
+] as const;
+
+export type ReportGuide = (typeof reportTools)[number][0];
+
 export function SleepImportIntro({
-  helpButton,
-  helpOpen,
-  onOpenHelp,
+  openGuide,
+  onOpenGuide,
 }: {
-  helpButton: Ref<HTMLButtonElement>;
-  helpOpen: boolean;
-  onOpenHelp: () => void;
+  openGuide: ReportGuide | null;
+  onOpenGuide: (guide: ReportGuide, trigger: HTMLButtonElement) => void;
 }) {
   return (
     <div className={styles.intro}>
       <NoticeSection className={styles.compatibility}>
-        <Info size={16} aria-hidden="true" />
-        <strong>Automatic import needs a Sleep Cycle report.</strong>
+        <div className={styles.noticeHeading}>
+          <Info size={16} aria-hidden="true" />
+          <strong>Automatic import needs a Sleep Cycle report.</strong>
+        </div>
+        <p className={styles.roadmap}>
+          <span>Using another tracker? You can enter its readings by hand below. Coming next for automatic import: </span>
+          <a target="_blank" rel="noreferrer" href="https://www.apple.com/health/">Apple Health</a>
+          <span>, </span>
+          <a target="_blank" rel="noreferrer" href="https://ouraring.com/">Oura</a>
+          <span> and </span>
+          <a target="_blank" rel="noreferrer" href="https://connect.garmin.com/">Garmin Connect</a>
+          <span>.</span>
+        </p>
       </NoticeSection>
-      <p className={styles.roadmap}>
-        <span>Coming next for automatic import: </span>
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href="https://www.apple.com/health/"
-        >
-          Apple Health
-        </a>
-        ,{" "}
-        <a target="_blank" rel="noreferrer" href="https://ouraring.com/">
-          Oura
-        </a>
-        <span> and </span>
-        <a target="_blank" rel="noreferrer" href="https://connect.garmin.com/">
-          Garmin Connect
-        </a>
-        .
-      </p>
       <div className={styles.guide}>
         <div className={styles.guideHeading}>
-          <h4>
-            Nightly Report <small>· One image</small>
-          </h4>
+          <h4>Import a Full Nightly Report</h4>
           <b>Review first</b>
         </div>
         <p>
@@ -77,8 +72,7 @@ export function SleepImportIntro({
           graph and tiles.
         </p>
         <p>
-          Check the readings before saving. Using another tracker? Enter its
-          numbers by hand below.
+          You can correct individual readings before adding them to your check-in.
         </p>
       </div>
       <div className={styles.tools}>
@@ -97,23 +91,25 @@ export function SleepImportIntro({
             </a>
           ))}
         </nav>
-        <div>
-          <button
-            type="button"
-            ref={helpButton}
-            onClick={onOpenHelp}
-            title="How to export the full report"
-            aria-label="How to export the full report"
-            aria-haspopup="dialog"
-            aria-expanded={helpOpen}
-            data-sleep-export-help
-          >
-            <span className={styles.toolIcon}><BookOpenText aria-hidden="true" /></span>
-            <span className={styles.toolLabel}>Export</span>
-          </button>
+        <div className={styles.reportTools}>
+          {reportTools.map(([guide, shortLabel, label, Icon]) => (
+            <button
+              key={guide}
+              type="button"
+              onClick={(event) => onOpenGuide(guide, event.currentTarget)}
+              title={label}
+              aria-label={label}
+              aria-haspopup="dialog"
+              aria-expanded={openGuide === guide}
+              data-sleep-export-help={guide === "export" || undefined}
+            >
+              <span className={styles.toolIcon}><Icon aria-hidden="true" /></span>
+              <span className={styles.toolLabel}>{shortLabel}</span>
+            </button>
+          ))}
         </div>
       </div>
-      <div className={goalStyles.dividerRocket} aria-hidden="true">
+      <div className={`${goalStyles.dividerRocket} ${styles.reportDivider}`} aria-hidden="true">
         <SleepCycleMark size={17} />
       </div>
     </div>

@@ -1,0 +1,49 @@
+.viewer {
+  margin: 18px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--input);
+  border-radius: var(--dialog-radius-surface);
+  background: color-mix(in srgb, var(--check-in-middle) 32%, var(--color-mauve-950));
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 4px;
+  color: var(--color-teal-200);
+  cursor: pointer;
+}
+.toolbar button:focus-visible { outline: 2px solid currentColor; border-radius: 6px; }
+.mat {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border-top: 1px solid var(--border);
+  background: var(--color-mauve-950);
+}
+.mat img {
+  display: block;
+  width: min(100%, 30dvh);
+  height: auto;
+  border-radius: 6px;
+}
+.mat[data-expanded="true"] {
+  display: block;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+/* Keep the small printed metrics readable even in a narrow mobile drawer. */
+.mat[data-expanded="true"] img {
+  width: max(100%, 30rem);
+  max-width: none;
+}

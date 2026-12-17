@@ -245,7 +245,7 @@
 .checkInSurface:has([data-check-in-form])
   [data-slot="button"][aria-label]
   > svg {
-  color: color-mix(in srgb, var(--foreground) 86%, var(--color-teal-400));
+  color: color-mix(in srgb, var(--foreground) 86%, var(--color-purple-400));
 }
 
 .surface[data-interaction-locked],

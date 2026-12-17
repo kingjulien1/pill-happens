@@ -27,7 +27,7 @@
   gap: 8px;
   padding: 11px 8px 11px 11px;
   border-radius: 13px;
-  background: linear-gradient(115deg, oklch(from #f9a8d4 l c 182.5 / 4.31%), oklch(from #c4b5fd l c 182.5 / 4.31%));
+  background: linear-gradient(115deg, #f9a8d40b, #c4b5fd0b);
   outline: 1px solid transparent;
   outline-offset: -1px;
   transition:
@@ -35,8 +35,8 @@
     outline-color 180ms ease;
 }
 .row:focus-within {
-  background-color: color-mix(in srgb, var(--color-teal-300) 7%, transparent);
-  outline-color: color-mix(in srgb, var(--color-teal-300) 30%, transparent);
+  background-color: color-mix(in srgb, var(--color-purple-300) 7%, transparent);
+  outline-color: color-mix(in srgb, var(--color-pink-300) 30%, transparent);
 }
 .marker {
   padding-top: 6px;
@@ -98,7 +98,7 @@
   gap: 6px;
   padding-inline: 11px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--color-teal-300) 12%, transparent);
+  background: color-mix(in srgb, var(--color-purple-300) 12%, transparent);
   color: var(--foreground);
   font-size: 11px;
   font-weight: 550;
@@ -118,7 +118,7 @@
 .undo {
   border-radius: 10px;
   padding: 5px 8px 5px 11px;
-  background: color-mix(in srgb, var(--color-teal-300) 8%, transparent);
+  background: color-mix(in srgb, var(--color-pink-300) 8%, transparent);
   color: var(--muted-foreground);
   font-size: 10px;
 }
@@ -168,7 +168,7 @@
   cursor: pointer;
 }
 .menuItem[data-highlighted] {
-  background: color-mix(in srgb, var(--color-teal-300) 12%, transparent);
+  background: color-mix(in srgb, var(--color-purple-300) 12%, transparent);
 }
 .menuItem[data-disabled] {
   opacity: 0.3;

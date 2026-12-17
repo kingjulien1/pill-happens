@@ -433,14 +433,16 @@ export function CheckInForm({
             aria-label={locked ? "Saving…" : "Save Check-In"}
           >
             <span className={styles.saveRow}>
-              <span className="intake-card-focus" aria-hidden="true">
-                <span className={`intake-card-mark ${styles.periodIcon}`}>
-                  {locked ? <LoaderCircle className="motion-safe:animate-spin" /> : <Stamp strokeWidth={5} />}
-                </span>
-              </span>
+              {locked ? (
+                <LoaderCircle aria-hidden="true" className={`${styles.saveMark} motion-safe:animate-spin`} />
+              ) : (
+                <Stamp aria-hidden="true" className={styles.saveMark} strokeWidth={2.25} />
+              )}
               <strong className={styles.saveTitle}>{locked ? "Saving…" : "Save Check-In"}</strong>
-              {!locked && <span className={styles.saveDetail}>· Seal it</span>}
-              <ArrowRight className={styles.saveArrow} aria-hidden="true" />
+              <span className={styles.saveAside}>
+                {!locked && <span className={styles.saveDetail}>· Seal it</span>}
+                <ArrowRight className={styles.saveArrow} aria-hidden="true" />
+              </span>
             </span>
           </button>
           <DraftResetFooter

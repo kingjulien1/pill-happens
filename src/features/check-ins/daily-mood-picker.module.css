@@ -9,7 +9,7 @@
 .shuffle {
   --mood-control-edge: color-mix(
     in srgb,
-    var(--feelings-accent, var(--color-teal-300)) 24%,
+    var(--feelings-purple, var(--palette-lilac)) 24%,
     transparent
   );
   height: var(--mood-control-size);
@@ -18,7 +18,7 @@
   color: var(--foreground);
   background: color-mix(
     in srgb,
-    var(--feelings-accent, var(--color-teal-300)) 11%,
+    var(--feelings-purple, var(--palette-lilac)) 11%,
     transparent
   );
   box-shadow: inset 0 0 0 3px var(--mood-control-edge);
@@ -87,7 +87,7 @@
 }
 .viewport,
 .selection {
-  --list-accent: var(--feelings-accent, var(--color-teal-300));
+  --list-accent: var(--feelings-purple, var(--palette-lilac));
   --list-edge: color-mix(in srgb, var(--list-accent) 21%, transparent);
   --list-inner-edge: color-mix(in srgb, var(--list-accent) 32%, var(--foreground) 7%);
   min-width: 0;
@@ -239,7 +239,7 @@
 }
 .emptySelection > svg {
   margin-bottom: 3px;
-  color: var(--feelings-accent);
+  color: var(--feelings-purple);
   fill: color-mix(in srgb, currentColor 9%, transparent);
 }
 .emptySelection h5 {
@@ -267,7 +267,7 @@
   text-align: center;
 }
 .empty > svg {
-  color: var(--feelings-accent, var(--color-teal-300));
+  color: var(--feelings-pink, var(--palette-rose));
 }
 .empty button {
   min-height: 32px;
@@ -326,7 +326,7 @@
     color: var(--foreground);
     background: color-mix(
       in srgb,
-      var(--feelings-accent, var(--color-teal-300)) 14%,
+      var(--feelings-purple, var(--palette-lilac)) 14%,
       transparent
     );
   }
