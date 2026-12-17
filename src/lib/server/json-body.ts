@@ -3,6 +3,7 @@ import { ApiError } from "./api-error";
 /** Byte limits concern JSON transport, separately from each schema's text cap. */
 export const JSON_BODY_LIMITS = {
   default: 16_384,
+  substance: 262_144, // Up to 1,000 linked medication IDs plus optional notes.
   dailyCheckIn: 1_572_864,
 } as const;
 

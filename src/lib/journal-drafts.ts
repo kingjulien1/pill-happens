@@ -102,6 +102,7 @@ const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 const ordinaryPaths = new Set([
   "/",
   "/medications",
+  "/substances",
   "/history",
   "/journal",
   "/goals",

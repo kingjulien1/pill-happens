@@ -10,6 +10,8 @@ import {
 } from "@/features/medications/lib/tramal-appearance";
 import type { JournalRepository } from "./journal-repository";
 
+import { migrateSubstances, needsSubstanceMigration, trackMedicationLinks } from "./substance-library";
+
 type StateRepository = Pick<JournalRepository, "readState" | "mutateState">;
 
 function applyAppearanceUpdates(state: AppData) {
@@ -23,9 +25,12 @@ export async function readJournalState(
   journalId: string,
 ): Promise<AppData> {
   const state = await repository.readState(journalId);
-  if (needsCompensanIconUpdate(state) || needsTramalIconUpdate(state))
+  if (needsCompensanIconUpdate(state) || needsTramalIconUpdate(state) || needsSubstanceMigration(state))
     return withCurrentMedicationDetails(
-      await repository.mutateState(journalId, applyAppearanceUpdates),
+      await repository.mutateState(journalId, current => {
+        applyAppearanceUpdates(current);
+        migrateSubstances(current);
+      }),
     );
   return withCurrentMedicationDetails(state);
 }
@@ -42,7 +47,10 @@ export function mutateJournalState(
   return repository.mutateState(journalId, (state) => {
     applyAppearanceUpdates(state);
     state.intakes = withCurrentMedicationDetails(state).intakes;
+    migrateSubstances(state);
+    const syncLinks = trackMedicationLinks(state);
     mutate(state);
+    syncLinks();
     state.intakes = withCurrentMedicationDetails(state).intakes;
   });
 }

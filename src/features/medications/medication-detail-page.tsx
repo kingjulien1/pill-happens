@@ -29,6 +29,7 @@ import {
   medicationRecordStats,
   sameIngredientMedications,
 } from "@/features/journal/lib/journal-reference-details";
+import { sortMedicationsByUsage } from "./lib/medication-usage";
 import { INTAKE_ROUTES } from "@/features/intakes/lib/intake-routes";
 import {
   getMedicationCategories,
@@ -75,8 +76,12 @@ export function MedicationDetailPage({ id }: { id: string }) {
         </Button>
       </div>
     );
-  const ingredient = medication.activeIngredient?.trim();
-  const related = ingredient ? sameIngredientMedications(data, ingredient) : [];
+  const substances = data.activeSubstances?.filter(s => s.medicationIds.includes(id)) ?? [];
+  const ingredient = substances.map(s => s.name).join(" / ") || medication.activeIngredient?.trim();
+  const linkedIds = new Set(substances.flatMap(s => s.medicationIds));
+  const related = substances.length
+    ? sortMedicationsByUsage(data.medications.filter(m => linkedIds.has(m.id)), data.intakes)
+    : ingredient ? sameIngredientMedications(data, ingredient) : [];
   const mostUsed = related[0];
   const others = related.filter((item) => item.id !== medication.id);
   const categories = getMedicationCategories(medication);
@@ -206,7 +211,7 @@ export function MedicationDetailPage({ id }: { id: string }) {
         data-card-entry
       >
         <h2 className={styles.sectionTitle}>Active ingredient</h2>
-        <p className={styles.ingredientName}>{ingredient || "Not added yet"}</p>
+        <p className={styles.ingredientName}>{substances.length ? substances.map((s, index) => <span key={s.id}>{index > 0 && " / "}<Link href={"/substances#substance-"+s.id}>{s.name} ↗</Link></span>) : ingredient || "Not added yet"}</p>
         <p className={styles.body}>
           A medication’s saved name identifies the product in your library. Its
           active ingredient describes the substance responsible for its effect.
@@ -220,8 +225,7 @@ export function MedicationDetailPage({ id }: { id: string }) {
           <>
             <p className={styles.body}>
               {related.length} saved{" "}
-              {related.length === 1 ? "name uses" : "names use"} this ingredient
-              label
+              {related.length === 1 ? "name uses" : "names use"} at least one of these ingredients
               {mostUsed ? (
                 <>
                   . <strong>{mostUsed.name}</strong> is your most logged
@@ -264,7 +268,7 @@ export function MedicationDetailPage({ id }: { id: string }) {
           aria-label="Other medications with this ingredient"
         >
           <ReferenceSectionHeading
-            title="Same ingredient label"
+            title="Shared active ingredients"
             detail="Most logged first"
           />
           {others.map((item) => (

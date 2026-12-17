@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
   ArrowUpToLine,
   Hourglass,
+  FlaskConical,
   NotebookPen,
   PillBottle,
   Sparkles,
@@ -95,6 +96,7 @@ const tracking = [
     icon: PillBottle,
     hint: "Strengths and forms",
   },
+  { href: "/substances", page: "substances", label: "Active substances", icon: FlaskConical, hint: "Ingredients and linked medications" },
   {
     href: "/goals",
     page: "goals",
@@ -354,6 +356,7 @@ function NavigationContents({
         count: countCaption(data.timingRules?.length ?? 0, "rule", "rules"),
         detail: "Logging intervals",
       },
+      substances: {count: countCaption(data.activeSubstances?.length ?? 0, "substance", "substances"), detail: "Ingredient library"},
       journal: {
         count: countCaption(pages.length, "page", "pages"),
         detail: countCaption(words, "word", "words"),

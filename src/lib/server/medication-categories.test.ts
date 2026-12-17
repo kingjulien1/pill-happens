@@ -294,7 +294,12 @@ for (const fixture of repositories) {
     );
     const otherBefore = await readJournalState(repository, otherJournal);
     const restored = await readJournalState(reopen(), "personal");
-    assert.deepEqual(restored, original);
+    const { activeSubstances, ...legacyFields } = restored;
+    assert.deepEqual(legacyFields, original);
+    assert.deepEqual(
+      activeSubstances?.flatMap(s => s.medicationIds).sort(),
+      original.medications.map(m => m.id).sort(),
+    );
     assert.deepEqual(getMedicationCategories(restored.medications[0]), [
       "benzodiazepine",
       "antidepressant",

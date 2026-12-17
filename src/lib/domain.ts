@@ -66,6 +66,7 @@ export type Goal = GoalTarget &
 export type Settings = { timezone: string };
 
 export type AppData = {
+  activeSubstances?: import("@/features/substances/library").Substance[];
   /** Completed one-time artwork updates; preserve subsequent manual choices. */
   appearanceUpdates?: string[];
   medications: Medication[];

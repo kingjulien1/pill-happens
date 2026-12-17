@@ -18,6 +18,14 @@ export function PATCH(
         const medication = state.medications.find((item) => item.id === id);
         if (!medication)
           throw new ApiError(404, "This medication was not found.");
+        // A legacy blank may still have a verified product link from the backfill.
+        if (input.activeIngredient === "" && medication.activeIngredient === "") {
+          for (const substance of state.activeSubstances ?? []) {
+            if (!substance.medicationIds.includes(id)) continue;
+            substance.medicationIds = substance.medicationIds.filter(m => m !== id);
+            substance.revision++;
+          }
+        }
         Object.assign(
           medication,
           input,

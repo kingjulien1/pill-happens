@@ -1,3 +1,4 @@
+import { productProfile } from "@/features/substances/references";
 import { randomUUID } from "node:crypto";
 import { api, ApiError, jsonBody } from "@/lib/server/api";
 import { mutateStateWithUndo } from "@/lib/server/store";
@@ -13,6 +14,10 @@ export function POST(request: Request) {
       const input = medicationSchema.parse(await jsonBody(request));
       const medication = {
         ...input,
+        activeIngredient:
+          input.activeIngredient ||
+          productProfile(input.name)?.name ||
+          input.activeIngredient,
         ...resolveMedicationCategoryPatch(undefined, input),
         id: randomUUID(),
         archived: false,

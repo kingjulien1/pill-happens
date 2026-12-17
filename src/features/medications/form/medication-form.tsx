@@ -86,10 +86,10 @@ type MedicationDraft = {
   previewMotion?: boolean;
 };
 
-function medicationDefaults(medication?: Medication): MedicationDraft {
+function medicationDefaults(medication?: Medication, linkedIngredient = ""): MedicationDraft {
   return {
     name: medication?.name ?? "",
-    activeIngredient: medication?.activeIngredient ?? "",
+    activeIngredient: medication?.activeIngredient || linkedIngredient,
     categories: getMedicationCategories(medication),
     strength: medication ? String(medication.strengthMg) : "",
     defaultQuantity: String(medication?.defaultQuantity ?? 1),
@@ -167,9 +167,11 @@ export function MedicationForm({
   const saving = useRef(false);
   const id = useId();
   const draftKey = medication ? `med:edit:${medication.id}` : "med:new";
+  const defaults = () => medicationDefaults(medication,
+    medication && data?.activeSubstances?.filter(s => s.medicationIds.includes(medication.id)).map(s => s.name).join(" / "));
   const draft = usePersistentDraft(
     draftKey,
-    () => medicationDefaults(medication),
+    defaults,
     isMedicationDraft,
   );
   const {
@@ -208,7 +210,7 @@ export function MedicationForm({
   const type = getMedicationType(form);
   const reset = () => {
     if (busy || !draft.hasDraft) return false;
-    draft.resetDraft(medicationDefaults(medication));
+    draft.resetDraft(defaults());
     setError(null);
     setResetRevision((revision) => revision + 1);
     return true;
@@ -431,6 +433,7 @@ export function MedicationForm({
             </Label>
             <Input
               id={`${id}-ingredient`}
+              list={`${id}-substance-names`}
               name="activeIngredient"
               value={activeIngredient}
               onChange={(event) => setActiveIngredient(event.target.value)}
@@ -440,6 +443,9 @@ export function MedicationForm({
               spellCheck={false}
               className={inputClass}
             />
+            <datalist id={`${id}-substance-names`}>
+              {data?.activeSubstances?.map(s => <option key={s.id} value={s.name} />)}
+            </datalist>
           </div>
           <MedicationClassificationField
             id={`${id}-classification`}
