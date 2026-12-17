@@ -43,3 +43,36 @@
     d: path("M64 22 C69 38 81 59 70 62 Q66 62 64 63");
   }
 }
+
+/* The paired paths keep their four anchors and their common crossing fixed
+   throughout the original wind-up, release and settling motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pinwheel .curls,
+  .pinwheel .sweep {
+    animation: curlPair 7.2s ease-in-out infinite;
+    animation-play-state: var(--brand-motion, running);
+  }
+  .pinwheel .sweep { animation-name: diagonalSweep; }
+}
+@keyframes curlPair {
+  0%, 12%, 84%, 100% {
+    d: path("M105 63 C87 82 58 93 61 69 Q62 66 64 63 Q66 60 67 57 C70 33 41 44 23 63");
+  }
+  36% {
+    d: path("M105 63 C85 90 54 94 59 71 Q61 66 64 63 Q67 60 69 55 C74 32 43 36 23 63");
+  }
+  61% {
+    d: path("M105 63 C90 77 65 84 62 69 Q62 66 64 63 Q66 60 66 57 C63 42 38 49 23 63");
+  }
+}
+@keyframes diagonalSweep {
+  0%, 12%, 84%, 100% {
+    d: path("M64 22 C80 38 51 49 64 63 S48 88 64 104");
+  }
+  36% {
+    d: path("M64 22 C85 40 48 45 64 63 S43 86 64 104");
+  }
+  61% {
+    d: path("M64 22 C74 32 56 52 64 63 S54 94 64 104");
+  }
+}
