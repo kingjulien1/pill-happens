@@ -4,5 +4,5 @@ export { MainIconLogo as BrandingOutlined } from "./main-icon-logo";
 
 /** Both placements share the same drawing and optical weight in viewBox units. */
 export const intakeBrandSize = 25 * (1 + 1 / 7.75);
-export const intakeBrandStroke = 16 * (1 - 1 / 6);
+export const intakeBrandStroke = 15;
 export const headerBrandSize = 44 * 0.74 * 0.875;

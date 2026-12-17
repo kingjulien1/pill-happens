@@ -1,49 +1,25 @@
-"use client";
-
-import { useCallback } from "react";
-import {
-  useJournalWorkspace,
-  useWorkspaceSnapshot,
-} from "@/providers/journal-drafts";
-import type { WorkspaceSnapshot } from "@/lib/journal-drafts";
-import { checkInDraftKey } from "@/features/check-ins/lib/check-in-draft";
-import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
-import { getDayBoundaryTimes } from "./lib/day-boundary-times";
+import { Blend, Sunrise, Sunset } from "lucide-react";
+import type { DayBoundaryTime } from "./lib/day-boundary-times";
 import styles from "./day-time-marker.module.css";
 
-/** Subscribe here so writing in a check-in never rerenders the whole intake stack. */
+/** A saved clock supersedes the four-week estimate independently at each end of the day. */
 export function DayTimeMarker({
-  day,
-  checkIn,
+  boundary,
   position,
 }: {
-  day: string;
-  checkIn?: DailyCheckIn;
+  boundary: DayBoundaryTime;
   position: "start" | "end";
 }) {
   const morning = position === "start";
-  const period = morning ? "morning" : "evening";
-  const { store } = useJournalWorkspace();
-  const selectDraft = useCallback(
-    (snapshot: WorkspaceSnapshot) =>
-      snapshot.drafts[checkInDraftKey(day, period)]?.value,
-    [day, period],
-  );
-  const rawDraft = useWorkspaceSnapshot(store, selectDraft);
-  const times = getDayBoundaryTimes(
-    morning
-      ? { morning: checkIn, morningDraft: rawDraft }
-      : { evening: checkIn, eveningDraft: rawDraft },
-  );
-  const boundary = morning ? times.wakeUp : times.bedtime;
-  const label = morning ? "Wake-up" : "Bedtime";
-  const checkInLabel = morning ? "Morning" : "Evening";
+  const Icon = morning ? Sunrise : Sunset;
+  const label = morning ? "Wakey Wakey" : "Nighty Night";
+  const period = morning ? "Morning" : "Evening";
   const context =
-    boundary.source === "default"
-      ? `Default time. Set yours in ${checkInLabel} Check-In.`
-      : boundary.source === "draft"
-        ? `From your ${checkInLabel} Check-In draft; not saved yet.`
-        : `From your saved ${checkInLabel} Check-In.`;
+    boundary.source === "saved"
+      ? `From your saved ${period} Check-In.`
+      : boundary.source === "average"
+        ? "Average of recorded times in the previous four weeks."
+        : `Default time. Add a time in ${period} Check-In.`;
   return (
     <div
       className={styles.marker}
@@ -51,12 +27,22 @@ export function DayTimeMarker({
       data-day-time-marker={position}
       data-time-source={boundary.source}
       title={context}
-      aria-label={`${label}: ${boundary.time}. ${context}`}
+      aria-label={`${label}, ${boundary.time}. ${context}`}
     >
-      <span className={styles.label} aria-hidden="true">
-        {label}
+      <Icon className={styles.horizon} aria-hidden="true" />
+      <span className={styles.row}>
+        <span className={styles.clock}>
+          <time className="intake-card-time" dateTime={boundary.time}>
+            {boundary.time}
+          </time>
+          {boundary.source !== "saved" && (
+            <Blend className={styles.blend} aria-hidden="true" />
+          )}
+        </span>
+        <span className={styles.label}>
+          <span aria-hidden="true">·</span> {label}
+        </span>
       </span>
-      <time className="intake-card-time" dateTime={boundary.time}>{boundary.time}</time>
     </div>
   );
 }

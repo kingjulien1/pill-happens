@@ -17,6 +17,9 @@ import { IntakeTimelineEntrance } from "@/features/intakes/timeline/intake-timel
 import { IntakeStackControllerProvider } from "@/features/intakes/timeline/intake-stack-controller";
 import { EmptyIntakeStack } from "@/features/intakes/timeline/empty-intake-stack";
 import { DailyCheckInSection } from "@/features/check-ins/daily-check-in";
+import { useDailyDerived } from "@/providers/journal-provider";
+import { fourWeekClockAverages } from "./lib/day-clock-averages";
+import { getDayBoundaryTimes } from "./lib/day-boundary-times";
 import { DayTimeMarker } from "./day-time-marker";
 import { cn } from "@/lib/utils";
 import { groupIntakes } from "@/features/intakes/lib/intake-groups";
@@ -165,6 +168,11 @@ export function CheckInTimeline({
   const hasIntakes = dayIntakeCount(data, day) > 0;
   const evening = checkInForDay(data.dailyCheckIns, day);
   const morning = checkInForDay(data.dailyCheckIns, day, "morning");
+  const daily = useDailyDerived(current);
+  const averages = daily?.day === day && daily.timezone === timeZone
+    ? daily.clockAverages
+    : fourWeekClockAverages(data.dailyCheckIns, day);
+  const boundaries = getDayBoundaryTimes({ morning, evening, averages });
   // Anchor estimates to the displayed journal day so future nights never leak into history.
   const sleepMinutes =
     recordedSleepMinutes(morning) ?? recordedSleepMinutes(evening);
@@ -184,6 +192,7 @@ export function CheckInTimeline({
       data-check-in-position="after"
     >
       <DailyCheckInSection
+        wakeUp={boundaries.wakeUp.time}
         morningRecord={morning}
         sleepMinutes={sleepMinutes}
         averageMinutes={averageMinutes}
@@ -203,6 +212,7 @@ export function CheckInTimeline({
       data-check-in-position="before"
     >
       <DailyCheckInSection
+        wakeUp={boundaries.wakeUp.time}
         morningRecord={morning}
         sleepMinutes={sleepMinutes}
         averageMinutes={averageMinutes}
@@ -222,8 +232,7 @@ export function CheckInTimeline({
       <DayTimeMarker
         key="day-start-marker"
         position="start"
-        day={day}
-        checkIn={morning}
+        boundary={boundaries.wakeUp}
       />
       {current && <JournalCheckIn data={data} day={day} />}
       {morningCard}
@@ -242,8 +251,7 @@ export function CheckInTimeline({
       <DayTimeMarker
         key="day-end-marker"
         position="end"
-        day={day}
-        checkIn={evening}
+        boundary={boundaries.bedtime}
       />
     </IntakeTimelineEntrance>
   );

@@ -1,3 +1,4 @@
+import { fourWeekClockAverages } from "./day-clock-averages";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getDayBoundaryTimes } from "./day-boundary-times";
@@ -138,4 +139,21 @@ test("whitespace-wrapped clocks cannot preview a value rejected by the form and 
       source: "saved",
     },
   );
+});
+
+test("four-week averages cross midnight, exclude the displayed day, and yield to saved clocks", () => {
+  const records = [
+    { ...checkIn("evening"), day: "2026-10-10", bedtime: "23:50" },
+    { ...checkIn("evening"), day: "2026-11-06", bedtime: "00:10" },
+    { ...checkIn("evening"), day: "2026-10-09", bedtime: "12:00" },
+    { ...checkIn("evening"), bedtime: "13:45" },
+    { ...checkIn("morning"), day: "2026-11-06", morningSleep: { ...emptyMorningSleep(), gotUp: "08:40" } },
+  ];
+  const averages = fourWeekClockAverages(records, "2026-11-07");
+  assert.deepEqual(averages, { wakeUp: "08:40", bedtime: "00:00" });
+  assert.equal(averages, fourWeekClockAverages(records, "2026-11-07"));
+  assert.deepEqual(getDayBoundaryTimes({ averages, evening: records[3] }), {
+    wakeUp: { time: "08:40", source: "average" },
+    bedtime: { time: "13:45", source: "saved" },
+  });
 });

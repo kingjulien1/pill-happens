@@ -1,3 +1,4 @@
+import { fourWeekClockAverages, validClock, type DayClockAverages } from "@/features/today/lib/day-clock-averages";
 import { dayKey, fromLocalInput, shiftDayKey, type AppData } from "./domain";
 import { getCheckInPeriod, type DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 import { intakeHistoryIndex } from "@/features/intakes/lib/intake-history-index";
@@ -35,6 +36,7 @@ export type DailyDerivedValues = {
   >;
   routes: readonly IntakeRoute[];
   sleepAverage: SleepAverage;
+  clockAverages: DayClockAverages;
 };
 
 const sleepAverages = new WeakMap<readonly DailyCheckIn[], SleepAverage>();
@@ -89,6 +91,7 @@ export function recordedSleepAverage(
 function immutable(value: DailyDerivedValues): DailyDerivedValues {
   Object.freeze(value.medicationUsage);
   Object.freeze(value.sleepAverage);
+  Object.freeze(value.clockAverages);
   Object.freeze(value.routes);
   for (const preference of Object.values(value.intakePreferences)) {
     Object.freeze(preference.routes);
@@ -142,6 +145,7 @@ export function buildDailyDerivedValues(
     routes: sortIntakeRoutesByUsage("", data.intakes).map(
       (route) => route.value,
     ),
+    clockAverages: fourWeekClockAverages(data.dailyCheckIns, window.day),
     sleepAverage: recordedSleepAverage(data.dailyCheckIns),
   });
 }
@@ -187,6 +191,9 @@ function valid(
     !routes(value.routes) ||
     !object(value.intakePreferences) ||
     Object.keys(value.intakePreferences).length > 20_000 ||
+    !object(value.clockAverages) ||
+    !(value.clockAverages.wakeUp === null || validClock(value.clockAverages.wakeUp)) ||
+    !(value.clockAverages.bedtime === null || validClock(value.clockAverages.bedtime)) ||
     !object(value.sleepAverage)
   )
     return false;

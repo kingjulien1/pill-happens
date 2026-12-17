@@ -497,29 +497,30 @@
 
 .timelineCard {
   composes: frame from "../../components/buttons/inset-button-frame.module.css";
-  --ruby-wash: color-mix(in oklab, color-mix(in oklab, #be123c 92%, var(--color-orange-600)) 92%, transparent);
-  --rose-wash: color-mix(in srgb, var(--color-rose-800) 16%, transparent);
-  --frame-edge: color-mix(in oklab, var(--color-red-400) 30%, var(--color-rose-600));
-  --frame-glow: color-mix(in srgb, var(--frame-edge) 96%, transparent);
-  --frame-halo: color-mix(in srgb, var(--frame-glow) 52%, transparent);
-  --card-foreground: var(--palette-white);
+  /* A translucent color blend shifts hue while retaining the launch gradient's luminosity. */
+  --check-in-hue: var(--color-amber-400);
+  --check-in-tint: color-mix(in srgb, var(--check-in-hue) 16%, transparent);
+  --frame-edge: color-mix(in oklab, var(--intake-launch-peach) 85%, var(--check-in-hue));
+  --frame-glow: var(--intake-launch-glow);
+  --frame-halo: var(--intake-launch-halo);
+  --card-foreground: var(--intake-launch-ink);
   --frame-ink: var(--card-foreground);
   container-type: inline-size;
   display: block;
   width: min(100%, var(--intake-launch-width));
   margin-inline: auto;
   backdrop-filter: blur(27px);
-  background: linear-gradient(var(--rose-wash), var(--rose-wash)),
-    linear-gradient(var(--ruby-wash), var(--ruby-wash)),
-    color-mix(in srgb, var(--color-mauve-950) 8%, transparent);
+  background: linear-gradient(var(--check-in-tint), var(--check-in-tint)), var(--intake-launch-face);
+  background-blend-mode: color, normal;
   color: var(--card-foreground);
   text-align: start;
   cursor: pointer;
 }
+.section[data-check-in-period="evening"] .timelineCard { --check-in-hue: var(--color-rose-400); }
 .timelineCard:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .timelineCard:disabled { opacity: .5; cursor: default; }
 .periodIcon:global(.intake-card-mark) {
-  border: 3px solid var(--frame-edge);
+  border: 3px solid color-mix(in oklab, currentColor 50%, var(--frame-edge));
   background: color-mix(in srgb, var(--frame-edge) 31%, transparent);
 }
 .periodIcon svg { width: 26px; height: 26px; }

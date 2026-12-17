@@ -40,7 +40,6 @@ import {
   getCheckInUpdatedTime,
 } from "./lib/check-in-logged-time";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
-import { getDayBoundaryTimes } from "@/features/today/lib/day-boundary-times";
 import styles from "./daily-check-in.module.css";
 
 const CheckInForm = dynamic(() =>
@@ -51,6 +50,7 @@ type CheckInProps = {
   day: string;
   checkIn?: DailyCheckIn;
   morningRecord?: DailyCheckIn;
+  wakeUp: string;
   sleepMinutes: number | null;
   averageMinutes: number | null;
   variant: "prompt" | "saved";
@@ -62,6 +62,7 @@ export function DailyCheckInSection({
   day,
   checkIn,
   variant,
+  wakeUp,
   morningRecord,
   sleepMinutes,
   averageMinutes,
@@ -144,10 +145,6 @@ export function DailyCheckInSection({
     draft: storedDraft,
   });
   const hint = getCheckInCardHint(period, progress);
-  const wakeUp = getDayBoundaryTimes({
-    morning: morningRecord,
-    morningDraft: snapshot.morningDraft,
-  }).wakeUp.time;
   const stamp = savedDraft ?? getCheckInUpdatedTime(currentCheckIn, timeZone);
   const stampLabel = savedDraft
     ? `Draft saved at ${savedDraft.time}`
