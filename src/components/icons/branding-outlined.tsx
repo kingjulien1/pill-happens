@@ -1,6 +1,6 @@
 /** Active outlined mark for the header, intake launcher and save actions. */
-// To restore the original, export MainIconLogo from "./main-icon-logo" here.
-export { SecIconLogo as BrandingOutlined } from "./sec-icon-logo";
+// The alternate two-curl drawing is available as SecIconLogo in "./sec-icon-logo".
+export { MainIconLogo as BrandingOutlined } from "./main-icon-logo";
 
 /** Both placements share the same drawing and optical weight in viewBox units. */
 export const intakeBrandSize = 25 * (1 + 1 / 7.75);
