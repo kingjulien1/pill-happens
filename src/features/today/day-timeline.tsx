@@ -25,7 +25,11 @@ import {
   canCheckIn,
   checkInForDay,
 } from "@/features/check-ins/lib/daily-check-in";
-import { dayIntakeCount, dayIntakes, dayKey, type AppData } from "@/lib/domain";
+import {
+  recordedSleepAverage,
+  recordedSleepMinutes,
+} from "@/lib/daily-derived-values";
+import { dayIntakeCount, dayIntakes, dayKey, shiftDayKey, type AppData } from "@/lib/domain";
 import type { IntakeReview } from "@/features/intakes/timeline/intake-card-menu";
 import { EntryEditor } from "@/features/intakes/form/intake-entry-dialogs";
 
@@ -161,6 +165,16 @@ export function CheckInTimeline({
   const hasIntakes = dayIntakeCount(data, day) > 0;
   const evening = checkInForDay(data.dailyCheckIns, day);
   const morning = checkInForDay(data.dailyCheckIns, day, "morning");
+  // Anchor estimates to the displayed journal day so future nights never leak into history.
+  const sleepMinutes =
+    recordedSleepMinutes(morning) ?? recordedSleepMinutes(evening);
+  const averageMinutes = useMemo(() => {
+    const start = shiftDayKey(day, -28);
+    const nights = data.dailyCheckIns?.filter(
+      (entry) => entry.day >= start && entry.day < day,
+    );
+    return recordedSleepAverage(nights).minutes;
+  }, [data.dailyCheckIns, day]);
   const eveningCard = (
     <div
       key="check-in-evening"
@@ -170,6 +184,9 @@ export function CheckInTimeline({
       data-check-in-position="after"
     >
       <DailyCheckInSection
+        morningRecord={morning}
+        sleepMinutes={sleepMinutes}
+        averageMinutes={averageMinutes}
         day={day}
         checkIn={evening}
         variant={evening ? "saved" : "prompt"}
@@ -186,6 +203,9 @@ export function CheckInTimeline({
       data-check-in-position="before"
     >
       <DailyCheckInSection
+        morningRecord={morning}
+        sleepMinutes={sleepMinutes}
+        averageMinutes={averageMinutes}
         day={day}
         period="morning"
         checkIn={morning}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo } from "react";
-import { Sun } from "lucide-react";
+import { BedDouble, Moon, Sun } from "lucide-react";
 import {
   getCheckInCardProgress,
   getCheckInCardHint,
@@ -12,6 +12,7 @@ import {
   useWorkspaceSnapshot,
 } from "@/providers/journal-drafts";
 import type { WorkspaceSnapshot } from "@/lib/journal-drafts";
+import { recordedSleepMinutes } from "@/lib/daily-derived-values";
 import { shallowEqual } from "@/lib/external-store-selector";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import dynamic from "next/dynamic";
@@ -36,7 +37,10 @@ import {
 import {
   isCheckInOpenedTimestamp,
   getCheckInLoggedTime,
+  getCheckInUpdatedTime,
 } from "./lib/check-in-logged-time";
+import { cardSleepReadings } from "./lib/check-in-card-metric";
+import { getDayBoundaryTimes } from "@/features/today/lib/day-boundary-times";
 import styles from "./daily-check-in.module.css";
 
 const CheckInForm = dynamic(() =>
@@ -46,6 +50,9 @@ const CheckInForm = dynamic(() =>
 type CheckInProps = {
   day: string;
   checkIn?: DailyCheckIn;
+  morningRecord?: DailyCheckIn;
+  sleepMinutes: number | null;
+  averageMinutes: number | null;
   variant: "prompt" | "saved";
   period?: DailyCheckInPeriod;
   intakeSpacing?: "before" | "after";
@@ -55,6 +62,9 @@ export function DailyCheckInSection({
   day,
   checkIn,
   variant,
+  morningRecord,
+  sleepMinutes,
+  averageMinutes,
   period = "evening",
   intakeSpacing,
 }: CheckInProps) {
@@ -83,6 +93,7 @@ export function DailyCheckInSection({
   const selectCardDraft = useCallback(
     (snapshot: WorkspaceSnapshot) => ({
       draft: snapshot.drafts[checkInDraftKey(day, period)],
+      morningDraft: snapshot.drafts[checkInDraftKey(day, "morning")]?.value,
       writing: snapshot.drafts[dailyJournalDraftKey(day)],
       status: snapshot.status,
     }),
@@ -133,13 +144,44 @@ export function DailyCheckInSection({
     draft: storedDraft,
   });
   const hint = getCheckInCardHint(period, progress);
-  const stateLabel = hasChanges
-    ? savedDraft
-      ? "Draft saved"
-      : "In progress"
-    : saved
-      ? "Saved"
-      : "Optional";
+  const wakeUp = getDayBoundaryTimes({
+    morning: morningRecord,
+    morningDraft: snapshot.morningDraft,
+  }).wakeUp.time;
+  const stamp = savedDraft ?? getCheckInUpdatedTime(currentCheckIn, timeZone);
+  const stampLabel = savedDraft
+    ? `Draft saved at ${savedDraft.time}`
+    : (stamp?.label ?? `Wake-up time · ${wakeUp}`);
+  const PeriodIcon = morning ? Sun : Moon;
+  const draftReadings = useMemo(() => {
+    const draft = snapshot.morningDraft;
+    return snapshot.status === "saved" &&
+      isCheckInDraft(draft) &&
+      hasCheckInDraftChanges(draft, morningRecord, "morning")
+      ? cardSleepReadings(morningRecord, draft)
+      : null;
+  }, [snapshot.morningDraft, snapshot.status, morningRecord]);
+  const score = draftReadings
+    ? draftReadings.score
+    : morningRecord?.morningSleep?.reportScore;
+  // A note-only Morning draft must not hide sleep stored in a legacy Evening record.
+  const nightMinutes = draftReadings
+    ? (draftReadings.minutes ??
+      (recordedSleepMinutes(morningRecord) === null ? sleepMinutes : null))
+    : sleepMinutes;
+  const duration = nightMinutes ?? averageMinutes;
+  const estimated = nightMinutes === null && averageMinutes !== null;
+  const durationLabel =
+    duration === null
+      ? "No sleep duration recorded"
+      : estimated
+        ? "Average sleep over the previous four weeks"
+        : draftReadings?.minutes != null
+          ? "Sleep in saved morning draft"
+          : "Recorded sleep";
+  const secondary = hasChanges
+    ? `Resume draft · ${progress.completion.completedCount}/${progress.completion.totalCount} sections`
+    : hint;
   const openCheckIn = () =>
     workspace.openDialog({ kind: "check-in", day, period });
   const closeCheckIn = () =>
@@ -191,27 +233,54 @@ export function DailyCheckInSection({
         disabled={busy}
         onClick={openCheckIn}
       >
-        <Sun className={styles.periodIcon} aria-hidden="true" />
-        <span className={styles.cardText}>
-          <strong data-check-in-title>{title}</strong>
-          <span>{hint}</span>
-        </span>
-        <span className={styles.cardStatus} id={previewId}>
-          <b>{stateLabel}</b>
-          {savedDraft && (
-            <time
-              dateTime={savedDraft.dateTime}
-              aria-label={`Draft saved at ${savedDraft.time}`}
-            >
-              {savedDraft.time}
-            </time>
-          )}
-          {progress.visible && (
-            <span>
-              {progress.completion.completedCount}/
-              {progress.completion.totalCount} sections
+        <span className="intake-card-content">
+          <span className="intake-card-focus" aria-hidden="true">
+            <span className={`intake-card-mark ${styles.periodIcon}`}>
+              <PeriodIcon />
             </span>
-          )}
+          </span>
+          <span
+            className="medication-card-details intake-card-details"
+            id={previewId}
+          >
+            <span className="medication-card-heading intake-card-heading">
+              <time
+                className="intake-card-time"
+                dateTime={stamp?.dateTime ?? wakeUp}
+                title={stampLabel}
+                aria-label={stampLabel}
+              >
+                {stamp?.time ?? wakeUp}
+              </time>
+              <strong
+                className="intake-card-name"
+                data-check-in-title
+                title={title}
+              >
+                {morning ? "Morning" : "Evening"}
+                <span className={styles.titleSuffix}> Check-In</span>
+              </strong>
+              <span className={styles.score}>
+                <span>Sleep Score</span>{" "}
+                <b>{score == null ? "—" : `${score}%`}</b>
+              </span>
+            </span>
+            <span className="medication-card-bottom intake-card-bottom">
+              <span className={styles.hint}>{secondary}</span>
+              <span
+                className={styles.duration}
+                data-estimated={estimated || undefined}
+                title={durationLabel}
+              >
+                <BedDouble aria-hidden="true" />
+                <span className="sr-only">{durationLabel} </span>
+                {duration === null
+                  ? "—"
+                  : `${Math.floor(duration / 60)}h ${duration % 60}m`}
+                {estimated && " avg"}
+              </span>
+            </span>
+          </span>
         </span>
       </button>
       {intakeSpacing === "after" && intakeSpacer}

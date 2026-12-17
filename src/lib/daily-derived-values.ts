@@ -39,6 +39,20 @@ export type DailyDerivedValues = {
 
 const sleepAverages = new WeakMap<readonly DailyCheckIn[], SleepAverage>();
 
+/** Minutes explicitly recorded for a night, including legacy fractional hours and zero. */
+export function recordedSleepMinutes(checkIn?: DailyCheckIn): number | null {
+  if (!checkIn) return null;
+  const raw = checkIn.morningSleep
+    ? checkIn.morningSleep.totalSleepMinutes
+    : typeof checkIn.sleepHours === "number" &&
+        Number.isFinite(checkIn.sleepHours) &&
+        checkIn.sleepHours >= 0 &&
+        checkIn.sleepHours <= 24
+      ? Math.round(checkIn.sleepHours * 60)
+      : null;
+  return raw != null && Number.isInteger(raw) && raw >= 0 && raw <= 1440 ? raw : null;
+}
+
 /** Count each night once. A Morning report wins over an older Evening sleep field. */
 export function recordedSleepAverage(
   checkIns: readonly DailyCheckIn[] = [],
@@ -50,16 +64,8 @@ export function recordedSleepAverage(
     { minutes: number; morning: boolean; updated: number }
   >();
   for (const checkIn of checkIns) {
-    const raw = checkIn.morningSleep
-      ? checkIn.morningSleep.totalSleepMinutes
-      : typeof checkIn.sleepHours === "number" &&
-          Number.isFinite(checkIn.sleepHours) &&
-          checkIn.sleepHours >= 0 &&
-          checkIn.sleepHours <= 24
-        ? Math.round(checkIn.sleepHours * 60)
-        : null;
-    if (raw == null || !Number.isInteger(raw) || raw < 0 || raw > 1440)
-      continue;
+    const raw = recordedSleepMinutes(checkIn);
+    if (raw === null) continue;
     const morning = getCheckInPeriod(checkIn) === "morning";
     const updated = Date.parse(checkIn.updatedAt) || 0;
     const previous = nights.get(checkIn.day);

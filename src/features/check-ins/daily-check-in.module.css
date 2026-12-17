@@ -496,62 +496,56 @@
 }
 
 .timelineCard {
-  --bright: color-mix(in oklab, var(--color-mauve-200) 85%, var(--color-mauve-400));
-  --glow: color-mix(in oklab, var(--color-indigo-300) 85%, var(--color-violet-400));
-  /* The four mauves weigh 30:30:20:13, leaving 7% of the glass clear. */
-  --mauve-mid: color-mix(in oklab, var(--color-mauve-700), var(--color-mauve-800));
-  --mauve-deep: color-mix(in oklab, var(--color-mauve-900) 60.61%, var(--color-mauve-950));
-  --mauve: color-mix(in oklab, var(--mauve-mid) 64.52%, var(--mauve-deep));
-  --tint: color-mix(in oklab, var(--color-purple-800), var(--color-blue-800));
-  --wash: color-mix(in srgb, var(--tint) 21%, transparent);
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(9px, 2.8vw, 15px);
-  width: 100%;
-  min-height: 82px;
-  padding: 18px clamp(18px, 4vw, 24px);
-  border: 1.5px solid color-mix(in srgb, var(--bright) 74%, transparent);
-  border-radius: 19px;
-  background: transparent;
-  color: var(--bright);
-  box-shadow:
-    0 0 9px -2px color-mix(in srgb, var(--glow) 87%, transparent),
-    0 2px 20px -4px color-mix(in srgb, var(--glow) 52%, transparent),
-    0 6px 12px -5px var(--color-mauve-950);
+  composes: frame from "../../components/buttons/inset-button-frame.module.css";
+  --ruby-wash: color-mix(in oklab, color-mix(in oklab, #be123c 92%, var(--color-orange-600)) 92%, transparent);
+  --rose-wash: color-mix(in srgb, var(--color-rose-800) 16%, transparent);
+  --frame-edge: color-mix(in oklab, var(--color-red-400) 30%, var(--color-rose-600));
+  --frame-glow: color-mix(in srgb, var(--frame-edge) 96%, transparent);
+  --frame-halo: color-mix(in srgb, var(--frame-glow) 52%, transparent);
+  --card-foreground: var(--palette-white);
+  --frame-ink: var(--card-foreground);
+  container-type: inline-size;
+  display: block;
+  width: min(100%, var(--intake-launch-width));
+  margin-inline: auto;
+  backdrop-filter: blur(27px);
+  background: linear-gradient(var(--rose-wash), var(--rose-wash)),
+    linear-gradient(var(--ruby-wash), var(--ruby-wash)),
+    color-mix(in srgb, var(--color-mauve-950) 8%, transparent);
+  color: var(--card-foreground);
   text-align: start;
   cursor: pointer;
 }
-.timelineCard::before,
-.timelineCard::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-}
-.timelineCard::before {
-  inset: 0;
-  padding: 3px;
-  backdrop-filter: blur(22px);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-.timelineCard::after {
-  inset: 3px;
-  border-radius: 15px;
-  border: 3px solid color-mix(in srgb, var(--bright) 84%, transparent);
-  background: linear-gradient(var(--wash), var(--wash)),
-    color-mix(in srgb, var(--mauve) 93%, transparent);
-  backdrop-filter: blur(27px);
-}
-.timelineCard:focus-visible { outline: 2px solid var(--bright); outline-offset: 3px; }
+.timelineCard:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .timelineCard:disabled { opacity: .5; cursor: default; }
-.periodIcon { width: 24px; height: 24px; }
-.cardText, .cardStatus { display: grid; gap: 3px; }
-.cardText strong { font-size: clamp(14px, 3.8vw, 17px); line-height: 1.18; }
-.cardText > span, .cardStatus { font-size: 11px; line-height: 1.4; }
-.cardText > span, .cardStatus > :not(b) { opacity: .8; }
-.cardStatus { text-align: end; font-variant-numeric: tabular-nums; }
+.periodIcon:global(.intake-card-mark) {
+  border: 3px solid var(--frame-edge);
+  background: color-mix(in srgb, var(--frame-edge) 31%, transparent);
+}
+.periodIcon svg { width: 26px; height: 26px; }
+.timelineCard :global(.intake-card-heading) { column-gap: max(var(--entry-text-gap), 9px); }
+.score { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.score span, .hint { font-size: 12px; opacity: .84; }
+.score b { font-size: 15px; font-weight: 650; }
+.hint { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 20px;
+}
+.duration svg { width: 1em; height: 1em; }
+.duration[data-estimated] { opacity: .67; }
+@container (max-width: 385px) {
+  .titleSuffix { display: none; }
+}
+
+@container (max-width: 310px) {
+  /* Split the label before shortening either the period name or the percentage. */
+  .score { align-items: center; }
+  .score span { max-width: 3em; font-size: 10px; line-height: 1; text-align: end; white-space: normal; }
+  .timelineCard :global(.medication-card-heading) { padding-inline-end: 2px; }
+}

@@ -1,7 +1,30 @@
 import type { SleepAverage } from "@/lib/daily-derived-values";
 import { morningSleepForDraft, type CheckInDraft } from "./check-in-draft";
 import type { DailyCheckIn, DailyCheckInPeriod } from "./daily-check-in";
-import { morningSleepDefaults, parseMorningSleepDraft } from "../sleep/lib/morning-sleep";
+import {
+  morningSleepDefaults,
+  parseMorningSleepDraft,
+} from "../sleep/lib/morning-sleep";
+
+/** Read each display metric independently so an unfinished field cannot hide the others. */
+export function cardSleepReadings(
+  checkIn?: DailyCheckIn,
+  changedDraft?: CheckInDraft,
+) {
+  const sleep = changedDraft
+    ? morningSleepForDraft(changedDraft, checkIn)
+    : morningSleepDefaults(checkIn?.morningSleep, checkIn?.sleepHours);
+  // An unfinished answer elsewhere in the form does not hide a valid duration.
+  const parsed = parseMorningSleepDraft({
+    ...morningSleepDefaults(),
+    sleepHours: sleep.sleepHours,
+    sleepMinutes: sleep.sleepMinutes,
+  });
+  return {
+    minutes: parsed.value?.totalSleepMinutes ?? null,
+    score: sleep.reportScore?.trim() ? Number(sleep.reportScore) : null,
+  };
+}
 
 export function getCheckInCardMetric(
   period: DailyCheckInPeriod,
@@ -18,16 +41,7 @@ export function getCheckInCardMetric(
     };
   }
 
-  const sleep = changedDraft
-    ? morningSleepForDraft(changedDraft, checkIn)
-    : morningSleepDefaults(checkIn?.morningSleep, checkIn?.sleepHours);
-  // An unfinished answer elsewhere in the form does not hide a valid duration.
-  const parsed = parseMorningSleepDraft({
-    ...morningSleepDefaults(),
-    sleepHours: sleep.sleepHours,
-    sleepMinutes: sleep.sleepMinutes,
-  });
-  const total = parsed.value?.totalSleepMinutes;
+  const { minutes: total } = cardSleepReadings(checkIn, changedDraft);
   if (total == null)
     return {
       value: "",

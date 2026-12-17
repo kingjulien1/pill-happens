@@ -1,0 +1,18 @@
+/* Launch and check-in faces share the same inward stroke and compact halo. */
+.frame {
+  position: relative;
+  border: 0;
+  border-radius: 23px;
+  box-shadow:
+    0 0 0 1px var(--frame-edge),
+    0 0 6px 1px var(--frame-glow),
+    0 2px 15px 0 var(--frame-halo);
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 4.77px;
+  border-radius: 18.23px;
+  box-shadow: inset 0 0 0 3.8px var(--frame-ink);
+  pointer-events: none;
+}

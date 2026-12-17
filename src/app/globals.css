@@ -859,11 +859,14 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     transition: none;
   }
 }
+.intake-log-card,
+[data-check-in-card] {
+  --entry-card-padding: 15px;
+}
 .intake-log-card {
   --entry-artwork-scale: calc(127 / 144);
   --entry-card-radius: var(--intake-card-radius);
   --entry-rim-width: 2.5px;
-  --entry-card-padding: 15px;
   --entry-surface-base: color-mix(
     in srgb,
     var(--entry-color, var(--card-foreground)) 4%,
@@ -1318,7 +1321,8 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   }
 }
 @media (max-width: 359px) {
-  .intake-log-card {
+  .intake-log-card,
+  [data-check-in-card] {
     --entry-card-padding: 10px;
   }
   .intake-card-content {
@@ -3039,12 +3043,26 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   /* The measured dock reserve includes this safe-area-aware placement. */
   --intake-dock-clearance: max(0px, env(safe-area-inset-bottom));
 }
+/* The check-in timeline and the page action share a reading width, even when
+   the launch button is portaled into the fixed mobile dock. */
+:root {
+  --intake-dock-width: 510px;
+  --intake-dock-gutter: 24px;
+  --intake-dock-left: max(var(--intake-dock-gutter), env(safe-area-inset-left));
+  --intake-dock-right: max(var(--intake-dock-gutter), env(safe-area-inset-right));
+  --intake-launch-width: calc(min(100vw, var(--intake-dock-width)) - var(--intake-dock-left) - var(--intake-dock-right));
+}
+@media (min-width: 640px) {
+  :root { --intake-dock-gutter: 32px; }
+}
+@media (min-width: 768px) {
+  :root { --intake-launch-width: 446px; }
+}
 .intake-dock-inner {
-  max-width: 510px;
+  max-width: var(--intake-dock-width);
   margin-inline: auto;
   padding: 12px 24px var(--intake-dock-clearance);
-  padding-inline: max(24px, env(safe-area-inset-left))
-    max(24px, env(safe-area-inset-right));
+  padding-inline: var(--intake-dock-left) var(--intake-dock-right);
 }
 .intake-action-desktop {
   margin-block-start: 44px;
@@ -3053,14 +3071,8 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 }
 .page-action-desktop {
   width: 100%;
-  max-width: 446px;
+  max-width: var(--intake-launch-width);
   margin-inline: auto;
-}
-@media (min-width: 640px) {
-  .intake-dock-inner {
-    padding-inline: max(32px, env(safe-area-inset-left))
-      max(32px, env(safe-area-inset-right));
-  }
 }
 @media (max-width: 767px) {
   html[data-intake-docked="true"] {
