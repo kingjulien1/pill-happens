@@ -254,8 +254,7 @@ export function DailyCheckInSection({
                 data-check-in-title
                 title={title}
               >
-                {morning ? "Morning" : "Evening"}
-                <span className={styles.titleSuffix}> Check-In</span>
+                {title}
               </strong>
               <span className={styles.score}>
                 <span>Sleep Score</span>{" "}

@@ -90,6 +90,16 @@
   -webkit-appearance: none;
   appearance: none;
 }
+[data-morning-sleep-rating] .range {
+  --slider-fill: color-mix(in srgb, var(--color-teal-400), var(--color-teal-500));
+  --slider-fill-end: var(--color-teal-800);
+  --slider-rest: var(--color-teal-200);
+  --slider-dot: var(--color-teal-200);
+}
+[data-morning-sleep-rating] .ratingValue { color: var(--check-in-key); }
+.rating[data-morning-sleep-rating] {
+  --rating-caption-ink: color-mix(in srgb, var(--color-teal-300) 67%, transparent);
+}
 .range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 10px;

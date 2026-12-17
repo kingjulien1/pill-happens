@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { toast } from "@/features/notifications/journal-toast";
 import { checkInNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
 import { ActionIcon } from "@/components/icons/action-icon";
-import { IntakeLaunchButton } from "@/components/buttons/intake-launch-button";
+import { ArrowRight, LoaderCircle, Stamp } from "lucide-react";
 import { DialogErrorPanel } from "@/components/dialogs/dialog-error-panel";
 import { CheckInSkyline } from "./check-in-card-artwork";
 import { useJournalState } from "@/providers/journal-provider";
@@ -422,12 +422,27 @@ export function CheckInForm({
           {data && (
             <GoalCheckIn data={data} day={day} onNavigateAway={onSaved} />
           )}
-          <IntakeLaunchButton
-            action="check-in"
-            face="#c9e6ff"
+          <button
+            type="submit"
+            className={styles.timelineCard}
+            data-check-in-save
+            data-check-in-launch
+            data-dialog-primary-button
             disabled={locked}
-            pending={locked}
-          />
+            aria-busy={locked}
+            aria-label={locked ? "Saving…" : "Save Check-In"}
+          >
+            <span className={styles.saveRow}>
+              <span className="intake-card-focus" aria-hidden="true">
+                <span className={`intake-card-mark ${styles.periodIcon}`}>
+                  {locked ? <LoaderCircle className="motion-safe:animate-spin" /> : <Stamp strokeWidth={5} />}
+                </span>
+              </span>
+              <strong className={styles.saveTitle}>{locked ? "Saving…" : "Save Check-In"}</strong>
+              {!locked && <span className={styles.saveDetail}>· Seal it</span>}
+              <ArrowRight className={styles.saveArrow} aria-hidden="true" />
+            </span>
+          </button>
           <DraftResetFooter
             draft={{
               ...draft,

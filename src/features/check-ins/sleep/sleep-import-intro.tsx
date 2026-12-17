@@ -4,7 +4,6 @@ import {
   Compass,
   Footprints,
   Globe,
-  ImageDown,
   Info,
   ListChecks,
 } from "lucide-react";
@@ -21,14 +20,15 @@ export function SleepCycleMark({ size }: { size: number }) {
 }
 
 const resources = [
-  ["Sleep Cycle homepage", "https://sleepcycle.com", Globe],
+  ["Home", "Sleep Cycle homepage", "https://sleepcycle.com", Globe],
   [
+    "Start",
     "Get started with Sleep Cycle",
     "https://sleepcycle.com/onboarding?step=welcome",
     Footprints,
   ],
-  ["Take the sleep test", "https://sleepcycle.com/sleep-test", ListChecks],
-  ["Explore the app", "https://sleepcycle.com/the-app", Compass],
+  ["Test", "Take the sleep test", "https://sleepcycle.com/sleep-test", ListChecks],
+  ["App", "Explore the app", "https://sleepcycle.com/the-app", Compass],
 ] as const;
 
 export function SleepImportIntro({
@@ -68,7 +68,7 @@ export function SleepImportIntro({
       <div className={styles.guide}>
         <div className={styles.guideHeading}>
           <h4>
-            Nightly report <small>· One image</small>
+            Nightly Report <small>· One image</small>
           </h4>
           <b>Review first</b>
         </div>
@@ -81,15 +81,9 @@ export function SleepImportIntro({
           numbers by hand below.
         </p>
       </div>
-      <div className={styles.choiceDivider}>
-        <span>
-          <SleepCycleMark size={17} />
-          About Sleep Cycle
-        </span>
-      </div>
       <div className={styles.tools}>
         <nav aria-label="Sleep Cycle resources">
-          {resources.map(([label, href, Icon]) => (
+          {resources.map(([shortLabel, label, href, Icon]) => (
             <a
               key={href}
               href={href}
@@ -98,7 +92,8 @@ export function SleepImportIntro({
               aria-label={label}
               title={label}
             >
-              <Icon aria-hidden="true" />
+              <span className={styles.toolIcon}><Icon aria-hidden="true" /></span>
+              <span className={styles.toolLabel}>{shortLabel}</span>
             </a>
           ))}
         </nav>
@@ -113,14 +108,11 @@ export function SleepImportIntro({
             aria-expanded={helpOpen}
             data-sleep-export-help
           >
-            <BookOpenText aria-hidden="true" />
+            <span className={styles.toolIcon}><BookOpenText aria-hidden="true" /></span>
+            <span className={styles.toolLabel}>Export</span>
           </button>
         </div>
       </div>
-      <p className={styles.transition}>
-        <ImageDown size={13} aria-hidden="true" /> Paste a copied report or open
-        a saved image.
-      </p>
       <div className={goalStyles.dividerRocket} aria-hidden="true">
         <SleepCycleMark size={17} />
       </div>

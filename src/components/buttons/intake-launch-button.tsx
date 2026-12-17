@@ -19,43 +19,29 @@ type IntakeButtonProps =
       face: AppThemeHex;
       onClick: () => void;
       disabled: boolean;
-    }
-  | {
-      action: "check-in";
-      face: AppThemeHex;
-      pending: boolean;
-      disabled: boolean;
-      describedBy?: string;
     };
 
 const buttonCopy = {
   log: ["Log Intake", "Pill me in"],
-  "check-in": ["Save Check-In", "Seal it"],
   report: ["Apply Readings", "Night filed"],
 } as const;
 
 export function IntakeLaunchButton(props: IntakeButtonProps) {
   if (!props.action) return <PrimaryIntakeButton {...props} />;
 
-  const submit = "pending" in props;
-  const pending = submit && props.pending;
-  const report = props.action === "report";
-  const checkIn = props.action === "check-in";
-  const [label, detail] = buttonCopy[props.action];
+  const [label, detail] = buttonCopy.report;
 
   return (
     <SecondaryIntakeButton
-      type={submit ? "submit" : "button"}
+      type="button"
       face={props.face}
       detail={detail}
       disabled={props.disabled}
-      pending={pending}
-      onClick={submit ? undefined : props.onClick}
-      aria-describedby={submit ? props.describedBy : undefined}
-      data-check-in-launch={checkIn || report || undefined}
-      data-sleep-apply={report || undefined}
+      onClick={props.onClick}
+      data-check-in-launch
+      data-sleep-apply
     >
-      {pending ? "Saving…" : label}
+      {label}
     </SecondaryIntakeButton>
   );
 }

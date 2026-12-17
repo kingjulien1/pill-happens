@@ -6,7 +6,8 @@
 /* Launch surfaces share lightness and chroma at each stop. The hue alone can
    be overridden on a check-in card without shifting the gradient's brightness. */
 :root,
-[data-check-in-card] {
+[data-check-in-card],
+[data-check-in-save] {
   --intake-launch-start: oklch(0.852039 0.084442 calc(var(--intake-launch-hue, 61.1305) + 8.0666));
   --intake-launch-peach: oklch(0.809081 0.075447 var(--intake-launch-hue, 61.1305));
   --intake-launch-end: oklch(0.751174 0.075186 calc(var(--intake-launch-hue, 61.1305) - 14.7386));

@@ -1,5 +1,5 @@
 .notice {
-  --rim: color-mix(in srgb, var(--color-purple-400), var(--color-violet-400));
+  --rim: var(--notice-rim, color-mix(in srgb, var(--color-purple-400), var(--color-violet-400)));
   --tint: var(
     --notice-tint,
     color-mix(

@@ -1,6 +1,5 @@
 .panel {
-  --feelings-pink: var(--color-pink-300);
-  --feelings-purple: var(--color-purple-300);
+  --feelings-accent: var(--color-teal-300);
   display: grid;
   min-width: 0;
   gap: 15px;
