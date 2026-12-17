@@ -497,10 +497,8 @@
 
 .timelineCard {
   composes: frame from "../../components/buttons/inset-button-frame.module.css";
-  /* A translucent color blend shifts hue while retaining the launch gradient's luminosity. */
-  --check-in-hue: var(--color-amber-400);
-  --check-in-tint: color-mix(in srgb, var(--check-in-hue) 16%, transparent);
-  --frame-edge: color-mix(in oklab, var(--intake-launch-peach) 85%, var(--check-in-hue));
+  --intake-launch-hue: 182;
+  --frame-edge: var(--intake-launch-edge);
   --frame-glow: var(--intake-launch-glow);
   --frame-halo: var(--intake-launch-halo);
   --card-foreground: var(--intake-launch-ink);
@@ -510,13 +508,11 @@
   width: min(100%, var(--intake-launch-width));
   margin-inline: auto;
   backdrop-filter: blur(27px);
-  background: linear-gradient(var(--check-in-tint), var(--check-in-tint)), var(--intake-launch-face);
-  background-blend-mode: color, normal;
+  background: var(--intake-launch-face);
   color: var(--card-foreground);
   text-align: start;
   cursor: pointer;
 }
-.section[data-check-in-period="evening"] .timelineCard { --check-in-hue: var(--color-rose-400); }
 .timelineCard:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .timelineCard:disabled { opacity: .5; cursor: default; }
 .periodIcon:global(.intake-card-mark) {

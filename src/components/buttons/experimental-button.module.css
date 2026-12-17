@@ -1,7 +1,7 @@
 .button {
   composes: frame from "./inset-button-frame.module.css";
   --frame-ink: var(--ink);
-  --frame-edge: #e9bd89;
+  --frame-edge: var(--intake-launch-edge);
   --frame-glow: var(--intake-launch-glow);
   --frame-halo: var(--intake-launch-halo);
   --ink: var(--intake-launch-ink);

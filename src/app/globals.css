@@ -3,17 +3,26 @@
 @import "./theme.css";
 @import "./dialog-shape.css";
 
-:root {
-  --intake-launch-peach: #e5b68f;
+/* Launch surfaces share lightness and chroma at each stop. The hue alone can
+   be overridden on a check-in card without shifting the gradient's brightness. */
+:root,
+[data-check-in-card] {
+  --intake-launch-start: oklch(0.852039 0.084442 calc(var(--intake-launch-hue, 61.1305) + 8.0666));
+  --intake-launch-peach: oklch(0.809081 0.075447 var(--intake-launch-hue, 61.1305));
+  --intake-launch-end: oklch(0.751174 0.075186 calc(var(--intake-launch-hue, 61.1305) - 14.7386));
+  --intake-launch-edge: oklch(0.825307 0.084443 calc(var(--intake-launch-hue, 61.1305) + 9.7691));
   --intake-launch-face: linear-gradient(
     110deg,
-    #f3c592,
+    var(--intake-launch-start),
     var(--intake-launch-peach) 47%,
-    #d7a086
+    var(--intake-launch-end)
   );
   --intake-launch-light: color-mix(in oklab, var(--intake-launch-peach) 84%, white);
   --intake-launch-glow: color-mix(in srgb, var(--intake-launch-light) 96%, transparent);
   --intake-launch-halo: color-mix(in srgb, var(--intake-launch-glow) 52%, transparent);
+}
+
+:root {
   --intake-launch-ink: color-mix(in oklab, var(--color-taupe-800) 70%, var(--color-taupe-900));
   --neutral-focus-color: color-mix(
     in srgb,
