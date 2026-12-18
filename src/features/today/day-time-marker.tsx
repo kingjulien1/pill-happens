@@ -1,14 +1,21 @@
 import { Blend } from "lucide-react";
 import type { DayBoundaryTime } from "./lib/day-boundary-times";
+import { validClock } from "./lib/day-clock-averages";
 import styles from "./day-time-marker.module.css";
 
 /** A saved clock supersedes the four-week estimate independently at each end of the day. */
 export function DayTimeMarker({
   boundary,
   position,
+  relatedClock,
+  relatedLabel,
+  sleepMinutes,
 }: {
   boundary: DayBoundaryTime;
   position: "start" | "end";
+  relatedClock?: string | null;
+  relatedLabel: string;
+  sleepMinutes: number | null;
 }) {
   const morning = position === "start";
   const label = morning ? "Wakey Wakey" : "Nighty Night";
@@ -29,6 +36,12 @@ export function DayTimeMarker({
       aria-label={`${label}, ${boundary.time}. ${context}`}
     >
       <span className={styles.label}>{label}</span>
+      {validClock(relatedClock) && (
+        <span className={styles.before} title={relatedLabel}>
+          <span className="sr-only">{relatedLabel} </span>{relatedClock}
+          <span aria-hidden="true">·</span>
+        </span>
+      )}
       <span className={styles.clock}>
         <time className="intake-card-time" dateTime={boundary.time}>
           {boundary.time}
@@ -37,6 +50,12 @@ export function DayTimeMarker({
           <Blend className={styles.blend} aria-hidden="true" />
         )}
       </span>
+      {sleepMinutes !== null && (
+        <span className={styles.after} title="Total sleep">
+          <span aria-hidden="true">·</span>
+          <span><span className="sr-only">Total sleep </span>{Math.floor(sleepMinutes / 60)}h{sleepMinutes % 60}m</span>
+        </span>
+      )}
     </div>
   );
 }

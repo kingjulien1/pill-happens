@@ -18,7 +18,7 @@ import { IntakeStackControllerProvider } from "@/features/intakes/timeline/intak
 import { EmptyIntakeStack } from "@/features/intakes/timeline/empty-intake-stack";
 import { DailyCheckInSection } from "@/features/check-ins/daily-check-in";
 import { useDailyDerived } from "@/providers/journal-provider";
-import { fourWeekClockAverages } from "./lib/day-clock-averages";
+import { fourWeekClockAverages, validClock } from "./lib/day-clock-averages";
 import { getDayBoundaryTimes } from "./lib/day-boundary-times";
 import { DayTimeMarker } from "./day-time-marker";
 import { cn } from "@/lib/utils";
@@ -176,6 +176,10 @@ export function CheckInTimeline({
   // Anchor estimates to the displayed journal day so future nights never leak into history.
   const sleepMinutes =
     recordedSleepMinutes(morning) ?? recordedSleepMinutes(evening);
+  const reportedBedtime = morning?.morningSleep?.lightsOut;
+  const previousBedtime = validClock(reportedBedtime)
+    ? undefined
+    : checkInForDay(data.dailyCheckIns, shiftDayKey(day, -1))?.bedtime;
   const averageMinutes = useMemo(() => {
     const start = shiftDayKey(day, -28);
     const nights = data.dailyCheckIns?.filter(
@@ -233,6 +237,9 @@ export function CheckInTimeline({
         key="day-start-marker"
         position="start"
         boundary={boundaries.wakeUp}
+        relatedClock={validClock(reportedBedtime) ? reportedBedtime : previousBedtime}
+        relatedLabel={validClock(reportedBedtime) ? "Lights out" : "Previous evening’s planned bedtime"}
+        sleepMinutes={sleepMinutes}
       />
       {current && <JournalCheckIn data={data} day={day} />}
       {morningCard}
@@ -252,6 +259,9 @@ export function CheckInTimeline({
         key="day-end-marker"
         position="end"
         boundary={boundaries.bedtime}
+        relatedClock={morning?.morningSleep?.gotUp}
+        relatedLabel="Saved wake-up time"
+        sleepMinutes={sleepMinutes}
       />
     </IntakeTimelineEntrance>
   );

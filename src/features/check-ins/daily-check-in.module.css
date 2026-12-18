@@ -516,10 +516,38 @@
 .timelineCard:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .timelineCard:disabled { opacity: .5; cursor: default; }
 .periodIcon:global(.intake-card-mark) {
-  border: 3px solid color-mix(in oklab, currentColor 50%, var(--frame-edge));
+  --mark-rim: color-mix(in oklab, currentColor 50%, var(--frame-edge));
+  border: 3px solid var(--mark-rim);
   background: color-mix(in srgb, var(--frame-edge) 31%, transparent);
 }
 .periodIcon svg { width: 26px; height: 26px; }
+[data-check-in-period="morning"] .periodIcon {
+  box-shadow: 0 0 0 calc(3px / 4.75) var(--mark-rim);
+}
+.periodIcon :global(.lucide-bird) {
+  width: 29px;
+  height: 29px;
+  transform-origin: 50% 87%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .periodIcon :global(.lucide-bird) { animation: perch 6.4s ease-in-out infinite; }
+  /* The final Lucide path is the folded wing. It ruffles as the feet settle. */
+  .periodIcon :global(.lucide-bird) path:last-child {
+    transform-origin: 11px 8px;
+    animation: ruffle 6.4s ease-in-out infinite;
+  }
+}
+@keyframes perch {
+  0%, 28%, 48%, 100% { transform: none; }
+  33% { transform: rotate(4deg) scale(1.02, .96); }
+  38% { transform: translateY(-2px) rotate(-3deg); }
+  42% { transform: scale(1.02, .97); }
+}
+@keyframes ruffle {
+  0%, 43%, 65%, 100% { transform: none; }
+  49%, 57% { transform: rotate(8deg); }
+  53% { transform: rotate(2deg); }
+}
 .cardReadings {
   display: grid;
   flex: 1;
@@ -531,7 +559,45 @@
   align-items: center;
 }
 .cardReadings > time { grid-area: clock; }
-.cardTitle { grid-area: title; font-size: 15px; font-weight: 650; line-height: 1.05; }
+.cardTitle { grid-area: title; }
+.cardTitle, .inlineScore { font-size: 15px; font-weight: 650; line-height: 1.05; }
+[data-check-in-period="morning"] .cardReadings {
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-areas: "clock title" "bedtime stat";
+}
+.morningHeading {
+  grid-area: title;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.morningHeading .cardTitle, .scoreCaption {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scoreCaption {
+  margin-inline-start: auto;
+  padding-inline-start: 6px;
+  flex-shrink: 10000;
+  font-size: 9px;
+  font-weight: 400;
+  opacity: .4;
+}
+.scoreDot { margin-inline: 2px; font-size: 9px; opacity: .4; }
+.inlineScore { flex: none; }
+@container (max-width: 325px) {
+  /* Keep the title and percentage together by moving the save time down beside lights out. */
+  [data-check-in-period="morning"] .cardReadings {
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    grid-template-areas: "title title title" "clock bedtime stat";
+  }
+}
+@container (max-width: 290px) {
+  .scoreCaption, .scoreDot { display: none; }
+  .inlineScore { margin-inline-start: auto; padding-inline-start: 6px; }
+}
 .bedtime {
   grid-area: bedtime;
   display: inline-flex;

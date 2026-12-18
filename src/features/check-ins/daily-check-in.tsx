@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo } from "react";
-import { BedDouble, Moon, Sun } from "lucide-react";
+import { BedDouble, Bird, Moon } from "lucide-react";
 import {
   getCheckInCardProgress,
   getCheckInCardHint,
@@ -40,7 +40,7 @@ import {
   getCheckInUpdatedTime,
 } from "./lib/check-in-logged-time";
 import { validClock } from "@/features/today/lib/day-clock-averages";
-import { SleepScoreRing } from "./sleep-score-ring";
+import { MorningSleepScore, SleepScoreRing } from "./sleep-score-ring";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
 import styles from "./daily-check-in.module.css";
 
@@ -151,7 +151,7 @@ export function DailyCheckInSection({
   const stampLabel = savedDraft
     ? `Draft saved at ${savedDraft.time}`
     : (stamp?.label ?? `Wake-up time · ${wakeUp}`);
-  const PeriodIcon = morning ? Sun : Moon;
+  const PeriodIcon = morning ? Bird : Moon;
   const draftReadings = useMemo(() => {
     const draft = snapshot.morningDraft;
     return snapshot.status === "saved" &&
@@ -242,14 +242,19 @@ export function DailyCheckInSection({
         <span className="intake-card-content">
           <span className="intake-card-focus" aria-hidden="true">
             <span className={`intake-card-mark ${styles.periodIcon}`}>
-              <PeriodIcon />
+              <PeriodIcon strokeWidth={morning ? 2.5 : 2} />
             </span>
           </span>
           <span className={styles.cardReadings} id={previewId}>
             <time className="intake-card-time" dateTime={stamp?.dateTime ?? wakeUp} title={stampLabel} aria-label={stampLabel}>
               {stamp?.time ?? wakeUp}
             </time>
-            <strong className={styles.cardTitle} data-check-in-title>{title}</strong>
+            {morning ? (
+              <span className={styles.morningHeading}>
+                <strong className={styles.cardTitle} data-check-in-title>{title}</strong>
+                <MorningSleepScore score={score} />
+              </span>
+            ) : <strong className={styles.cardTitle} data-check-in-title>{title}</strong>}
             <span className={styles.bedtime} title={bedtime ? `${bedtimeLabel} · ${bedtime}` : `No ${bedtimeLabel.toLowerCase()} recorded`}>
               <BedDouble aria-hidden="true" />
               <span className="sr-only">{bedtimeLabel} </span>
@@ -263,7 +268,7 @@ export function DailyCheckInSection({
                 </>
               )}
             </span>
-            <SleepScoreRing score={score} />
+            {!morning && <SleepScoreRing score={score} />}
           </span>
         </span>
       </button>

@@ -1,21 +1,27 @@
 .marker {
   --clock-size: 13.5px;
   display: grid;
-  grid-template-columns: 24px auto 24px;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
   justify-content: center;
   align-items: center;
-  gap: 3px 9px;
+  gap: 3px 6px;
   padding-block: 4px;
   color: var(--canvas-foreground);
 }
-.marker::before,
-.marker::after {
-  content: "";
-  grid-area: 2 / 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 16%, transparent));
+.before, .after {
+  grid-row: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 700 calc(var(--clock-size) * 5 / 6) / 20px ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: .57;
 }
-.marker::after { grid-column: 3; rotate: 180deg; }
+.before { grid-column: 1; justify-self: end; }
+.after { grid-column: 3; justify-self: start; }
+/* The estimate glyph occupies the gutter rather than shifting the clock. */
+.marker:not([data-time-source="saved"]) .after { margin-inline-start: calc(var(--clock-size) + 2px); }
 .label {
   grid-area: 1 / 2;
   justify-self: center;
@@ -25,6 +31,7 @@
 }
 .clock {
   grid-area: 2 / 2;
+  position: relative;
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -33,7 +40,7 @@
 }
 .marker time { color: inherit; font-size: inherit; }
 .marker:not([data-time-source="saved"]) .clock { opacity: .6; }
-.blend { width: .846em; height: .846em; stroke-width: 2.29; }
+.blend { position: absolute; inset-inline-start: calc(100% + .24em); width: .846em; height: .846em; stroke-width: 2.29; }
 @media (prefers-reduced-motion: no-preference) {
   .blend circle { animation: weave 5.6s ease-in-out infinite; }
   .blend circle:nth-child(2) { animation-name: counterweave; }
