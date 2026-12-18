@@ -1,3 +1,4 @@
+import { recordedSleepOnset } from "@/features/check-ins/sleep/lib/morning-sleep";
 import { shiftDayKey } from "@/lib/domain";
 import {
   getCheckInPeriod,
@@ -10,6 +11,7 @@ export const validClock = (value: unknown): value is string =>
 export type DayClockAverages = Readonly<{
   wakeUp: string | null;
   bedtime: string | null;
+  fellAsleep: string | null;
 }>;
 const empty: readonly DailyCheckIn[] = [];
 const cache = new WeakMap<
@@ -47,10 +49,13 @@ export function fourWeekClockAverages(
   if (previous) return previous;
   const start = shiftDayKey(day, -28);
   const wakes: string[] = [];
+  const onsets: string[] = [];
   const beds: string[] = [];
   for (const entry of records) {
     if (entry.day < start || entry.day >= day) continue;
     if (getCheckInPeriod(entry) === "morning") {
+      const onset = recordedSleepOnset(entry.morningSleep);
+      if (onset) onsets.push(onset);
       if (validClock(entry.morningSleep?.gotUp))
         wakes.push(entry.morningSleep.gotUp);
     } else if (validClock(entry.bedtime)) {
@@ -60,6 +65,7 @@ export function fourWeekClockAverages(
   const result = Object.freeze({
     wakeUp: meanClock(wakes),
     bedtime: meanClock(beds),
+    fellAsleep: meanClock(onsets),
   });
   days.set(day, result);
   return result;

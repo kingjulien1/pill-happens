@@ -8,20 +8,6 @@ function validScore(score: ScoreProps["score"]) {
     : null;
 }
 
-export function MorningSleepScore({ score }: ScoreProps) {
-  const value = validScore(score);
-  return (
-    <>
-      <span className={styles.scoreCaption} aria-hidden="true">Sleep Score</span>
-      <span className={styles.scoreDot} aria-hidden="true">·</span>
-      <strong className={styles.inlineScore}>
-        <span className="sr-only">{value === null ? "No sleep score recorded" : "Sleep score "}</span>
-        {value === null ? <span aria-hidden="true">—</span> : `${value}%`}
-      </strong>
-    </>
-  );
-}
-
 /** A measured zero has a value. A night without a report has only the track. */
 export function SleepScoreRing({ score }: ScoreProps) {
   const value = validScore(score);

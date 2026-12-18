@@ -175,6 +175,7 @@ export function SleepReadingSections({
     next: MorningSleepDraft[K],
   ) => {
     const updated = { ...value, [key]: next };
+    if ((key === "fellAsleep" || key === "outOfBed") && next === "") delete updated[key];
     if (
       sleepStageKeys.some((stage) => stage === key) &&
       !sleepStageKeys.some((stage) => updated[stage]?.trim())
@@ -248,7 +249,7 @@ export function SleepReadingSections({
         caption="Bed to Daylight"
         context="Tracker readings"
         detail="Local · 24h"
-        description="Bedtime and waking define your time in bed. Copy the score, regularity and night sounds from your report."
+        description="Enter when sleep began and when you woke. If you leave Fell Asleep blank, your card uses Went to Bed plus Asleep After."
         headingId={`${id}-timeline-heading`}
       >
         <section
@@ -263,7 +264,9 @@ export function SleepReadingSections({
               {(
                 [
                   ["lightsOut", "Went to Bed"],
+                  ["fellAsleep", "Fell Asleep"],
                   ["gotUp", "Woke Up"],
+                  ["outOfBed", "Got Out of Bed"],
                 ] as const
               ).map(([key, label]) => (
                 <div className={styles.field} key={key}>
@@ -275,7 +278,7 @@ export function SleepReadingSections({
                     className={`${styles.input} ${styles.timeInput}`}
                     type="time"
                     step={60}
-                    value={value[key]}
+                    value={value[key] ?? ""}
                     disabled={disabled}
                     onChange={(event) => setField(key, event.target.value)}
                   />

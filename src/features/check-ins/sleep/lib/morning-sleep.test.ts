@@ -10,6 +10,8 @@ import {
   nightFeelingPercent,
   parseMorningSleepDraft,
   reviewSleepReport,
+  recordedSleepOnset,
+  overnightMinutes,
   withSleepStageTotals,
 } from "./morning-sleep";
 
@@ -346,4 +348,17 @@ test("a partial image replaces the old stage set and keeps its total through rev
     assert.equal(reopened.sleepHours, String(Math.floor(expected / 60)));
     assert.equal(reopened.sleepMinutes, String(expected % 60));
   }
+});
+
+test("sleep onset and waking stay distinct from getting into and out of bed", () => {
+  const draft = { ...morningSleepDefaults(), lightsOut: "23:55", fallAsleepMinutes: "20", gotUp: "08:00", outOfBed: "09:55", sleepHours: "7", sleepMinutes: "30" };
+  const saved = parseMorningSleepDraft(draft).value!;
+  assert.equal(recordedSleepOnset(saved), "00:15");
+  assert.equal(overnightMinutes(recordedSleepOnset(saved), saved.gotUp), 465);
+  assert.equal(getMorningSleepSummary(saved).sleepEfficiency, 75);
+  const explicit = parseMorningSleepDraft({...draft, fellAsleep:"23:59"}).value!;
+  assert.equal(recordedSleepOnset(explicit),"23:59");
+  assert.equal(morningSleepDefaults(explicit).outOfBed,"09:55");
+  assert.equal(recordedSleepOnset({...saved,fallAsleepMinutes:null}), null);
+  assert.equal(overnightMinutes(null, saved.gotUp), null);
 });

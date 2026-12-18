@@ -222,6 +222,7 @@ export function CheckInTimeline({
         averageMinutes={averageMinutes}
         day={day}
         period="morning"
+        averages={averages}
         checkIn={morning}
         variant={morning ? "saved" : "prompt"}
         intakeSpacing="after"

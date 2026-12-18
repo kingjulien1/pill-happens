@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo } from "react";
-import { BedDouble, Bird, Moon } from "lucide-react";
+import { BedDouble, Moon } from "lucide-react";
 import {
   getCheckInCardProgress,
   getCheckInCardHint,
@@ -40,7 +40,9 @@ import {
   getCheckInUpdatedTime,
 } from "./lib/check-in-logged-time";
 import { validClock } from "@/features/today/lib/day-clock-averages";
-import { MorningSleepScore, SleepScoreRing } from "./sleep-score-ring";
+import { MorningAlarm, MorningCardReadings } from "./morning-card-readings";
+import type { DayClockAverages } from "@/features/today/lib/day-clock-averages";
+import { SleepScoreRing } from "./sleep-score-ring";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
 import styles from "./daily-check-in.module.css";
 
@@ -53,6 +55,7 @@ type CheckInProps = {
   checkIn?: DailyCheckIn;
   morningRecord?: DailyCheckIn;
   wakeUp: string;
+  averages?: DayClockAverages;
   sleepMinutes: number | null;
   averageMinutes: number | null;
   variant: "prompt" | "saved";
@@ -65,6 +68,7 @@ export function DailyCheckInSection({
   checkIn,
   variant,
   wakeUp,
+  averages,
   morningRecord,
   sleepMinutes,
   averageMinutes,
@@ -151,7 +155,6 @@ export function DailyCheckInSection({
   const stampLabel = savedDraft
     ? `Draft saved at ${savedDraft.time}`
     : (stamp?.label ?? `Wake-up time · ${wakeUp}`);
-  const PeriodIcon = morning ? Bird : Moon;
   const draftReadings = useMemo(() => {
     const draft = snapshot.morningDraft;
     return snapshot.status === "saved" &&
@@ -163,13 +166,13 @@ export function DailyCheckInSection({
   const score = draftReadings
     ? draftReadings.score
     : morningRecord?.morningSleep?.reportScore;
-  const savedBedtime = morning ? morningRecord?.morningSleep?.lightsOut : currentCheckIn?.bedtime;
-  const draftBedtime = morning ? formDraft?.morningSleep?.lightsOut : formDraft?.bedtime;
+  const savedBedtime = currentCheckIn?.bedtime;
+  const draftBedtime = formDraft?.bedtime;
   // A cleared field stays empty. An unfinished edit can still show the last valid clock.
   const bedtime = snapshot.status === "saved" && (draftBedtime === "" || validClock(draftBedtime))
     ? draftBedtime
     : savedBedtime;
-  const bedtimeLabel = morning ? "Lights out" : "Planned bedtime";
+  const bedtimeLabel = "Planned bedtime";
   // A note-only Morning draft must not hide sleep stored in a legacy Evening record.
   const nightMinutes = draftReadings
     ? (draftReadings.minutes ??
@@ -242,34 +245,33 @@ export function DailyCheckInSection({
         <span className="intake-card-content">
           <span className="intake-card-focus" aria-hidden="true">
             <span className={`intake-card-mark ${styles.periodIcon}`}>
-              <PeriodIcon strokeWidth={morning ? 2.5 : 2} />
+              {morning ? <MorningAlarm /> : <Moon />}
             </span>
           </span>
-          <span className={styles.cardReadings} id={previewId}>
-            <time className="intake-card-time" dateTime={stamp?.dateTime ?? wakeUp} title={stampLabel} aria-label={stampLabel}>
-              {stamp?.time ?? wakeUp}
-            </time>
-            {morning ? (
-              <span className={styles.morningHeading}>
-                <strong className={styles.cardTitle} data-check-in-title>{title}</strong>
-                <MorningSleepScore score={score} />
+          {morning ? (
+            <MorningCardReadings id={previewId} sleep={morningRecord?.morningSleep} averages={averages} />
+          ) : (
+            <span className={styles.cardReadings} id={previewId}>
+              <time className="intake-card-time" dateTime={stamp?.dateTime ?? wakeUp} title={stampLabel} aria-label={stampLabel}>
+                {stamp?.time ?? wakeUp}
+              </time>
+              <strong className={styles.cardTitle} data-check-in-title>{title}</strong>
+              <span className={styles.bedtime} title={bedtime ? `${bedtimeLabel} · ${bedtime}` : `No ${bedtimeLabel.toLowerCase()} recorded`}>
+                <BedDouble aria-hidden="true" />
+                <span className="sr-only">{bedtimeLabel} </span>
+                {bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}
               </span>
-            ) : <strong className={styles.cardTitle} data-check-in-title>{title}</strong>}
-            <span className={styles.bedtime} title={bedtime ? `${bedtimeLabel} · ${bedtime}` : `No ${bedtimeLabel.toLowerCase()} recorded`}>
-              <BedDouble aria-hidden="true" />
-              <span className="sr-only">{bedtimeLabel} </span>
-              {bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}
+              <span className={styles.nightStat} data-estimated={estimated || undefined} title={`${durationLabel} · ${secondary}`}>
+                {duration === null ? secondary : (
+                  <>
+                    {Math.floor(duration / 60)}h {duration % 60}m {estimated ? "avg sleep" : "sleep"}
+                    {hasChanges && " · Draft"}
+                  </>
+                )}
+              </span>
+              <SleepScoreRing score={score} />
             </span>
-            <span className={styles.nightStat} data-estimated={estimated || undefined} title={`${durationLabel} · ${secondary}`}>
-              {duration === null ? secondary : (
-                <>
-                  {Math.floor(duration / 60)}h {duration % 60}m {estimated ? "avg sleep" : "sleep"}
-                  {hasChanges && " · Draft"}
-                </>
-              )}
-            </span>
-            {!morning && <SleepScoreRing score={score} />}
-          </span>
+          )}
         </span>
       </button>
       {intakeSpacing === "after" && intakeSpacer}

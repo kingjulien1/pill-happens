@@ -85,10 +85,10 @@ export function SleepScoreSummary({
   const summary = getMorningSleepSummary({
     lightsOut: value.lightsOut,
     gotUp: value.gotUp,
+    outOfBed: value.outOfBed,
     totalSleepMinutes: total,
   });
   const score = reportNumber(value.reportScore, 100);
-  const regularity = reportNumber(value.regularity, 100);
   const awake = reportNumber(value.awakeMinutes, 1440);
   const snoring = reportNumber(value.snoringMinutes, 1440);
   const coughing = reportNumber(value.coughingRate, Infinity, true);
@@ -206,22 +206,16 @@ export function SleepScoreSummary({
                     value={duration(summary.timeInBedMinutes)}
                     detail={
                       summary.timeInBedMinutes !== null
-                        ? `${value.lightsOut} → ${value.gotUp}`
+                        ? `${value.lightsOut} → ${value.outOfBed || value.gotUp}`
                         : "Add bed & wake times"
                     }
                   />
                   <SleepMetric
                     label="Sleep efficiency"
-                    value={regularity ?? timeShare}
+                    value={timeShare}
                     unit="%"
                     detail={
-                      regularity !== null
-                        ? timeShare === null
-                          ? "Sleep Cycle · Regularity"
-                          : `Report regularity · ${timeShare}% of bed time asleep`
-                        : timeShare !== null
-                          ? "Recorded sleep ÷ time in bed"
-                          : "Add a report or sleep times"
+                      timeShare !== null ? "Recorded sleep ÷ time in bed" : "Add sleep duration and bed times"
                     }
                   />
                 </dl>
@@ -258,9 +252,7 @@ export function SleepScoreSummary({
               <Info size={14} strokeWidth={2} aria-hidden="true" />
             </h4>
             <p>
-              <strong>Sleep efficiency</strong> shows Regularity when your
-              report includes it. The time-based percentage divides recorded
-              sleep by time in bed. Stage bars share only the minutes you have
+              <strong>Sleep efficiency</strong> is the percentage of your time in bed spent asleep. Stage bars share only the minutes you have
               entered. A blank stage is unknown, and 0 is a recorded zero.
             </p>
             <p>

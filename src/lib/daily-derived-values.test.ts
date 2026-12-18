@@ -297,3 +297,20 @@ test("shared daily values cannot be mutated by a consumer", () => {
   assert.equal(Object.isFrozen(values.intakePreferences.m.quantities), true);
   assert.equal(cache.get(data(), now).sleepAverage.minutes, 420);
 });
+
+test("sleep onset and wake averages survive a reload until the next journal day", () => {
+  const journal = data(), disk = storage();
+  const previous = check("2026-11-19", 450);
+  previous.morningSleep = { ...emptyMorningSleep(), lightsOut:"23:45", fallAsleepMinutes:30, gotUp:"08:00", outOfBed:"09:00" };
+  journal.dailyCheckIns = [previous];
+  const initial = createDailyDerivedCache("sleep-clocks",disk).get(journal,now);
+  assert.equal(initial.clockAverages.fellAsleep,"00:15");
+  assert.equal(initial.clockAverages.wakeUp,"08:00");
+  previous.morningSleep = {...previous.morningSleep, fellAsleep:"00:45", gotUp:"08:30"};
+  journal.dailyCheckIns = [previous];
+  const reopened = createDailyDerivedCache("sleep-clocks",disk);
+  assert.deepEqual(reopened.get(journal,now).clockAverages,initial.clockAverages);
+  const next = reopened.get(journal,new Date("2026-11-21T06:00:00Z"));
+  assert.equal(next.clockAverages.fellAsleep,"00:45");
+  assert.equal(next.clockAverages.wakeUp,"08:30");
+});

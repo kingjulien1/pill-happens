@@ -57,7 +57,7 @@ function morningDraftCompletion(draft: CheckInDraft, checkIn?: DailyCheckIn) {
     Object.fromEntries(keys.map((key) => [key, raw[key]]));
   const parsed = (keys: readonly (keyof MorningSleepDraft)[]) =>
     parseMorningSleepDraft({ ...empty, ...select(keys) });
-  const schedule = parsed(["lightsOut", "gotUp"]);
+  const schedule = parsed(["lightsOut", "gotUp", "outOfBed", "fellAsleep"]);
   const durationFields = [
     "sleepHours",
     "sleepMinutes",
@@ -73,6 +73,7 @@ function morningDraftCompletion(draft: CheckInDraft, checkIn?: DailyCheckIn) {
       ? {
           lightsOut: schedule.value.lightsOut ?? "",
           gotUp: schedule.value.gotUp ?? "",
+          outOfBed: schedule.value.outOfBed,
         }
       : {}),
   });

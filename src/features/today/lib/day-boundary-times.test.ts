@@ -150,7 +150,7 @@ test("four-week averages cross midnight, exclude the displayed day, and yield to
     { ...checkIn("morning"), day: "2026-11-06", morningSleep: { ...emptyMorningSleep(), gotUp: "08:40" } },
   ];
   const averages = fourWeekClockAverages(records, "2026-11-07");
-  assert.deepEqual(averages, { wakeUp: "08:40", bedtime: "00:00" });
+  assert.deepEqual(averages, { wakeUp: "08:40", bedtime: "00:00", fellAsleep: null });
   assert.equal(averages, fourWeekClockAverages(records, "2026-11-07"));
   assert.deepEqual(getDayBoundaryTimes({ averages, evening: records[3] }), {
     wakeUp: { time: "08:40", source: "average" },

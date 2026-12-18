@@ -193,6 +193,7 @@ function valid(
     Object.keys(value.intakePreferences).length > 20_000 ||
     !object(value.clockAverages) ||
     !(value.clockAverages.wakeUp === null || validClock(value.clockAverages.wakeUp)) ||
+    !(value.clockAverages.fellAsleep === null || validClock(value.clockAverages.fellAsleep)) ||
     !(value.clockAverages.bedtime === null || validClock(value.clockAverages.bedtime)) ||
     !object(value.sleepAverage)
   )

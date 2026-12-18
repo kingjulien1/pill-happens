@@ -152,6 +152,8 @@ export const morningSleepSchema = z
     sleepQuality: morningRating,
     lightsOut: morningClock,
     gotUp: morningClock,
+    fellAsleep: journalClock.optional(),
+    outOfBed: journalClock.optional(),
     fallAsleepMinutes: morningMinutes,
     awakenings: z
       .number()

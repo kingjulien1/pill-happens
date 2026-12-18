@@ -14,7 +14,10 @@ export type MorningSleep = Partial<Record<ReportMetric, number>> & {
   restfulness: number | null;
   sleepQuality: number | null;
   lightsOut: string | null;
+  /** Legacy storage key for the dialog and report field labeled “Woke Up”. */
   gotUp: string | null;
+  fellAsleep?: string;
+  outOfBed?: string;
   fallAsleepMinutes: number | null;
   awakenings: number | null;
   awakeMinutes: number | null;
@@ -38,6 +41,8 @@ export type MorningSleepDraft = Pick<
   Partial<Record<ReportMetric, string>> & {
     lightsOut: string;
     gotUp: string;
+    fellAsleep?: string;
+    outOfBed?: string;
     fallAsleepMinutes: string;
     awakenings: string;
     awakeMinutes: string;
@@ -218,6 +223,8 @@ export function morningSleepDefaults(
     sleepQuality: validRating(saved?.sleepQuality) ? saved.sleepQuality : null,
     lightsOut: saved?.lightsOut ?? "",
     gotUp: saved?.gotUp ?? "",
+    ...(saved?.fellAsleep && { fellAsleep: saved.fellAsleep }),
+    ...(saved?.outOfBed && { outOfBed: saved.outOfBed }),
     fallAsleepMinutes: raw(saved?.fallAsleepMinutes),
     awakenings: raw(saved?.awakenings),
     awakeMinutes: raw(saved?.awakeMinutes),
@@ -247,6 +254,7 @@ export function isMorningSleepDraft(
         draft[key] === undefined ||
         (typeof draft[key] === "string" && draft[key].length <= 256),
     ) &&
+    ["fellAsleep", "outOfBed"].every(key => draft[key] === undefined || (typeof draft[key] === "string" && draft[key].length <= 256)) &&
     textFields.every(
       (key) => typeof draft[key] === "string" && draft[key].length <= 256,
     )
@@ -273,24 +281,37 @@ export function hasMorningSleepContent(draft: MorningSleepDraft) {
   return (
     MORNING_SLEEP_RATING_FIELDS.some((key) => draft[key] !== null) ||
     reportMetrics.some((key) => draft[key]?.trim()) ||
+    Boolean(draft.fellAsleep?.trim() || draft.outOfBed?.trim()) ||
     textFields.some((key) => draft[key].trim().length > 0)
   );
+}
+
+/** Prefer a directly entered sleep onset. A bedtime alone cannot establish when sleep began. */
+export function recordedSleepOnset(sleep?: MorningSleep | null) {
+  if (sleep?.fellAsleep && clockMinutes(sleep.fellAsleep) !== null) return sleep.fellAsleep;
+  const bed = clockMinutes(sleep?.lightsOut);
+  const latency = sleep?.fallAsleepMinutes;
+  if (bed === null || !validMinutes(latency)) return null;
+  const minutes = (bed + latency) % 1440;
+  return [Math.floor(minutes / 60), minutes % 60].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+export function overnightMinutes(from?: string | null, to?: string | null) {
+  const start = clockMinutes(from), end = clockMinutes(to);
+  return start === null || end === null ? null : (end - start + 1440) % 1440;
 }
 
 /** Midnight rolls forward once; equal clocks describe a zero-minute window. */
 export function getMorningSleepSummary(
   sleep?: Pick<
     MorningSleep,
-    "lightsOut" | "gotUp" | "totalSleepMinutes"
+    "lightsOut" | "gotUp" | "outOfBed" | "totalSleepMinutes"
   > | null,
 ): {
   timeInBedMinutes: number | null;
   sleepEfficiency: number | null;
 } {
-  const start = clockMinutes(sleep?.lightsOut);
-  const end = clockMinutes(sleep?.gotUp);
-  const timeInBedMinutes =
-    start === null || end === null ? null : (end - start + 1_440) % 1_440;
+  const timeInBedMinutes = overnightMinutes(sleep?.lightsOut, sleep?.outOfBed || sleep?.gotUp);
   const total = sleep?.totalSleepMinutes;
   const sleepEfficiency =
     timeInBedMinutes !== null &&
@@ -347,12 +368,18 @@ export function parseMorningSleepDraft(draft: MorningSleepDraft): {
   };
   for (const [key, label] of [
     ["lightsOut", "Lights-out time"],
-    ["gotUp", "Getting-up time"],
+    ["gotUp", "Wake-up time"],
   ] as const) {
     const value = draft[key].trim();
     if (value && !clockPattern.test(value))
       error ??= label + " must use a valid 24-hour time (HH:mm).";
     sleep[key] = value || null;
+  }
+  for (const [key,label] of [["fellAsleep","Sleep onset"],["outOfBed","Getting-up time"]] as const) {
+    const value = draft[key]?.trim();
+    if (!value) continue;
+    if (!clockPattern.test(value)) error ??= label + " must use a valid 24-hour time (HH:mm).";
+    else sleep[key] = value;
   }
   sleep.fallAsleepMinutes = integer(
     draft.fallAsleepMinutes,
