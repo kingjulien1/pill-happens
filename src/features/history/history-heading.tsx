@@ -1,6 +1,7 @@
-import { PageHeading } from "@/components/layout/page-heading";
+import { LibrarySummary } from "@/components/layout/library-summary";
+
 import Link from "next/link";
-import { ActionIcon } from "@/components/icons/action-icon";
+
 import { formatDay } from "@/lib/domain";
 import styles from "./history-heading.module.css";
 import { Button } from "@/components/ui/button";
@@ -9,49 +10,16 @@ import { Button } from "@/components/ui/button";
 export function HistoryHeading({
   days,
   logCount,
-  timezone,
 }: {
   days: readonly string[];
   logCount: number;
-  timezone: string;
 }) {
   const latest = days[0];
   const earliest = days.at(-1);
   const range = latest
     ? `${earliest ? formatDay(earliest, { year: "numeric" }) : ""}${earliest !== latest ? ` – ${formatDay(latest, { year: "numeric" })}` : ""}`
     : "No past days recorded yet";
-  const description = `${days.length} recorded past ${days.length === 1 ? "day" : "days"}, ${logCount} intake ${logCount === 1 ? "log" : "logs"}. ${range}. Journal timezone: ${timezone}.`;
-  return (
-    <PageHeading
-      title="History"
-      context="Past days"
-      icon={<ActionIcon name="navHistory" weight="duotone" />}
-      data-history-heading
-      data-history-title-row
-      actions={
-        <span
-          className={styles.coverage}
-          role="img"
-          aria-label={description}
-          title={description}
-          data-history-coverage
-          data-history-day-count={days.length}
-          data-history-log-count={logCount}
-        >
-          <span className={styles.days} aria-hidden="true">
-            <strong>{days.length.toLocaleString("en")}</strong>
-            <span>{days.length === 1 ? "Day" : "Days"}</span>
-          </span>
-          <span className={styles.logs} aria-hidden="true">
-            <strong>{logCount.toLocaleString("en")}</strong>
-            <span>{logCount === 1 ? "Log" : "Logs"}</span>
-          </span>
-        </span>
-      }
-    >
-      Your days, kept together. Revisit the details whenever you like.
-    </PageHeading>
-  );
+  return <LibrarySummary title="Recorded days" value={days.length} detail={range} detailValue={`${logCount} intakes`} />;
 }
 
 /** A quiet date-led opening for one daily timeline, without repeating its cards. */

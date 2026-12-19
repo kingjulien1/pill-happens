@@ -133,6 +133,13 @@
   scrollbar-width: none;
   overflow-anchor: none;
 }
+/* Keep the empty margin between the header controls available for pull-to-recall. */
+.journal-toaster.journal-toaster-scroll[data-sonner-toaster] { pointer-events: none; }
+.journal-toaster-scroll > [data-sonner-toast][data-mounted="true"]:not([data-removed="true"], [data-visible="false"], [data-notification-retired="true"]) {
+  pointer-events: auto;
+}
+body:has([data-recent-notifications]) .journal-toaster { visibility: hidden; }
+
 /* The native host fades in; scaling the card itself would change its gap. */
 .journal-toaster.journal-toaster-scroll[data-sonner-toaster]
   .journal-notification[data-phase="idle"] {

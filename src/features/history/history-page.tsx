@@ -58,7 +58,6 @@ export function HistoryPage() {
             (dayKey(entry.takenAt, data.settings.timezone) < today ? 1 : 0),
           0,
         )}
-        timezone={data.settings.timezone}
       />
       {!days.length ? (
         <EmptyState icon="history" title="Your Story Starts Here.">

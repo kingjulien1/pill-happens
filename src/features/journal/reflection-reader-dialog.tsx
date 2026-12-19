@@ -1,5 +1,6 @@
 "use client";
 
+import { EveningJournalSection } from "./evening-journal-section";
 import { DialogFooterNavigation } from "@/components/dialogs/dialog-footer-navigation";
 
 import { useMemo, useRef, type RefObject } from "react";
@@ -61,6 +62,7 @@ export function ReflectionReaderDialog({
           </div>
           <article className={styles.body} data-reflection-reader-scroll>
             <ReflectionMarkdown value={value} day={day} />
+      <EveningJournalSection day={day} records={data.dailyCheckIns} />
           </article>
           <footer className={styles.footer} data-dialog-fade-footer>
             <div className={styles.stats} aria-label="Reading statistics">

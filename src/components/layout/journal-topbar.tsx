@@ -13,6 +13,11 @@ import {
 } from "@/lib/navigation/page-entry-readiness";
 import topbarStyles from "./page-topbar.module.css";
 
+const collectionTitles: Record<string, string> = {
+  "/medications": "Medications", "/goals": "Goals", "/journal": "Journal",
+  "/history": "History", "/substances": "Active Substances", "/timing-rules": "Timing Rules",
+};
+
 const scrollPixelsPerControlPixel = 2.7;
 
 /** An interacted control stays settled even after its menu closes or focus leaves. */
@@ -139,6 +144,7 @@ export function JournalTopbar() {
         onAnimationEndCapture={finishTopbarControl}
       >
         <NotificationRecallTrigger />
+        {collectionTitles[path] && <h1 className={topbarStyles.collectionTitle}>{collectionTitles[path]}</h1>}
         <div className={topbarStyles.leftControls} data-header-left-controls>
           <div className={topbarStyles.control} data-topbar-entry="0" data-topbar-settled data-glyph-entry-interrupted>
             <CompactRefreshBrand />

@@ -23,7 +23,6 @@
   font-weight: 600;
 }
 .report {
-  --section-content-bg: color-mix(in srgb, var(--color-violet-400) 7%, transparent);
   padding: 15px;
 }
 .checklist {

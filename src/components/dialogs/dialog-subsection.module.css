@@ -11,6 +11,9 @@
 }
 .frame {
   --subsection-rim-strength: .85075;
+  background: var(--subsection-background, var(--recap-background, transparent));
+  -webkit-backdrop-filter: var(--subsection-backdrop, none);
+  backdrop-filter: var(--subsection-backdrop, none);
   position: relative;
   isolation: isolate;
   min-width: 0;
@@ -185,26 +188,10 @@
   opacity: var(--subsection-rim-strength);
 }
 
-[data-check-in-form="evening"] .frame {
-  background: var(--color-mauve-950, #0c090c);
-}
-[data-check-in-form="morning"] .frame {
-  background:
-    linear-gradient(118deg, color-mix(in srgb, var(--check-in-start) 32%, transparent), transparent 68%),
-    color-mix(in srgb, var(--check-in-middle) 48%, var(--color-mauve-950));
-}
 [data-check-in-form] .detail { color: var(--check-in-key); }
 [data-check-in-form] .title svg { color: var(--color-sky-200); }
 .section[data-recap] > .frame {
-  --recap-fade: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--color-mauve-950, #0c090c) 60%, transparent) 0%,
-    color-mix(in srgb, var(--color-mauve-950, #0c090c) 54%, transparent) 33%,
-    color-mix(in srgb, var(--color-mauve-950, #0c090c) 40%, transparent) 67%,
-    color-mix(in srgb, var(--color-mauve-950, #0c090c) 20%, transparent) 84%,
-    transparent 100%
-  );
-  background: color-mix(
+  --recap-background: color-mix(
     in srgb,
     var(--checkin-section-edge) calc(100% * 2 / 3),
     transparent

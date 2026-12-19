@@ -11,12 +11,13 @@ import {
   parseJournalMentionHref,
 } from "@/features/journal/lib/journal-mentions";
 import {
-  MedicationActivity,
   MedicationLibraryOverview,
 } from "./medication-activity";
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import dashboardStyles from "@/features/goals/goals-page.module.css";
 import mentionStyles from "./medication-mention-filter.module.css";
+import { LibrarySummary } from "@/components/layout/library-summary";
+import { LibraryCreateAction } from "@/components/buttons/library-create-action";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -28,16 +29,11 @@ import { useJournal, useDailyDerived } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { MedicationLibraryCard } from "./cards/medication-library-card";
-import { CompactDayGoals } from "@/features/goals/goal-progress";
-import { MedicationActionButton } from "./medication-action-button";
 import { MedicationDialogActions } from "./form/medication-dialog-actions";
 import {
   MedicationListHeading,
   type RotationFilter,
-  MedicationsHeading,
 } from "./medications-heading";
-import { PageTopFade } from "@/components/layout/today-top-fade";
-import { PageActionDock } from "@/components/layout/page-action-dock";
 import type {
   MedicationDraftAvailability,
   MedicationFormControls,
@@ -282,20 +278,9 @@ export function MedicationsPage() {
       className={dashboardStyles.theme}
       style={journalDashboardPaint(data.medications)}
     >
-      <PageTopFade targetSelector="[data-medications-page] [data-page-heading-title]" />
-      <MedicationsHeading
-        medications={data.medications}
-        intakes={data.intakes}
-        dialogOpen={open}
-      />
+      <LibrarySummary title="Medication library" value={`${data.medications.length} saved`}
+        detail="In rotation" detailValue={data.medications.filter(m => !m.archived).length} />
       {!hasReference && now && <MedicationLibraryOverview data={data} />}
-      {!hasReference && now && (
-        <CompactDayGoals
-          data={data}
-          day={dayKey(now, data.settings.timezone)}
-          title="Today's library goals"
-        />
-      )}
       {hasReference ? (
         <section
           className={mentionStyles.filter}
@@ -405,32 +390,11 @@ export function MedicationsPage() {
           </div>
         )}
       </div>
-      {!hasReference && now && (
-        <div className="mt-6">
-          <MedicationActivity
-            medications={data.medications}
-            entries={data.intakes}
-            today={dayKey(now, data.settings.timezone)}
-            timezone={data.settings.timezone}
-          />
-        </div>
-      )}
-      <PageActionDock label="Medication actions">
-        <div className="intake-action-content pointer-events-auto">
-          <div className="intake-action-shell">
-            <MedicationActionButton
-              intent="add"
-              onClick={(event) => {
-                medicationOpener.current = event.currentTarget;
-                openDialog({ kind: "medication-new" });
-              }}
-            />
-          </div>
-          <p className="intake-action-note" data-medication-action-note>
-            Your medications, your defaults, your way.
-          </p>
-        </div>
-      </PageActionDock>
+      <LibraryCreateAction label="Add Medication" note="Your medications, your defaults, your way."
+        onClick={(event) => {
+          medicationOpener.current = event.currentTarget;
+          openDialog({ kind: "medication-new" });
+        }} />
       <ResponsiveModal
         open={open}
         onOpenChange={(next) => {

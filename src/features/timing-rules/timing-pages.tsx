@@ -15,7 +15,6 @@ import {
   Layers3,
   Pencil,
   PillBottle,
-  Plus,
   Shapes,
   TimerReset,
   Trash2,
@@ -34,6 +33,8 @@ import {
   type TimingWindow,
 } from "./timing-rules";
 import { remainingText, useRuleClock } from "./use-rule-clock";
+import { LibrarySummary } from "@/components/layout/library-summary";
+import { LibraryCreateAction } from "@/components/buttons/library-create-action";
 import styles from "./timing-pages.module.css";
 
 const scopes = Object.keys(timingScopes) as TimingScope[];
@@ -209,29 +210,10 @@ export function TimingRulesPage() {
   const trigger = useRef<HTMLButtonElement>(null);
   if (!data) return null;
   const rules = data.timingRules ?? [];
-  const start = (
-    <button
-      ref={trigger}
-      type="button"
-      className={styles.primary}
-      onClick={() => setEditing(true)}
-    >
-      <Plus />
-      Create rule
-    </button>
-  );
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.headerLine}>
-          <h1>Timing rules</h1>
-          {rules.length > 0 && !editing && start}
-        </div>
-        <p>
-          Set a quantity-based logging interval for a medication, type,
-          or category.
-        </p>
-      </header>
+      <LibrarySummary title="Logging intervals" value={`${rules.length} rules`} detail="Applied to"
+        detailValue={`${new Set(rules.map(rule => rule.scope)).size} of 3 target types`} />
       {editing && (
         <RuleEditor
           data={data}
@@ -254,7 +236,6 @@ export function TimingRulesPage() {
           <p>
             Choose what to track and set an interval. Matching recent intakes share a countdown.
           </p>
-          {start}
         </section>
       )}
       {scopes.map((scope) => {
@@ -293,6 +274,8 @@ export function TimingRulesPage() {
           </section>
         );
       })}
+      {!editing && <LibraryCreateAction label="Add Timing Rule" note="Set an interval for a medication, type or category."
+        buttonRef={trigger} onClick={() => setEditing(true)} />}
     </div>
   );
 }

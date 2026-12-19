@@ -241,11 +241,7 @@ export function GuideNotificationDemo() {
       </div>
       <p className={styles.intro}>
         Show a notice, open its details, pause the countdown and swipe it away.
-        Pull down between the logo and menu to bring it back. Keep pulling or
-        start a second pull above the card to recall the previous notice too.
-        Intake &amp; Undo compares invented before/after records and reverses
-        only the sample status below. These controls use invented data and make
-        no journal or network changes.
+        Pull down between the logo and menu to see every notice from the last ten minutes.
       </p>
       <div className={styles.kinds} aria-label="Notification type examples">
         {kinds.map(({ kind, label, Icon }) => (

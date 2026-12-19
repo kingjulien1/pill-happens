@@ -151,9 +151,8 @@ export function SurfaceReference() {
             <code>#7c3aed</code> identity and layered washes remain. Hidden
             tabs, open dialogs and reduced-motion preferences pause the page
             field; the loading handoff uses the existing entry gate. The sleep
-            recap has its own flat tint from the shared subsection border
-            pigment at two-thirds of that border’s opacity; it no longer mounts
-            an Iridescence field or canvas mesh.
+            recap shares the check-in subsection background, with a blurred
+            mauve base, a violet wash and a purple corner highlight.
           </p>
           <p>
             Dark Mode combines Pink300 at 21% opacity and Purple900 at 69%
@@ -244,8 +243,7 @@ export function SurfaceReference() {
           </p>
           <p>
             MedicationActionButton uses TodayActionButton for Add Medication
-            with its existing creation symbol, label, dot, Set Up aside and
-            arrow. DialogPrimaryButton composes the same satin component, 80px
+            with the shared creation symbol, action label and arrow. DialogPrimaryButton composes the same satin component, 80px
             height, 21px corners, inset icon well and directional arrow for Save
             Medication, intake saves, check-ins, goals, preferences and sign-in.
             Explicit pending and custom glyphs retain their native submission

@@ -1,5 +1,6 @@
 "use client";
 
+import { EveningJournalSection } from "./evening-journal-section";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, BookOpenText, Download, FileUp, NotebookPen, Sparkles } from "lucide-react";
@@ -116,6 +117,7 @@ export function JournalCheckIn({ data, day, onOpenLibrary }: {
         <CheckInSection caption="Take your words with you" context="Import / export" description="Export this page as Markdown, or bring a text or Markdown file into this day.">
           <div className={styles.panel}><div className={styles.actions}><button type="button" onClick={exportPage} disabled={!writing.note.trim()}><Download /> Export page</button><button type="button" onClick={() => file.current?.click()}><FileUp /> Import file</button><input ref={file} type="file" accept=".txt,.md,text/plain,text/markdown" hidden onChange={(event) => { void importFile(event.target.files?.[0]); event.target.value = ""; }} /></div>{importError && <p role="alert">{importError}</p>}{importText !== null && <div className={styles.import}><p>Ready to import {importText.length.toLocaleString()} characters. Append them to this page?</p><div className={styles.actions}><button type="button" disabled={(writing.note.length + importText.length + 2) > DAILY_JOURNAL_MAX_LENGTH} onClick={() => { writing.setNote([writing.note, importText].filter(Boolean).join("\n\n")); setImportText(null); }}>Append to page</button><button type="button" onClick={() => setImportText(null)}>Cancel</button></div></div>}</div>
         </CheckInSection>
+      <EveningJournalSection day={day} records={data.dailyCheckIns} />
       </div>
     </ResponsiveModal>
   </>;

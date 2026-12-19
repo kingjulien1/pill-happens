@@ -413,6 +413,14 @@
 }
 
 .checkInDialog[data-slot][data-dialog-surface] {
+  --subsection-backdrop: blur(27px);
+  --check-in-violet-wash: color-mix(in srgb, var(--color-violet-300) 21%, transparent);
+  --subsection-background:
+    linear-gradient(to top left, color-mix(in srgb, var(--color-purple-400) 21%, transparent), transparent),
+    linear-gradient(var(--check-in-violet-wash), var(--check-in-violet-wash)),
+    linear-gradient(to top left, color-mix(in srgb, var(--color-mauve-950) 6%, transparent), transparent),
+    linear-gradient(to top right, color-mix(in srgb, var(--color-mauve-950) 12%, transparent), transparent),
+    color-mix(in srgb, var(--color-mauve-950) 40%, transparent);
   --themed-dialog-highlight: var(--check-in-start);
   --themed-dialog-base: var(--check-in-icon-background);
   --themed-dialog-shade: var(--check-in-middle);
@@ -521,17 +529,7 @@
   background: color-mix(in srgb, var(--frame-edge) 31%, transparent);
 }
 .periodIcon svg { width: 26px; height: 26px; }
-[data-check-in-period="morning"] .timelineCard {
-  --morning-wash: color-mix(in srgb, color-mix(in srgb, var(--color-teal-400) 76.47%, var(--color-cyan-400)) 85%, var(--color-sky-400));
-  --card-foreground: var(--canvas-foreground);
-  background:
-    radial-gradient(ellipse at top left, color-mix(in srgb, var(--morning-wash) 16%, transparent), transparent 68%),
-    linear-gradient(to top right, color-mix(in srgb, var(--morning-wash) 12%, transparent), transparent 80%),
-    color-mix(in srgb, var(--morning-wash) 37%, transparent);
-}
 [data-check-in-period="morning"] .periodIcon {
-  width: 53.65px;
-  height: 53.65px;
   box-shadow: 0 0 0 calc(3px / 4.75) var(--mark-rim);
 }
 .periodIcon .alarm { width: 34px; height: 34px; }
@@ -566,46 +564,23 @@
 .cardReadings > time { grid-area: clock; }
 .cardTitle { grid-area: title; }
 .cardTitle { font-size: 15px; font-weight: 650; line-height: 1.05; }
-.morningReadings {
-  --heading-size: 15px;
-  align-self: center;
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
-  grid-template-rows: repeat(2, 1fr);
-  align-items: center;
-  height: 46px;
-  column-gap: clamp(4px, 1.5cqi, 9px);
+.morningScore {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
   white-space: nowrap;
 }
-.morningTitle, .morningPercentage {
-  font-size: var(--heading-size);
-  font-weight: 650;
-  line-height: 1.05;
+.morningScore strong { font-size: 15px; font-weight: 650; }
+.scoreCaption { font-size: 9px; font-weight: 400; opacity: .4; }
+@container (max-width: 360px) {
+  .scoreCaption { display: none; }
 }
-.morningTitle, .sleptFor > span { overflow: hidden; text-overflow: ellipsis; }
-.sleepClock {
-  font: 700 13.5px/1 ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
+.morningDuration {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
 }
-.sleepClock[data-estimated] { color: var(--color-teal-200); opacity: .47; }
-.sleptFor { display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; }
-.sleptFor svg { width: 1em; height: 1em; flex: none; }
-.morningPercentage { display: flex; align-items: baseline; justify-self: end; gap: .38em; font-variant-numeric: tabular-nums; }
-.morningPercentage strong { font-weight: inherit; }
-.morningPercentage small { font-size: .6em; opacity: .67; }
-.scoreCaption { font-size: .57em; font-weight: 574; }
-@container (max-width: 385px) {
-  .morningReadings { --heading-size: clamp(11px, 3.8cqi, 15px); column-gap: 4px; }
-  .sleepClock { font-size: clamp(10px, 3.3cqi, 13.5px); }
-  .sleptFor { font-size: 10px; }
-}
-@container (max-width: 290px) {
-  [data-check-in-period="morning"] .timelineCard :global(.intake-card-content) { column-gap: 4px; }
-  [data-check-in-period="morning"] .timelineCard :global(.intake-card-focus) { width: 52px; }
-  .morningReadings { column-gap: 2px; }
-}
+.morningDuration[data-estimated] { opacity: .67; }
 .bedtime {
   grid-area: bedtime;
   display: inline-flex;

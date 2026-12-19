@@ -41,7 +41,6 @@ import {
 } from "./lib/check-in-logged-time";
 import { validClock } from "@/features/today/lib/day-clock-averages";
 import { MorningAlarm, MorningCardReadings } from "./morning-card-readings";
-import type { DayClockAverages } from "@/features/today/lib/day-clock-averages";
 import { SleepScoreRing } from "./sleep-score-ring";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
 import styles from "./daily-check-in.module.css";
@@ -55,7 +54,6 @@ type CheckInProps = {
   checkIn?: DailyCheckIn;
   morningRecord?: DailyCheckIn;
   wakeUp: string;
-  averages?: DayClockAverages;
   sleepMinutes: number | null;
   averageMinutes: number | null;
   variant: "prompt" | "saved";
@@ -68,7 +66,6 @@ export function DailyCheckInSection({
   checkIn,
   variant,
   wakeUp,
-  averages,
   morningRecord,
   sleepMinutes,
   averageMinutes,
@@ -166,8 +163,8 @@ export function DailyCheckInSection({
   const score = draftReadings
     ? draftReadings.score
     : morningRecord?.morningSleep?.reportScore;
-  const savedBedtime = currentCheckIn?.bedtime;
-  const draftBedtime = formDraft?.bedtime;
+  const savedBedtime = morning ? morningRecord?.morningSleep?.lightsOut : currentCheckIn?.bedtime;
+  const draftBedtime = morning ? formDraft?.morningSleep?.lightsOut : formDraft?.bedtime;
   // A cleared field stays empty. An unfinished edit can still show the last valid clock.
   const bedtime = snapshot.status === "saved" && (draftBedtime === "" || validClock(draftBedtime))
     ? draftBedtime
@@ -249,7 +246,18 @@ export function DailyCheckInSection({
             </span>
           </span>
           {morning ? (
-            <MorningCardReadings id={previewId} sleep={morningRecord?.morningSleep} averages={averages} />
+            <MorningCardReadings
+              id={previewId}
+              clock={stamp?.time ?? wakeUp}
+              dateTime={stamp?.dateTime ?? wakeUp}
+              clockLabel={stampLabel}
+              bedtime={bedtime}
+              score={score}
+              duration={duration}
+              estimated={estimated}
+              durationLabel={durationLabel}
+              secondary={secondary}
+            />
           ) : (
             <span className={styles.cardReadings} id={previewId}>
               <time className="intake-card-time" dateTime={stamp?.dateTime ?? wakeUp} title={stampLabel} aria-label={stampLabel}>

@@ -350,9 +350,7 @@ export function MedicationLibraryOverview({ data }: { data: AppData }) {
             </small>
           </strong>
         </div>
-        <a href="#medication-activity" className={styles.chartJump}>
-          <ChartNoAxesColumn /> Activity <ArrowUpRight />
-        </a>
+        <Link href="/history" className={styles.chartJump}>History <ArrowUpRight /></Link>
       </div>
       {groups.length > 0 && (
         <details className={styles.directory}>

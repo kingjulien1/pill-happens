@@ -3,7 +3,6 @@
 import { isValidElement, type ReactNode } from "react";
 import { NOTIFICATION_CHECKPOINT_INTERVAL } from "./lib/notification-scheduling";
 import {
-  NOTIFICATION_MAX_ACTIVE,
   notificationAdmissions,
   prepareNotificationStackChange,
   publishNotificationQueue,
@@ -12,7 +11,7 @@ import {
   subscribeNotificationSlotRelease,
 } from "./lib/notification-admission";
 
-import { createNotificationRecallMotion } from "./notification-recall-motion";
+import { bindRecent, clearRecent, recentStorageChanged, recordRecent } from "./lib/recent-notifications";
 import { recordNotificationContent } from "./lib/record-notification-content";
 import { updateCompensanNotification } from "@/features/medications/lib/compensan-appearance";
 import { updateTramalNotification } from "@/features/medications/lib/tramal-appearance";
@@ -70,9 +69,6 @@ type LiveNotice = {
   id: NotificationId;
   hostId?: string;
   stackOrder?: number;
-  recall?: ReturnType<typeof createNotificationRecallMotion>;
-  skipHistory?: boolean;
-  undoPending?: boolean;
   kind: JournalToastKind;
   heading: ReactNode;
   body: ReactNode;
@@ -92,116 +88,7 @@ type LiveNotice = {
 const exits = new NotificationExitRegistry();
 const live = new Map<NotificationId, LiveNotice>();
 let active: Binding | null = null;
-// Only completed, visible dismissals from this visit can be pulled back.
-type DismissedNotice = { notice: LiveNotice; predecessor?: LiveNotice };
-let dismissed: DismissedNotice[] = [];
 let nextStackOrder = 0;
-function takeFrontOrder() {
-  // Leave two slots after each new front card for the recalled pair.
-  nextStackOrder -= 3;
-  return nextStackOrder;
-}
-const recallListeners = new Set<() => void>();
-export const hasDismissedNotification = () => dismissed.length > 0;
-export function subscribeDismissedNotifications(listener: () => void) {
-  recallListeners.add(listener);
-  return () => {
-    recallListeners.delete(listener);
-  };
-}
-function setDismissed(history: DismissedNotice[]) {
-  dismissed = history;
-  recallListeners.forEach((listener) => listener());
-}
-function dropDismissed(id: NotificationId) {
-  if (dismissed.some(({ notice }) => notice.id === id))
-    setDismissed(dismissed.filter(({ notice }) => notice.id !== id));
-}
-function rememberDismissal(entry: LiveNotice, reason: NotificationExitReason) {
-  if (
-    (reason !== "dismiss" && reason !== "timeout") ||
-    entry.skipHistory ||
-    entry.undoPending ||
-    !entry.dismissible ||
-    entry.binding !== active
-  )
-    return;
-  setDismissed(
-    [
-      { notice: entry },
-      ...dismissed.filter(({ notice }) => notice.id !== entry.id),
-    ].slice(0, 2),
-  );
-}
-
-export function beginNotificationRecall() {
-  const item = dismissed[0];
-  if (
-    !item ||
-    item.notice.binding !== active ||
-    live.has(item.notice.id) ||
-    live.size + retiringNotificationCount() >= NOTIFICATION_MAX_ACTIVE
-  )
-    return null;
-  const previous = item.notice;
-  const motion = createNotificationRecallMotion();
-  const receipt = previous.options.undo?.receipt;
-  const entry: LiveNotice = {
-    ...previous,
-    hostId: undefined,
-    version: -1,
-    removed: false,
-    lastSaved: 0,
-    lastElapsed: undefined,
-    descriptor: undefined,
-    createdAt: issueTime(),
-    options: {
-      ...previous.options,
-      undo:
-        receipt && Date.parse(receipt.expiresAt) <= Date.now()
-          ? undefined
-          : previous.options.undo,
-    },
-    clock: holdUnseen(new NotificationClock(previous.duration)),
-    recall: motion,
-    skipHistory: true,
-    stackOrder:
-      item.predecessor &&
-      live.get(item.predecessor.id) === item.predecessor &&
-      item.predecessor.stackOrder !== undefined
-        ? item.predecessor.stackOrder + 1
-        : takeFrontOrder(),
-  };
-  live.set(entry.id, entry);
-  scheduleAdmissions();
-  const cancel = () => {
-    motion.withdraw(() => {
-      if (live.get(entry.id) === entry) detach(entry);
-    });
-  };
-  return {
-    pull: motion.pull,
-    cancel,
-    launch() {
-      if (
-        live.get(entry.id) !== entry ||
-        entry.removed ||
-        !dismissed.includes(item)
-      ) {
-        cancel();
-        return false;
-      }
-      entry.skipHistory = false;
-      entry.descriptor = describe(entry);
-      const rest = dismissed.filter((candidate) => candidate !== item);
-      if (rest[0]) rest[0].predecessor = entry;
-      setDismissed(rest);
-      checkpoint(entry, true);
-      motion.launch();
-      return true;
-    },
-  };
-}
 
 let lastIssued = 0;
 const issueTime = () => (lastIssued = Math.max(Date.now(), lastIssued + 1));
@@ -284,6 +171,12 @@ function plainText(value: ReactNode): string | undefined {
   return undefined;
 }
 
+function noticeCopy(entry: LiveNotice) {
+  const preview = entry.options.details?.preview;
+  const text = entry.kind === "success" && preview ? recordNotificationContent(preview) : undefined;
+  return { heading: text?.heading ?? entry.heading, body: text?.message ?? entry.body };
+}
+
 function describe(
   entry: LiveNotice,
 ): PersistedNotificationDescriptor | undefined {
@@ -362,7 +255,7 @@ function checkpoint(entry: LiveNotice, force = false) {
     for (const notice of live.values())
       if (notice.binding === binding) detach(notice);
     if (active === binding) {
-      setDismissed([]);
+      clearRecent(binding.scope);
       active = null;
     }
   } else if (
@@ -446,12 +339,7 @@ function show(entry: LiveNotice) {
   void _heading;
   void _persistence;
   void _journalScope;
-  const recordText =
-    kind === "success" && details?.preview
-      ? recordNotificationContent(details.preview)
-      : undefined;
-  const heading = recordText?.heading ?? entry.heading;
-  const body = recordText?.message ?? entry.body;
+  const { heading, body } = noticeCopy(entry);
   entry.clock.pause("queued", false);
   entry.version = exits.begin(id);
   const version = entry.version;
@@ -466,7 +354,6 @@ function show(entry: LiveNotice) {
   };
   const finish = (reason: NotificationExitReason) => {
     if (!current() || !exits.finish(id, version)) return;
-    rememberDismissal(entry, reason);
     forget(entry);
     live.delete(id);
     retireHost(entry, true);
@@ -495,7 +382,6 @@ function show(entry: LiveNotice) {
       readingClock={entry.clock}
       onCheckpoint={() => checkpoint(entry)}
       onUndoPending={(pending) => {
-        entry.undoPending = pending;
         if (!entry.descriptor || !current()) return;
         // Never replay a command whose confirmation was interrupted by a reload.
         entry.descriptor = {
@@ -539,16 +425,9 @@ function show(entry: LiveNotice) {
       }}
     />
   );
-  entry.stackOrder ??= takeFrontOrder();
+  entry.stackOrder ??= --nextStackOrder;
   sonnerToast.custom(
-    () =>
-      entry.recall ? (
-        <div className="journal-recall-slot" ref={entry.recall.attach}>
-          {card}
-        </div>
-      ) : (
-        card
-      ),
+    () => card,
     {
       ...nativeOptions,
       style: { ...nativeOptions.style, order: entry.stackOrder },
@@ -563,7 +442,6 @@ function show(entry: LiveNotice) {
       onAutoClose: undefined,
       onDismiss: (nativeRecord) => {
         if (!current() || !exits.finish(id, version)) return;
-        rememberDismissal(entry, "dismiss");
         forget(entry);
         live.delete(id);
         retireHost(entry, false);
@@ -611,7 +489,6 @@ function notify(
     options.journalScope !== active?.scope
   )
     return id;
-  dropDismissed(id);
   const previous = live.get(id);
   const retainedHost =
     previous && !previous.removed ? previous.hostId : undefined;
@@ -640,6 +517,12 @@ function notify(
     version: -1,
     removed: false,
   };
+  const copy = noticeCopy(entry);
+  recordRecent({
+    key: JSON.stringify([entry.id, entry.createdAt]), createdAt: entry.createdAt,
+    heading: plainText(copy.heading) || defaultHeadings[kind],
+    message: plainText(copy.body) || "",
+  });
   entry.descriptor = describe(entry);
   live.set(id, entry);
   // A same-ID ephemeral replacement must not leave the preceding saved notice.
@@ -651,7 +534,7 @@ function notify(
 }
 
 function hideBinding(binding: Binding) {
-  setDismissed([]);
+  bindRecent(null);
   for (const entry of live.values()) {
     if (entry.binding !== binding) continue;
     checkpoint(entry, true);
@@ -679,7 +562,7 @@ export function bindJournalNotifications(
       { validateDescriptor: isPersistedNotificationDescriptor },
     ),
   };
-  setDismissed([]);
+  bindRecent(scope);
   active = binding;
   const restore = (record: SavedNotice) => {
     // Older versions queued the library reminder for replay after a reload.
@@ -691,6 +574,8 @@ export function bindJournalNotifications(
       updateCompensanNotification(record.descriptor, record.createdAt),
       record.createdAt,
     );
+    recordRecent({ key: JSON.stringify([record.id, record.createdAt]), createdAt: record.createdAt,
+      heading: descriptor.heading, message: descriptor.message });
     const readingClock = holdUnseen(NotificationClock.restore(record.clock));
     if (readingClock.snapshot().expired) {
       binding.store.remove(record.id, issueTime(), record.createdAt);
@@ -745,6 +630,7 @@ export function bindJournalNotifications(
     binding.store.flush();
   };
   const storageChanged = (event: StorageEvent) => {
+    if (active === binding) recentStorageChanged(event.key);
     if (
       active !== binding ||
       (event.key !== binding.store.key && event.key !== null)
@@ -754,21 +640,10 @@ export function bindJournalNotifications(
     // next checkpoint. Synchronize generations before any further writes.
     const snapshot = binding.store.read();
     const saved = snapshot.records;
-    // A cleared journal or a newer generation in another tab invalidates local recall.
-    if (!event.newValue || snapshot.error === "stale-generation")
-      setDismissed([]);
-    else for (const record of saved) dropDismissed(record.id);
+    if (!event.newValue || snapshot.error === "stale-generation") clearRecent(scope);
     const records = new Map(saved.map((record) => [record.id, record]));
     for (const entry of live.values()) {
       if (entry.binding !== binding) continue;
-      if (
-        entry.recall &&
-        entry.skipHistory &&
-        !dismissed.some(({ notice }) => notice.id === entry.id)
-      ) {
-        detach(entry);
-        continue;
-      }
       if (!entry.descriptor) continue;
       const record = records.get(entry.id);
       if (!record || record.createdAt !== entry.createdAt) {
@@ -804,6 +679,7 @@ export function bindJournalNotifications(
 
 /** Confirmed logout clears only the matching journal and fences stale tabs. */
 export function clearJournalNotifications(scope: string) {
+  clearRecent(scope);
   if (active?.scope === scope) {
     hideBinding(active);
     active = null;
@@ -817,14 +693,10 @@ const ofKind =
     notify(kind, message, options);
 function dismiss(id?: NotificationId) {
   if (id !== undefined) {
-    dropDismissed(id);
     const entry = live.get(id);
-    if (entry) entry.skipHistory = true;
     return entry && requestExit(entry) ? id : sonnerToast.dismiss(id);
   }
-  setDismissed([]);
   for (const entry of [...live.values()]) {
-    entry.skipHistory = true;
     requestExit(entry);
   }
   const managedHosts = new Set([...live.values()].map((entry) => entry.hostId));

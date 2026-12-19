@@ -5,18 +5,18 @@ import { useMemo } from "react";
 import {
   CalendarClock,
   ChevronRight,
-  FlagTriangleRight,
   History,
-  Plus,
   Route,
-  Sprout,
 } from "lucide-react";
-import { PageHeading } from "@/components/layout/page-heading";
-import { DialogPrimaryButton } from "@/components/buttons/dialog-primary-button";
+import { LibrarySummary } from "@/components/layout/library-summary";
+import { LibraryCreateAction } from "@/components/buttons/library-create-action";
+
+
 import { MedicationGlyph } from "@/features/medications/medication-icon";
 import { MedicationCategoryGlyph } from "@/features/medications/medication-category-glyph";
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import { formatDay, formatDose, type AppData, type Goal } from "@/lib/domain";
+import { GoalCheckIn } from "./day-goals";
 import { GoalRecap } from "./goal-recap";
 import {
   featuredCheckpoint,
@@ -70,18 +70,9 @@ export function GoalDashboard({
       className={styles.page}
       style={journalDashboardPaint(data.medications)}
     >
-      <PageHeading
-        title="Goals"
-        context={count ? `${rows.length} current · ${count} total` : undefined}
-        icon={<FlagTriangleRight />}
-        actions={
-          count > 0 && (
-            <button type="button" className={styles.newGoal} onClick={onAdd}>
-              <Plus size={15} /> New goal
-            </button>
-          )
-        }
-      />
+      <LibrarySummary title="Goal plans" value={`${rows.length} active`} detail={`${count} total`}
+        detailValue={`${inactive.filter(plan => plan.phase === "upcoming").length} upcoming`} />
+      <GoalCheckIn data={data} day={today} />
       {rows.length > 0 && (
         <GoalRecap data={data} day={today} rows={rows} directory />
       )}
@@ -157,17 +148,9 @@ export function GoalDashboard({
             Choose a daily maximum for a medication or class. Your logged
             intakes and checkpoints will appear here.
           </p>
-          <DialogPrimaryButton
-            type="button"
-            className="w-full"
-            leadingIcon={<Sprout />}
-            trailingIcon={null}
-            onClick={onAdd}
-          >
-            Create a goal
-          </DialogPrimaryButton>
         </section>
       )}
+      <LibraryCreateAction label="Add Goal" note="Choose a daily limit and its start date." onClick={onAdd} />
     </div>
   );
 }

@@ -1,14 +1,15 @@
 "use client";
 
-import { PageEmptyState, PageHeading } from "@/components/layout/page-heading";
+import { PageEmptyState } from "@/components/layout/page-heading";
 import { useMemo, useRef, useState } from "react";
-import { ArrowDown, BookOpenText, Search, X } from "lucide-react";
+import { ArrowDown, BookOpenText } from "lucide-react";
 import { useJournal } from "@/providers/journal-provider";
 import { JournalPreviewCard } from "./journal-preview-card";
 import { ReflectionReaderDialog } from "./reflection-reader-dialog";
 import { dailyJournalPages } from "./lib/daily-journal";
-import { dayKey, formatDay } from "@/lib/domain";
-import { createJournalPreviewReferenceExtractor } from "./lib/journal-preview-references";
+import { dayKey } from "@/lib/domain";
+import { JournalCheckIn } from "./journal-check-in";
+import { LibrarySummary } from "@/components/layout/library-summary";
 import { journalLibraryEntries } from "./lib/journal-library";
 import styles from "./journal-library-page.module.css";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ const PAGE_SIZE = 20;
 /** A reading collection of saved pages; unfinished writing stays in its check-in. */
 export function JournalLibraryPage() {
   const { data, now } = useJournal();
-  const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [readerOpen, setReaderOpen] = useState(false);
@@ -28,31 +28,8 @@ export function JournalLibraryPage() {
     () => journalLibraryEntries(data?.dailyCheckIns),
     [data?.dailyCheckIns],
   );
-  const search = query.trim().toLocaleLowerCase("en");
-  const filtered = useMemo(
-    () =>
-      search
-        ? entries.filter((entry) =>
-            `${entry.title}\n${entry.value}\n${formatDay(entry.day, { year: "numeric" })}`
-              .toLocaleLowerCase("en")
-              .includes(search),
-          )
-        : entries,
-    [entries, search],
-  );
   const today = data && now ? dayKey(now, data.settings.timezone) : undefined;
-  const extractReferences = useMemo(
-    () => createJournalPreviewReferenceExtractor(data, today),
-    [data, today],
-  );
-  const visibleEntries = useMemo(
-    () =>
-      filtered.slice(0, limit).map((entry) => ({
-        entry,
-        references: extractReferences(entry.value, entry.day),
-      })),
-    [filtered, limit, extractReferences],
-  );
+  const visibleEntries = entries.slice(0, limit);
   // Keep the open page in reach even if an edit takes it below the library’s word limit.
   const selectedPage = useMemo(
     () => selectedDay ? dailyJournalPages(data?.dailyCheckIns).get(selectedDay) : undefined,
@@ -67,69 +44,16 @@ export function JournalLibraryPage() {
       className={styles.library}
       data-journal-library
     >
-      <PageHeading
-        title="Journal"
-        context="A little room for words"
-        icon={<BookOpenText strokeWidth={2} />}
-        actions={
-          <span
-            className={styles.total}
-            data-journal-entry-count={entries.length}
-          >
-            <strong>{entries.length.toLocaleString("en")}</strong>
-            <span>{entries.length === 1 ? "page" : "pages"}</span>
-          </span>
-        }
-      >
-        The thoughts that wanted a little more room. Your longer writing,
-        gathered into pages to read, return to and make your own.
-      </PageHeading>
-
-      {entries.length > 0 && (
-        <div className={styles.searchRow} role="search">
-          <Search aria-hidden="true" strokeWidth={1.8} />
-          <input
-            type="search"
-            value={query}
-            aria-label="Search journal pages"
-            placeholder="Find a thought, a word, a day…"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setLimit(PAGE_SIZE);
-            }}
-          />
-          {query && (
-            <Button
-              variant="ghost"
-              size="icon"
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setLimit(PAGE_SIZE);
-              }}
-              aria-label="Clear journal search"
-              title="Clear search"
-            >
-              <X aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-      )}
-
-      <p className={styles.collectionLabel} aria-live="polite">
-        {search
-          ? `${filtered.length.toLocaleString("en")} ${filtered.length === 1 ? "page matches" : "pages match"}`
-          : "Saved words, ready to revisit"}
-      </p>
-
-      {filtered.length ? (
+      <LibrarySummary title="Saved pages" value={entries.length} detail="Words in this collection"
+        detailValue={entries.reduce((sum, entry) => sum + entry.words, 0).toLocaleString("en")} />
+      {today && <JournalCheckIn key={today} data={data} day={today} />}
+      {entries.length ? (
         <div className={styles.entries} data-journal-entries>
-          {visibleEntries.map(({ entry, references }) => (
+          {visibleEntries.map((entry) => (
             <JournalPreviewCard
               key={entry.id}
               entry={entry}
-              references={references}
-              data={data}
+              timezone={data.settings.timezone}
               readerOpen={readerOpen}
               onRead={(event) => {
                 returnFocus.current = event.currentTarget;
@@ -143,19 +67,13 @@ export function JournalLibraryPage() {
         <PageEmptyState
           data-journal-empty
           icon={<BookOpenText strokeWidth={1.75} />}
-          title={
-            search
-              ? "No page found that thought"
-              : "A page will find its way here"
-          }
+          title="Your journal pages"
         >
-          {search
-            ? "Try another word, a date or a shorter phrase. Your saved pages are still right here."
-            : "Once you save more than 100 words on a day’s page in Journal Check-In, you can read it here."}
+          Days with more than 100 saved words appear here.
         </PageEmptyState>
       )}
 
-      {filtered.length > limit && (
+      {entries.length > limit && (
         <Button
           variant="default"
           size="sm"

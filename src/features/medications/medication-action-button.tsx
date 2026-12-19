@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /** Matching library and form actions, with a clear direction on either end. */
 type MedicationActionProps =
-  | ({ intent: "add" } & Omit<ComponentProps<typeof Button>, "children">)
+  | ({ intent: "add"; label?: string } & Omit<ComponentProps<typeof Button>, "children">)
   | ({ intent: "save" } & Omit<
       ComponentProps<typeof SecondaryIntakeButton>,
       "children"
@@ -24,6 +24,7 @@ export function MedicationActionButton(action: MedicationActionProps) {
   if (action.intent === "add") {
     const {
       intent,
+      label = "Add Medication",
       pending = false,
       className,
       disabled,
@@ -53,7 +54,7 @@ export function MedicationActionButton(action: MedicationActionProps) {
             ? (state) => ({ ...geometry, ...style(state) })
             : { ...geometry, ...style }
         }
-        data-medication-add-action={intent === "add"}
+        data-medication-add-action={label === "Add Medication" || undefined}
       >
         <span className="intake-primary-row">
           <span className="intake-primary-copy">
@@ -73,16 +74,8 @@ export function MedicationActionButton(action: MedicationActionProps) {
                   />
                 )}
               </span>
-              {pending ? "Saving…" : "Add Medication"}
+              {pending ? "Saving…" : label}
             </span>
-            {!pending && (
-              <>
-                <span className="intake-primary-dot" aria-hidden="true">
-                  ·
-                </span>
-                <span className="intake-primary-aside">Set up</span>
-              </>
-            )}
           </span>
           <ActionIcon name="next" className="intake-primary-next" />
         </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { EveningJournalSection } from "./evening-journal-section";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -102,6 +103,7 @@ export function JournalEntryPage({ day }: { day: string }) {
             : "There is no saved journal entry for this check-in yet. Open it whenever you want to leave a few words."}
         </ReferenceEmpty>
       )}
+      <EveningJournalSection day={day} records={data.dailyCheckIns} />
       <CompactDayGoals data={data} day={day} title="Goals on this day" />
       <nav className={styles.readingFooter} aria-label="Related journal pages">
         <Button

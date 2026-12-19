@@ -3,12 +3,14 @@
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowRight, FlaskConical, Plus } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import { useJournalClock, useJournalState } from "@/providers/journal-provider";
 import { GoalCheckIn } from "@/features/goals/day-goals";
 import { dayKey, type AppData } from "@/lib/domain";
 import { substanceColors, type Substance } from "./library";
-import launch from "@/components/buttons/experimental-button.module.css";
+import { LibrarySummary } from "@/components/layout/library-summary";
+import { LibraryCreateAction } from "@/components/buttons/library-create-action";
+
 import styles from "./substances.module.css";
 
 const Editor = dynamic(() =>
@@ -44,34 +46,10 @@ export function SubstanceLibrary() {
   ).length;
   return (
     <div className={styles.page}>
-      <header className={styles.heading}>
-        <h1>Active substances</h1>
-        <span aria-hidden="true">·</span>
-        <span>Library</span>
-      </header>
+      <LibrarySummary title="Ingredient library" value={`${records.length} substances`}
+        detail={`${linked.size} linked medications`} detailValue={`${benched} benched`} />
       <LibraryGoals data={data} />
-      <button
-        className={launch.button}
-        type="button"
-        onClick={() => setSelected("new")}
-      >
-        <span className={launch.title}>
-          <Plus aria-hidden="true" size={18} />
-          New active substance
-        </span>
-        <ArrowRight className={launch.arrow} aria-hidden="true" />
-      </button>
-      <section aria-labelledby="substance-count">
-        <header className={styles.inventory}>
-          <h2 id="substance-count">
-            {records.length} {records.length === 1 ? "substance" : "substances"}
-          </h2>
-          <span>
-            {linked.size} linked{" "}
-            {linked.size === 1 ? "medication" : "medications"} · {benched}{" "}
-            benched
-          </span>
-        </header>
+      <section aria-label="Active substances">
         <div className={styles.list}>
           {records.map((record) => {
             const meds = record.medicationIds.flatMap(
@@ -141,6 +119,7 @@ export function SubstanceLibrary() {
           </details>
         )}
       </section>
+      <LibraryCreateAction label="Add Active Substance" note="One ingredient can link several medications." onClick={() => setSelected("new")} />
       {selected && (
         <Editor
           key={selected === "new" ? "new" : selected.id}

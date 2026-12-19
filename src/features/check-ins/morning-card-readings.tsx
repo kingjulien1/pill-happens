@@ -1,123 +1,45 @@
-import { BedDouble } from "lucide-react";
-import type { DayClockAverages } from "@/features/today/lib/day-clock-averages";
-import { validClock } from "@/features/today/lib/day-clock-averages";
-import {
-  getMorningSleepSummary,
-  overnightMinutes,
-  recordedSleepOnset,
-  type MorningSleep,
-} from "./sleep/lib/morning-sleep";
 import styles from "./daily-check-in.module.css";
 
-/** Both clock cells use saved readings first and independently fall back to their daily average. */
-function SleepClock({
-  label,
-  saved,
-  average,
-}: {
-  label: string;
-  saved: string | null;
-  average?: string | null;
-}) {
-  const clock = saved ?? average;
-  const caption = clock
-    ? `${label}: ${clock}${saved ? "" : " (four-week average)"}`
-    : `${label}: no recorded times yet`;
-  return (
-    <span
-      className={styles.sleepClock}
-      data-estimated={!saved || undefined}
-      title={caption}
-    >
-      <span className="sr-only">
-        {label}
-        {!saved && clock ? " (four-week average)" : ""}{" "}
-      </span>
-      {clock ? <time dateTime={clock}>{clock}</time> : "—"}
-    </span>
-  );
-}
-
-function Percentage({
-  label,
-  value,
-}: {
-  label: string;
-  value?: number | null;
-}) {
-  const available =
-    typeof value === "number" &&
-    Number.isFinite(value) &&
-    value >= 0 &&
-    value <= 100;
-  return (
-    <span className={styles.morningPercentage}>
-      <span className={styles.scoreCaption}>{label}</span>
-      <strong>
-        {available ? (
-          <>
-            {Math.round(value)}
-            <small>%</small>
-          </>
-        ) : (
-          "—"
-        )}
-      </strong>
-    </span>
-  );
-}
-
+/** Morning uses the intake card’s shared time column and title alignment in both rows. */
 export function MorningCardReadings({
-  sleep,
-  averages,
-  id,
+  id, clock, dateTime, clockLabel, bedtime, score, duration, estimated, durationLabel, secondary,
 }: {
-  sleep?: MorningSleep | null;
-  averages?: DayClockAverages;
   id: string;
+  clock: string;
+  dateTime: string;
+  clockLabel: string;
+  bedtime?: string | null;
+  score?: number | null;
+  duration: number | null;
+  estimated: boolean;
+  durationLabel: string;
+  secondary: string;
 }) {
-  const wake = validClock(sleep?.gotUp) ? sleep.gotUp : null;
-  const onset = recordedSleepOnset(sleep);
-  const duration = overnightMinutes(
-    onset ?? averages?.fellAsleep,
-    wake ?? averages?.wakeUp,
-  );
+  const hasScore = typeof score === "number" && Number.isFinite(score) && score >= 0 && score <= 100;
   return (
-    <span id={id} className={styles.morningReadings}>
-      <SleepClock label="Woke up" saved={wake} average={averages?.wakeUp} />
-      <strong className={styles.morningTitle} data-check-in-title>
-        Morning Check-In
-      </strong>
-      <Percentage label="Sleep" value={sleep?.reportScore} />
-      <SleepClock
-        label="Fell asleep"
-        saved={onset}
-        average={averages?.fellAsleep}
-      />
-      <span
-        className={styles.sleptFor}
-        title={
-          duration === null
-            ? "Add sleep onset and wake-up times"
-            : "Time from sleep onset to waking, including any awakenings"
-        }
-      >
-        <BedDouble aria-hidden="true" />
-        {duration === null ? (
-          "—"
-        ) : (
-          <span>
-            {(!onset || !wake) && (
-              <abbr title="Estimated from four-week averages">≈ </abbr>
-            )}
-            slept for {Math.floor(duration / 60)}h{duration % 60}m
-          </span>
-        )}
+    <span id={id} className="intake-card-details medication-card-details">
+      <span className="intake-card-heading medication-card-heading">
+        <time className="intake-card-time" dateTime={dateTime} title={clockLabel} aria-label={clockLabel}>{clock}</time>
+        <strong className="intake-card-name" data-check-in-title>Morning Check-In</strong>
+        <span className={styles.morningScore} aria-label={hasScore ? `Sleep score: ${score}%` : "No sleep score recorded"}>
+          <span className={styles.scoreCaption}>Sleep Score · </span>
+          <strong>{hasScore ? `${score}%` : "—"}</strong>
+        </span>
       </span>
-      <Percentage
-        label="Efficiency"
-        value={getMorningSleepSummary(sleep).sleepEfficiency}
-      />
+      <span className="intake-card-heading medication-card-heading" data-has-indicators="false">
+        <span className="intake-card-time" title="Lights out">
+          <span className="sr-only">Lights out </span>
+          {bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}
+        </span>
+        <span className={styles.morningDuration} data-estimated={estimated || undefined} title={`${durationLabel} · ${secondary}`}>
+          {duration === null ? secondary : (
+            <>
+              {estimated ? "avg sleep" : "slept for"}{" "}
+              <span className="intake-card-time">{Math.floor(duration / 60)}h {duration % 60}m</span>
+            </>
+          )}
+        </span>
+      </span>
     </span>
   );
 }
