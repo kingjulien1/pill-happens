@@ -2,8 +2,6 @@ export type NotificationId = string | number;
 export type NotificationExitReason =
   "dismiss" | "timeout" | "action" | "cancel";
 
-/** Nominal full-speed budget; the progressive finish adds active reading time. */
-export const NOTIFICATION_DEFAULT_DURATION = 22_000 / 3;
 export const NOTIFICATION_COMPLETION_GRACE = 1_000;
 
 const SLOW_START = 0.3;
@@ -14,6 +12,10 @@ const MIDDLE_TIME = Math.log(2) / MIDDLE_RATE;
 const SLOW_START_TIME = 1 - SLOW_START;
 const SLOW_END_TIME = SLOW_START_TIME + MIDDLE_TIME;
 const COMPLETE_TIME = SLOW_END_TIME + SLOW_END / MINIMUM_SPEED;
+
+/** Convert ten actual reading seconds to the existing easing curve's nominal budget.
+ * Persisted clocks retain the original curve and can resume mid-countdown. */
+export const NOTIFICATION_DEFAULT_DURATION = 10_000 / COMPLETE_TIME;
 
 /** JSON-safe active-time checkpoint; null is an indefinite notification. */
 export type NotificationClockCheckpoint = {

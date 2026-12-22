@@ -78,7 +78,7 @@ function ChangeTip({
     >
       <span className={styles.previous}>
         <span>{sharedDay ? oldClock : before}</span>
-        <MoveRight aria-hidden="true" strokeWidth={2 * (1 + 1 / 2.4)} />
+        <MoveRight aria-hidden="true" strokeWidth={2.36} />
       </span>
       <span className="sr-only">to</span>
       <strong>{sharedDay ? newClock : after}</strong>
@@ -95,7 +95,7 @@ export function IntakeReceiptCard({
   before?: IntakeSnapshot;
   after: IntakeSnapshot;
   medicationChanged?: boolean;
-  showcase?: boolean;
+  showcase?: boolean | "saved";
 }) {
   const id = useId();
   const [selected, setSelected] = useState<

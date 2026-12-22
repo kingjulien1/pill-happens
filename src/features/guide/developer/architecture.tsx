@@ -817,39 +817,16 @@ export function ArchitectureReference() {
           <p>
             The persistent Journal destination at <code>/journal</code>
             collects only saved notes with more than 100 Markdown-aware words.
-            Exactly 100 words and unsaved drafts do not qualify. Both check-in
-            periods contribute independently, without labeling the preview’s own
-            Morning/Evening period. Search still checks saved title, writing and
-            date locally; the first 20 entries load with another 20 available
-            per request. Authored titles and body excerpts never enter the
-            preview DOM, including accessible labels and tooltips; those cards
-            expose only date, word count and reading time before the reader
-            opens.
+            The library shows one page per tracking day, newest first, in
+            batches of 20. Each card shows its date, last edit time, word count
+            and estimated reading time.
           </p>
           <p>
-            JournalPreviewCard composes MedicationCardBase with a quiet accent
-            wash, 21px corners, a neutral 4px inward rim and a 1.5px inner color
-            band at 32% opacity; no border grows outside the card. Its
-            JournalPreviewArtwork reuses the check-in’s 56px stage and 48px tile
-            around a 32px open book. Colored pages, a tucked bookmark and a
-            small glint stay still. Rose, Lilac, Iris, Apricot, Orchid and Aqua
-            pairs are chosen by a stable FNV-1a hash of the entry ID, so edits,
-            filtering and pagination keep the same colors without hydration
-            randomness. The static illustration needs no observer, activity
-            scheduler or animation layer as journal results accumulate.
-          </p>
-          <p>
-            The pure <code>journal-preview-references</code> helper reuses the
-            reader’s canonical typed-marker and explicit Markdown-link rules. It
-            deduplicates all seven supported reference families in source order
-            and uses live entity metadata for labels rather than quoted journal
-            prose. Code, HTML, images and unrelated external links do not become
-            preview chips. A compact Linked Here footer provides independent
-            anchors in a horizontal rail, as siblings of the reader button
-            rather than nested controls. An absent reference list leaves no
-            empty footer. The primary metadata action still opens the saved
-            reader, preserving the shared card entrance and keyboard focus
-            behavior.
+            The card face opens that day’s Journal Check-In. A separate book
+            button opens the saved page in the reader. Both controls support
+            keyboard navigation and restore focus on close. The inset frame
+            matches the Morning Check-In card. Each day’s identifier selects
+            its accent and positions three static highlights.
           </p>
           <p>
             The library reader displays saved text; the check-in doorway’s

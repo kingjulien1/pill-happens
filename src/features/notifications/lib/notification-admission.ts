@@ -1,7 +1,7 @@
 import type { NotificationId } from "./journal-notification-lifecycle";
 
 export const NOTIFICATION_MAX_ACTIVE = 20;
-export const NOTIFICATION_STACK_GAP = 10;
+export const NOTIFICATION_STACK_GAP = 7;
 export const NOTIFICATION_STACK_CHANGE_EVENT =
   "pill-happens:notification-stack-change";
 

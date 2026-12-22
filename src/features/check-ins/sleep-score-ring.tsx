@@ -24,6 +24,7 @@ export function SleepScoreRing({ score }: ScoreProps) {
       <span className={styles.scoreValue} aria-hidden="true">
         {value ?? "—"}{value !== null && <small>%</small>}
       </span>
+      <span className={styles.scoreCaption} aria-hidden="true">Sleep</span>
     </span>
   );
 }

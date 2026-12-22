@@ -8,7 +8,7 @@ import { useJournalClock, useJournalState } from "@/providers/journal-provider";
 import { GoalCheckIn } from "@/features/goals/day-goals";
 import { dayKey, type AppData } from "@/lib/domain";
 import { substanceColors, type Substance } from "./library";
-import { LibrarySummary } from "@/components/layout/library-summary";
+import { CollectionHeading, LibrarySummary } from "@/components/layout/library-summary";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
 
 import styles from "./substances.module.css";
@@ -50,6 +50,7 @@ export function SubstanceLibrary() {
         detail={`${linked.size} linked medications`} detailValue={`${benched} benched`} />
       <LibraryGoals data={data} />
       <section aria-label="Active substances">
+        <CollectionHeading title="Active substances" detail={`${records.filter(record => !record.medicationIds.length).length} unlinked`} />
         <div className={styles.list}>
           {records.map((record) => {
             const meds = record.medicationIds.flatMap(

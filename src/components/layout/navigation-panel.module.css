@@ -99,21 +99,6 @@
   letter-spacing: -0.035em;
   line-height: 1.12;
 }
-.titleAside {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-violet-200);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.titleAside > span {
-  color: var(--color-violet-300);
-  font-size: 17px;
-  line-height: 1;
-}
 .masthead .subtitle {
   grid-column: 1 / -1;
   margin: 0;
@@ -140,26 +125,26 @@
 .scrollArea::-webkit-scrollbar {
   display: none;
 }
+.scrollArea > [data-navigation-section] {
+  --violet-purple: color-mix(in srgb, var(--color-violet-400), var(--color-purple-400));
+  --group-tint: color-mix(in srgb, color-mix(in srgb, var(--violet-purple) 62%, var(--color-fuchsia-400)) 92%, var(--color-pink-400));
+  min-inline-size: 0;
+  margin: 0;
+  padding: 8px 9px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--group-tint) 48%, transparent);
+  border-radius: 20px;
+  background: linear-gradient(130deg, color-mix(in srgb, var(--group-tint) 14%, transparent), color-mix(in srgb, var(--group-tint) 5%, transparent));
+}
+.scrollArea > [data-navigation-section]:first-child { margin-block-start: 14px; }
 .sectionLabel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 2px 9px;
-  color: var(--nav-muted);
-  font-size: 10px;
-  font-weight: 700;
+  margin-inline-start: 9px;
+  padding-inline: 8px;
+  color: var(--color-purple-200);
+  font-size: 11.25px;
+  font-weight: 800;
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-.scrollArea > :first-child .sectionLabel {
-  margin-top: 26px;
-}
-.sectionLabel::after {
-  height: 1px;
-  flex: 1;
-  background: var(--nav-edge);
-  content: "";
 }
 .directory {
   display: grid;
@@ -183,10 +168,23 @@
   padding: 12px 15px;
   border: 1px solid var(--nav-edge);
   border-radius: 15px;
-  background: var(--nav-card);
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(11px);
+  backdrop-filter: blur(11px);
+}
+.today::after,
+.entry::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--link-paint, var(--nav-card));
+  opacity: .27;
+  pointer-events: none;
 }
 .today {
-  background: linear-gradient(
+  --link-paint: linear-gradient(
     110deg,
     color-mix(in srgb, var(--color-violet-700) 22%, var(--nav-card)),
     var(--nav-card)
@@ -262,7 +260,7 @@
 }
 .today[aria-current],
 .entry[aria-current] {
-  background: linear-gradient(
+  --link-paint: linear-gradient(
     115deg,
     color-mix(in srgb, var(--color-violet-600) 30%, var(--nav-card)),
     color-mix(in srgb, var(--color-indigo-800) 28%, var(--nav-card))
@@ -295,12 +293,16 @@
     mask-composite: exclude;
   }
 }
+.navigation [data-current-page-mark] {
+  width: 24.6px;
+  height: 24.6px;
+}
 .today[aria-current] .todayArrow,
 .entry[aria-current] .direction {
   color: var(--color-violet-200);
 }
 .scrollArea > [data-navigation-section] + [data-navigation-section] {
-  margin-block-start: 34px;
+  margin-block-start: 18px;
 }
 .footerLink {
   position: relative;
@@ -325,7 +327,7 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   justify-items: center;
-  margin: 16px 0 0;
+  margin: 4px 0 0;
 }
 .navigation
   :is(.today, .entry, .footerLink, .footerControls button):is(
@@ -370,9 +372,6 @@
 .mobileDialog .masthead {
   padding-top: 9px;
 }
-.mobileDialog [data-navigation-header-actions] {
-  margin-inline-end: calc(var(--dialog-corner-inset) + 48px - var(--header-inset));
-}
 @media (max-width: 359px) {
   .masthead {
     --header-inset: 16px;
@@ -380,11 +379,6 @@
   .masthead .title {
     font-size: 21px;
     column-gap: 5px;
-  }
-  .titleAside {
-    gap: 5px;
-    letter-spacing: 0.02em;
-    text-transform: none;
   }
   .scrollArea {
     padding-inline: 14px;
@@ -405,7 +399,10 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .today:hover,
-  .entry:hover,
+  .entry:hover {
+    --link-paint: color-mix(in srgb, var(--color-violet-400) 50%, var(--nav-card));
+    border-color: color-mix(in srgb, var(--color-violet-300) 55%, transparent);
+  }
   .footerLink:hover .toolFace {
     background-color: color-mix(
       in srgb,

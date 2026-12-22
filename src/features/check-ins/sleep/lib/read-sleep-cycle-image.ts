@@ -17,7 +17,7 @@ const cells: [ReportKey, number, number, number, number][] = [
   ["fallAsleepMinutes", 194, 1762, 350, 90],
   ["regularity", 790, 1762, 280, 90],
   ["snoringMinutes", 193, 2049, 300, 91],
-  ["coughingRate", 788, 2049, 330, 91],
+  ["coughingRate", 770, 2030, 378, 125],
 ];
 
 // The orange app mark near the bottom and the score arc at the top stay in
@@ -174,7 +174,7 @@ export async function readSleepCycleImage(
       for (const [index, [key, x, y, w, h]] of cells.entries()) {
         signal.throwIfAborted();
         const result = await worker.recognize(
-          crop(x, y, w, h, key === "reportScore" ? 195 : 66),
+          crop(x, y, w, h, key === "reportScore" ? 195 : key === "coughingRate" ? 110 : 66),
         );
         let value = readReportValue(key, result.data.text);
         if (
@@ -202,6 +202,18 @@ export async function readSleepCycleImage(
           } else {
             value = readReportValue(key, retry.data.text);
           }
+        }
+        if (value === undefined) {
+          signal.throwIfAborted();
+          // A second contrast level can recover faint unit glyphs or the clock colon.
+          const retry = await worker.recognize(crop(x, y, w, h, 100));
+          value = readReportValue(key, retry.data.text);
+        }
+        if (value === undefined && (key === "lightsOut" || key === "gotUp")) {
+          // The graph repeats both endpoint clocks, independently of the metric tiles.
+          const left = key === "lightsOut" ? 43 : 1100;
+          const tick = await worker.recognize(crop(left, 841, 146, 66, 100));
+          value = readReportValue(key, tick.data.text);
         }
         if (value !== undefined) found[key] = value;
         progress(index + 1);

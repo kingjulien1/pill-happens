@@ -26,7 +26,7 @@ test("only twenty slots are admitted and the untouched remainder stays in FIFO o
   const entries = candidates(65);
   const first = notificationAdmissions(entries);
   assert.equal(NOTIFICATION_MAX_ACTIVE, 20);
-  assert.equal(NOTIFICATION_STACK_GAP, 10);
+  assert.equal(NOTIFICATION_STACK_GAP, 7);
   assert.deepEqual(
     first,
     Array.from({ length: 20 }, (_, id) => id),

@@ -1,25 +1,23 @@
 "use client";
 
-import { goalLimit, goalUnit, unitLabel } from "@/features/goals/lib/goal-target";
+import {
+  goalLimit,
+  goalUnit,
+  unitLabel,
+} from "@/features/goals/lib/goal-target";
 import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
-import { useId, useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   BedDouble,
   ArrowRight,
-  BadgeCheck,
   BookOpen,
   Brain,
   Footprints,
   CalendarDays,
   Clock3,
   Coffee,
-  History,
   Moon,
   Target,
-  Trash2,
-  Info,
-  PencilLine,
-  Undo2,
   Waves,
   Zap,
   type LucideIcon,
@@ -42,12 +40,8 @@ import styles from "./notification-change-preview.module.css";
 /** Actual card presentation, backed only by confirmed immutable display data. */
 export function NotificationChangePreview({
   preview,
-  canUndo = false,
-  paragraphs,
 }: {
   preview: ChangePreview;
-  canUndo?: boolean;
-  paragraphs?: ReactNode[];
 }) {
   if (!preview.before && !preview.after) return null;
   if (
@@ -61,155 +55,38 @@ export function NotificationChangePreview({
         medicationChanged={preview.medicationChanged}
       />
     );
-  return (
-    <RecordReceiptPreview
-      preview={preview}
-      canUndo={canUndo}
-      paragraphs={paragraphs}
-    />
-  );
+  return <RecordReceiptPreview preview={preview} />;
 }
 
-function RecordReceiptPreview({
-  preview,
-  canUndo,
-  paragraphs,
-}: {
-  preview: ChangePreview;
-  canUndo: boolean;
-  paragraphs?: ReactNode[];
-}) {
+function RecordReceiptPreview({ preview }: { preview: ChangePreview }) {
   const content = useMemo(() => recordNotificationContent(preview), [preview]);
-  const id = useId();
-  if (!content)
-    return (
-      <section className={`${styles.root} ${styles.receipt}`}>
-        <header className={styles.receiptIntro}>
-          <div className={styles.receiptHeading}>
-            <div>
-              <h3>Saved details</h3>
-            </div>
-          </div>
-          <p>Open your journal to review the current saved details.</p>
-        </header>
-      </section>
-    );
-  const record = preview.after ?? preview.before!;
-  const extraContext =
-    paragraphs
-      ?.slice(1)
-      .filter(
-        (paragraph) =>
-          !(typeof paragraph === "string" && /^Undo\b/i.test(paragraph)),
-      ) ?? [];
-  const Icon =
-    content.operation === "removed"
-      ? Trash2
-      : content.operation === "updated"
-        ? PencilLine
-        : BadgeCheck;
+  const record = preview.after ?? preview.before;
+  if (!record) return null;
   return (
     <div
-      className={`${styles.root} ${styles.receipt} ${styles.recordReceipt}`}
+      className={styles.root}
       data-notification-change-preview
       data-record-receipt={record.kind}
     >
-      <header className={styles.receiptIntro}>
-        <div className={styles.receiptHeading}>
-          <div>
-            <span className={styles.receiptKicker}>
-              <Icon aria-hidden="true" />
-              {content.category} · {content.operation}
-            </span>
-            <h3>{content.title}</h3>
-          </div>
-        </div>
-        <div className={styles.receiptContext}>
-          <strong>{content.primary}</strong>
-          <span className={styles.contextSlash} aria-hidden="true">
-            /
-          </span>
-          <span>{content.secondary}</span>
-        </div>
-        <p>{paragraphs?.[0] ?? content.message}</p>
-      </header>
       <section
-        className={styles.receiptStage}
-        aria-label={
-          content.operation === "removed" ? "Removed record" : "Saved record"
-        }
+        aria-label={preview.after ? "Saved record" : "Removed record"}
         data-notification-snapshot={preview.after ? "after" : "before"}
       >
         <RecordPreview record={record} />
       </section>
-      {content.changes.length > 0 && (
-        <section
-          className={styles.changeRecap}
-          aria-labelledby={`${id}-changes`}
-          data-record-change-recap
-        >
-          <header className={styles.recapHeading}>
-            <h4 id={`${id}-changes`}>
-              <History aria-hidden="true" />
-              The changed pieces
-            </h4>
-            <span>Previous → Saved</span>
-          </header>
-          <dl className={styles.changeStories}>
-            {content.changes.map((change) => (
-              <div
-                key={change.label}
-                className={styles.changeStory}
-                data-wide={
-                  Math.max(change.before.length, change.after.length) > 35 ||
-                  undefined
-                }
-              >
-                <dt>{change.label}</dt>
-                <dd className={styles.storyPrevious} title={change.before}>
-                  <span>Was</span>
-                  <span className={styles.changeValue}>{change.before}</span>
-                </dd>
-                <dd className={styles.storyCurrent} title={change.after}>
-                  <ArrowRight aria-hidden="true" />
-                  <span className="sr-only">Saved as </span>
-                  <span className={styles.changeValue}>{change.after}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-      <aside className={styles.correctionNote} role="note">
-        <Info aria-hidden="true" />
-        <div>
-          <h4>Keep in mind</h4>
-          <p>{content.guidance}</p>
-          {extraContext.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
+      {!!content?.changes.length && (
+        <dl className="ruby-changes" aria-label="Changed values" tabIndex={0}>
+          {content.changes.map((change) => (
+            <div key={change.label}>
+              <dt>{change.label}</dt>
+              <dd>
+                {change.before} <ArrowRight aria-label="changed to" />{" "}
+                <b>{change.after}</b>
+              </dd>
+            </div>
           ))}
-        </div>
-      </aside>
-      <p className={styles.receiptUndo}>
-        <Undo2 aria-hidden="true" />
-        <span>
-          {canUndo ? (
-            <>
-              <strong>Undo</strong>{" "}
-              {content.operation === "removed"
-                ? "restores this removed record."
-                : content.operation === "saved"
-                  ? "reverses this addition."
-                  : "restores the previous saved values."}
-            </>
-          ) : (
-            "Undo isn’t available for this notice."
-          )}
-        </span>
-      </p>
-      <p className={styles.receiptFootnote}>
-        Snapshot of this change · Related pages show your current journal.
-      </p>
+        </dl>
+      )}
     </div>
   );
 }

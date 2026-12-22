@@ -42,6 +42,16 @@ const medication = z.object({
 const previewRecord = z.union([
   z.object({
     kind: z.literal("intake"),
+    lockedUntil: finite.optional(),
+    review: z.object({
+      shared: z.boolean(),
+      medications: z.array(medication.extend({ id: text })),
+      entries: z.array(z.object({
+        lockedUntil: finite.optional(), medicationId: text, medicationName: text, quantity: positive, strengthMg: positive,
+        medicationForm: z.enum(MEDICATION_TYPE_VALUES).optional(),
+        route: z.enum(INTAKE_ROUTE_VALUES).optional(), takenAt: timestamp,
+      })),
+    }).optional(),
     dayTotal: z.object({ count: z.number().int().positive(), totalMg: positive }).optional(),
     name: text,
     quantity: positive,

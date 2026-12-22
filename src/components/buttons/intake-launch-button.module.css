@@ -223,7 +223,9 @@
 }
 
 .encouragement {
-  margin: 10.5px calc(var(--intake-card-radius, 21px) + 2px) 2px;
+  margin: 12.5px auto 2px;
+  width: 75%;
+  text-overflow: ellipsis;
   height: 17px;
   overflow: hidden;
   white-space: nowrap;

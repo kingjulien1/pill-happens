@@ -77,7 +77,7 @@ export function SleepScoreSummary({
       ? null
       : (savedHours ?? 0) * 60 + (savedMinutes ?? 0);
   const total =
-    stageTotal === null
+    stageTotal === null || (value.importOrigins && legacyTotal !== null)
       ? legacyTotal
       : Number.isFinite(stageTotal)
         ? stageTotal

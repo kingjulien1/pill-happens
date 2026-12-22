@@ -184,7 +184,7 @@ export function SharedSleepImageReceiver() {
                 heading: "Image could not open.",
                 details: {
                   paragraphs: [
-                    "Choose or paste the report from Morning Check-In instead. Its readings stay in a review step until you apply them to your draft.",
+                    "Choose or paste the report from Morning Check-In instead. Review its readings in your morning draft, then save your check-in.",
                   ],
                 },
               },

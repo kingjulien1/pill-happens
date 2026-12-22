@@ -28,7 +28,7 @@ import menuStyles from "./intake-card-menu.module.css";
 import styles from "./intake-card.module.css";
 import {
   IntakeTimingBadge,
-  useIntakeTimingWindow,
+  useIntakeLockDeadline,
 } from "@/features/timing-rules/timing-status";
 
 /** An actual intake adds time, recorded amounts and its rare shine to the shared card. */
@@ -60,7 +60,7 @@ export function IntakeCard({
   expanded?: boolean;
 }) {
   const pathname = usePathname();
-  const interval = useIntakeTimingWindow(entry.id);
+  const interval = useIntakeLockDeadline(entry.id);
   const intervalId = useId();
   const linkMedication = !showcase && pathname === "/" && medication !== undefined;
   const type = entry.medicationForm ?? medication?.form;
@@ -109,7 +109,7 @@ export function IntakeCard({
           {showcase && <ReceiptDayOverlay takenAt={entry.takenAt} timeZone={timeZone} />}
           {showBorderLabels && (
             <IntakeBorderTabs quantity={entry.quantity}>
-              {interval && <IntakeTimingBadge id={intervalId} window={interval} className={styles.borderTab} />}
+              {interval && <IntakeTimingBadge id={intervalId} clears={interval} className={styles.borderTab} />}
             </IntakeBorderTabs>
           )}
           <IntakeCardShine seed={entry.id} eligible={shineEligible} />

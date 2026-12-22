@@ -1,27 +1,44 @@
 import type { ReactNode } from "react";
+import styles from "./library-summary.module.css";
 
-/** Paired readings align at either edge across all collection pages. */
+/** A quiet two-sided heading above a collection. Both values stay on the same baseline. */
+export function CollectionHeading({
+  title,
+  detail,
+}: {
+  title: ReactNode;
+  detail: ReactNode;
+}) {
+  return (
+    <div className={styles.collection}>
+      <h2>{title}</h2>
+      <span>{detail}</span>
+    </div>
+  );
+}
+
 export function LibrarySummary({
   title,
   value,
   detail,
   detailValue,
 }: {
-  title: string;
+  title: ReactNode;
   value: ReactNode;
   detail: ReactNode;
   detailValue: ReactNode;
 }) {
   return (
-    <header className="my-4 grid gap-2 px-1" data-library-summary>
-      <div className="flex items-center justify-between gap-3 text-[17.5px] font-[740] leading-tight">
-        <h2 className="font-[inherit]">{title}</h2>
-        <span className="text-right tabular-nums">{value}</span>
+    <header className={styles.header} data-library-summary>
+      <div className={styles.primary}>
+        <h2>{title}</h2>
+        <div>{value}</div>
       </div>
-      <div className="flex items-center justify-between gap-3 text-xs font-medium text-muted-foreground">
+      <div className={styles.secondary}>
         <span>{detail}</span>
-        <span className="text-right tabular-nums">{detailValue}</span>
+        <span>{detailValue}</span>
       </div>
+      <hr />
     </header>
   );
 }

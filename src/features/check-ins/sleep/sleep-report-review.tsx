@@ -88,7 +88,12 @@ export function SleepReportReview({
         disabled={disabled}
         onPaste={onPaste}
         onFile={onFile}
-        onManual={() => setPhase("review")}
+        onManual={() => {
+          const previous = draft?.values ?? opening;
+          const values = previous.importOrigins ? previous : reviewSleepReport(previous, {});
+          onDraft({ baseline: values, values });
+          setPhase("review");
+        }}
         onBack={onClose}
       />
     );
@@ -123,18 +128,17 @@ export function SleepReportReview({
           restored={"resume" in source}
           status={storageStatus}
           copy={{
-            idle: "Apply to your morning draft. Save Check-In to keep it.",
+            idle: "Edits also update your morning draft.",
           }}
         />
         <DialogFooterNavigation>
           <div className="flex items-start gap-4">
             <DraftResetTarget hint="Restore the imported readings."><DialogFooterButton icon={RotateCcw} label="Reset edits" onClick={() => edit(baseline)} /></DraftResetTarget>
-            <DialogFooterButton icon={Trash2} label="Discard report" onClick={onDiscard} />
+            <DialogFooterButton icon={Trash2} label="Remove review" onClick={onDiscard} />
           </div>
         </DialogFooterNavigation>
         <p className={`${styles.hint} text-center`}>
-          Reset edits restores the imported readings. Close to keep this review
-          for later, or discard it to leave your morning check-in as it is.
+          Save Check-In to keep these readings for the day. Removing the review keeps your morning draft.
         </p>
       </div>
     );

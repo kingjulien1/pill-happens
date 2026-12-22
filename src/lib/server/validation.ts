@@ -6,6 +6,7 @@ import {
   recordedStageMinutes,
   sleepTargetMinutes,
 } from "@/features/check-ins/sleep/lib/morning-sleep";
+import { isImportOrigins, reportSleepTotal, type ImportOrigins } from "@/features/check-ins/sleep/lib/sleep-report-calculations";
 import { z } from "zod";
 import { isValidDayKey } from "@/lib/domain";
 import { MEDICATION_TYPE_VALUES } from "@/features/medications/lib/medication-types";
@@ -138,6 +139,7 @@ const nightSoundFields = {
 
 export const morningSleepSchema = z
   .object({
+    importOrigins: z.custom<ImportOrigins>(isImportOrigins).optional(),
     reportScore: z.number().int().min(0).max(100).optional(),
     regularity: z.number().int().min(0).max(100).optional(),
     dreamMinutes: z.number().int().min(0).max(1440).optional(),
@@ -170,8 +172,11 @@ export const morningSleepSchema = z
   .strict()
   .transform((sleep) => {
     const grouped = groupNightSounds(sleep);
-    const total = recordedStageMinutes(grouped);
-    if (total === null || !Number.isFinite(total)) return grouped;
+    const independentlyCalculated = grouped.importOrigins && reportSleepTotal(grouped).minutes;
+    const total = independentlyCalculated === grouped.totalSleepMinutes
+      ? independentlyCalculated
+      : recordedStageMinutes(grouped);
+    if (total == null || !Number.isFinite(total)) return grouped;
     return {
       ...grouped,
       totalSleepMinutes: total,

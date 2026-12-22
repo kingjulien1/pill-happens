@@ -1,8 +1,10 @@
 "use client";
 
+import { useMemo } from "react";
 import { ActionIcon } from "@/components/icons/action-icon";
 import { useJournal } from "@/providers/journal-provider";
 import { usePersistentDraft } from "@/providers/journal-drafts";
+import { CollectionHeading } from "@/components/layout/library-summary";
 import { HistoryHeading } from "./history-heading";
 import { HistoryWeekGroup } from "./history-week-group";
 import { groupHistoryWeeks, visibleHistoryWeeks } from "./lib/history-weeks";
@@ -39,26 +41,24 @@ export function HistoryPage() {
     historyView,
   );
   const limit = history.value.limit;
-  if (!data || !now) return null;
-  const today = dayKey(now, data.settings.timezone);
-  const days = journalDays(
-    data.intakes,
-    data.dailyCheckIns,
-    data.settings.timezone,
-  ).filter((day) => day < today);
-  const weeks = groupHistoryWeeks(days);
+  const timezone = data?.settings.timezone;
+  const today = now && timezone ? dayKey(now, timezone) : null;
+  const intakes = data?.intakes;
+  const checkIns = data?.dailyCheckIns;
+  // Clock ticks within one tracking day reuse the grouped history and log count.
+  const historySummary = useMemo(() => {
+    if (!today || !intakes || !timezone) return null;
+    const days = journalDays(intakes, checkIns, timezone).filter(day => day < today);
+    const logCount = intakes.reduce((total, entry) => total + Number(dayKey(entry.takenAt, timezone) < today), 0);
+    return { days, weeks: groupHistoryWeeks(days), logCount };
+  }, [today, intakes, checkIns, timezone]);
+  if (!data || !historySummary) return null;
+  const { days, weeks, logCount } = historySummary;
   const visibleWeeks = visibleHistoryWeeks(weeks, limit);
   return (
     <>
-      <HistoryHeading
-        days={days}
-        logCount={data.intakes.reduce(
-          (total, entry) =>
-            total +
-            (dayKey(entry.takenAt, data.settings.timezone) < today ? 1 : 0),
-          0,
-        )}
-      />
+      <HistoryHeading days={days} logCount={logCount} />
+      <CollectionHeading title="Weekly history" detail={weeks.length ? `${weeks.length} recorded ${weeks.length === 1 ? "week" : "weeks"}` : "Grouped by week"} />
       {!days.length ? (
         <EmptyState icon="history" title="Your Story Starts Here.">
           Past days will appear here as you keep logging. Each new day begins at

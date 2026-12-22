@@ -1,3 +1,13 @@
+.steps {
+  display: grid;
+  gap: .45rem;
+  padding-inline-start: 1.65rem;
+  list-style: decimal;
+  color: var(--foreground);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.steps li::marker { color: var(--color-violet-300); font-weight: 700; }
 .viewer {
   margin: 18px 0 0;
   overflow: hidden;

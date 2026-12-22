@@ -73,6 +73,10 @@ function ReadingLight({
           />
         ))}
       </g>
+      <g fill="currentColor" className={styles.satellites}>
+        <path d="m18 59 1.1 3.9L23 64l-3.9 1.1L18 69l-1.1-3.9L13 64l3.9-1.1Z" />
+        <path d="m72 44 .7 2.3 2.3.7-2.3.7L72 50l-.7-2.3L69 47l2.3-.7Z" />
+      </g>
       <path
         className={styles.star}
         d="m66 13 1.6 5.4L73 20l-5.4 1.6L66 27l-1.6-5.4L59 20l5.4-1.6Z"
@@ -105,27 +109,18 @@ export function AppearanceDialog({
         if (!next) onClosed();
       }}
       surfaceClassName={styles.surface}
-      title={
-        <>
-          Appearance{" "}
-          <span className={styles.aside}>
-            <span aria-hidden="true">·</span> Reading light
-          </span>
-        </>
-      }
-      description="Choose a light or dark journal, or let your device set the mood."
+      title="Appearance"
+      description="Choose your journal’s color mode."
       showFooterNavigation={false}
     >
       <div data-appearance-menu className={styles.body}>
-        <div className={styles.panel}>
+        <div className={styles.panel} data-preview={resolved}>
           <div className={styles.summary}>
             <ReadingLight mode={resolved} automatic={device} />
             <div aria-live="polite" aria-atomic="true">
-              <strong>Your choice</strong>
+              <strong>{palette}</strong>
               <p>
-                {device
-                  ? `${palette} now. Follows your device.`
-                  : `${palette}, until you change it.`}
+                {device ? "Follows your device" : `${resolved === "dark" ? "Dark" : "Light"} mode`}
               </p>
             </div>
           </div>

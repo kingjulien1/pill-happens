@@ -149,3 +149,30 @@
     transition-delay: calc(var(--stack-height-delay, 0ms) + 48ms);
   }
 }
+
+.receiptLine {
+  display: block;
+  overflow: hidden;
+  color: inherit;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.receiptLine b {
+  color: var(--foreground);
+  font-size: 1.1333em;
+  font-weight: 700;
+}
+.review {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 14px 10px;
+  border-radius: 16px;
+  background: #f2e7ec;
+  color: var(--foreground);
+}
+.review[data-confirmed] { padding: 0; background: transparent; }
+.review .total { margin-block-start: 10px; }
+.review .total p + p { color: var(--muted-foreground); opacity: 1; }

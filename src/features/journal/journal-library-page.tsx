@@ -9,7 +9,7 @@ import { ReflectionReaderDialog } from "./reflection-reader-dialog";
 import { dailyJournalPages } from "./lib/daily-journal";
 import { dayKey } from "@/lib/domain";
 import { JournalCheckIn } from "./journal-check-in";
-import { LibrarySummary } from "@/components/layout/library-summary";
+import { CollectionHeading, LibrarySummary } from "@/components/layout/library-summary";
 import { journalLibraryEntries } from "./lib/journal-library";
 import styles from "./journal-library-page.module.css";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,9 @@ export function JournalLibraryPage() {
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [readerOpen, setReaderOpen] = useState(false);
+  const [checkInDay, setCheckInDay] = useState<string | null>(null);
+  const [checkInOpen, setCheckInOpen] = useState(false);
+  const checkInOpener = useRef<HTMLButtonElement | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const library = useRef<HTMLElement>(null);
   const entries = useMemo(
@@ -29,6 +32,7 @@ export function JournalLibraryPage() {
     [data?.dailyCheckIns],
   );
   const today = data && now ? dayKey(now, data.settings.timezone) : undefined;
+  const dialogDay = checkInDay ?? today;
   const visibleEntries = entries.slice(0, limit);
   // Keep the open page in reach even if an edit takes it below the library’s word limit.
   const selectedPage = useMemo(
@@ -46,7 +50,16 @@ export function JournalLibraryPage() {
     >
       <LibrarySummary title="Saved pages" value={entries.length} detail="Words in this collection"
         detailValue={entries.reduce((sum, entry) => sum + entry.words, 0).toLocaleString("en")} />
-      {today && <JournalCheckIn key={today} data={data} day={today} />}
+      {dialogDay && <JournalCheckIn key={dialogDay} data={data} day={dialogDay} libraryDialog={{
+        open: checkInOpen,
+        onOpenChange: next => {
+          if (next) checkInOpener.current = null;
+          setCheckInOpen(next);
+        },
+        onClosed: () => setCheckInDay(null),
+        returnFocus: () => checkInOpener.current?.isConnected ? checkInOpener.current : checkInOpener.current ? library.current : null,
+      }} />}
+      <CollectionHeading title="Journal entries" detail={entries.length ? `${entries.reduce((sum, entry) => sum + entry.readingMinutes, 0)} min to read all` : "Newest first"} />
       {entries.length ? (
         <div className={styles.entries} data-journal-entries>
           {visibleEntries.map((entry) => (
@@ -54,7 +67,11 @@ export function JournalLibraryPage() {
               key={entry.id}
               entry={entry}
               timezone={data.settings.timezone}
-              readerOpen={readerOpen}
+              onCheckIn={event => {
+                checkInOpener.current = event.currentTarget;
+                setCheckInDay(entry.day);
+                setCheckInOpen(true);
+              }}
               onRead={(event) => {
                 returnFocus.current = event.currentTarget;
                 setSelectedDay(entry.day);

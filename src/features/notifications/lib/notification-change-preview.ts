@@ -24,6 +24,14 @@ export type NotificationMedicationSnapshot = {
   categories: MedicationCategory[];
 };
 
+/** Local medication keys link the receipt rows without persisting journal IDs or notes. */
+export type ReceiptEntry = Pick<Intake, "medicationId" | "medicationName" | "quantity" | "strengthMg" | "medicationForm" | "route" | "takenAt"> & { lockedUntil?: number };
+export type SavedIntakeReview = {
+  entries: ReceiptEntry[];
+  medications: (NotificationMedicationSnapshot & { id: string })[];
+  shared: boolean;
+};
+
 export type NotificationPreviewRecord =
   | {
       kind: "intake";
@@ -31,6 +39,8 @@ export type NotificationPreviewRecord =
       quantity: number;
       strengthMg: number;
       form?: MedicationType;
+      review?: SavedIntakeReview;
+      lockedUntil?: number;
       dayTotal?: { count: number; totalMg: number };
       takenAt: string;
       timeZone: string;

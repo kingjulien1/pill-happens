@@ -199,7 +199,7 @@
   bottom: calc(-1 * var(--fade-tail));
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--color-mauve-950, #0c090c) 67%, transparent),
+    color-mix(in srgb, var(--color-mauve-950, #0c090c) var(--dialog-header-shadow-strength, 67%), transparent),
     transparent
   );
 }

@@ -76,3 +76,42 @@
     d: path("M64 22 C74 32 56 52 64 63 S54 94 64 104");
   }
 }
+
+/* The four copies share a hub at (64, 63). Matching path commands let the
+   browser fold the outline and its seams together without moving that hub. */
+@media (prefers-reduced-motion: no-preference) {
+  .fold, .breathe {
+    transform-box: view-box;
+    transform-origin: 64px 63px;
+  }
+  .fold {
+    --fold-cycle: 7.6s cubic-bezier(.44, .06, .25, 1) infinite alternate;
+    animation: fold-turn var(--fold-cycle);
+  }
+  .fold .perimeter { animation: fold-outline var(--fold-cycle); }
+  .fold .seam { animation: fold-seam var(--fold-cycle); }
+  .breathe {
+    animation: breathe-turn 16s linear infinite, breathe-weight 8s ease-in-out infinite;
+    animation-play-state: var(--brand-motion, running);
+  }
+}
+@keyframes fold-turn {
+  from { transform: rotate(0); }
+  to { transform: rotate(43deg); }
+}
+/* The intermediate pose opens four shallow petals before their tips tuck in. */
+@keyframes fold-outline {
+  52% { d: path("M64 22 C47 2 19 0 15 23 C11 39 15 51 23 63 C3 80 1 108 24 112 C40 116 52 112 64 104 C81 124 109 126 113 103 C117 87 113 75 105 63 C125 46 127 18 104 14 C88 10 76 14 64 22 Z"); }
+  to { d: path("M64 22 C49 22 35 17 29 28 C22 38 23 54 23 63 C23 78 18 92 29 98 C39 105 55 104 64 104 C79 104 93 109 99 98 C106 88 105 72 105 63 C105 48 110 34 99 28 C89 21 73 22 64 22 Z"); }
+}
+@keyframes fold-seam {
+  52% { d: path("M64 22 C78 36 83 63 68 64 Q66 64 64 63"); }
+  to { d: path("M64 22 C64 40 51 48 59 58 Q61 61 64 63"); }
+}
+@keyframes breathe-turn {
+  to { rotate: 360deg; }
+}
+@keyframes breathe-weight {
+  0%, 100% { scale: 1; stroke-width: var(--logo-stroke); }
+  50% { scale: 1.13333; stroke-width: calc(var(--logo-stroke) * 1.125); }
+}

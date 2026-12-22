@@ -8,7 +8,7 @@ import {
   History,
   Route,
 } from "lucide-react";
-import { LibrarySummary } from "@/components/layout/library-summary";
+import { CollectionHeading, LibrarySummary } from "@/components/layout/library-summary";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
 
 
@@ -73,6 +73,7 @@ export function GoalDashboard({
       <LibrarySummary title="Goal plans" value={`${rows.length} active`} detail={`${count} total`}
         detailValue={`${inactive.filter(plan => plan.phase === "upcoming").length} upcoming`} />
       <GoalCheckIn data={data} day={today} />
+      <CollectionHeading title="Goal timeline" detail={`${inactive.filter(plan => plan.phase === "ended").length} past plans`} />
       {rows.length > 0 && (
         <GoalRecap data={data} day={today} rows={rows} directory />
       )}

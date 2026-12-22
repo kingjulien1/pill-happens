@@ -22,7 +22,7 @@ export function MorningCardReadings({
         <time className="intake-card-time" dateTime={dateTime} title={clockLabel} aria-label={clockLabel}>{clock}</time>
         <strong className="intake-card-name" data-check-in-title>Morning Check-In</strong>
         <span className={styles.morningScore} aria-label={hasScore ? `Sleep score: ${score}%` : "No sleep score recorded"}>
-          <span className={styles.scoreCaption}>Sleep Score · </span>
+          <span className={styles.scoreCaption}>Sleep</span>
           <strong>{hasScore ? `${score}%` : "—"}</strong>
         </span>
       </span>

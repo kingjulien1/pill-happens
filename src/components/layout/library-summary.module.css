@@ -1,0 +1,60 @@
+.header {
+  margin: 16px 0 23px;
+  padding-inline: 3px;
+}
+.primary,
+.secondary,
+.collection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.25;
+}
+.primary > :last-child,
+.secondary > :last-child,
+.collection > :last-child {
+  text-align: end;
+}
+.primary {
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 610;
+}
+.primary h2,
+.collection h2 {
+  font: inherit;
+  margin: 0;
+}
+.secondary {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 535;
+  color: var(--muted-foreground);
+}
+.header strong,
+.collection strong {
+  font-family: inherit;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+  font-weight: 740;
+  font-size: 1.14em;
+}
+.header hr {
+  margin: 6px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.collection {
+  margin: 0 3px 10px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--foreground);
+}
+.collection > span {
+  font-size: 0.94em;
+  font-weight: 595;
+  color: color-mix(in srgb, var(--color-violet-400) 42%, var(--foreground));
+  opacity: 0.8;
+}

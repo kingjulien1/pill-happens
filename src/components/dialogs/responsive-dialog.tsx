@@ -50,6 +50,8 @@ type SurfaceProps = Omit<ComponentProps<"div">, "className" | "children"> &
     children: ReactNode;
     closeLabel?: string;
     closeDisabled?: boolean;
+    /** Disable when the header renders its own close action. */
+    showCornerClose?: boolean;
     /** Fraction of sheet height that can start a downward dismissal. */
     swipeRegion?: number;
     /** Override the centered dialog width or either layout's height limit. */
@@ -63,6 +65,7 @@ export function ResponsiveDialogSurface({
   children,
   closeLabel = "Close",
   closeDisabled,
+  showCornerClose = true,
   swipeRegion,
   desktopWidth,
   maxHeight,
@@ -70,7 +73,7 @@ export function ResponsiveDialogSurface({
   ...props
 }: SurfaceProps) {
   const desktop = useContext(DesktopLayout);
-  const close = (
+  const close = showCornerClose && (
     <DialogClose
       disabled={closeDisabled}
       render={

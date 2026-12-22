@@ -1,4 +1,5 @@
 import { encodeJournalSnapshot } from "@/lib/journal-snapshot";
+import { collectionBatch } from "@/lib/server/workspace-collections";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { api } from "@/lib/server/api";
@@ -28,6 +29,8 @@ export function GET(request: Request) {
     const repo = journalRepository();
     const workspace =
       new URL(request.url).searchParams.get("view") === "workspace";
+    const known = workspace && new URL(request.url).searchParams.has("changes")
+      ? request.headers.get("x-journal-collections") : null;
     const encode = workspace ? encodeJournalSnapshot : JSON.stringify;
     // Read the revision first so a racing write can only cause an extra reload.
     const version = await repo.stateVersion?.(id);
@@ -45,7 +48,7 @@ export function GET(request: Request) {
       .digest("base64url");
     const etag = `W/"${hash}"`;
     const headers = {
-      "Cache-Control": workspace
+      "Cache-Control": workspace && !known
         ? "private, no-cache, must-revalidate"
         : "private, no-store",
       Vary: "Cookie",
@@ -60,11 +63,19 @@ export function GET(request: Request) {
       .get("if-none-match")
       ?.split(",")
       .some((tag) => tag.trim() === etag);
-    const response = matches
-      ? new NextResponse(null, { status: 304, headers })
-      : new NextResponse(json ?? encode(await readJournalState(repo, id)), {
-          headers,
-        });
+    let response: NextResponse;
+    if (matches) {
+      response = new NextResponse(null, { status: 304, headers });
+    } else {
+      json ??= encode(await readJournalState(repo, id));
+      if (workspace) {
+        const batch = collectionBatch(json, known);
+        response = new NextResponse(batch.body, { headers });
+        response.headers.set("X-Journal-Collections", JSON.stringify(batch.versions));
+      } else {
+        response = new NextResponse(json, { headers });
+      }
+    }
     const token = await sessionCookieForRefresh();
     if (token) response.cookies.set(SESSION_COOKIE, token, cookieOptions());
     return response;

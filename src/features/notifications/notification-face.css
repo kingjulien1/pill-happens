@@ -1,245 +1,330 @@
-/* The face moves independently of the card's entrance, reading clock and gestures. */
-.journal-toaster [data-kind="success"] {
-  --notice-pigment: #76e4be;
-  --notice-shade: #103d35;
-  --notice-body: #17644d;
-  --notice-crest: #26765a;
-}
-.journal-toaster [data-kind="error"] {
-  --notice-pigment: #ffa1b4;
-  --notice-shade: #4e1b31;
-  --notice-body: #70233a;
-  --notice-crest: #88384f;
-}
-.journal-toaster [data-kind="warning"] {
-  --notice-pigment: #ffcd84;
-  --notice-shade: #412d18;
-  --notice-body: #68411c;
-  --notice-crest: #80582c;
-}
-.journal-toaster [data-kind="info"] {
-  --notice-pigment: #8edaff;
-  --notice-shade: #243468;
-  --notice-body: #125475;
-  --notice-crest: #4761a4;
-}
-.journal-toaster [data-kind="loading"] {
-  --notice-pigment: #c2b0ff;
-  --notice-shade: #302757;
-  --notice-body: #46357b;
-  --notice-crest: #604b91;
-}
-.journal-toaster [data-kind="update"] {
-  --notice-pigment: #eab5ff;
-  --notice-shade: #422147;
-  --notice-body: #683363;
-  --notice-crest: #884273;
-}
-.journal-toaster [data-variant="intake-saved"] {
-  --notice-pigment: #87e3db;
-  --notice-shade: #123239;
-  --notice-body: #15565a;
-  --notice-crest: #2e6e72;
-}
-.journal-toaster [data-variant="unchanged"] {
-  --notice-pigment: #d7cbdf;
-  --notice-shade: #302932;
-  --notice-body: #493f4a;
-  --notice-crest: #625364;
-}
-
+/* The launch surface defines the lightness and chroma of every stop. Only the hue changes. */
 .journal-toaster .journal-notification[data-kind][data-phase] {
-  --toast-ink: var(--base-neutral-bright);
+  --intake-launch-hue: 8;
+  --toast-ink: var(--color-mauve-950, #211921);
+  color-scheme: light;
+  --toast-soft: #684358;
+  --toast-rim: #80536a;
+  --toast-quiet-fill: #fff4f28a;
+  --notice-peach: #ffece4;
   --toast-muted: color-mix(in srgb, var(--toast-ink) 80%, transparent);
   --toast-detail-muted: var(--toast-muted);
-  --toast-accent: var(--notice-pigment);
-  --toast-soft: color-mix(in srgb, var(--toast-ink) 50%, var(--notice-pigment));
+  --toast-accent: var(--toast-ink);
   --toast-bright: var(--toast-ink);
-  --toast-rim: var(--toast-soft);
-  --toast-pink-edge: color-mix(in srgb, var(--toast-soft) 38%, transparent);
-  --heading-status-ink: var(--toast-accent);
-  color: var(--toast-ink);
-  background: transparent;
+
+  padding: 18px 0 0;
+  border: 0;
+  border-radius: 23px;
   outline: 0;
+  color: var(--toast-ink);
+  background: var(--intake-launch-peach);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   box-shadow:
-    0 10px 24px -8px #160f30a6,
-    0 0 22px -9px color-mix(in srgb, var(--notice-pigment) 55%, transparent);
+    0 0 0 2px #24172080,
+    0 0 8px 3px var(--intake-launch-glow),
+    0 0 18px 1px var(--intake-launch-halo);
 }
-.journal-notification .journal-toast-heading-dot {
-  background: var(--notice-pigment);
+.journal-toaster {
+  --notice-action-ink: var(--intake-launch-peach);
 }
-.journal-notification [data-notification-status][data-notification-status] {
-  --status-tone: var(--notice-pigment);
-  --status-ink: var(--toast-soft);
-}
-.journal-notice-face,
-.journal-notice-rim {
+.journal-notification .journal-notice-rim {
   position: absolute;
+  inset: 4.77px;
+  border-radius: 18.23px;
+  box-shadow: inset 0 0 0 3.8px var(--toast-ink);
   pointer-events: none;
 }
-.journal-notice-face {
-  z-index: -2;
-  inset: -2px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(112deg, var(--notice-shade), var(--notice-body) 32%, var(--notice-crest) 58%, var(--notice-body) 82%, var(--notice-shade)) var(--intake-face-start) /
-    var(--intake-face-size);
-  opacity: 0.93;
+.journal-toaster .journal-notification[data-phase="idle"]::after {
+  content: none;
 }
-.journal-notice-face::before,
-.journal-notice-face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+.journal-toaster
+  .journal-notification[data-expanded]
+  .journal-notification-header {
+  padding: 0 14px 0 0;
+  gap: 7px;
+  background: none;
 }
-.journal-notice-face::before {
-  inset: 0 15%;
-  background: radial-gradient(ellipse at center, var(--notice-pigment), transparent 68%);
-  transform-origin: left center;
-  opacity: 0.16;
+.journal-toaster .journal-notification-summary-content {
+  min-height: 62px;
+  gap: 9px;
+  padding: 4px 0 10px 16px;
 }
-.journal-notice-face::after {
-  background:
-    linear-gradient(#1b132315 0 0),
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--notice-pigment) 9%, transparent),
-      transparent 70%
-    );
+.journal-toaster .journal-notification-art {
+  width: 34px;
+  height: 36px;
+  flex: 0 0 34px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--toast-ink);
 }
-.journal-notice-rim {
-  z-index: 2;
-  inset: 3px;
-  border-radius: 15px;
-  box-shadow: inset 0 0 0 4.57px var(--base-neutral-bright);
+.journal-notification .journal-notification-art::before,
+.journal-notification .journal-notification-art::after {
+  content: none;
 }
-.journal-notice-symbol {
-  display: inline-grid;
+.journal-notification-art .journal-notice-symbol {
+  display: grid;
   place-items: center;
-  flex: none;
-  width: 41px;
-  height: 41px;
-  border-radius: 13px;
-  background: var(--base-neutral-bright);
-  color: var(--color-mauve-950, #171318);
+}
+.journal-notification-art svg {
+  width: 33px;
+  height: 33px;
+  stroke-width: 2.2;
+  filter: none;
+}
+.journal-notification .journal-notification-copy {
+  gap: 3px;
+}
+.journal-notification .journal-toast-heading-text {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--toast-ink);
+}
+.journal-notification[data-expanded="true"] .journal-toast-heading-text {
+  white-space: normal;
+}
+.ruby-meta {
+  position: absolute;
+  z-index: 4;
+  inset: 3px 17px auto;
+  height: 16px;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.ruby-time,
+.ruby-status {
+  border-radius: 9px;
+  background: #ffedec;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.ruby-time {
+  grid-column: 2;
+  color: var(--toast-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ruby-time b {
+  font-size: 1.2em;
+  font-weight: 740;
+}
+.ruby-status {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--toast-ink);
+}
+.ruby-status svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.35;
+}
+.ruby-status[data-status="success"] {
+  color: var(--color-emerald-800);
+}
+.ruby-status[data-status="error"] {
+  color: var(--color-rose-800);
+}
+.ruby-status[data-status="warning"] {
+  color: var(--color-amber-800);
+}
+.ruby-rail {
+  position: absolute;
+  top: 3px;
+  left: 21px;
+  right: 21px;
+  height: 6.65px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--toast-ink);
+}
+.ruby-rail span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transition: transform 200ms linear;
+  background: linear-gradient(
+    to bottom,
+    var(--color-purple-500),
+    var(--color-violet-500),
+    var(--color-indigo-500),
+    var(--color-blue-500)
+  );
+}
+.ruby-tools,
+.ruby-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.journal-notification .ruby-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  color: var(--toast-ink);
+  background: color-mix(in srgb, var(--notice-peach) 68%, transparent);
+  box-shadow:
+    0 0 0 0.5px currentColor,
+    inset 0 0 0 0.5px currentColor;
+}
+.journal-notification .ruby-icon:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.ruby-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.25;
+}
+.ruby-bell {
+  color: var(--color-violet-800);
+  grid-column: 1;
+  grid-row: 1;
+  border-radius: 50%;
+  background: var(--intake-launch-peach);
+  transform-origin: 50% 12%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .journal-notice-face {
-    animation: var(--intake-face-motion);
+  .ruby-bell {
+    animation: ruby-bell-swing 3.8s ease-in-out infinite;
   }
-  .journal-notice-face::before {
-    animation: var(--intake-face-highlight-motion);
+  .ruby-bell :is(path:nth-of-type(2), path:nth-of-type(4)) {
+    animation: ruby-bell-echo 3.8s ease-out infinite;
   }
-  .journal-notice-symbol svg {
-    animation: var(--notice-gesture, none) 4.8s ease-in-out infinite;
-  }
-  .journal-notice-symbol[data-toast-symbol="success"] {
-    --notice-gesture: notice-confirm;
-  }
-  .journal-notice-symbol[data-toast-symbol="info"] {
-    --notice-gesture: notice-bulb;
-  }
-  .journal-notice-symbol[data-toast-symbol="error"] {
-    --notice-gesture: notice-nudge;
-  }
-  .journal-notice-symbol[data-toast-symbol="warning"] {
-    --notice-gesture: notice-tilt;
-  }
-  .journal-notice-symbol[data-toast-symbol="update"] {
-    --notice-gesture: notice-liftoff;
-  }
-  .journal-notice-symbol[data-toast-variant="unchanged"] {
-    --notice-gesture: none;
-  }
-  .journal-notice-symbol[data-toast-symbol="loading"] svg {
-    animation: notice-turn 2s linear infinite;
-  }
-  .journal-notice-face,
-  .journal-notice-face::before,
-  .journal-notice-symbol[data-toast-symbol] svg {
-    animation-play-state: var(--notification-motion-play-state, running);
+  [data-motion-paused="true"] .ruby-bell,
+  [data-motion-paused="true"] .ruby-bell path {
+    animation-play-state: paused;
   }
 }
-@keyframes notice-confirm {
+@keyframes ruby-bell-swing {
   0%,
-  70%,
+  46%,
   100% {
-    transform: none;
+    transform: rotate(0);
   }
-  80% {
-    transform: translateY(2px) scale(0.93);
+  9% {
+    transform: rotate(16deg);
   }
-  89% {
-    transform: scale(1.05);
+  19% {
+    transform: rotate(-12deg);
+  }
+  29% {
+    transform: rotate(6deg);
+  }
+  38% {
+    transform: rotate(-2deg);
   }
 }
-@keyframes notice-bulb {
+@keyframes ruby-bell-echo {
   0%,
-  69%,
+  35%,
   100% {
-    transform: none;
+    opacity: 0;
   }
-  82% {
-    transform: translateY(-2px) rotate(7deg);
-  }
-}
-@keyframes notice-nudge {
-  0%,
-  72%,
-  92%,
-  100% {
-    transform: none;
-  }
-  78% {
-    transform: translateX(-2px);
-  }
-  84% {
-    transform: translateX(1.5px);
-  }
-}
-@keyframes notice-tilt {
-  0%,
-  70%,
-  100% {
-    transform: none;
-  }
-  79% {
-    transform: rotate(-6deg);
-  }
-  88% {
-    transform: rotate(3deg);
-  }
-}
-@keyframes notice-liftoff {
-  0%,
-  55%,
-  100% {
-    transform: none;
-  }
-  64% {
-    transform: translate(-1px, 1px) rotate(-5deg);
-  }
-  77% {
-    transform: translate(3px, -3px) rotate(3deg);
-  }
-  88% {
-    transform: translate(2px, -2px);
-  }
-}
-@keyframes notice-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .journal-notice-face {
+  10%,
+  21% {
     opacity: 1;
   }
+  15%,
+  27% {
+    opacity: 0.25;
+  }
 }
-/* A pull gently lifts the quieting veil as the detail panel opens. */
-.journal-notice-face::after {
-  opacity: calc(1 - var(--notification-open-fill, 0) * 0.35);
+.ruby-details {
+  padding: 3px 16px 14px;
 }
-.journal-notification[data-expanded="true"] {
-  --notification-open-fill: 1;
+.ruby-links {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.ruby-links a {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ruby-links a svg,
+.ruby-changes svg {
+  width: 13px;
+  height: 13px;
+}
+.ruby-error {
+  margin: 0 16px 12px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.ruby-changes {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  margin: 7px 0 0;
+  font-size: 12px;
+}
+.ruby-changes > div,
+.ruby-changes dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.ruby-changes dt {
+  font-weight: 650;
+}
+.journal-notice-wash {
+  position: fixed;
+  z-index: 999999997;
+  inset-inline: 0;
+  top: calc(var(--notice-list-top, 0px) - var(--notice-wash-reach, 40px));
+  height: calc(
+    var(--notice-list-height, 80px) + 2 * var(--notice-wash-reach, 40px)
+  );
+  background: color-mix(in srgb, var(--intake-launch-peach) 55%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  mask-image: linear-gradient(transparent, black 50%, transparent);
+  pointer-events: none;
+}
+body:has([data-recent-notifications]) .journal-notice-wash {
+  visibility: hidden;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .journal-toaster .journal-notification[data-kind][data-phase] {
+    background: var(--intake-launch-peach);
+    backdrop-filter: none;
+  }
+  .journal-notice-wash {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruby-rail span {
+    transition: none;
+  }
+}
+
+.journal-notification[data-expanded="true"] .journal-notification-art {
+  align-self: flex-start;
+}
+.journal-notification[data-expanded="true"]
+  .journal-notification-summary-content {
+  align-items: flex-start;
+  padding-top: 10px;
+}
+.journal-notification .journal-notification-action {
+  color: var(--toast-ink);
+  background: var(--notice-peach);
+  border-color: var(--toast-rim);
 }

@@ -9,16 +9,16 @@
   translate: -50% -50%;
   opacity: 0;
   pointer-events: none;
-  color: var(--color-pink-200, #fccee8);
+  color: var(--toast-ink);
 }
 .face {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  border: 2px solid #f9a8d45c;
+  border: 2px solid #986579;
   border-radius: 12px;
-  background: linear-gradient(145deg, #c4b5fd24, #f9a8d419), #251029;
+  background: #ffedec;
   box-shadow: 0 3px 10px #160b2666;
   transform: scale(calc(0.6 + var(--pull-progress) * 0.4))
     rotate(calc(-30deg + var(--pull-progress) * 30deg));
@@ -27,7 +27,7 @@
   box-shadow:
     0 0 16px -2px #f9a8d487,
     inset 0 0 0 1px #ddd6fe55;
-  border-color: #fbcfe8;
+  border-color: #804360;
 }
 .dial {
   position: absolute;
@@ -38,7 +38,7 @@
   stroke-width: 1.4;
 }
 .track {
-  stroke: #c4b5fd26;
+  stroke: #7845633a;
 }
 .progress {
   stroke: currentColor;
@@ -64,7 +64,7 @@
   transform-origin: 20px 20px;
 }
 .ripple {
-  stroke: #ddd6fe;
+  stroke: #884a67;
   stroke-width: 1.4;
 }
 .rays {
@@ -80,7 +80,7 @@
   padding: 3px 6px;
   border: 1px solid #f9a8d433;
   border-radius: 7px;
-  background: #251029ed;
+  background: #ffedec;
   font-size: 9px;
   font-weight: 600;
   line-height: 1.4;

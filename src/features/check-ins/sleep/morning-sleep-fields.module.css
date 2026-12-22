@@ -2,7 +2,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 30px;
+  gap: 37.5px;
 }
 
 .recapDivider {
@@ -189,4 +189,21 @@
   .field .input {
     font-size: 14px;
   }
+}
+
+.origin {
+  display: inline-block;
+  margin-inline-start: .45em;
+  padding: .08em .48em;
+  border-radius: .45em;
+  font-size: .88em;
+  font-weight: 650;
+  color: var(--color-violet-200);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.origin:is([data-origin="missing"], [data-origin="partial"]) { color: var(--color-amber-200); }
+.origin[data-origin="calculated"] { color: var(--color-teal-200); }
+:is(.durationField, .field):has(> :is(legend, label) [data-origin="missing"]) input {
+  outline: 1px dashed color-mix(in srgb, var(--color-amber-300) 60%, transparent);
+  outline-offset: -2px;
 }

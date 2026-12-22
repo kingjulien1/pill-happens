@@ -188,7 +188,11 @@
   opacity: var(--subsection-rim-strength);
 }
 
-[data-check-in-form] .detail { color: var(--check-in-key); }
+[data-check-in-form] .detail {
+  color: var(--check-in-key);
+  font-size: 12.25px;
+  font-weight: 569;
+}
 [data-check-in-form] .title svg { color: var(--color-sky-200); }
 .section[data-recap] > .frame {
   --recap-background: color-mix(

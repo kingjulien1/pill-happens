@@ -17,10 +17,7 @@ export function nextNotificationWake(
   )
     return null;
   if (snapshot.complete) return Math.max(1, snapshot.graceRemaining);
-  const digitBoundary =
-    snapshot.timeUntilComplete > 3_000
-      ? snapshot.timeUntilComplete - 3_000
-      : snapshot.timeUntilComplete % 1_000 || 1_000;
+  const digitBoundary = snapshot.timeUntilComplete % 1_000 || 1_000;
   return Math.max(
     1,
     Math.min(

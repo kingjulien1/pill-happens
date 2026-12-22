@@ -18,9 +18,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   ArrowUpToLine,
-  Hourglass,
+  CalendarClock,
   FlaskConical,
-  NotebookPen,
+  Feather,
   PillBottle,
   Sparkles,
   Telescope,
@@ -52,7 +52,7 @@ import { journalLibraryEntries } from "@/features/journal/lib/journal-library";
 import { cn } from "@/lib/utils";
 import styles from "./navigation-panel.module.css";
 import menuStyles from "./header-menus.module.css";
-import { DialogCornerClose } from "@/components/dialogs/dialog-corner-close";
+import { DialogCornerButton, DialogCornerClose } from "@/components/dialogs/dialog-corner-close";
 import closeStyles from "@/components/dialogs/dialog-close.module.css";
 import { DialogFooterActionFace } from "@/components/dialogs/dialog-footer-navigation";
 import footerStyles from "@/components/dialogs/dialog-footer-navigation.module.css";
@@ -69,14 +69,14 @@ const library = [
     href: "/journal",
     page: "journal",
     label: "Journal",
-    icon: NotebookPen,
+    icon: Feather,
     hint: "Writing and reflections",
   },
   {
     href: "/history",
     page: "history",
     label: "Past Days",
-    icon: Hourglass,
+    icon: CalendarClock,
     hint: "Daily timelines",
   },
   {
@@ -384,7 +384,7 @@ function NavigationContents({
   }, [data, today]);
   const appearanceProps = {
     ref: appearanceTrigger,
-    className: cn(closeStyles.control, menuStyles.appearanceTrigger),
+    className: menuStyles.appearanceTrigger,
     onClick: showAppearance,
     "aria-label": "Choose color mode",
     title: "Choose color mode",
@@ -393,8 +393,8 @@ function NavigationContents({
   };
   const lightSwitch = (
     <>
-      <Sun className={menuStyles.lightIcon} strokeWidth={2.5} />
-      <Moon className={menuStyles.darkIcon} strokeWidth={2.5} />
+      <Sun aria-hidden="true" className={menuStyles.lightIcon} size={19} strokeWidth={2.68} />
+      <Moon aria-hidden="true" className={menuStyles.darkIcon} size={19} strokeWidth={2.68} />
     </>
   );
   const toolLinks = (
@@ -447,15 +447,13 @@ function NavigationContents({
   );
   const Title = mobile ? DrawerTitle : "p";
   const Description = mobile ? DrawerDescription : "p";
-  const Group = mobile ? "section" : Menu.Group;
+  const Group = mobile ? "fieldset" : Menu.Group;
+  const groupProps = mobile ? {} : { render: <fieldset /> };
   return (
     <>
       <div ref={heading} className={styles.masthead} data-navigation-masthead>
         <Title data-navigation-title tabIndex={-1} className={styles.title}>
           <span>Journal index</span>
-          <span className={styles.titleAside}>
-            <span aria-hidden="true">·</span> Explore
-          </span>
         </Title>
         <div
           className={closeStyles.actions}
@@ -464,17 +462,12 @@ function NavigationContents({
           data-navigation-header-actions
         >
           {mobile ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              {...appearanceProps}
-            >
+            <DialogCornerButton {...appearanceProps}>
               {lightSwitch}
-            </Button>
+            </DialogCornerButton>
           ) : (
             <Menu.Item
-              render={<Button type="button" variant="ghost" size="icon" />}
+              render={<DialogCornerButton />}
               nativeButton
               closeOnClick={false}
               label="Choose color mode"
@@ -483,7 +476,9 @@ function NavigationContents({
               {lightSwitch}
             </Menu.Item>
           )}
-          {!mobile && (
+          {mobile ? (
+            <DialogCornerClose aria-label="Close navigation" title="Close navigation" data-navigation-close data-modal-close onClick={closeNavigation} />
+          ) : (
             <Menu.Item
               render={<DialogCornerClose />}
               nativeButton
@@ -509,13 +504,12 @@ function NavigationContents({
       >
         {cardGroups.map(({ title, section, links }) => (
           <Group
+            {...groupProps}
             key={section}
             aria-label={title}
             data-navigation-section={section}
           >
-            <div className={styles.sectionLabel} aria-hidden="true">
-              {title}
-            </div>
+            <legend className={styles.sectionLabel}>{title}</legend>
             <div className={styles.directory}>
               {section === "daily" && (
                 <NavigationLink
@@ -603,18 +597,7 @@ function NavigationContents({
                     className={styles.entry}
                   >
                     <span className={styles.tabIcon} aria-hidden="true">
-                      <Icon className={marks[page]} strokeWidth={1.8}>
-                        {page === "history" && (
-                          <circle
-                            className={marks.sand}
-                            cx="12"
-                            cy="12"
-                            r=".8"
-                            fill="currentColor"
-                            stroke="none"
-                          />
-                        )}
-                      </Icon>
+                      <Icon className={marks[page]} strokeWidth={1.8} />
                     </span>
                     <span className={styles.rowCopy}>
                       <strong>{label}</strong>
@@ -638,17 +621,17 @@ function NavigationContents({
           </Group>
         ))}
         <Group
+          {...groupProps}
           aria-label="Help and tools"
           data-navigation-section="resources"
           data-navigation-footer
         >
-          <div
+          <legend
             className={styles.sectionLabel}
-            aria-hidden="true"
             data-navigation-help-label
           >
             Help and tools
-          </div>
+          </legend>
           <div className={styles.footerControls} data-dialog-footer-navigation>
             {mobile ? (
               <>
@@ -829,7 +812,7 @@ function NavigationMenu({
             {triggerContent}
           </DrawerTrigger>
           <ResponsiveDialogSurface
-            closeLabel="Close navigation"
+            showCornerClose={false}
             finalFocus={returnFocus}
             className={cn(styles.popup, styles.navigation, styles.mobileDialog)}
             data-navigation-menu

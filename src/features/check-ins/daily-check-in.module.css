@@ -195,7 +195,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 22px;
+  gap: 27.5px;
 }
 
 .field {
@@ -414,9 +414,9 @@
 
 .checkInDialog[data-slot][data-dialog-surface] {
   --subsection-backdrop: blur(27px);
-  --check-in-violet-wash: color-mix(in srgb, var(--color-violet-300) 21%, transparent);
+  --check-in-violet-wash: color-mix(in srgb, var(--color-violet-300) 17%, transparent);
   --subsection-background:
-    linear-gradient(to top left, color-mix(in srgb, var(--color-purple-400) 21%, transparent), transparent),
+    linear-gradient(to top right, color-mix(in srgb, var(--color-violet-300) 24%, transparent), transparent),
     linear-gradient(var(--check-in-violet-wash), var(--check-in-violet-wash)),
     linear-gradient(to top left, color-mix(in srgb, var(--color-mauve-950) 6%, transparent), transparent),
     linear-gradient(to top right, color-mix(in srgb, var(--color-mauve-950) 12%, transparent), transparent),
@@ -435,6 +435,7 @@
   color: var(--foreground);
 }
 .form[data-check-in-form] {
+  --form-row-gap: 30px;
   --checkin-line: var(--check-in-outer-color);
   --checkin-section-edge: color-mix(in srgb, var(--checkin-line) 25%, transparent);
   padding-block-start: 4px;
@@ -513,7 +514,7 @@
   --frame-ink: var(--card-foreground);
   container-type: inline-size;
   display: block;
-  width: min(100%, var(--intake-launch-width));
+  width: 100%;
   margin-inline: auto;
   backdrop-filter: blur(27px);
   background: var(--intake-launch-face);
@@ -523,6 +524,8 @@
 }
 .timelineCard:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .timelineCard:disabled { opacity: .5; cursor: default; }
+.timelineCard[data-check-in-card] { width: min(100%, var(--intake-launch-width)); }
+.timelineCard[data-check-in-card] > :global(.intake-card-content) { padding-block-end: 15px; }
 .periodIcon:global(.intake-card-mark) {
   --mark-rim: color-mix(in oklab, currentColor 50%, var(--frame-edge));
   border: 3px solid var(--mark-rim);
@@ -565,15 +568,19 @@
 .cardTitle { grid-area: title; }
 .cardTitle { font-size: 15px; font-weight: 650; line-height: 1.05; }
 .morningScore {
+  --score-weight: 650;
+  font-size: 15px;
   display: inline-flex;
   align-items: baseline;
   gap: 2px;
   white-space: nowrap;
 }
-.morningScore strong { font-size: 15px; font-weight: 650; }
-.scoreCaption { font-size: 9px; font-weight: 400; opacity: .4; }
-@container (max-width: 360px) {
-  .scoreCaption { display: none; }
+.morningScore strong { font-size: inherit; font-weight: var(--score-weight); }
+.scoreCaption {
+  font-size: .4em;
+  font-weight: calc(var(--score-weight) / 2.5);
+  line-height: 1;
+  opacity: .75;
 }
 .morningDuration {
   overflow: hidden;
@@ -601,6 +608,8 @@
 }
 .nightStat[data-estimated] { opacity: .67; }
 .scoreRing {
+  --score-weight: 578;
+  font-size: 12.78px;
   position: relative;
   grid-area: score;
   display: grid;
@@ -610,14 +619,15 @@
   margin-right: 2px;
 }
 .scoreRing svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.scoreRing .scoreCaption { position: absolute; top: 68%; justify-self: center; }
 .scoreTrack { stroke: currentColor; stroke-opacity: .18; stroke-width: 2; }
 .scoreArc { stroke: var(--color-teal-800); stroke-width: 3; stroke-linecap: round; }
 .scoreValue {
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  font-size: 12.78px;
-  font-weight: 578;
+  font-size: inherit;
+  font-weight: var(--score-weight);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -627,8 +637,8 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: clamp(6px, 2cqi, 12px);
-  min-height: 80px;
-  padding: 12px var(--entry-card-padding, 15px);
+  min-height: 70px;
+  padding: 10px var(--entry-card-padding, 15px);
 }
 .saveMark { width: 25px; height: 25px; justify-self: end; }
 .saveTitle { font-size: 15px; font-weight: 650; }

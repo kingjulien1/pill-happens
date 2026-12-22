@@ -23,10 +23,10 @@ function timeAtProgress(duration: number, progress: number) {
   return duration * (0.7 + middle + Math.max(0, 0.1 - progress) / 0.5);
 }
 
-test("default nominal budget is one third of 22 seconds, with a progressive finish and one-second active grace", () => {
+test("default countdown gives ten seconds of active reading before its exit", () => {
   let now = 0;
   const clock = new NotificationClock(NOTIFICATION_DEFAULT_DURATION, () => now);
-  assert.equal(NOTIFICATION_DEFAULT_DURATION, 22_000 / 3);
+  close(clock.snapshot().timeUntilComplete, 10_000);
   assert.equal(NOTIFICATION_COMPLETION_GRACE, 1_000);
   const completeAt = timeAtProgress(NOTIFICATION_DEFAULT_DURATION, 0);
   close(clock.snapshot().timeUntilComplete, completeAt);

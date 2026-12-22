@@ -1,13 +1,12 @@
 "use client";
 
+import { ReceiptLockDeadlines } from "@/features/timing-rules/timing-status";
+import { useMemo } from "react";
+import { IntakeReviewBody } from "@/features/intakes/form/intake-review-body";
 import { IntakeReceiptCard } from "@/features/intakes/form/intake-receipt-card";
 import type { IntakeSnapshot } from "@/features/intakes/lib/intake-update-preview";
-import { dayKey, doseMg } from "@/lib/domain";
-import {
-  IntakePreviewSummary,
-  IntakePreviewChangeRow,
-} from "@/features/intakes/form/intake-preview-summary";
-import receiptStyles from "@/features/intakes/form/intake-form.module.css";
+import { ReceiptComparison } from "@/features/intakes/form/receipt-day-preview";
+import { dayKey, doseMg, type Intake } from "@/lib/domain";
 import styles from "./notification-intake-receipt.module.css";
 
 export function NotificationIntakeReceipt({
@@ -19,49 +18,87 @@ export function NotificationIntakeReceipt({
   after: IntakeSnapshot;
   medicationChanged?: boolean;
 }) {
+  const { dayTotal, review } = after;
+  const rows = useMemo(
+    () =>
+      review?.entries.map((item, index) => ({
+        ...item,
+        id: String(index),
+        createdAt: item.takenAt,
+        note: "",
+      })),
+    [review],
+  );
+  const deadlines = useMemo(
+    () =>
+      new Map(
+        rows?.flatMap((row) =>
+          row.lockedUntil ? [[row.id, row.lockedUntil] as const] : [],
+        ),
+      ),
+    [rows],
+  );
+  const medications = useMemo(
+    () => review?.medications.map((m) => ({ ...m, createdAt: after.takenAt })),
+    [review, after.takenAt],
+  );
+  const entry: Intake = {
+    id: "receipt-head",
+    medicationId: "0",
+    medicationName: after.name,
+    medicationForm: after.form,
+    strengthMg: after.strengthMg,
+    quantity: after.quantity,
+    route: after.route,
+    takenAt: after.takenAt,
+    createdAt: after.takenAt,
+    note: "",
+  };
+  const totals = dayTotal && {
+    priorCount: dayTotal.count - 1,
+    priorMg: Number((dayTotal.totalMg - doseMg(after)).toFixed(8)),
+    projectedCount: dayTotal.count,
+    projectedMg: dayTotal.totalMg,
+  };
   return (
-    <div
+    <section
       className={styles.receipt}
       data-notification-change-preview
       data-intake-receipt={before ? "updated" : "created"}
+      data-notification-snapshot="after"
       data-notification-intake-update={before ? "" : undefined}
+      aria-label={before ? "Saved intake after your edit" : "Saved intake"}
     >
-      <div className={after.dayTotal ? receiptStyles.receiptBody : undefined}>
-        <div className={after.dayTotal ? receiptStyles.preview : undefined}>
-          {after.dayTotal && (
-            <IntakePreviewSummary
-              saved
-              medicationName={after.name}
-              count={after.dayTotal.count}
-              totalMg={after.dayTotal.totalMg}
-              trackingDay={dayKey(after.takenAt, after.timeZone)}
-              isToday={false}
-            />
-          )}
-          <section
-            aria-label={
-              before ? "Saved intake after your edit" : "Saved intake"
-            }
-            data-notification-snapshot="after"
-          >
-            <IntakeReceiptCard
-              before={before}
-              after={after}
-              medicationChanged={medicationChanged}
-            />
-          </section>
-        </div>
-        {after.dayTotal && (
-          <IntakePreviewChangeRow
-            priorCount={after.dayTotal.count - 1}
-            projectedCount={after.dayTotal.count}
-            priorMg={Number(
-              (after.dayTotal.totalMg - doseMg(after)).toFixed(8),
-            )}
-            projectedMg={after.dayTotal.totalMg}
+      {totals && rows && review && medications ? (
+        <ReceiptLockDeadlines.Provider value={deadlines}>
+          <IntakeReviewBody
+            entry={entry}
+            saved={rows}
+            medications={medications}
+            before={before}
+            after={after}
+            editing={Boolean(before)}
+            confirmed
+            shared={review.shared}
+            today={dayKey(new Date(), after.timeZone)}
+            priorCount={totals.priorCount}
+            priorMg={totals.priorMg}
+            count={totals.projectedCount}
+            mg={totals.projectedMg}
           />
-        )}
-      </div>
-    </div>
+        </ReceiptLockDeadlines.Provider>
+      ) : (
+        <>
+          {totals && (
+            <ReceiptComparison editing={Boolean(before)} {...totals} />
+          )}
+          <IntakeReceiptCard
+            before={before}
+            after={after}
+            medicationChanged={medicationChanged}
+          />
+        </>
+      )}
+    </section>
   );
 }

@@ -1,12 +1,12 @@
 /** Shared silhouette, optical sizing and accessible SVG surface for the outlined logos. */
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import styles from "./branding-outlined.module.css";
 
 export type OutlinedLogoProps = Omit<ComponentProps<"svg">, "children"> & {
   /** Sets both dimensions. Individual width and height attributes can override it. */
   size?: number | string;
   /** Animate the mark around its center, respecting reduced motion. */
-  animated?: boolean;
+  animated?: boolean | "fold" | "breathe";
 };
 
 const perimeter =
@@ -21,18 +21,21 @@ export function OutlinedLogo({
   children,
   size = "1em",
   animated = false,
+  strokeWidth = 16,
+  style,
   ...props
 }: OutlinedLogoProps & { children: ReactNode }) {
   const named = Boolean(props["aria-label"] || props["aria-labelledby"]);
   return (
     <svg
       overflow={animated ? "visible" : undefined}
-      viewBox="-8 -8 144 144"
+      viewBox={animated === "fold" || animated === "breathe" ? "-8 -9 144 144" : "-8 -8 144 144"}
       width={size}
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={16}
+      strokeWidth={strokeWidth}
+      style={animated === "breathe" ? { "--logo-stroke": strokeWidth, ...style } as CSSProperties : style}
       strokeLinecap="round"
       strokeLinejoin="round"
       focusable="false"
@@ -40,8 +43,8 @@ export function OutlinedLogo({
       role={named ? "img" : undefined}
       {...props}
     >
-      <g className={animated ? styles.pinwheel : undefined}>
-        <path d={perimeter} />
+      <g className={animated === true ? styles.pinwheel : animated ? styles[animated] : undefined}>
+        <path className={styles.perimeter} d={perimeter} />
         {children}
       </g>
     </svg>

@@ -18,6 +18,7 @@ import {
   createDailyDerivedCache,
   type DailyDerivedValues,
 } from "@/lib/daily-derived-values";
+import { tactileFeedback } from "@/lib/tactile-feedback";
 import { decodeJournalSnapshot } from "@/lib/journal-snapshot";
 import type { AppData, Intake } from "@/lib/domain";
 import { probeSession, recoverSession } from "@/lib/session-recovery";
@@ -83,14 +84,9 @@ export function JournalProvider({
   const [derived, setDerived] = useState<DailyDerivedValues>();
   const [needsDerived, setNeedsDerived] = useState(false);
   const requestDerived = useCallback(() => setNeedsDerived(true), []);
-  const validated = useRef<{ tag: string; data: AppData } | null>(null);
-  const acceptData = useCallback(
-    (next: AppData) => {
-      validated.current = null;
-      setData(next);
-    },
-    [],
-  );
+  const validated = useRef<{ tag: string; versions: Record<string, string> | null; data: AppData } | null>(null);
+  // Keep the last server-validated base across writes so the next refresh can
+  // reconcile changed collections while reusing previously built indexes.
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -132,9 +128,15 @@ export function JournalProvider({
       timedOut = true;
       controller.abort();
     }, 20_000);
+    const previous = validated.current;
+    const incremental = previous?.versions != null;
     const load = () =>
-      fetch("/api/state?view=workspace", {
-        cache: "no-cache",
+      fetch(incremental ? "/api/state?view=workspace&changes=1" : "/api/state?view=workspace", {
+        cache: incremental ? "no-store" : "no-cache",
+        headers: incremental ? {
+          "If-None-Match": previous.tag,
+          "X-Journal-Collections": JSON.stringify(previous.versions),
+        } : undefined,
         credentials: "same-origin",
         signal: controller.signal,
       });
@@ -158,18 +160,23 @@ export function JournalProvider({
           if (res.status === 401)
             throw new Error("Session is still restoring.");
         }
-        if (!res.ok) throw new Error("Your journal couldn't be loaded.");
-        const tag = res.headers.get("etag");
-        const previous = validated.current;
+        const unchanged = incremental && res.status === 304;
+        if (!unchanged && !res.ok) throw new Error("Your journal couldn't be loaded.");
+        const tag = res.headers.get("etag") ?? (unchanged ? previous.tag : null);
+        const versions: Record<string, string> | null = unchanged
+          ? previous.versions : JSON.parse(res.headers.get("x-journal-collections") ?? "null");
         let body: AppData;
-        if (tag && previous?.tag === tag) body = previous.data;
-        else if (res.headers.get("x-journal-format") === "collections-v1")
-          body = decodeJournalSnapshot(await res.text());
-        else body = await res.json();
+        if (unchanged || (tag && previous?.tag === tag)) body = previous!.data;
+        else if (res.headers.get("x-journal-format") === "collections-v1") {
+          const retained = incremental && versions
+            ? Object.keys(versions).filter(key => versions[key] === previous.versions?.[key])
+            : [];
+          body = decodeJournalSnapshot(await res.text(), previous ? { data: previous.data, retained } : undefined);
+        } else body = await res.json();
         if (controller.signal.aborted || signingOut.current) return;
         if (!pending.current && startedAtRevision === revision.current) {
-          acceptData(body);
-          validated.current = tag ? { tag, data: body } : null;
+          setData(body);
+          validated.current = tag ? { tag, versions, data: body } : null;
           setNow(new Date());
         }
         setError(null);
@@ -187,7 +194,7 @@ export function JournalProvider({
     })();
     refreshRequest.current = { controller, promise };
     return promise;
-  }, [clearNotifications, acceptData]);
+  }, [clearNotifications]);
 
   useEffect(() => {
     if (needsDerived && data && now) setDerived(cache.get(data, now));
@@ -273,6 +280,8 @@ export function JournalProvider({
         signingOut.current
       )
         throw new Error("Please wait for your last change to save.");
+      const dialogWrite = !!document.activeElement?.closest('[role="dialog"], [role="alertdialog"], dialog');
+      if (dialogWrite) tactileFeedback("submit");
       manualPending.current = true;
       setBusy(true);
       try {
@@ -318,7 +327,7 @@ export function JournalProvider({
           _intakeChange,
           ...nextData
         } = result;
-        acceptData(nextData);
+        setData(nextData);
         // New intake timestamps can be later than the last minute tick.
         setNow(new Date());
         setError(null);
@@ -348,6 +357,7 @@ export function JournalProvider({
             : {}),
         };
       } catch (err) {
+        if (dialogWrite) tactileFeedback("error");
         const message =
           err instanceof Error
             ? err.message
@@ -371,7 +381,7 @@ export function JournalProvider({
         setBusy(false);
       }
     },
-    [clearNotifications, notificationScope, acceptData],
+    [clearNotifications, notificationScope],
   );
 
   useEffect(() => {
@@ -455,11 +465,12 @@ export function JournalProvider({
             input.note,
             saved,
           );
-          acceptData(result);
+          setData(result);
           setNow(new Date());
           setError(null);
           return acknowledgement;
         } catch (error) {
+          if (!controller.signal.aborted) tactileFeedback("error");
           if (error instanceof ReflectionSaveError) throw error;
           throw new ReflectionSaveError(
             "The writing save could not be confirmed. Your local draft is safe; use Save to try again.",
@@ -478,7 +489,7 @@ export function JournalProvider({
       reflectionRequest.current = work;
       return work;
     },
-    [acceptData, clearNotifications],
+    [clearNotifications],
   );
 
   const signOut = useCallback(async () => {

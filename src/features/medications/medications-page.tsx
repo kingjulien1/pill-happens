@@ -16,7 +16,7 @@ import {
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import dashboardStyles from "@/features/goals/goals-page.module.css";
 import mentionStyles from "./medication-mention-filter.module.css";
-import { LibrarySummary } from "@/components/layout/library-summary";
+import { CollectionHeading } from "@/components/layout/library-summary";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -39,12 +39,22 @@ import type {
   MedicationFormControls,
 } from "./form/medication-form";
 import { Button } from "@/components/ui/button";
-import { dayKey, type Medication } from "@/lib/domain";
+import { dayKey, type Intake, type Medication } from "@/lib/domain";
 import { EmptyState } from "@/components/layout/collection-empty-state";
 
 const MedicationForm = dynamic(() =>
   import("./form/medication-form").then((module) => module.MedicationForm),
 );
+
+// A new intake collection invalidates the count immediately after a save or undo.
+const usageCache = new WeakMap<Intake[], { logged: number; distinct: number; expires: number }>();
+function intakeSummary(intakes: Intake[]) {
+  const cached = usageCache.get(intakes);
+  if (cached && Date.now() < cached.expires) return cached;
+  const summary = { logged: intakes.length, distinct: new Set(intakes.map(entry => entry.medicationId)).size, expires: Date.now() + 3_600_000 };
+  usageCache.set(intakes, summary);
+  return summary;
+}
 
 export function MedicationsPage() {
   const { data, mutate, busy, notificationScope, now } = useJournal();
@@ -155,6 +165,8 @@ export function MedicationsPage() {
     };
   }, [data, noticeDay, notificationScope]);
   if (!data) return null;
+  const usage = intakeSummary(data.intakes);
+  const activeCount = data.medications.filter(item => !item.archived).length;
   const rankedMedications = sortMedicationsByUsage(
     data.medications.filter((item) =>
       hasReference
@@ -278,9 +290,9 @@ export function MedicationsPage() {
       className={dashboardStyles.theme}
       style={journalDashboardPaint(data.medications)}
     >
-      <LibrarySummary title="Medication library" value={`${data.medications.length} saved`}
-        detail="In rotation" detailValue={data.medications.filter(m => !m.archived).length} />
-      {!hasReference && now && <MedicationLibraryOverview data={data} />}
+      <MedicationListHeading logged={usage.logged} activeCount={activeCount}
+        archivedCount={data.medications.length - activeCount} filter={rotationFilter}
+        onFilter={hasReference ? undefined : setRotationFilter} />
       {hasReference ? (
         <section
           className={mentionStyles.filter}
@@ -324,15 +336,9 @@ export function MedicationsPage() {
           </Button>
         </section>
       ) : (
-        <MedicationListHeading
-          count={medications.length}
-          filter={rotationFilter}
-          onFilter={setRotationFilter}
-          activeCount={data.medications.filter((item) => !item.archived).length}
-          archivedCount={
-            data.medications.filter((item) => item.archived).length
-          }
-        />
+        <CollectionHeading title={rotationFilter === "bench" ? "On the bench" : rotationFilter === "rotation" ? "In rotation" : "Medication library"}
+          detail={rotationFilter ? `${visibleMedications.length} shown` : `${usage.distinct} logged medications`} />
+
       )}
       <div id="medication-library-list">
         {!medications.length ? (
@@ -371,6 +377,7 @@ export function MedicationsPage() {
                         className="h-px flex-1 bg-border/60"
                         aria-hidden="true"
                       />
+                      <span className="text-[11px] font-medium text-violet-600">{data.medications.length - activeCount} benched</span>
                     </div>
                   )}
                 <MedicationLibraryCard
@@ -390,6 +397,7 @@ export function MedicationsPage() {
           </div>
         )}
       </div>
+      {!hasReference && <footer className="mt-8 border-t border-border pt-7 pb-5"><MedicationLibraryOverview data={data} /></footer>}
       <LibraryCreateAction label="Add Medication" note="Your medications, your defaults, your way."
         onClick={(event) => {
           medicationOpener.current = event.currentTarget;

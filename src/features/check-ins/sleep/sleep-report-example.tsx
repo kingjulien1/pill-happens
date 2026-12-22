@@ -27,6 +27,11 @@ export function SleepReportExample({
       returnFocus={returnFocus}
       showFooterNavigation={false}
     >
+      <ol className={styles.steps} aria-label="Copy your nightly report in three steps">
+        <li>In Sleep Cycle’s Journal, open the night you want.</li>
+        <li>Tap Share and choose the full portrait report shown below.</li>
+        <li>Choose <strong>Copy Image</strong>, then return here and tap <strong>Paste Report</strong>. For Photos or Files, choose <strong>Save Image</strong> instead.</li>
+      </ol>
       <figure className={styles.viewer}>
         <figcaption className={styles.toolbar}>
           <span>Sleep Cycle <span aria-hidden="true">·</span> One night</span>

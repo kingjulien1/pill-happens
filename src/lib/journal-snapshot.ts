@@ -20,9 +20,20 @@ export function encodeJournalSnapshot(data: AppData) {
  * AppData interface. Once read, a plain value replaces the getter so dialogs
  * share object identity and their WeakMap indexes. Each getter retains only
  * its collection's source until first read. */
-export function decodeJournalSnapshot(text: string): AppData {
+export function decodeJournalSnapshot(
+  text: string,
+  previous?: { data: AppData; retained: readonly string[] },
+): AppData {
   const snapshot = {} as AppData;
-  for (const line of text.split("\n")) {
+  // Copy lazy descriptors without parsing untouched collections. Omitted keys
+  // are deletions and must never leak through from an older revision.
+  if (previous)
+    for (const key of previous.retained) {
+      const descriptor = Object.getOwnPropertyDescriptor(previous.data, key);
+      if (!descriptor) throw new Error("Missing cached journal collection");
+      Object.defineProperty(snapshot, key, descriptor);
+    }
+  for (const line of text ? text.split("\n") : []) {
     const split = line.indexOf("\t");
     if (split < 1) throw new Error("Incomplete journal snapshot");
     const key = line.slice(0, split),
@@ -32,7 +43,7 @@ export function decodeJournalSnapshot(text: string): AppData {
       configurable: true,
       get() {
         const value: unknown = JSON.parse(source);
-        Object.defineProperty(snapshot, key, {
+        Object.defineProperty(this, key, {
           enumerable: true,
           configurable: true,
           writable: true,

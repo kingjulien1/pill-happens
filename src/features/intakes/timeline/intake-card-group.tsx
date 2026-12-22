@@ -163,23 +163,29 @@ function ReceiptHead({ face, content, onHeight }: {
   );
 }
 
-export function IntakeCardGroup({
-  group,
-  medications,
-  day,
-  timeZone,
-  receiptHead,
-  onEdit,
-}: {
+type GroupProps = {
   group: IntakeGroup;
   medications: Medication[];
   day: string;
   timeZone: string;
   receiptHead?: ReactNode;
   onEdit?: (entry: Intake, review?: IntakeReview) => void;
+};
+
+/** Read-only receipts can also mount in the global toaster, outside the journal workspace. */
+export function IntakeCardGroup(props: GroupProps) {
+  return props.onEdit ? <JournalGroup {...props} /> : <Group {...props} />;
+}
+
+function JournalGroup(props: GroupProps) {
+  const remembered = usePersistentIntakeStackView(props.day, props.group.entries);
+  return <Group {...props} remembered={remembered} />;
+}
+
+function Group({ group, medications, day, timeZone, receiptHead, onEdit, remembered }: GroupProps & {
+  remembered?: ReturnType<typeof usePersistentIntakeStackView>;
 }) {
-  const remembered = usePersistentIntakeStackView(day, group.entries);
-  const [display, setDisplay] = useState(() => initialDisplay(onEdit ? remembered.view : EMPTY_INTAKE_STACK_VIEW));
+  const [display, setDisplay] = useState(() => initialDisplay(remembered?.view));
   const [announcement, setAnnouncement] = useState("");
   const [naturalHeights, setNaturalHeights] = useState<Record<string, number>>(
     {},
@@ -189,7 +195,7 @@ export function IntakeCardGroup({
   const cards = useRef<HTMLDivElement>(null);
   const view = normalizeIntakeStackView(
     group.entries,
-    !onEdit || display.moving ? display.view : remembered.view,
+    !remembered || display.moving ? display.view : remembered.view,
   );
   const layout = layoutIntakeStacks({
     entries: group.entries,
@@ -250,7 +256,7 @@ export function IntakeCardGroup({
       serial: current.serial + 1,
     }));
     // Store final intent immediately, without saving animation frames or timers.
-    if (onEdit) remembered.saveView(target);
+    remembered?.saveView(target);
     if (!bulk)
       setAnnouncement(
         showing

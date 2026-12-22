@@ -14,21 +14,15 @@ import {
 } from "react";
 import {
   ArrowUpRight,
-  ArrowRight,
+  BellRing,
   BookOpenText,
   CalendarDays,
   Check,
   CheckCheck,
-  ClockFading,
-  ListFilter,
-  ChevronsUp,
-  History as RotateCcwClock,
-  Info,
   LoaderCircle,
   Minimize2,
   Moon,
   PillBottle,
-  Stamp,
   Target,
   Undo2,
   X,
@@ -40,15 +34,10 @@ import {
   useNotificationStack,
   type NotificationCollapseDetail,
 } from "./sonner";
-import { NotificationCountdownBadge } from "./notification-countdown-badge";
-import { NotificationStatusBadge } from "./notification-status-badge";
 import { NotificationPullIndicator } from "./notification-pull-indicator";
 import { useNotificationPull } from "./use-notification-pull";
-import { NotificationUpdatePanel } from "./notification-update-panel";
+import { IntakeReceiptLine } from "@/features/intakes/form/intake-receipt-line";
 import { NotificationChangePreview } from "./notification-change-preview";
-import { NotificationUnchanged } from "./notification-unchanged";
-import { NotificationContext } from "./notification-context";
-import unchangedStyles from "./notification-unchanged.module.css";
 import type { NotificationChangePreview as NotificationChangePreviewData } from "./lib/notification-change-preview";
 import type { JournalToastKind } from "./journal-toast";
 import {
@@ -59,17 +48,11 @@ import {
   type NotificationExitReason,
   type NotificationId,
 } from "./lib/journal-notification-lifecycle";
+import { NOTIFICATION_STATUS_REGISTRY } from "./notification-status-badge";
+import { tactileFeedback } from "@/lib/tactile-feedback";
 import { Button } from "@/components/ui/button";
 import { notificationVisibilityAfterBatch } from "./lib/notification-admission";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { TodayActionButton } from "@/components/buttons/today-action-button";
-import { getIntakeActionThemeStyle } from "@/lib/design/action-button-system";
-import { isIntakeReceipt } from "@/features/intakes/lib/intake-receipt";
+
 import {
   nextNotificationWake,
   NOTIFICATION_CHECKPOINT_INTERVAL,
@@ -122,23 +105,13 @@ export type JournalNotificationProps = {
   onDetachedUndoFailure: (error: unknown) => void;
 };
 
-const defaultFooter: Record<JournalToastKind, string> = {
-  success: "Saved in your journal.",
-  error: "Your unsaved draft stays available.",
-  info: "Your journal, at a glance.",
-  warning: "A moment to check the details.",
-  loading: "This notice updates when the action finishes.",
-  update: "Saved records and drafts stay in your journal.",
-};
-
 function linkPresentation(href: string, label: string) {
   if (/^\/medications(?:[/?#]|$)/.test(href))
     return { Icon: PillBottle, caption: "Medication" };
   if (/^\/history\//.test(href)) {
     if (/[?&]intake=/.test(href))
       return { Icon: BookOpenText, caption: "Entry" };
-    if (/[?&]checkin=/.test(href))
-      return { Icon: Moon, caption: "Check-In" };
+    if (/[?&]checkin=/.test(href)) return { Icon: Moon, caption: "Check-In" };
     return { Icon: CalendarDays, caption: "Day" };
   }
   if (/^\/history(?:[?#]|$)/.test(href))
@@ -193,20 +166,10 @@ export function JournalNotification({
   const [initialReading] = useState(() =>
     (suppliedClock ?? new NotificationClock(duration)).snapshot(),
   );
-  const [counter, setCounter] = useState<{
-    seconds: number | null;
-    remainingMs: number;
-    paused: boolean;
-    hidden: boolean;
-  }>({
-    seconds:
-      !initialReading.complete && initialReading.timeUntilComplete <= 3_000
-        ? Math.max(1, Math.ceil(initialReading.timeUntilComplete / 1_000))
-        : null,
-    remainingMs: initialReading.timeUntilComplete,
-    paused: true,
-    hidden: true,
-  });
+  const [seconds, setSeconds] = useState(() =>
+    Math.ceil(initialReading.timeUntilComplete / 1000),
+  );
+  const lastTactileSecond = useRef<number | null>(null);
   const clock = useRef<NotificationClock | null>(null);
   const refreshClock = useRef<() => void>(() => {});
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -230,8 +193,6 @@ export function JournalNotification({
     "ready",
   );
   const [undoError, setUndoError] = useState("");
-  const [extraDetailsOpen, setExtraDetailsOpen] = useState(false);
-  const extraDetailsId = useId();
   const detailsId = useId();
   const headingId = useId();
   const messageId = useId();
@@ -371,7 +332,6 @@ export function JournalNotification({
     let timer: ReturnType<typeof setTimeout> | undefined;
     let lastCheckpoint = -Infinity;
     let paintedProgress = -1;
-    let paintedUrgency = -1;
     let disposed = false;
     let inViewport = false;
     let fullyVisible = false;
@@ -407,33 +367,20 @@ export function JournalNotification({
           bar.style.transform = `scaleX(${snapshot.progress})`;
           paintedProgress = snapshot.progress;
         }
-        if (paintedUrgency !== snapshot.colorUrgency) {
-          bar.style.setProperty(
-            "--notification-urgency",
-            String(snapshot.colorUrgency),
-          );
-          paintedUrgency = snapshot.colorUrgency;
-        }
       }
-      const timerHidden = hidden || !readyToRead;
-      const seconds =
-        !timerHidden &&
-        !snapshot.complete &&
-        snapshot.timeUntilComplete <= 3_000
-          ? Math.max(1, Math.ceil(snapshot.timeUntilComplete / 1_000))
-          : null;
-      setCounter((previous) =>
-        previous.seconds === seconds &&
-        previous.paused === snapshot.paused &&
-        previous.hidden === timerHidden
-          ? previous
-          : {
-              seconds,
-              remainingMs: snapshot.timeUntilComplete,
-              paused: snapshot.paused,
-              hidden: timerHidden,
-            },
-      );
+      const secondsLeft = Math.ceil(snapshot.timeUntilComplete / 1000);
+      setSeconds(secondsLeft);
+      if (
+        readyToRead &&
+        !hidden &&
+        !snapshot.paused &&
+        secondsLeft >= 1 &&
+        secondsLeft <= 3 &&
+        lastTactileSecond.current !== secondsLeft
+      ) {
+        lastTactileSecond.current = secondsLeft;
+        tactileFeedback("countdown");
+      }
       const now = performance.now();
       if (
         Number.isFinite(duration) &&
@@ -442,7 +389,7 @@ export function JournalNotification({
         lastCheckpoint = now;
         onCheckpoint?.();
       }
-      if (snapshot.expired && !leaving.current && isCurrent()) {
+      if (snapshot.complete && !leaving.current && isCurrent()) {
         leaving.current = true;
         onRequestDismiss("timeout");
       }
@@ -580,7 +527,6 @@ export function JournalNotification({
       ).matches;
       const hadDetails = expandedRef.current;
       expandedRef.current = false;
-      setExtraDetailsOpen(false);
       setExpanded(false);
       setPhase(hadDetails ? "collapsing" : "anticipate");
       const beginExit = () => {
@@ -699,7 +645,6 @@ export function JournalNotification({
       ?.focus({ preventScroll: true });
     expandedRef.current = false;
     pause("expanded", false);
-    setExtraDetailsOpen(false);
     setExpanded(false);
   }, [phase, pause]);
 
@@ -722,7 +667,6 @@ export function JournalNotification({
     const next = !expandedRef.current;
     expandedRef.current = next;
     pause("expanded", next);
-    if (!next) setExtraDetailsOpen(false);
     setExpanded(next);
   };
 
@@ -824,6 +768,7 @@ export function JournalNotification({
           );
         },
         onFailure: (error) => {
+          tactileFeedback("error");
           setUndoState("ready");
           onUndoPending?.(false);
           setUndoError(
@@ -840,81 +785,6 @@ export function JournalNotification({
     } finally {
       if (alive.current) pause("undo", false);
     }
-  };
-
-  const displayedUndoState = undo ? undoState : "unavailable";
-  const renderUndo = (footer = false) => {
-    const button = (
-      <Button
-        variant="ghost"
-        size="icon"
-        type="button"
-        className={
-          footer
-            ? "journal-notification-tool journal-notification-footer-undo"
-            : "journal-notification-revert journal-notification-undo"
-        }
-        data-undo-state={displayedUndoState}
-        disabled={displayedUndoState !== "ready" || phase !== "idle"}
-        aria-busy={displayedUndoState === "pending"}
-        aria-label={
-          !undo
-            ? "Undo unavailable for this notice"
-            : undoState === "pending"
-              ? (undo.pendingLabel ?? "Undoing change")
-              : undoState === "done"
-                ? (undo.successLabel ?? "Change undone")
-                : (undo.label ?? "Undo change")
-        }
-        title={
-          details?.preview?.after?.kind === "intake" && undo
-            ? undefined
-            : (undo?.label ??
-              (undo ? "Undo change" : "Undo unavailable for this notice"))
-        }
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={undo ? runUndo : undefined}
-      >
-        <span className="journal-notification-revert-symbol" aria-hidden="true">
-          {displayedUndoState === "pending" ? (
-            <LoaderCircle />
-          ) : displayedUndoState === "done" ? (
-            <Check />
-          ) : (
-            <Undo2 />
-          )}
-        </span>
-        <span className="journal-notification-revert-label" aria-hidden="true">
-          {displayedUndoState === "pending"
-            ? "Undoing"
-            : displayedUndoState === "done"
-              ? "Undone"
-              : "Undo"}
-        </span>
-      </Button>
-    );
-    if (!undo || details?.preview?.after?.kind !== "intake") return button;
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger render={button} />
-          <TooltipContent
-            side="top"
-            className="journal-intake-undo-hint"
-            positionerClassName="journal-notification-tooltip-positioner"
-          >
-            <span>
-              The <strong>Undo</strong> button below{" "}
-              {details.preview.before?.kind === "intake"
-                ? "restores the previous saved values for this intake."
-                : undo.label === "Undo Replacement"
-                  ? "restores the original intake and removes this replacement."
-                  : "removes only this newly saved intake."}
-            </span>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
   };
 
   const collapseDetails = (event: MouseEvent<HTMLElement>) => {
@@ -981,198 +851,22 @@ export function JournalNotification({
     );
   };
 
-  const renderUpdateChoice = (
-    value: ExternalToast["action"],
-    mode: "now" | "later",
-  ) => {
-    if (!isAction(value)) return null;
-    const onClick = (event: MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation();
-      if (leaving.current) return;
-      value.onClick(event);
-      if (mode === "later" || !event.defaultPrevented)
-        onRequestDismiss(mode === "later" ? "cancel" : "action");
-    };
-    if (mode === "now")
-      return (
-        <TodayActionButton
-          type="button"
-          className="intake-primary-cta journal-update-apply"
-          data-intake-paint="satin"
-          data-journal-write
-          data-update-choice="now"
-          radius={16}
-          style={{ ...getIntakeActionThemeStyle(), height: 58, minHeight: 58 }}
-          disabled={phase !== "idle"}
-          aria-label="Apply update now and reload"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={onClick}
-        >
-          <span className="journal-update-choice-copy">
-            <span className="journal-update-choice-heading">
-              <span className="journal-update-choice-label">
-                <CheckCheck aria-hidden="true" />
-                <span>Apply Now</span>
-              </span>
-              <ArrowRight className="intake-primary-next" aria-hidden="true" />
-            </span>
-            <small>Reload into the update</small>
-          </span>
-        </TodayActionButton>
-      );
-    return (
-      <TodayActionButton
-        type="button"
-        className="intake-primary-cta journal-update-later"
-        data-intake-paint="satin"
-        data-update-choice="later"
-        radius={16}
-        style={{ ...getIntakeActionThemeStyle(), height: 58, minHeight: 58 }}
-        disabled={phase !== "idle" || !dismissible}
-        aria-label="Update later, when the app closes or reloads"
-        title="Keep using this version; update on the next close or reload"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={onClick}
-      >
-        <span className="journal-update-choice-copy">
-          <span className="journal-update-choice-heading">
-            <span className="journal-update-choice-label">
-              <ClockFading aria-hidden="true" />
-              <span>Later</span>
-            </span>
-          </span>
-          <small>Keep this version</small>
-        </span>
-      </TodayActionButton>
-    );
-  };
-
-  const renderUpdateApplyIcon = (footer = false) => {
-    if (!isAction(action)) return null;
-    return (
-      <Button
-        variant="ghost"
-        size="icon"
-        type="button"
-        className={`journal-notification-tool journal-notification-confirm-action ${footer ? "journal-update-footer-action" : "journal-update-header-action"}`}
-        data-update-choice={footer ? "footer" : undefined}
-        aria-label="Apply update and reload"
-        title="Apply update and reload"
-        disabled={phase !== "idle"}
-        tabIndex={footer && !expanded ? -1 : undefined}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          if (leaving.current) return;
-          action.onClick(event);
-          if (!event.defaultPrevented) onRequestDismiss("action");
-        }}
-      >
-        <span
-          className={
-            footer
-              ? "journal-notification-revert-symbol"
-              : "journal-notification-tool-symbol"
-          }
-          aria-hidden="true"
-        >
-          <CheckCheck aria-hidden="true" />
-        </span>
-        <span
-          className={
-            footer
-              ? "journal-notification-revert-label"
-              : "journal-notification-tool-label"
-          }
-          aria-hidden="true"
-        >
-          Apply
-        </span>
-      </Button>
-    );
-  };
-
-  const renderHeaderAction = () => {
-    const acknowledge =
-      (kind === "info" || (kind === "success" && !undo && !details?.preview)) &&
-      dismissible;
-    if (
-      acknowledge ||
-      (!undo &&
-        (kind === "warning" ||
-          kind === "error" ||
-          kind === "loading" ||
-          kind === "info"))
-    ) {
-      const ActionIcon = acknowledge ? Check : expanded ? Minimize2 : Info;
-      const label = acknowledge ? "Okay" : expanded ? "Collapse" : "Details";
-      return (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className={`journal-notification-revert${kind === "info" ? " journal-notification-confirm-action" : ""}`}
-          aria-label={label}
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation();
-            if (needsStackReveal || !acknowledge) toggle();
-            else dismissFromFooter(event);
-          }}
-        >
-          <span
-            className="journal-notification-revert-symbol"
-            aria-hidden="true"
-          >
-            <ActionIcon />
-          </span>
-          <span className="journal-notification-revert-label">{label}</span>
-        </Button>
-      );
-    }
-    if (kind !== "update" || !isAction(action)) return renderUndo();
-    return renderUpdateApplyIcon();
-  };
-
-  const medicationPolicy =
-    id === "medication-history-policy" && kind === "info";
-  const facts = details?.facts?.slice(0, 4) ?? [];
-  function policyCount(key: string, singular: string, plural: string) {
-    const value = facts.find((fact) => fact.label === key)?.value;
-    const count =
-      typeof value === "string" || typeof value === "number"
-        ? String(value).match(/^\d+\b/)?.[0]
-        : undefined;
-    return (
-      <small className="journal-policy-count">
-        {count ? (
-          <>
-            <b>{count}</b> {count === "1" ? singular : plural}
-          </>
-        ) : (
-          "Across your journal"
-        )}
-      </small>
-    );
-  }
-
-  const unchanged = variant === "unchanged";
-  const intakeReceipt = !unchanged && isIntakeReceipt(details?.preview);
-  const footerLinks = details?.links;
-  const footerCopy = intakeReceipt
-    ? undo?.label === "Undo Replacement"
-      ? "New medication, new entry. Undo brings back the original intake."
-      : "Saved snapshot · Open Entry to review or correct this intake."
-    : (details?.footer ?? defaultFooter[kind]);
+  const status =
+    NOTIFICATION_STATUS_REGISTRY[variant === "unchanged" ? "unchanged" : kind];
+  const undoLabel =
+    undoState === "done"
+      ? "Change undone"
+      : undoState === "pending"
+        ? "Undoing change"
+        : (undo?.label ?? "Undo change");
   return (
     <div
       ref={root}
-      className={`journal-notification${unchanged ? ` ${unchangedStyles.notice}` : ""}`}
+      className="journal-notification"
+      data-receipt-paper
       data-notification-id={id}
       data-notification-host-id={nativeHostId}
       data-kind={kind}
-      data-has-intake-receipt={intakeReceipt || undefined}
-      data-medication-policy={medicationPolicy || undefined}
       data-variant={variant}
       data-expanded={expanded}
       data-phase={phase}
@@ -1237,74 +931,123 @@ export function JournalNotification({
         if (stack.expanded && stack.count > 1) stack.collapse();
       }}
     >
-      <div
-        className="journal-notification-countdown-arrival"
-        aria-hidden="true"
-      >
-        <div className="journal-notification-countdown">
+      <span className="journal-notice-rim" aria-hidden="true" />
+      {Number.isFinite(seconds) && (
+        <div className="ruby-rail" aria-hidden="true">
           <span
             ref={progress}
-            className="journal-notification-countdown-bar"
             style={{ transform: `scaleX(${initialReading.progress})` }}
           />
         </div>
+      )}
+      <div className="ruby-meta">
+          <BellRing
+            className="ruby-bell"
+            size={16}
+            strokeWidth={2.2}
+            aria-hidden="true"
+          />
+
+        {Number.isFinite(seconds) && (
+          <span className="ruby-time" role="timer" aria-live="off">
+            <b>{seconds}</b> sec remaining
+          </span>
+        )}
+        <span className="ruby-status" data-status={kind}>
+          <status.Icon aria-hidden="true" />
+          {status.label}
+        </span>
       </div>
-      <NotificationCountdownBadge
-        seconds={counter.seconds}
-        remainingMs={counter.remainingMs}
-        paused={counter.paused}
-        hidden={counter.hidden}
-      />
-      <span className="journal-notice-face" aria-hidden="true" />
-      <span className="journal-notice-rim" aria-hidden="true" />
       <NotificationPullIndicator ref={pullIndicator} expanded={expanded} />
       <div className="journal-notification-header">
         <button
           type="button"
           className="journal-notification-summary"
           aria-expanded={expanded}
-          aria-controls={needsStackReveal ? undefined : detailsId}
-          aria-label={needsStackReveal ? "Show notification stack" : undefined}
-          aria-labelledby={needsStackReveal ? undefined : headingId}
+          aria-controls={detailsId}
+          aria-labelledby={headingId}
           aria-describedby={messageId}
           onClick={toggle}
         >
           <span className="journal-notification-summary-content">
-            <span className="journal-notification-art">
-              {icon === undefined ? (
+            <span className="journal-notification-art" aria-hidden="true">
+              {icon ?? (
                 <ToastSymbol
                   kind={kind}
                   variant={variant}
                   reversed={reversed}
                 />
-              ) : (
-                icon
               )}
             </span>
             <span className="journal-notification-copy">
-              <span className="journal-toast-heading" id={headingId}>
-                <span className="journal-toast-heading-text">{heading}</span>
-                <span
-                  className="journal-toast-heading-status"
-                  data-notification-status={kind}
-                >
-                  <span
-                    className="journal-toast-heading-dot"
-                    aria-hidden="true"
-                  />
-                  <NotificationStatusBadge
-                    status={unchanged ? "unchanged" : kind}
-                  />
-                </span>
-              </span>
+              <strong className="journal-toast-heading-text" id={headingId}>
+                {heading}
+              </strong>
               <span className="journal-notification-description" id={messageId}>
-                {message}
+                {details?.preview?.after?.kind === "intake" ? (
+                  <IntakeReceiptLine {...details.preview.after} />
+                ) : message}
               </span>
             </span>
           </span>
         </button>
-        {renderHeaderAction()}
+        <div className="ruby-tools">
+          {undo && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ruby-icon"
+              aria-label={undoLabel}
+              title={undoLabel}
+              data-undo-state={undoState}
+              disabled={undoState !== "ready" || phase !== "idle"}
+              onClick={runUndo}
+            >
+              {undoState === "pending" ? (
+                <LoaderCircle />
+              ) : undoState === "done" ? (
+                <Check />
+              ) : (
+                <Undo2 />
+              )}
+            </Button>
+          )}
+          {kind === "update" && isAction(action) && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ruby-icon"
+              title="Apply update"
+              aria-label="Apply update"
+              disabled={phase !== "idle"}
+              onClick={(event) => {
+                action.onClick(event);
+                if (!event.defaultPrevented) onRequestDismiss("action");
+              }}
+            >
+              <CheckCheck />
+            </Button>
+          )}
+          {dismissible && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ruby-icon"
+              title="Dismiss"
+              aria-label="Dismiss notification"
+              disabled={phase !== "idle" || undoState === "pending"}
+              onClick={dismissFromFooter}
+            >
+              <X />
+            </Button>
+          )}
+        </div>
       </div>
+      {undoError && (
+        <p className="ruby-error" role="alert">
+          {undoError}
+        </p>
+      )}
       <div
         className="journal-notification-details"
         id={detailsId}
@@ -1317,238 +1060,40 @@ export function JournalNotification({
         onPointerDown={(event) => event.stopPropagation()}
       >
         <div className="journal-notification-details-inner">
-          <div className="journal-notification-main">
-            {unchanged ? (
-              <NotificationUnchanged />
-            ) : kind === "update" ? (
-              <NotificationUpdatePanel extraDetailsOpen={extraDetailsOpen} extraDetailsId={extraDetailsId} onToggle={() => setExtraDetailsOpen((open) => !open)}>
-                {renderUpdateChoice(action, "now")}
-                {renderUpdateChoice(cancel, "later")}
-              </NotificationUpdatePanel>
-            ) : details?.preview ? (
-              <NotificationChangePreview
-                preview={details.preview}
-                canUndo={Boolean(undo)}
-                paragraphs={details.paragraphs}
-              />
-            ) : medicationPolicy ? (
-              <section
-                className="journal-medication-policy"
-                aria-label="How medication edits work"
-              >
-                <header className="journal-policy-intro">
-                  <h3>One edit. The math follows.</h3>
-                  <p>
-                    Correct a medication in your library and its past entries
-                    pick up the change. Your journal handles the arithmetic.
-                  </p>
-                </header>
-                <section className="journal-medication-policy-alert">
-                  <header>
-                    <RotateCcwClock
-                      className="journal-policy-clock"
-                      size={17}
-                      strokeWidth={2.65}
-                      aria-hidden="true"
-                    />
-                    <h4>History</h4>
-                    <span>· &nbsp; Edit Policy</span>
-                    {policyCount("Entries", "Entry", "Entries")}
-                  </header>
-                  <p>
-                    Change a strength and each linked dose is recalculated from
-                    the quantity you logged. Daily totals for that medication
-                    follow suit.
-                  </p>
-                </section>
-                <div
-                  className="journal-policy-disclosure"
-                  data-open={extraDetailsOpen}
-                >
-                  <div className="journal-policy-reveal" aria-hidden="true">
-                    <div>
-                      <hr />
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="journal-policy-toggle"
-                    aria-expanded={extraDetailsOpen}
-                    aria-controls={extraDetailsId}
-                    onClick={() => setExtraDetailsOpen(!extraDetailsOpen)}
-                  >
-                    {extraDetailsOpen ? (
-                      <ChevronsUp size={14} />
-                    ) : (
-                      <ListFilter size={14} />
-                    )}
-                    {extraDetailsOpen ? "Hide edit details" : "See what changes"}
-                  </button>
-                  <div
-                    className="journal-policy-reveal"
-                    id={extraDetailsId}
-                    aria-hidden={!extraDetailsOpen}
-                  >
-                    <div>
-                      <dl className="journal-policy-stats">
-                        <div>
-                          <dt>
-                            <PillBottle />
-                            Dose Totals
-                          </dt>
-                          <dd>
-                            {policyCount(
-                              "Dose totals",
-                              "Medication",
-                              "Medications",
-                            )}
-                          </dd>
-                          <dd className="journal-policy-description">
-                            Each dose uses the updated strength multiplied by
-                            the quantity recorded for that intake. The daily
-                            total adds those doses together.
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>
-                            <BookOpenText />
-                            Medication Library
-                          </dt>
-                          <dd>
-                            {policyCount(
-                              "Library",
-                              "Medication",
-                              "Medications",
-                            )}
-                          </dd>
-                          <dd className="journal-policy-description">
-                            Rename a medication or change its symbol in the
-                            library. Earlier intake cards show the updated name
-                            and appearance wherever that medication was logged.
-                          </dd>
-                        </div>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            ) : (
-              <NotificationContext
-                kind={kind}
-                heading={heading}
-                message={message}
-                details={details}
-              />
-            )}
-          </div>
-          {undoError && (
-            <p className="journal-notification-error" role="alert">
-              {undoError}
-            </p>
-          )}
-          <div className="journal-notification-footer">
-            <div
-              className="journal-notification-tools"
-              role="group"
-              aria-label="Related Actions"
-            >
-              {footerLinks?.map((link) => {
-                const { Icon: LinkIcon, caption } = linkPresentation(
-                  link.href,
-                  link.label,
-                );
-                return (
-                  <a
-                    key={link.href}
-                    className="journal-notification-tool"
-                    href={link.href}
-                    aria-label={link.label}
-                    title={link.label}
-                    tabIndex={expanded ? 0 : -1}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={followRelatedLink}
-                  >
-                    <span
-                      className="journal-notification-tool-symbol"
-                      aria-hidden="true"
+          {expanded && (
+            <div className="ruby-details">
+              {details?.preview && (
+                <NotificationChangePreview preview={details.preview} />
+              )}
+              <div className="ruby-links">
+                {details?.links?.map((link) => {
+                  const { Icon } = linkPresentation(link.href, link.label);
+                  return (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      onClick={followRelatedLink}
                     >
-                      <LinkIcon />
-                    </span>
-                    <span
-                      className="journal-notification-tool-label"
-                      aria-hidden="true"
-                    >
-                      {caption}
-                    </span>
-                  </a>
-                );
-              })}
-              {kind !== "info" &&
-                (undo || (kind === "success" && Boolean(details?.preview))) &&
-                renderUndo(true)}
-              {kind === "update" && renderUpdateApplyIcon(true)}
-              <Button
-                variant="ghost"
-                size="icon"
-                type="button"
-                className="journal-notification-tool"
-                aria-label="Collapse notification details"
-                title="Collapse details"
-                disabled={phase !== "idle"}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={collapseDetails}
-              >
-                <span
-                  className="journal-notification-tool-symbol"
-                  aria-hidden="true"
+                      <Icon aria-hidden="true" />
+                      {link.label}
+                    </a>
+                  );
+                })}
+                {renderAction(cancel, true)}
+                {(kind !== "update" || !isAction(action)) &&
+                  renderAction(action)}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="ruby-icon"
+                  aria-label="Collapse notification details"
+                  onClick={collapseDetails}
                 >
                   <Minimize2 />
-                </span>
-                <span
-                  className="journal-notification-tool-label"
-                  aria-hidden="true"
-                >
-                  Collapse
-                </span>
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                type="button"
-                className="journal-notification-tool journal-notification-dismiss"
-                aria-label="Dismiss notification"
-                title="Dismiss notification"
-                disabled={phase !== "idle" || undoState === "pending"}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={dismissFromFooter}
-              >
-                <span
-                  className="journal-notification-tool-symbol"
-                  aria-hidden="true"
-                >
-                  <X />
-                </span>
-                <span
-                  className="journal-notification-tool-label"
-                  aria-hidden="true"
-                >
-                  Dismiss
-                </span>
-              </Button>
+                </Button>
+              </div>
             </div>
-            {(medicationPolicy || kind === "update" || intakeReceipt) && (
-              <span className="journal-notification-footer-copy">
-                {intakeReceipt && <Stamp aria-hidden="true" />}
-                {footerCopy}
-              </span>
-            )}
-            {kind !== "update" && (cancel || action) && (
-              <span className="journal-notification-actions">
-                {renderAction(cancel, true)}
-                {renderAction(action)}
-              </span>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>

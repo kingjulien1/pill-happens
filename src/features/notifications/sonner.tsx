@@ -23,6 +23,7 @@ import {
   Rocket,
   TriangleAlert,
 } from "lucide-react";
+import { bindDialogFeedback } from "@/lib/tactile-feedback";
 import { cn } from "@/lib/utils";
 import { useNotificationModal } from "./use-notification-modal";
 import { NOTIFICATION_DEFAULT_DURATION } from "./lib/journal-notification-lifecycle";
@@ -140,6 +141,29 @@ export function Toaster({
     getNotificationQueueSnapshot,
     getServerNotificationQueueSnapshot,
   );
+  useEffect(bindDialogFeedback, []);
+  // The wash surrounds the visible stack, including expanded receipt heights.
+  useLayoutEffect(() => {
+    const wrapper = region.current;
+    const list = wrapper?.querySelector<HTMLElement>("[data-sonner-toaster]");
+    if (!count || !wrapper || !list) return;
+    const measure = () => {
+      const box = list.getBoundingClientRect();
+      const cards = list.querySelectorAll<HTMLElement>(".journal-notification");
+      const edgeHeight = Math.max(cards[0]?.offsetHeight ?? 80, cards[cards.length - 1]?.offsetHeight ?? 80);
+      wrapper.style.setProperty("--notice-wash-reach", Math.ceil(edgeHeight * 0.4) + "px");
+      wrapper.style.setProperty("--notice-list-height", box.height + "px");
+      wrapper.style.setProperty("--notice-list-top", box.top + "px");
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    window.visualViewport?.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
+  }, [count]);
   const outsidePointers = useRef(new Set<number>());
   const [held, setHeld] = useState(false);
   useLayoutEffect(() => {
@@ -403,6 +427,7 @@ export function Toaster({
           );
         }}
       >
+        {count > 0 && <div className="journal-notice-wash" aria-hidden="true" />}
         <div
           className="journal-notification-backdrop"
           aria-hidden="true"

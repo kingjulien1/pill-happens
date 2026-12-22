@@ -20,7 +20,7 @@ export function MedicationPreview({
   showcase = false,
 }: {
   record: Extract<NotificationPreviewRecord, { kind: "intake" | "medication" }>;
-  showcase?: boolean;
+  showcase?: boolean | "saved";
   decorate?: (field: IntakeReceiptField) => IntakeDetailDecoration | undefined;
 }) {
   const intake = record.kind === "intake";
@@ -37,7 +37,7 @@ export function MedicationPreview({
     <MedicationCard
       readOnly
       showArtworkQuantity={!(intake && showcase)}
-      decoration={intake && showcase ? <><ReceiptDayOverlay takenAt={record.takenAt} timeZone={record.timeZone} /><span aria-hidden="true" className={styles.draftWash} /><IntakeBorderTabs draft quantity={record.quantity} /></> : undefined}
+      decoration={intake && showcase ? <><ReceiptDayOverlay takenAt={record.takenAt} timeZone={record.timeZone} />{showcase === true && <span aria-hidden="true" className={styles.draftWash} />}<IntakeBorderTabs draft={showcase === true} quantity={record.quantity} /></> : undefined}
       medication={medication}
       name={name}
       form={form}

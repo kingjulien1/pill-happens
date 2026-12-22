@@ -77,27 +77,31 @@ export function TimelineTimingRules({
 }
 
 /** Preview cards outside a timeline deliberately have no live timing subscription. */
-export function useIntakeTimingWindow(entryId: string) {
+export const ReceiptLockDeadlines = createContext<ReadonlyMap<string, number> | undefined>(undefined);
+
+export function useIntakeLockDeadline(entryId: string) {
+  const receipt = useContext(ReceiptLockDeadlines);
   const store = useContext(Badges);
   const read = useCallback(() => store?.read(entryId), [store, entryId]);
-  return useSyncExternalStore(
+  const live = useSyncExternalStore(
     store?.subscribe ?? noopSubscribe,
     read,
     emptyWindow,
   );
+  return live?.clears ?? receipt?.get(entryId);
 }
 
 export function IntakeTimingBadge({
-  window,
+  clears,
   id,
   className,
 }: {
   className: string;
-  window: TimingWindow;
+  clears: number;
   id: string;
 }) {
-  const now = useRuleClock(window.clears, 0);
-  const remaining = window.clears - now;
+  const now = useRuleClock(clears, 0);
+  const remaining = clears - now;
   const seconds = Math.ceil(remaining / 1000);
   if (remaining <= 0) return null;
   const units =

@@ -1,6 +1,9 @@
 .triggerSpacing { margin:8px 0 16px; }
-.title { display:flex; align-items:center; gap:.45em; }
-.title svg { color:#a5c9ff; width:1.1em; height:1.1em; }
+.journalSurface[data-slot][data-dialog-surface] {
+  --dialog-mauve-opacity: 8%;
+  --dialog-header-shadow-strength: 52%;
+}
+.journalSurface[data-slot="drawer-popup"] { --dialog-top-fade-opacity: 52%; }
 .body {
   display: grid;
   min-width: 0;
@@ -112,10 +115,50 @@
 .suggestion { max-height:220px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:12px; line-height:1.5; }
 .panel summary { color:#bae6fd; font-size:12px; cursor:pointer; }.import { border-top:1px solid #a5b4fc44; margin-top:14px; }
 @media (prefers-reduced-motion:no-preference) {
-  .title svg { animation:journal-spark 4s ease-in-out infinite; }
   .bar:not([data-empty]) { animation:journal-bar .4s ease-out both; transform-origin:bottom; }
   .dayExcerpt { animation:journal-detail .22s ease-out both; }
 }
-@keyframes journal-spark { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-7deg) translateY(-2px); } }
 @keyframes journal-bar { from { transform:scaleY(.15); opacity:.2; } to { transform:scaleY(1); opacity:1; } }
 @keyframes journal-detail { from { transform:translateY(4px); opacity:.35; } to { transform:translateY(0); opacity:1; } }
+
+.writingPanel { padding-bottom: 12px; }
+.writingPanel .excerpt { margin-top: 0; }
+.writingButton[data-dialog-primary-button] { color: var(--color-mauve-950); }
+.writingButton [data-button-rim] { background: currentColor; }
+.writingButton [data-button-rim]::before { content: none; }
+.writingButton [data-button-leading] {
+  width: 19.4px;
+  margin-inline-end: clamp(1px, .5cqi, 2px);
+}
+.writingButton [data-button-arrow] {
+  width: 22.65px;
+  height: 22.65px;
+  stroke-width: 2.68;
+  margin-inline-end: clamp(6.7px, 2.22%, 12.2px);
+}
+.syncedSeal {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -4px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 21px;
+  border: 1.5px solid currentColor;
+  border-radius: 9px;
+  background: var(--color-violet-200);
+  pointer-events: none;
+}
+.syncedSeal svg { width: 15px; height: 15px; stroke-width: 2.3; }
+.writingStatus {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  margin: 20px auto 0;
+  max-width: 42ch;
+  color: color-mix(in srgb, var(--color-fuchsia-400) 80%, var(--color-mauve-950));
+  text-align: center;
+}
+.writingStatus strong { font-size: 14px; font-weight: 650; line-height: 1.4; }
+.writingStatus span { font-size: 12px; font-weight: 500; line-height: 1.5; }

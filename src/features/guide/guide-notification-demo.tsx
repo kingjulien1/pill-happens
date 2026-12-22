@@ -67,6 +67,14 @@ function sampleIntake(quantity: number): NotificationPreviewRecord {
     quantity,
     strengthMg: sampleMedication.strengthMg,
     form: "tablet",
+    route: "oral",
+    dayTotal: {count: 2, totalMg: (1 + quantity) * sampleMedication.strengthMg},
+    review: {
+      shared: false, medications: [{...sampleMedication, id: "0"}],
+      entries: [{ medicationId: "0", medicationName: sampleMedication.name, quantity: 1,
+        strengthMg: sampleMedication.strengthMg, medicationForm: "tablet", route: "oral",
+        takenAt: "2026-11-15T12:15:00.000Z" }],
+    },
     takenAt: "2026-11-15T20:15:00.000Z",
     timeZone: "Europe/Vienna",
     medication: {
@@ -119,7 +127,7 @@ export function GuideNotificationDemo() {
             ? "Loading has no countdown and cannot be swiped away. Clear demos removes it through the programmatic exit, just as a completed operation would replace or dismiss it."
             : kind === "update"
               ? "This update example is deliberately persistent. It remains until you clear the demo or dismiss it; it does not reload the app."
-              : "The normal reading time is 11 seconds. Focus, pointer interaction and a rear stack position also pause it. Swipe left, right or up to dismiss.",
+              : "Timed notices have ten visible reading seconds. Focus, holds and opening details pause the clock. Swipe sideways to dismiss.",
         ],
         facts: [
           { label: "Source", value: "Developer Guide" },

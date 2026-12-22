@@ -2,12 +2,3 @@
   min-width: 0;
   padding-inline: 2px;
 }
-.receipt [data-intake-preview-summary] {
-  font-size: calc(var(--summary-copy-size) * 1.2);
-}
-.receipt > div:has([data-intake-preview-summary]) {
-  padding-block: clamp(8px, 2vw, 11px) 0;
-}
-.receipt [data-intake-preview-summary] + section {
-  margin-top: -5px;
-}

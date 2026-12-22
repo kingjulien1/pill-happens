@@ -47,7 +47,7 @@ test("intake headers retain their actual recorded values and removals name the r
   assert.equal(saved.heading, "10 mg recorded for Ritalin.");
   assert.equal(
     saved.message,
-    "1 tablet × 10 mg · 14:39 · Sun, Nov 22 · Swallowed",
+    "14:39 – 1 × 10mg swallowed",
   );
   const updated = recordNotificationContent({
     before: intake,

@@ -12,11 +12,6 @@
     var(--color-emerald-700),
     var(--color-emerald-800)
   );
-  --change-edge: color-mix(
-    in srgb,
-    var(--color-emerald-800),
-    var(--color-emerald-900)
-  );
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -28,6 +23,9 @@
   z-index: 1;
   cursor: pointer;
   pointer-events: auto;
+  align-self: center;
+  padding-block: 0;
+  line-height: 1.2;
   border-radius: 4px;
   background: var(--change-paper);
   color: var(--change-ink) !important;
@@ -55,12 +53,12 @@
   width: max-content;
   max-width: 100%;
   padding: 4px 8px;
-  border: 1px solid var(--change-edge);
+  border: 0;
   border-radius: 8px;
   background: var(--change-paper);
-  color: var(--app-canvas-foreground);
-  font-size: 11px;
-  font-weight: 500;
+  color: #164b3c;
+  font-size: 13.32px;
+  font-weight: 590;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -70,22 +68,14 @@
   gap: 6px;
   min-width: 0;
 }
-@media (prefers-color-scheme: dark) {
-  .previous {
-    padding-inline: 5px;
-    margin-inline-start: -4px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--app-canvas-base) 85%, var(--change-ink));
-  }
-}
 .previous svg {
   flex: none;
-  width: 2em;
-  height: 2em;
+  width: 18.33px;
+  height: 18.33px;
 }
 .tip strong {
   color: var(--change-ink);
-  font-weight: 700;
+  font-weight: 825;
 }
 .tip::after {
   content: "";
@@ -94,8 +84,6 @@
   width: 7px;
   height: 7px;
   background: inherit;
-  border: solid var(--change-edge);
-  border-width: 0 1px 1px 0;
 }
 .tip[data-side="top"]::after {
   bottom: -1px;

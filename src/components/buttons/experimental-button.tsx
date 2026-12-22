@@ -85,7 +85,7 @@ export function ExperimentalButton({
           <BrandingOutlined
             size={intakeBrandSize}
             strokeWidth={intakeBrandStroke}
-            animated
+            animated="breathe"
           />
           Lil’ Log
         </strong>

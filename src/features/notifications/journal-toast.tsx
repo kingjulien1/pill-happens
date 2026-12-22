@@ -1,5 +1,6 @@
 "use client";
 
+import { tactileFeedback } from "@/lib/tactile-feedback";
 import { isValidElement, type ReactNode } from "react";
 import { NOTIFICATION_CHECKPOINT_INTERVAL } from "./lib/notification-scheduling";
 import {
@@ -478,9 +479,9 @@ function notify(
   const description =
     options.description === undefined ? message : options.description;
   const duration =
-    kind === "loading"
+    kind === "loading" || options.duration === Infinity
       ? Infinity
-      : (options.duration ?? NOTIFICATION_DEFAULT_DURATION);
+      : NOTIFICATION_DEFAULT_DURATION;
   const id =
     options.id ??
     `notice-${globalThis.crypto?.randomUUID?.() ?? `${issueTime()}-${Math.random().toString(36).slice(2)}`}`;
@@ -489,6 +490,7 @@ function notify(
     options.journalScope !== active?.scope
   )
     return id;
+  if (kind === "error") tactileFeedback("error");
   const previous = live.get(id);
   const retainedHost =
     previous && !previous.removed ? previous.hostId : undefined;

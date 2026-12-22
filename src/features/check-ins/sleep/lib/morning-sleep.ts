@@ -2,11 +2,17 @@ import {
   reportMetrics,
   sleepCycleMetrics,
   type ReportMetric,
-  type ReportValues,
 } from "./sleep-cycle-report";
+
+import {
+  overnightMinutes, recordedStageMinutes, sleepTargetMinutes,
+  isImportOrigins, type ImportOrigins,
+} from "./sleep-report-calculations";
+export { reconstructSleepReport as reviewSleepReport, overnightMinutes, recordedStageMinutes, sleepStageKeys, sleepTargetMinutes } from "./sleep-report-calculations";
 
 /** Optional, self-reported sleep details. Clock differences are estimates, not instants. */
 export type MorningSleep = Partial<Record<ReportMetric, number>> & {
+  importOrigins?: ImportOrigins;
   nightSounds?: { snoringMinutes?: number; coughingRate?: number };
   dreamRecall: number | null;
   sleepiness: number | null;
@@ -39,6 +45,8 @@ export type MorningSleepDraft = Pick<
   (typeof MORNING_SLEEP_RATING_FIELDS)[number]
 > &
   Partial<Record<ReportMetric, string>> & {
+    /** Field sources travel with the editable import draft. */
+    importOrigins?: ImportOrigins;
     lightsOut: string;
     gotUp: string;
     fellAsleep?: string;
@@ -102,31 +110,8 @@ const clockMinutes = (value: string | null | undefined) =>
 export function hasMorningSleepData(sleep?: MorningSleep | null) {
   return Boolean(
     sleep &&
-    Object.values(sleep).some((value) => value !== null && value !== undefined),
+    Object.entries(sleep).some(([key, value]) => key !== "importOrigins" && value != null),
   );
-}
-
-export const sleepStageKeys = [
-  "lightMinutes",
-  "dreamMinutes",
-  "deepMinutes",
-] as const;
-export const sleepTargetMinutes = 630;
-
-/** A missing stage contributes no reading. A reported zero is still a reading. */
-export function recordedStageMinutes(
-  stages: Partial<Record<(typeof sleepStageKeys)[number], string | number>>,
-) {
-  let total: number | null = null;
-  for (const key of sleepStageKeys) {
-    const raw = stages[key];
-    if (raw == null || (typeof raw === "string" && !raw.trim())) continue;
-    if (typeof raw === "string" && !/^\d+$/.test(raw.trim())) return NaN;
-    const minutes = Number(raw);
-    if (!validMinutes(minutes)) return NaN;
-    total = (total ?? 0) + minutes;
-  }
-  return total !== null && total > 1440 ? NaN : total;
 }
 
 /** Read either generation of the report and write the two sound units together. */
@@ -166,6 +151,7 @@ export function nightFeelingPercent(
 export function withSleepStageTotals(
   draft: MorningSleepDraft,
 ): MorningSleepDraft {
+  if (draft.importOrigins) return draft;
   const total = recordedStageMinutes(draft);
   if (!validMinutes(total)) return draft;
   const extra = Math.max(0, sleepTargetMinutes - total);
@@ -181,17 +167,6 @@ export function withSleepStageTotals(
     draft.extraSleepMinutes === calculated.extraSleepMinutes
     ? draft
     : { ...draft, ...calculated };
-}
-
-/** Import the stages as one set so a missing reading cannot carry over from an older draft. */
-export function reviewSleepReport(opening: MorningSleepDraft, readings: ReportValues) {
-  const merged = { ...opening, ...readings };
-  if (sleepStageKeys.some(key => readings[key] !== undefined)) {
-    for (const key of sleepStageKeys) {
-      if (readings[key] === undefined) delete merged[key];
-    }
-  }
-  return withSleepStageTotals(merged);
 }
 
 export function morningSleepDefaults(
@@ -216,6 +191,7 @@ export function morningSleepDefaults(
     value === null || value === undefined ? "" : String(value);
   const readings = { ...saved, ...saved?.nightSounds };
   return withSleepStageTotals({
+    ...(saved?.importOrigins && { importOrigins: saved.importOrigins }),
     dreamRecall: validRating(saved?.dreamRecall) ? saved.dreamRecall : null,
     sleepiness: validRating(saved?.sleepiness) ? saved.sleepiness : null,
     sleepDepth: validRating(saved?.sleepDepth) ? saved.sleepDepth : null,
@@ -246,6 +222,7 @@ export function isMorningSleepDraft(
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const draft = value as Record<string, unknown>;
   return (
+    (draft.importOrigins === undefined || isImportOrigins(draft.importOrigins)) &&
     MORNING_SLEEP_RATING_FIELDS.every(
       (key) => draft[key] === null || validRating(draft[key]),
     ) &&
@@ -262,9 +239,15 @@ export function isMorningSleepDraft(
 }
 
 export type SleepReportDraft = {
+  /** Older reviews were independent. Linked reviews follow subsequent edits in the morning form. */
+  linkedToCheckIn?: true;
   baseline: MorningSleepDraft;
   values: MorningSleepDraft;
 };
+
+export function sleepReportDraftKey(day: string) {
+  return `sleep-report:${day}`;
+}
 
 export function isSleepReportDraft(value: unknown): value is SleepReportDraft {
   return (
@@ -294,11 +277,6 @@ export function recordedSleepOnset(sleep?: MorningSleep | null) {
   if (bed === null || !validMinutes(latency)) return null;
   const minutes = (bed + latency) % 1440;
   return [Math.floor(minutes / 60), minutes % 60].map(n => String(n).padStart(2, "0")).join(":");
-}
-
-export function overnightMinutes(from?: string | null, to?: string | null) {
-  const start = clockMinutes(from), end = clockMinutes(to);
-  return start === null || end === null ? null : (end - start + 1440) % 1440;
 }
 
 /** Midnight rolls forward once; equal clocks describe a zero-minute window. */
@@ -350,6 +328,7 @@ export function parseMorningSleepDraft(draft: MorningSleepDraft): {
   draft = withSleepStageTotals(draft);
   if (!hasMorningSleepContent(draft)) return { value: null, error: null };
   const sleep = emptyMorningSleep();
+  if (draft.importOrigins) sleep.importOrigins = draft.importOrigins;
   for (const key of MORNING_SLEEP_RATING_FIELDS) sleep[key] = draft[key];
   let error: string | null = null;
   const integer = (raw: string, label: string, maximum: number) => {

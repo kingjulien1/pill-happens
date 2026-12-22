@@ -6,6 +6,7 @@
 /* Launch surfaces share lightness and chroma at each stop. The hue alone can
    be overridden on a check-in card without shifting the gradient's brightness. */
 :root,
+.journal-notification,
 [data-check-in-card],
 [data-check-in-save] {
   --intake-launch-start: oklch(0.852039 0.084442 calc(var(--intake-launch-hue, 61.1305) + 8.0666));
@@ -23,7 +24,15 @@
   --intake-launch-halo: color-mix(in srgb, var(--intake-launch-glow) 52%, transparent);
 }
 
+/* Rotate the launch gradient to fuchsia while retaining each stop’s OKLCH
+   lightness and chroma. Check-ins and notifications still set their own hue. */
 :root {
+  --intake-launch-hue: 322;
+  --secondary-main: color-mix(in oklab,
+    color-mix(in oklab, var(--color-violet-400), var(--color-purple-700)),
+    color-mix(in oklab, var(--color-purple-500) 80%, var(--color-pink-600))
+  );
+  --action-aura: color-mix(in oklab, var(--secondary-main) 55%, var(--color-fuchsia-300));
   --intake-launch-ink: color-mix(in oklab, var(--color-taupe-800) 70%, var(--color-taupe-900));
   --neutral-focus-color: color-mix(
     in srgb,
@@ -36,6 +45,11 @@
   --stat-fuchsia: var(--color-fuchsia-400);
   --stat-pink: var(--color-pink-500);
   --page-heading-size: clamp(22px, 6.2vw, 26px);
+}
+:is([data-intake-launch], [data-brand-refresh], [data-navigation-trigger]) {
+  --action-glow: 0 0 4px 1.5px var(--secondary-main),
+    0 0 var(--action-glow-radius, 4.5px) 1px color-mix(in srgb, var(--action-aura) 85%, transparent),
+    0 1px var(--action-halo-radius, 11.25px) color-mix(in srgb, var(--action-aura) 44%, transparent);
 }
 @media (min-width: 640px) {
   :root {
@@ -3471,11 +3485,6 @@ input[type="time"] {
   }
 }
 
-/* The medication page still uses a text caption below its action. */
-.intake-action-content > .intake-action-note {
-  margin-block-start: 15.5px;
-}
-
 /* One quiet strip: total at the start, category quantities at the far end. */
 .intake-action-summary {
   position: relative;
@@ -3655,24 +3664,6 @@ input[type="time"] {
     }
   }
 }
-.intake-action-note {
-  --intake-note-opacity: 0.74;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  margin: 0;
-  color: var(--color-violet-400);
-  opacity: var(--intake-note-opacity);
-  font-size: 9px;
-  font-weight: 500;
-  line-height: 1.5;
-  text-align: center;
-  text-shadow: none;
-}
-.intake-action-note > span {
-  min-width: 0;
-}
 @media (max-width: 767px) {
   .intake-primary-cta[data-slot="button"] {
     padding-block: 10px;
@@ -3706,3 +3697,42 @@ input[type="time"] {
 .journal-field-picker > * { pointer-events: auto; }
 .journal-note-links { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .8em; }
 .journal-note-link { color: var(--primary); text-decoration: underline; text-underline-offset: .17em; }
+
+/* A receipt is a light sheet even when the surrounding journal uses dark mode. */
+[data-receipt-paper] {
+  color-scheme: light;
+  --foreground: #2b2029;
+  --canvas-foreground: var(--foreground);
+  --card-foreground: var(--foreground);
+  --muted-foreground: #62505c;
+  --background: #fff6f5;
+  --popover: #fff6f5;
+  --popover-foreground: var(--foreground);
+  --card: #fff7f6;
+  --ring: #733854;
+  --receipt-highlight: #613249;
+  --receipt-pigment: #986579;
+}
+[data-receipt-paper] .intake-log-card[data-medication-card] {
+  --entry-intake-base: #fff6f6;
+  --medication-detail-ink: var(--foreground);
+  color: var(--foreground);
+}
+[data-receipt-paper] .intake-log-card[data-medication-card] .intake-card-indicator,
+[data-receipt-paper] .intake-log-card[data-medication-card] .intake-card-indicator svg {
+  color: var(--foreground) !important;
+}
+[data-receipt-paper] .intake-log-card [data-intake-quantity],
+[data-receipt-paper] .intake-log-card [data-intake-quantity] > span {
+  color: var(--foreground);
+  text-shadow: none;
+}
+[data-receipt-paper] .intake-group[data-grouped="true"] {
+  --intake-group-border: #b090a3;
+  --check-in-art-base: #f0dce5;
+  --check-in-art-copy: var(--foreground);
+}
+[data-receipt-paper] .intake-group .intake-group-label {
+  color: var(--foreground);
+  background-color: #f6e8ed;
+}

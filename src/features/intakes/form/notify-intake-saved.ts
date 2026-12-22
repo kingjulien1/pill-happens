@@ -6,6 +6,9 @@ import {
 import { dayKey, totalsForDay, type AppData, type Intake } from "@/lib/domain";
 import type { JournalMutationResult } from "@/providers/journal-provider";
 
+import { confirmedIntakeReview } from "../lib/intake-day-review";
+import type { TimingRule } from "@/features/timing-rules/timing-rules";
+
 /** Build a receipt from the acknowledged server snapshot. Edits and medication
  * replacements have different identities and must offer the matching Undo action.
  */
@@ -15,12 +18,14 @@ export function notifyIntakeSaved({
   intake,
   timestamp,
   medicationId,
+  timingRule,
 }: {
   saved: JournalMutationResult;
   data: AppData;
   intake?: Intake;
   timestamp: string;
   medicationId: string;
+  timingRule?: TimingRule;
 }) {
   const savedDay = dayKey(timestamp, data.settings.timezone);
   const savedId =
@@ -52,17 +57,20 @@ export function notifyIntakeSaved({
   const preview = savedEntry
     ? {
         before,
-        after: intakeNotificationSnapshot(
-          savedEntry,
-          saved.data.medications.find(
-            (item) => item.id === savedEntry.medicationId,
+        after: {
+          ...intakeNotificationSnapshot(
+            savedEntry,
+            saved.data.medications.find(
+              (item) => item.id === savedEntry.medicationId,
+            ),
+            saved.data.settings.timezone,
+            totalsForDay(
+              saved.data,
+              dayKey(savedEntry.takenAt, saved.data.settings.timezone),
+            ).find((total) => total.medicationId === savedEntry.medicationId),
           ),
-          saved.data.settings.timezone,
-          totalsForDay(
-            saved.data,
-            dayKey(savedEntry.takenAt, saved.data.settings.timezone),
-          ).find((total) => total.medicationId === savedEntry.medicationId),
-        ),
+          ...confirmedIntakeReview(saved.data, savedEntry, timingRule),
+        },
         medicationChanged:
           updated && previousEntry
             ? previousEntry.medicationId !== savedEntry.medicationId

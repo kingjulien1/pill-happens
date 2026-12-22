@@ -292,7 +292,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         Notifications keep a short result in view and put the explanation one
         tap away. The collapsed card contains its summary and countdown; opening
         details reveals a saved-change preview or explanatory context, plus
-        links and actions. Cards stay in one vertical list with a 10px gap,
+        links and actions. Cards stay in one vertical list with a 7px gap,
         including while a card is pulled, expanded or collapsed. Pull a card
         down about 227px and release when the cue lights up to spring its
         details open; retract to cancel. The threshold shortens near the
@@ -419,22 +419,22 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           [
             <code key="success">toast.success</code>,
             "Change saved",
-            "8.633s bar + 1s active grace · CircleCheck.",
+            "10 seconds of visible reading time · CircleCheck.",
           ],
           [
             <code key="error">toast.error</code>,
             "Action failed",
-            "8.633s bar + 1s active grace · CircleAlert.",
+            "10 seconds of visible reading time · CircleAlert.",
           ],
           [
             <code key="info">toast.info</code>,
             "Journal notice",
-            "8.633s bar + 1s active grace · Lightbulb lifts and tilts.",
+            "10 seconds of visible reading time · Lightbulb lifts and tilts.",
           ],
           [
             <code key="warning">toast.warning</code>,
             "Please review",
-            "8.633s bar + 1s active grace · TriangleAlert.",
+            "10 seconds of visible reading time · TriangleAlert.",
           ],
           [
             <code key="loading">toast.loading</code>,
@@ -444,7 +444,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           [
             <code key="update">toast.update</code>,
             "Update available",
-            "8.633s bar + 1s active grace unless overridden · Rocket lifting off.",
+            "10 seconds of visible reading time unless overridden · Rocket lifting off.",
           ],
         ]}
       />
@@ -539,7 +539,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
           ],
           [
             "duration",
-            "Nominal full-speed budget: 22,000ms ÷ 3 by default. The progressive curve extends the default bar to about 8.633 active seconds, then adds 1,000ms of active grace before exit. Explicit finite budgets use the same curve; Infinity hides the rail and marker. Loading always forces Infinity.",
+            "Timed notices share a ten-second countdown. Infinity keeps a notice open and hides the timer. Loading is always indefinite.",
           ],
           [
             "dismissible: false",
@@ -722,60 +722,12 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         Undo metadata never become journal data.
       </p>
 
-      <Heading id="expanded-tools" level={3}>
-        Expanded Actions &amp; Page Backdrop
-      </Heading>
+      <Heading id="expanded-tools" level={3}>Reading and actions</Heading>
       <p>
-        A short, inset separator introduces a centered footer of small icon
-        tools. Existing destinations retain their native href and full
-        accessible label: Entry, Medication, Check-In, Day, Goals, Today,
-        Journal and Guide receive fitting symbols. Each tool has a 30px tonal
-        tile, a 17px glyph and an 8.5px caption within a 52px-wide, at least
-        47px-high target. Intake receipts keep Entry, Medication, Undo, Collapse and Dismiss
-        together in the footer. Record notices keep their Undo slot without a callback,
-        native-disabled and gray. A real Undo uses the original callback,
-        pending guard and failure handling; it is never inferred from a preview.
-        Collapse returns focus to the summary before its details become inert.
-        Following a normal destination link also collapses details without
-        cancelling navigation; modified clicks keep their native new-tab
-        behavior. A 9px footer at 50% ink alpha gives brief context. Intake
-        previews explain Undo in a tooltip; other record previews keep their
-        operation guidance in the receipt. Completed non-record
-        actions, such as refreshing the journal, use Okay. Their supplied
-        footer guidance lives in the main content,
-        without duplicate navigation prose. Record receipts reuse the caller’s
-        useful context alongside their saved card and structured recap, without
-        repeating facts already on that card. Action/cancel
-        controls retain their original behavior in a separate centered row when
-        supplied. A final Dismiss tool sits at the far edge. From an expanded
-        card it collapses the reading panel first, waits 150ms, then uses the
-        same animated departure as an elapsed timer.
+        Open the summary for the full message and any attached snapshot or changed
+        values. Related links and extra actions sit below it. Undo is available
+        directly on reversible notices. Escape closes details first.
       </p>
-      <p>
-        Expanded content uses inset separators: the first divider has 4px of
-        space above and 20px below, and the footer divider has 20px above and
-        below. Preview rows have a 16px gap. The blue surface continues behind the footer actions. Update, medication-policy and intake notices keep
-        one brief footer context line, using the available width with 8px of
-        inline padding. Other receipts explain snapshots and available Undo in
-        their main content. Navigation stays in the existing destination tools,
-        without a second set of repeated links.
-      </p>
-      <p>
-        While a mounted notification has expanded idle details anywhere in the
-        scrollable list, one fixed, aria-hidden sibling behind the toaster adds
-        Mauve900 at 31% alpha. The modal owner checks the details and native
-        host state; collapsed cards alone never open this veil, and another
-        toaster cannot open it. It sits at z-index 999999998 below
-        Sonner, fades over 220ms and never accumulates for multiple open
-        notices. Removed or exiting cards cannot leave it active.
-        It intercepts pointer input like a lightweight dialog shield. Pressing
-        outside collapses details without dismissing the notice or spending its
-        remaining timer; Escape follows the same collapse-first rule. The open
-        details region exposes dialog and aria-modal semantics, while the toast
-        itself stays visible. Reduced motion removes the fade. The root canvas
-        and notification surface colors are unchanged.
-      </p>
-
       <Heading id="updates" level={3}>
         Replace Loading In Place
       </Heading>
@@ -910,7 +862,7 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         The stack is always a normal-flow vertical list with a viewport-bounded
         scroller. Every card opens its own details on the first activation;
         several cards can remain open together. Native item height and pull
-        displacement move the following cards, preserving the same 10px gap
+        displacement move the following cards, preserving the same 7px gap
         throughout recoil and expansion. Horizontal swipe dismissal and the
         keyboard order follow the visible, newest-first list.
       </p>
@@ -935,71 +887,11 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         and wait for full visibility again.
       </p>
       <p>
-        The default nominal budget is <code>22_000 / 3</code> milliseconds,
-        about 7.33 seconds at full speed. Above 30% remaining, the bar runs at
-        full speed. Between 30% and 10%, speed decreases continuously to one
-        half; the final 10% remains at half speed. The exact elapsed-time
-        mapping makes the default bar last about{" "}
-        <strong>8.633 active seconds</strong>. A separate{" "}
-        <strong>1,000ms active grace</strong> keeps the card usable after the
-        bar empties, before its existing staged exit. Holding or opening details
-        pauses that grace too.
-      </p>
-      <p>
-        Explicit finite durations are nominal budgets under the same curve. Bar
-        time equals <code>duration × (0.9 + 0.4 × ln(2))</code>; grace is added
-        afterward. The clock inverts the integrated speed curve instead of
-        advancing progress by per-frame subtraction, so a long sample and many
-        short samples agree. Its snapshot separates nominal remaining time,
-        progress, true active time until the bar is empty, completion and grace
-        remaining. The tiny 3/2/1 marker uses that true remaining time,
-        excluding grace, so slowing the last segment never makes its numbers
-        misleading.
-      </p>
-      <ReferenceTable
-        label="Countdown Breakpoints"
-        headings={["Remaining Bar", "Behavior"]}
-        rows={[
-          [
-            "50% → 0%",
-            "The bar and card begin a restrained pulse together. Its amplitude and phase-preserving playback rate rise continuously until the bar empties.",
-          ],
-          [
-            "40% → 10%",
-            "The existing gradient gradually mixes toward the status accent, independently of the pulse clock.",
-          ],
-          [
-            "30% → 10%",
-            "Speed eases continuously from full to half; the shared bar/card pulse keeps accelerating on its separate halfway-to-empty ramp.",
-          ],
-          [
-            "10% → 0%",
-            "Half-speed finish and full status color; pulse speed continues rising toward its fastest restrained cycle at zero.",
-          ],
-          [
-            "Last 3 active seconds",
-            "A 34px, noninteractive 3/2/1 clock badge straddles the rounded top-left card border, with Pink200 digits and a circular remaining-time arc.",
-          ],
-          [
-            "Bar empty",
-            "The final 1 uses the same clipped flip departure as replaced digits; its case then folds and fades, leaving 1,000ms active grace for a final action.",
-          ],
-        ]}
-      />
-      <p>
-        Visible clocks sample every <strong>200ms</strong>, with exact wakes at
-        countdown and grace boundaries; the bar’s transform interpolates between samples,
-        preserving rounded endcaps. Color urgency runs from 40% to 10%. A
-        separate shared pulse ramp starts at 50% remaining and increases all the
-        way to zero for both the bar and the paint-only card glow. Their CSS
-        animations keep a 1,400ms base duration and use phase-preserving
-        <code> updatePlaybackRate()</code> to reach an effective 450ms cycle
-        without restarting their phase. Arrival, width, urgency and card-exit
-        motion have separate owners. Decorations run only while their summary
-        is visible. Offscreen cards have no countdown wake timer. Actual reading
-        pauses also freeze urgency pulses and
-        the tiny marker, while ordinary finite artwork retains its separate
-        visibility policy.
+        Timed notices have ten seconds of visible reading time. The centered
+        timer follows the actual time remaining as the rail eases to a stop.
+        Each of the last three seconds requests a light tap on supported phones.
+        Reaching zero starts dismissal. Loading and persistent update notices
+        wait for their operation or an explicit action.
       </p>
       <p>
         Pointer-down pauses immediately, with each pointer ID tracked
@@ -1036,167 +928,19 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         <code>role=&quot;alert&quot;</code>.
       </p>
 
-      <Heading id="motion">Motion Phases &amp; Timing</Heading>
-      <ReferenceTable
-        label="Timing Ownership"
-        headings={["State / Effect", "Timing", "Behavior"]}
-        rows={[
-          [
-            "Card arrival / finish ring",
-            "860ms / 1,100ms + 350ms",
-            "One finite card entrance, followed by an independent expanding finish ring.",
-          ],
-          [
-            "Countdown entry",
-            "780ms unfold + 140ms delay",
-            "A separate elastic rail grows into place after card entry starts. A 650ms ignition glow at 200ms and 760ms travelling thread at 270ms settle into its live bar without delaying the clock.",
-          ],
-          [
-            "Urgency pulse / tiny marker",
-            "1,400ms → 450ms effective; badge 480ms in / 520ms beat / 360ms out",
-            "Bar and paint-only card pulse share the 50% → 0% ramp, separate from 40% → 10% status color urgency. The corner clock grows from inside the card and settles across its rim. Clipped incoming digits flip into place while old digits lift away; the same 260ms departure carries the final 1 out. A circular remaining-time arc, a brief casing rebound and one bounded ring pulse follow each change. Its opaque face uses 14.5px/800 tabular digits, with a matching daytime palette. Values follow actual active time. Holds settle to a readable digit; hidden and reduced-motion badges have no running effects. Every finite animation is removed when complete, with no extra timer or frame loop.",
-          ],
-          [
-            "Shared surface",
-            "8s sweep / 7s highlight",
-            "The blue gradient travels across the card while the pale highlight blooms and fades. Both stop under reduced motion.",
-          ],
-          [
-            "Status glyph",
-            "4.8s gestures / 2s loading turn",
-            "The rocket lifts, the check settles, the bulb tips and the warning leans. Errors nudge sideways. An unchanged result stays still.",
-          ],
-          [
-            "Undo feedback",
-            "Pending spin 1s; completed check 240ms",
-            "An in-flight reversal keeps its visible state; success holds the reading clock for the 450ms completed beat.",
-          ],
-          [
-            <code key="collapse">collapsing</code>,
-            "280ms",
-            "Close expanded details first; detail opacity uses 190ms.",
-          ],
-          [
-            <code key="anticipate">anticipate</code>,
-            "180ms",
-            "Pull down 12px and grow to 1.045 before the complete upward launch.",
-          ],
-          [
-            <code key="depart">depart</code>,
-            "360ms",
-            "Launch past the viewport top using the measured --notification-exit-y; fade, then dismiss the native item.",
-          ],
-          [
-            "Reduced motion",
-            "80ms final budget",
-            "CSS animations/transitions disabled; collapse/anticipation delays skipped.",
-          ],
-        ]}
-      />
+      <Heading id="motion">Motion and feedback</Heading>
       <p>
-        Custom exit budgets total <strong>540ms collapsed</strong> or{" "}
-        <strong>820ms expanded</strong>, followed by Sonner’s own unmount
-        window. Native swipes use Sonner’s directional exit instead. Do not
-        assert exact DOM-removal time from the custom budget. Hover styling is
-        limited to desktop fine-hover pointers; mobile has none.
+        The bell swings from its crown. Its two sound marks briefly appear at the
+        ends of the swing. Reduced motion keeps the bell still. Dialog submissions
+        and errors request distinct tactile patterns on supported devices.
       </p>
+      <Heading id="visuals">Card appearance</Heading>
       <p>
-        Update Apply uses a separate <strong>1,540ms</strong> launch after any
-        280ms detail collapse. Completion follows the card’s own animation-end
-        event, with a 200ms fallback margin and an 80ms static reduced-motion
-        handoff. One bounded extension lets a late-painted launch finish before
-        the fallback commits. Its measured exit vector clears the viewport to the right.
-        It creates no render loop. Later and ordinary dismissals keep the normal
-        exit, with their icon stack intact until the whole card leaves.
+        Each card uses the Check-In gradient in ruby, a dark inset frame and a
+        warm glow. The status sits beside the countdown at the top. Open a card
+        for saved records, changed values and related links. Available actions
+        include Undo, Apply and Dismiss.
       </p>
-
-      <Heading id="visuals">Visual Reference &amp; Alpha Math</Heading>
-      <p>
-        The summary starts at <strong>77px</strong>; finite notices add a 16px
-        root reserve above it for the countdown. Indefinite notices have neither
-        a rail nor that reserve. Its independent Undo sits at the top right in
-        both collapsed and expanded states, and also appears in the centered
-        footer while expanded, with a quiet icon tile and a short label
-        underneath. Longer copy and expanded previews may increase the card
-        height. The host is top-center, <code>min(460px, 100vw − 32px)</code>{" "}
-        wide, with up to 20 cards and a 10px gap. Mobile side offsets are
-        16px and top offsets include the safe area. Each notification type has its own moving gradient. A 32px backdrop blur softens the page behind it. The status badge and countdown carry the notification color.
-      </p>
-      <ReferenceTable
-        label="Exact Presentation Values"
-        headings={["Element", "Value / Reason"]}
-        rows={[
-          [
-            "Artwork scale",
-            "A 41px neutral tile holds a 28px monochrome glyph in the reserved 56px rail.",
-          ],
-          [
-            "Main text / context",
-            "14px, weight 650 heading beside an 18px status badge with 10px, weight 600 text and a 9.5px icon. The 3px dot uses the badge ink, sits 14px after the heading and keeps 8px before the badge; heading and message have 6px between them.",
-          ],
-          [
-            "Short secondary copy",
-            "Both modes use readable light ink at 70% color alpha. The copy is a single ellipsized line. The header grid owns a guaranteed 14px column gap before the right-side tool, so narrow update messages yield before the action instead of wrapping or colliding.",
-          ],
-          [
-            "Expanded details",
-            "General detail context uses 88% ink alpha in both modes. A generated change summary uses full primary ink at 13px, weight 700, immediately after the top divider. The preview grid has 16px gaps; three-column captions keep History/Before, BadgeCheck/After or Saved, and Trash2/Removed independently centered above their original shared cards, with yearless dates or status at the right.",
-          ],
-          [
-            "Static layered frame",
-            "A 4.57px inward stroke uses the same pale violet mix as the icon tile. A narrow strip of animated background remains visible beyond it.",
-          ],
-          [
-            "Surface / countdown",
-            "A low-opacity veil softens the moving gradient. The countdown blends the status accent with pale violet.",
-          ],
-          [
-            "Last-seconds marker",
-            "28×28px dial with a 10px radius, centred at 6px/6px on the top-left border. The 14px/750 digits roll through a clipped dark face while a fine progress rim and soft glow shift toward the card’s status accent over the final three active seconds. Native animations seek to the reading clock, freeze during holds and stop when hidden; reduced motion keeps static, readable digits. No pointer target, layout growth or accessible countdown chatter; infinite notices omit it. The scrollable list reserves 18px above and 16px at the sides, preserving the cards’ width while protecting the corner dial.",
-          ],
-          [
-            "Header / unavailable Undo",
-            "Header and footer icon actions share a 30px square tile, 9px radius and 2px border. Ordinary tools add an inward 2px outline; Apply uses a raised violet face, contrasting CheckCheck glyph and press feedback within the same geometry. Lucide glyphs are 17px with 2.25 stroke, and captions sit 3px below at 8.5px/500. A 52px-wide, at-least-47px-high control preserves the touch target. Pending Undo spins its standard-size loader; completion turns green; unavailable Undo stays quiet and disabled. Okay acknowledges information and Details/Collapse toggles context.",
-          ],
-          [
-            "Expanded backdrop / footer",
-            "One viewport shield per owning wrapper: Mauve900 at 31% with a 220ms fade. Expanded cards share Base UI’s reference-counted page scroll lock with dialogs; the always-visible collapsed list alone does not lock the page. Touch and wheel guards allow notification scrolling while blocking pans on the header, at scroll boundaries and outside the card. The shield captures an outside press through its release and consumes the click before collapsing without dismissing. Focus stays inside the notification list while any card is expanded. The first divider has 4px above/20px below; the footer divider has 20px above and below, uses 10% ink and stops 13px short of the card edges. Tools use 12px gaps and include a far-edge Dismiss action. ",
-          ],
-          [
-            "Success artwork",
-            "Successful saves use a check, and intake saves use a checked clipboard.",
-          ],
-        ]}
-      />
-      <p>
-        The update rocket uses the same mauve ink as the other glyphs. Its expanded card
-        replaces generic
-        actions with a Pink300-tinted overview, a separate handoff section with
-        two compact build/record stats and a 2:1 row of 58px Apply Now and Later
-        buttons. Their 12px main labels sit above unchanged 8.5px captions;
-        the CheckCheck and fading-clock glyphs retain their 21px size. A 3px face
-        inset halves the middle band, with thinner touching edges and a small
-        overlap from the inner line. The
-        overview’s “On device” status confirms that the files are downloaded.
-        The “Show update details” button below the Later explanation reveals
-        three compact preflight rows with connected icon tiles,
-        individual violet/pink/amber accents, clear descriptions and separate
-        right-aligned statuses for app files, saved records and open drafts,
-        followed by a centered, two-sentence journal-safety note. Its
-        86% / 44ch width cap and two-line clamp share the handoff description’s
-        typography. Header and footer Apply keep the ordinary tools’ size,
-        stroke weight and separate caption, with a raised violet confirmation
-        key that lifts on hover and depresses when pressed. All three Apply
-        controls use the same simple CheckCheck icon.
-        Every Apply control shares the guarded launch/handoff, beside Collapse
-        and Dismiss. The base surface uses a
-        single 32px backdrop blur; reduced transparency keeps an opaque surface. Their
-        accents retain useful distinctions. AppearanceToaster follows the
-        resolved appearance context. These values describe the current
-        presentation; they do not certify every text/background combination for
-        contrast.
-      </p>
-
       <Heading id="undo">Safe Undo From Response To Server</Heading>
       <ol className={styles.steps}>
         <li>

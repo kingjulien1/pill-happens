@@ -33,7 +33,7 @@ import {
   type TimingWindow,
 } from "./timing-rules";
 import { remainingText, useRuleClock } from "./use-rule-clock";
-import { LibrarySummary } from "@/components/layout/library-summary";
+import { CollectionHeading, LibrarySummary } from "@/components/layout/library-summary";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
 import styles from "./timing-pages.module.css";
 
@@ -214,6 +214,7 @@ export function TimingRulesPage() {
     <div className={styles.page}>
       <LibrarySummary title="Logging intervals" value={`${rules.length} rules`} detail="Applied to"
         detailValue={`${new Set(rules.map(rule => rule.scope)).size} of 3 target types`} />
+      <CollectionHeading title="Saved rules" detail={rules.length ? `Longest interval · ${intervalText(rules.reduce((max, rule) => Math.max(max, rule.minutes), 0))}` : "Per logged unit"} />
       {editing && (
         <RuleEditor
           data={data}

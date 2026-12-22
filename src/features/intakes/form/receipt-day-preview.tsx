@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
 import { IterationCcw, X } from "lucide-react";
-import { formatDose, type AppData, type Intake } from "@/lib/domain";
+import { formatDose, type Medication, type Intake } from "@/lib/domain";
 import { IntakeCardGroup } from "../timeline/intake-card-group";
-import { TimelineTimingRules } from "@/features/timing-rules/timing-status";
+
 import { ReceiptToday } from "./receipt-day-overlay";
 import styles from "./receipt-day-preview.module.css";
 
@@ -69,14 +69,16 @@ export function ReceiptHistory({
   draft,
   saved,
   day,
-  data,
+  medications,
+  timeZone,
   today,
   children,
 }: {
   draft: Intake;
   saved: readonly Intake[];
   day: string;
-  data: AppData;
+  medications: Medication[];
+  timeZone: string;
   today?: string;
   children: ReactNode;
 }) {
@@ -85,7 +87,7 @@ export function ReceiptHistory({
     entries: [draft, ...saved],
   };
   return (
-    <TimelineTimingRules data={data}>
+
       <ReceiptToday.Provider value={today}>
         <div
           className={`intake-timeline ${styles.history}`}
@@ -95,13 +97,13 @@ export function ReceiptHistory({
             key={group.id}
             group={group}
             receiptHead={children}
-            medications={data.medications}
+            medications={medications}
             day={day}
-            timeZone={data.settings.timezone}
+            timeZone={timeZone}
           />
         </div>
       </ReceiptToday.Provider>
-    </TimelineTimingRules>
+
   );
 }
 
@@ -117,6 +119,7 @@ export function ReceiptTotal({
   hintId,
   shared,
   editing,
+  confirmed,
 }: {
   saved: readonly Intake[];
   medicationId: string;
@@ -125,7 +128,8 @@ export function ReceiptTotal({
   mg: number;
   name: string;
   count: number;
-  hintId: string;
+  hintId?: string;
+  confirmed?: boolean;
   shared: boolean;
   editing: boolean;
 }) {
@@ -163,7 +167,9 @@ export function ReceiptTotal({
       <p id={hintId}>
         {shared
           ? `Shared-rule entries appear here. Only ${name} counts toward this total.`
-          : editing
+          : confirmed
+            ? "Each dose counts once, using its recorded strength."
+            : editing
             ? "Saving replaces the original entry. The total includes your edit once."
             : "The total includes this draft. Earlier doses keep their recorded strengths."}
       </p>

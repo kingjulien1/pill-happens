@@ -25,6 +25,8 @@ import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
 import {
   isSleepReportDraft,
+  sleepReportDraftKey,
+  withSleepStageTotals,
   type SleepReportDraft,
   type MorningSleepDraft,
 } from "./lib/morning-sleep";
@@ -32,9 +34,8 @@ import { usePersistentDraft } from "@/providers/journal-drafts";
 import styles from "./sleep-cycle-import.module.css";
 import reviewStyles from "./sleep-report-review.module.css";
 import checkInStyles from "../daily-check-in.module.css";
-import { SleepCycleExportHelp } from "./sleep-cycle-export-help";
 import { SleepReportExample } from "./sleep-report-example";
-import { SleepCycleMark, SleepImportIntro, type ReportGuide } from "./sleep-import-intro";
+import { SleepCycleMark, SleepImportIntro } from "./sleep-import-intro";
 import { SleepReportDraftCard } from "./sleep-report-draft-card";
 import { usePendingSleepImage } from "./use-pending-sleep-image";
 import {
@@ -89,20 +90,43 @@ export function SleepCycleImport({
 }) {
   const id = useId();
   const report = usePersistentDraft<SleepReportDraft>(
-    `sleep-report:${day}`,
+    sleepReportDraftKey(day),
     () => ({ values: value, baseline: value }),
     isSleepReportDraft,
   );
   const saved = report.hasDraft ? report.value : undefined;
+  const review = saved?.linkedToCheckIn ? { ...saved, values: value } : saved;
+
+  function saveReview(next: SleepReportDraft) {
+    const values = withSleepStageTotals(next.values);
+    onChange(values);
+    report.setValue({ ...next, values, linkedToCheckIn: true });
+  }
   const input = useRef<HTMLInputElement>(null);
   const section = useRef<HTMLElement>(null);
-  const guideTrigger = useRef<HTMLButtonElement>(null);
+  const exampleTrigger = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const picker = useRef<((file: File | null) => void) | null>(null);
   const [source, setSource] = useState<ReportSource | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState("");
-  const [openGuide, setOpenGuide] = useState<ReportGuide | null>(null);
+  const [exampleOpen, setExampleOpen] = useState(false);
+  function openExample(trigger: HTMLButtonElement) {
+    exampleTrigger.current = trigger;
+    setExampleOpen(true);
+  }
+
+  const exampleLink = {
+    type: "button" as const,
+    "aria-haspopup": "dialog" as const,
+    "aria-expanded": exampleOpen,
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => openExample(event.currentTarget),
+  };
+  const reportGuide = (
+    <button {...exampleLink} className={styles.guideLink}>
+      See how to copy the full report in 3 steps and under a minute.
+    </button>
+  );
   const pendingImage = usePendingSleepImage();
   const open = useCallback((request: ReportSource) => {
     if (!request.retry)
@@ -169,7 +193,7 @@ export function SleepCycleImport({
   }
 
   useEffect(() => {
-    if (!pendingImage || disabled || source !== null || openGuide) return;
+    if (!pendingImage || disabled || source !== null || exampleOpen) return;
     let cancelled = false;
     // Receive the external handoff after commit; a replacement/closed form must
     // not consume a newer file or start a duplicate reader during effect replay.
@@ -181,14 +205,14 @@ export function SleepCycleImport({
     return () => {
       cancelled = true;
     };
-  }, [pendingImage, disabled, source, openGuide, load]);
+  }, [pendingImage, disabled, source, exampleOpen, load]);
 
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
       if (
         disabled ||
         source ||
-        openGuide ||
+        exampleOpen ||
         event.defaultPrevented ||
         isSleepImagePasteTarget(event.target)
       )
@@ -205,7 +229,7 @@ export function SleepCycleImport({
     };
     document.addEventListener("paste", paste);
     return () => document.removeEventListener("paste", paste);
-  }, [disabled, source, openGuide, load]);
+  }, [disabled, source, exampleOpen, load]);
 
   return (
     <DialogSubsection
@@ -216,7 +240,7 @@ export function SleepCycleImport({
         </span>
       }
       headingId={`${id}-heading`}
-      description="Share the full night from Sleep Cycle, then review and edit the readings before applying them."
+      description="Import the full night from Sleep Cycle. Review the readings before saving your check-in."
     >
       <section
         ref={section}
@@ -225,7 +249,7 @@ export function SleepCycleImport({
         aria-labelledby={`${id}-heading`}
         onDragOver={(event) => {
           if (
-            !openGuide &&
+            !exampleOpen &&
             Array.from(event.dataTransfer.items).some(
               (item) => item.kind === "file" && item.type.startsWith("image/"),
             )
@@ -236,16 +260,9 @@ export function SleepCycleImport({
           const file = pastedSleepImage(event.dataTransfer);
           if (!file) return;
           event.preventDefault();
-          if (!disabled && !source && !openGuide) void load(file);
+          if (!disabled && !source && !exampleOpen) void load(file);
         }}
       >
-        <SleepImportIntro
-          openGuide={openGuide}
-          onOpenGuide={(guide, trigger) => {
-            guideTrigger.current = trigger;
-            setOpenGuide(guide);
-          }}
-        />
         <input
           ref={input}
           hidden
@@ -264,16 +281,25 @@ export function SleepCycleImport({
             } else if (file) load(file);
           }}
         />
-        <div
-          className={styles.importActions}
-          role="group"
-          aria-labelledby={`${id}-heading`}
-        >
-          <div className={styles.option}>
+        <div className={styles.importActions} role="group" aria-labelledby={`${id}-heading`}>
+          <div className={styles.lead}>
+            <SleepImportIntro exampleOpen={exampleOpen} onOpenExample={openExample} />
+            <div className={styles.draftSpace}>
+              {review && (
+                <SleepReportDraftCard
+                  values={review.values}
+                  durable={report.status === "saved"}
+                  disabled={disabled || source !== null}
+                  onResume={resume}
+                />
+              )}
+            </div>
             <div className={styles.optionHeading}>
               <strong>From your clipboard</strong>
               <span>Quickest way in</span>
             </div>
+          </div>
+          <div className={styles.option}>
             <ReportAction
               icon={Import}
               label="Paste Report"
@@ -283,8 +309,7 @@ export function SleepCycleImport({
               data-sleep-paste
             />
             <p className={styles.optionHint}>
-              Choose <strong>Copy Image</strong> in Sleep Cycle’s share menu,
-              then paste it here.
+              Choose <button {...exampleLink} className={styles.copyImage}>Copy Image</button> in Sleep Cycle’s share menu, then paste it here. {reportGuide}
             </p>
           </div>
           <div className={styles.choiceDivider}>
@@ -307,19 +332,10 @@ export function SleepCycleImport({
             />
             <p className={styles.optionHint}>
               Choose the full portrait report you saved, with the score, graph
-              and tiles visible.
+              and tiles visible. {reportGuide}
             </p>
           </div>
         </div>
-        {saved && (
-          <SleepReportDraftCard
-            day={day}
-            values={saved.values}
-            durable={report.status === "saved"}
-            disabled={disabled || source !== null}
-            onResume={resume}
-          />
-        )}
         {message && (
           <p role="status" className={styles.status}>
             {message}
@@ -336,7 +352,7 @@ export function SleepCycleImport({
           headerVariant="check-in"
           context="Morning check-in"
           contextDetail="Sleep Cycle"
-          description="Check the times and readings from your report. Apply the values you want to keep in this morning’s draft."
+          description="Check the times and readings. Your edits also update the morning draft."
           returnFocus={returnFocus}
           restoreScroll={false}
           showFooterNavigation={false}
@@ -346,9 +362,9 @@ export function SleepCycleImport({
               key={attempt}
               source={source}
               initial={value}
-              draft={saved}
+              draft={review}
               storageStatus={report.status}
-              onDraft={report.setValue}
+              onDraft={saveReview}
               onClose={close}
               onPaste={() => pasteImage(true)}
               onFile={(file) => open({ retry: true, image: async () => file })}
@@ -366,21 +382,16 @@ export function SleepCycleImport({
                 report.clearDraft();
                 close();
                 setMessage(
-                  "Report applied to your draft. Save Check-In to keep it.",
+                  "Report reviewed. Save Check-In to keep it.",
                 );
               }}
             />
           )}
         </ThemedDialog>
-        <SleepCycleExportHelp
-          open={openGuide === "export"}
-          onOpenChange={(open) => setOpenGuide(open ? "export" : null)}
-          returnFocus={guideTrigger}
-        />
         <SleepReportExample
-          open={openGuide === "example"}
-          onOpenChange={(open) => setOpenGuide(open ? "example" : null)}
-          returnFocus={guideTrigger}
+          open={exampleOpen}
+          onOpenChange={setExampleOpen}
+          returnFocus={exampleTrigger}
         />
       </section>
     </DialogSubsection>

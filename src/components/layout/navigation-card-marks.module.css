@@ -6,7 +6,7 @@
   --day: 9s;
 }
 .sky > svg { grid-area: 1 / 1; }
-.sun, .moon, .dust, .tip, .sand { opacity: 0; }
+.sun, .moon, .dust, .tip { opacity: 0; }
 .orbit { color: var(--color-violet-200); }
 .tick { stroke-dasharray: 1; }
 .forward { --dy: 0px; }
@@ -34,10 +34,9 @@
     animation: glint 6.4s ease-out infinite;
   }
 
-  /* Only the nib moves on the journal. Both halves of the hourglass turn together. */
-  .journal path:last-of-type { animation: write 6.7s ease-in-out .55s infinite; }
-  .history { transform-origin: center; animation: invert 7.5s ease-in-out 2s infinite; }
-  .sand { animation: trickle 7.5s ease-in 2s infinite; }
+  /* A short quill stroke and a sweep of the calendar clock hand. */
+  .journal { animation: write 6.7s ease-in-out .55s infinite; }
+  .history path:first-child { transform-origin: 16px 16.2px; animation: reset-hand 7.5s ease-in-out 2s infinite; }
   /* The two lines on the book's right page catch up to the left page. */
   .guide path:is(:nth-child(2), :nth-child(3)) {
     stroke-dasharray: 3;
@@ -102,15 +101,6 @@
   0%, 27%, 100% { transform: none; }
   8%, 18% { transform: translate(-1.4px,1px); }
   13% { transform: translate(.35px,1.35px); }
-}
-@keyframes invert {
-  0%, 25% { transform: rotate(0deg); }
-  44%, 100% { transform: rotate(180deg); }
-}
-@keyframes trickle {
-  0%, 22%, 100% { opacity: 0; transform: translateY(0); }
-  5% { opacity: .9; }
-  20% { opacity: .75; transform: translateY(6px); }
 }
 @keyframes read {
   0%, 29%, 100% { stroke-dashoffset: 0; }

@@ -16,10 +16,11 @@ export function HistoryHeading({
 }) {
   const latest = days[0];
   const earliest = days.at(-1);
-  const range = latest
-    ? `${earliest ? formatDay(earliest, { year: "numeric" }) : ""}${earliest !== latest ? ` – ${formatDay(latest, { year: "numeric" })}` : ""}`
-    : "No past days recorded yet";
-  return <LibrarySummary title="Recorded days" value={days.length} detail={range} detailValue={`${logCount} intakes`} />;
+  const monthDay = (day: string) => <><span>{formatDay(day, { weekday: undefined, day: undefined, month: "short" })}</span>{" "}<strong>{Number(day.slice(8))}{earliest?.slice(0, 4) !== latest?.slice(0, 4) && `, ${day.slice(0, 4)}`}</strong></>;
+  const range = earliest && latest
+    ? <span title={formatDay(earliest, { year: "numeric" }) + " – " + formatDay(latest, { year: "numeric" })}>From {monthDay(earliest)} to {monthDay(latest)}</span>
+    : "No recorded dates";
+  return <LibrarySummary title="Recorded days" value={<strong>{days.length}</strong>} detail={range} detailValue={<><strong>{logCount.toLocaleString("en")}</strong> intakes</>} />;
 }
 
 /** A quiet date-led opening for one daily timeline, without repeating its cards. */

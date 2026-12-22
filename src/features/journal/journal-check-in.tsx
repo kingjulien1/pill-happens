@@ -3,7 +3,7 @@
 import { EveningJournalSection } from "./evening-journal-section";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, BookOpenText, Download, FileUp, NotebookPen, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpenText, Download, FileUp, Feather, CloudCheck, Sparkles } from "lucide-react";
 import { CheckInSection } from "@/components/dialogs/dialog-subsection";
 import { CheckInTrigger } from "@/components/buttons/check-in-trigger";
 import { JournalWritingActivity } from "./journal-writing-activity";
@@ -12,6 +12,7 @@ import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-but
 import { intakeLaunchFace } from "@/lib/design/today-control-paint";
 import { ReflectionDialog } from "./reflection-dialog";
 import { useDailyWriting } from "./use-daily-writing";
+import { JournalWritingStatus } from "./journal-writing-status";
 import { useReflectionSave } from "./use-reflection-save";
 import { useJournal } from "@/providers/journal-provider";
 import { dailyJournalPages, DAILY_JOURNAL_MAX_LENGTH } from "./lib/daily-journal";
@@ -21,12 +22,20 @@ import styles from "./journal-check-in.module.css";
 
 type Suggestion = { markdown: string; summary: string; source: string };
 
-export function JournalCheckIn({ data, day, onOpenLibrary }: {
+export function JournalCheckIn({ data, day, onOpenLibrary, libraryDialog }: {
   data: AppData;
   day: string;
   onOpenLibrary?: () => void;
+  libraryDialog?: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onClosed: () => void;
+    returnFocus: () => HTMLElement | null;
+  };
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = libraryDialog?.open ?? internalOpen;
+  const setOpen = libraryDialog?.onOpenChange ?? setInternalOpen;
   const [writingOpen, setWritingOpen] = useState(false);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [reviewStatus, setReviewStatus] = useState("");
@@ -45,6 +54,8 @@ export function JournalCheckIn({ data, day, onOpenLibrary }: {
   const writing = useDailyWriting(day, data.dailyCheckIns);
   const save = useReflectionSave({ day, period: "morning", note: writing.note, checkIn: writing.page, baseUpdatedAt: writing.baseUpdatedAt, acknowledge: writing.acknowledge, disabled: busy });
   const stats = useMemo(() => reflectionStats(writing.note), [writing.note]);
+  const synced = save.controls.status === "saved" && Boolean(writing.note.trim()) && Boolean(save.controls.lastSavedAt);
+  const statusId = `${id}-writing-status`;
   const pages = useMemo(() => dailyJournalPages(data.dailyCheckIns), [data.dailyCheckIns]);
   const recent = useMemo(() => [...pages].filter(([key]) => key < day)
     .sort(([a], [b]) => b.localeCompare(a)).slice(0, 4), [pages, day]);
@@ -91,20 +102,40 @@ export function JournalCheckIn({ data, day, onOpenLibrary }: {
     <ResponsiveModal
       open={open}
       onOpenChange={setOpen}
-      returnFocus={() => trigger.current}
+      onOpenChangeComplete={next => { if (!next) libraryDialog?.onClosed(); }}
+      returnFocus={() => libraryDialog?.returnFocus() ?? trigger.current}
       headerVariant="intake"
-      title={<span className={styles.title}><NotebookPen aria-hidden="true" /> Journal Check-In</span>}
+      surfaceClassName={styles.journalSurface}
+      title="Journal Check-In"
       context={formatDay(day, { weekday: "long", month: undefined, day: undefined })}
       contextDetail={formatDay(day, { weekday: undefined, month: "long", year: isToday ? undefined : "numeric" })}
       description="Your words, your pace. Pick up this page, revisit a moment, or see how your writing has grown."
     >
       <div className={styles.body}>
-        <CheckInSection caption={pageLabel} context="One day, one journal" description="Start wherever you are. Your writing saves as you go, independently of your check-ins.">
-          <div className={styles.panel}>
-            <div className={styles.pageHead}><span><Sparkles aria-hidden="true" /> {stats.words ? "Your opening lines" : "A place to begin"}</span><small>{stats.words} words · {stats.paragraphs} paragraphs</small></div>
+        <CheckInSection
+          caption={pageLabel}
+          detail={`${stats.words} ${stats.words === 1 ? "word" : "words"} · ${stats.paragraphs} ${stats.paragraphs === 1 ? "paragraph" : "paragraphs"}`}
+          description="Your writing saves automatically as you edit."
+        >
+          <div className={`${styles.panel} ${styles.writingPanel}`}>
             <p className={styles.excerpt}>{suggestion?.source === writing.note ? suggestion.summary : stats.excerpt || "What is one small thing you want to remember about this day?"}</p>
-            <ReflectionDialog launcherRef={writingTrigger} id={`${id}-writing`} value={writing.note} onChange={writing.setNote} disabled={busy} day={day} period="morning" open={writingOpen} onOpenChange={changeWriting} savedAt={writing.page?.updatedAt} saving={save.controls} stats={stats} launcher={<SecondaryIntakeButton ref={writingTrigger} face={intakeLaunchFace(data.medications)}>{stats.words ? "Keep Writing" : "Start Writing"}</SecondaryIntakeButton>} />
-            <p className={styles.muted}>{save.controls.message}</p>
+            <ReflectionDialog
+              launcherRef={writingTrigger} id={`${id}-writing`} value={writing.note}
+              onChange={writing.setNote} disabled={busy} day={day} period="morning"
+              open={writingOpen} onOpenChange={changeWriting} savedAt={writing.page?.updatedAt}
+              saving={save.controls} stats={stats}
+              launcher={
+                <SecondaryIntakeButton
+                  ref={writingTrigger} className={styles.writingButton} aria-describedby={statusId}
+                  face={intakeLaunchFace(data.medications)}
+                  leadingIcon={<Feather size={19.4} strokeWidth={2.6} />}
+                  backdrop={synced && <span className={styles.syncedSeal} aria-hidden="true"><CloudCheck /></span>}
+                >
+                  {stats.words ? "Keep Writing" : "Start Writing"}
+                </SecondaryIntakeButton>
+              }
+            />
+            <JournalWritingStatus id={statusId} controls={save.controls} synced={synced} timezone={data.settings.timezone} />
           </div>
         </CheckInSection>
         <CheckInSection caption="A little polish" context="Your words first" description="After you close the editor, a suggested edit and short summary can help you review your writing. Your original stays in place until you apply it.">

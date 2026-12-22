@@ -26,8 +26,7 @@ import {
   type DailyCheckIn,
   type DailyCheckInPeriod,
 } from "./lib/daily-check-in";
-import { checkInDatePrefix, checkInHeading } from "./lib/check-in-headings";
-import { formatDay } from "@/lib/domain";
+import { checkInSubheading, checkInHeading } from "./lib/check-in-headings";
 import {
   checkInDefaults,
   checkInDraftKey,
@@ -302,21 +301,7 @@ export function DailyCheckInSection({
         paletteClassName={styles.checkInDialog}
         headerVariant="check-in"
         title={checkInHeading(targetDay, period)}
-        context={
-          <time dateTime={targetDay}>
-            {checkInDatePrefix(targetDay, period)}{" "}
-            {formatDay(targetDay, {
-              weekday: "long",
-              month: undefined,
-              day: undefined,
-            })}{" "}
-            {morning ? "Morning" : "Evening"}
-          </time>
-        }
-        contextDetail={formatDay(targetDay, {
-          weekday: undefined,
-          month: "long",
-        })}
+        context={checkInSubheading(targetDay, period)}
         description={
           morning
             ? "Pair last night’s sleep with how you feel this morning. One reading or rating is enough to save. You can return to this day when the fog clears."

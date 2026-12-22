@@ -26,7 +26,7 @@ test("visible progress uses five samples per second while clipped cards have no 
 test("countdown boundaries and the final grace deadline take precedence over sample cadence", () => {
   const snapshot = new NotificationClock(10_000).snapshot();
   assert.equal(
-    nextNotificationWake({ ...snapshot, timeUntilComplete: 3_020 }, true),
+    nextNotificationWake({ ...snapshot, timeUntilComplete: 9_020 }, true),
     20,
   );
   assert.equal(

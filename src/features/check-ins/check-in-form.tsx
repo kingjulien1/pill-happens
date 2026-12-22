@@ -31,6 +31,8 @@ import { useReflectionSave } from "@/features/journal/use-reflection-save";
 import {
   hasMorningSleepContent,
   parseMorningSleepDraft,
+  isSleepReportDraft,
+  sleepReportDraftKey,
 } from "./sleep/lib/morning-sleep";
 import {
   DAILY_MOODS,
@@ -139,6 +141,9 @@ export function CheckInForm({
   >(null);
   const reset = () => {
     try {
+      const reportKey = sleepReportDraftKey(day);
+      const review = store.getSnapshot().drafts[reportKey]?.value;
+      if (morning && isSleepReportDraft(review) && review.linkedToCheckIn) store.clearDraft(reportKey);
       draft.resetDraft({
         ...checkInDefaults(checkIn, period),
         dailyWriting: true,
@@ -180,6 +185,8 @@ export function CheckInForm({
       const confirmed = await reflectionSave.pauseAndDrain();
       store.synchronize();
       const submittedRecord = store.getSnapshot().drafts[key];
+      const reportKey = sleepReportDraftKey(day);
+      const submittedReview = morning ? store.getSnapshot().drafts[reportKey] : undefined;
       prepareCheckInSubmission(draft.value, submittedRecord?.value, hadDraft);
       const writingRecord = store.getSnapshot().drafts[writing.key];
       const latestWriting = writingRecord?.value;
@@ -249,6 +256,10 @@ export function CheckInForm({
         )
       ) {
         draft.clearDraft();
+        if (
+          isSleepReportDraft(submittedReview?.value) && submittedReview.value.linkedToCheckIn &&
+          checkInSubmissionDraftUnchanged(submittedReview, store.getSnapshot().drafts[reportKey])
+        ) store.clearDraft(reportKey);
       }
       toast.success(
         checkIn
