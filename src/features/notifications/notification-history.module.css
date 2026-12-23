@@ -1,0 +1,66 @@
+.history {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid #939fff52;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0, #24558a52, transparent 62%),
+    linear-gradient(125deg, #261b40, #141b32);
+  color: #f3f2ff;
+}
+.history header,
+.history header span,
+.history li,
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.history header,
+.history li {
+  justify-content: space-between;
+}
+.history header {
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+.history header svg,
+.empty svg {
+  width: 1.05rem;
+  color: #a4d9ff;
+}
+.history small,
+.history time {
+  font-size: 0.75rem;
+  color: #bdc9eb;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.history ol {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+.history li {
+  align-items: baseline;
+  padding: 0.8rem 0;
+  border-top: 1px solid #aaa8fa32;
+}
+.history li div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.history li strong {
+  font-size: 0.91rem;
+}
+.history li p,
+.empty {
+  margin: 0.22rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #ced7ef;
+}
+.empty {
+  padding-block: 1.2rem 0.4rem;
+}

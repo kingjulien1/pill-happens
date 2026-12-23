@@ -5,7 +5,7 @@ function Percentage({ label, value }: { label: string; value?: number | null }) 
   return (
     <span className={styles.morningScore}>
       <small>{label}</small>
-      <strong>{available ? `${Math.round(value)}%` : <span aria-label="Unavailable">—</span>}</strong>
+      <strong>{available ? <>{Math.round(value)}<span className={styles.percentSign}>%</span></> : <span aria-label="Unavailable">—</span>}</strong>
     </span>
   );
 }
@@ -26,11 +26,11 @@ export function MorningCardReadings({
   return (
     <span id={id} className={styles.morningReadings}>
       <time dateTime={wake} title="Wake up"><span className="sr-only">Wake up </span>{wake}</time>
-      <svg className={styles.sleepConnector} viewBox="0 0 28 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <g stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 12 H7 C18 12 10 36 21 36 M3 36 H25 M21 32.5 25 36 21 39.5" vectorEffect="non-scaling-stroke" />
-          <circle cx="3" cy="12" r="1.6" fill="currentColor" />
-          <circle cx="3" cy="36" r="1.6" fill="currentColor" />
+      <svg className={styles.sleepConnector} viewBox="0 0 36 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <g stroke="currentColor" strokeWidth="1.76" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 12 H7 C15 12 13 36 22 36 M3 36 H33 M29 32.5 33 36 29 39.5" vectorEffect="non-scaling-stroke" />
+          <circle cx="3" cy="12" r="1.82" fill="currentColor" />
+          <circle cx="3" cy="36" r="1.82" fill="currentColor" />
         </g>
       </svg>
       <span className={styles.morningRow}>

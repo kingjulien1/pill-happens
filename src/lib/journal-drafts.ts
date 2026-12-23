@@ -112,6 +112,7 @@ const ordinaryPaths = new Set([
   "/streaks",
   "/guide",
   "/developer-guide",
+  "/notifications",
 ]);
 
 function isGoalScreen(path: string) {

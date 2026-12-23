@@ -1,43 +1,36 @@
-/* The launch surface defines the lightness and chroma of every stop. Only the hue changes. */
+/* Keep the reading surface dark in both application appearances. */
 .journal-toaster .journal-notification[data-kind][data-phase] {
-  --intake-launch-hue: 8;
-  --toast-ink: var(--color-mauve-950, #211921);
-  color-scheme: light;
-  --toast-soft: #684358;
-  --toast-rim: #80536a;
-  --toast-quiet-fill: #fff4f28a;
-  --notice-peach: #ffece4;
-  --toast-muted: color-mix(in srgb, var(--toast-ink) 80%, transparent);
-  --toast-detail-muted: var(--toast-muted);
-  --toast-accent: var(--toast-ink);
-  --toast-bright: var(--toast-ink);
-
-  padding: 18px 0 0;
-  border: 0;
-  border-radius: 23px;
+  color-scheme: dark;
+  --toast-ink: #f3f5ff;
+  --toast-muted: #bdcbe5;
+  --toast-detail-muted: #d3ddf2;
+  --toast-soft: #bac3ff;
+  --toast-rim: #849edd75;
+  --toast-quiet-fill: #a4bcff14;
+  --toast-accent: #9cddff;
+  --toast-bright: #edf5ff;
+  --foreground: var(--toast-ink);
+  --card-foreground: var(--toast-ink);
+  --muted-foreground: var(--toast-muted);
+  --popover: #19203c;
+  --popover-foreground: var(--toast-ink);
+  --card: #1d2341;
+  --background: #13192c;
+  --border: #858ec34d;
+  --ring: #88cfff;
+  --receipt-highlight: #afd8ff;
+  --receipt-pigment: #899feb;
+  padding: 34px 0 0;
+  border: 1px solid var(--toast-rim);
+  border-radius: 20px;
   outline: 0;
   color: var(--toast-ink);
-  background: var(--intake-launch-peach);
-  -webkit-backdrop-filter: blur(40px);
-  backdrop-filter: blur(40px);
-  box-shadow:
-    0 0 0 2px #24172080,
-    0 0 8px 3px var(--intake-launch-glow),
-    0 0 18px 1px var(--intake-launch-halo);
+  background:
+    radial-gradient(ellipse at 98% 0%, #2272a839, transparent 56%),
+    linear-gradient(113deg, #2e2049 0%, #202344 52%, #152940 100%);
+  box-shadow: inset 0 1px #cacaff26, 0 8px 26px -9px #080c24c4;
 }
-.journal-toaster {
-  --notice-action-ink: var(--intake-launch-peach);
-}
-.journal-notification .journal-notice-rim {
-  position: absolute;
-  inset: 4.77px;
-  border-radius: 18.23px;
-  box-shadow: inset 0 0 0 3.8px var(--toast-ink);
-  pointer-events: none;
-}
-.journal-toaster .journal-notification[data-phase="idle"]::after {
-  content: none;
-}
+.journal-toaster .journal-notification[data-phase="idle"]::after { content: none; }
 .journal-toaster
   .journal-notification[data-expanded]
   .journal-notification-header {
@@ -51,13 +44,14 @@
   padding: 4px 0 10px 16px;
 }
 .journal-toaster .journal-notification-art {
-  width: 34px;
-  height: 36px;
-  flex: 0 0 34px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
   border: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--toast-ink);
+  color: #bae6fd;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #a5b4fc26, #38bdf816);
+  box-shadow: inset 0 0 0 1px #c4d2ff33;
 }
 .journal-notification .journal-notification-art::before,
 .journal-notification .journal-notification-art::after {
@@ -68,8 +62,8 @@
   place-items: center;
 }
 .journal-notification-art svg {
-  width: 33px;
-  height: 33px;
+  width: 23px;
+  height: 23px;
   stroke-width: 2.2;
   filter: none;
 }
@@ -84,170 +78,73 @@
 .journal-notification[data-expanded="true"] .journal-toast-heading-text {
   white-space: normal;
 }
-.ruby-meta {
+.notice-meta {
   position: absolute;
-  z-index: 4;
-  inset: 3px 17px auto;
-  height: 16px;
+  inset: 9px 16px auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   pointer-events: none;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  font-size: 10px;
-  line-height: 1.1;
-  font-weight: 600;
+  color: var(--toast-muted);
+  font-size: 11px;
+  line-height: 16px;
 }
-.ruby-time,
-.ruby-status {
-  border-radius: 9px;
-  background: #ffedec;
-  padding: 2px 6px;
-  white-space: nowrap;
-}
-.ruby-time {
-  grid-column: 2;
-  color: var(--toast-ink);
-  font-variant-numeric: tabular-nums;
-}
-.ruby-time b {
-  font-size: 1.2em;
-  font-weight: 740;
-}
-.ruby-status {
-  grid-column: 3;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--toast-ink);
-}
-.ruby-status svg {
-  width: 1em;
-  height: 1em;
-  stroke-width: 2.35;
-}
-.ruby-status[data-status="success"] {
-  color: var(--color-emerald-800);
-}
-.ruby-status[data-status="error"] {
-  color: var(--color-rose-800);
-}
-.ruby-status[data-status="warning"] {
-  color: var(--color-amber-800);
-}
-.ruby-rail {
+.notice-time { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.notice-time b { color: var(--toast-ink); }
+.notice-status { display: inline-flex; gap: 4px; align-items: center; font-weight: 650; color: var(--toast-accent); }
+.notice-status svg { width: 13px; height: 13px; }
+.notice-status[data-status="success"] { color: #99f6d2; }
+.notice-status[data-status="error"] { color: #ffb6c8; }
+.notice-status[data-status="warning"] { color: #fcd79a; }
+.notice-rail {
   position: absolute;
-  top: 3px;
-  left: 21px;
-  right: 21px;
-  height: 6.65px;
-  overflow: hidden;
+  inset: 29px 16px auto;
+  height: 2px;
+  background: #d3dcff1c;
   border-radius: 99px;
-  background: var(--toast-ink);
+  overflow: hidden;
 }
-.ruby-rail span {
+.notice-rail span {
   display: block;
   height: 100%;
   transform-origin: left;
   transition: transform 200ms linear;
-  background: linear-gradient(
-    to bottom,
-    var(--color-purple-500),
-    var(--color-violet-500),
-    var(--color-indigo-500),
-    var(--color-blue-500)
-  );
+  background: linear-gradient(90deg, #bd8cff, #8595ff 54%, #85dbff);
 }
-.ruby-tools,
-.ruby-links {
+.notice-tools,
+.notice-links {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.journal-notification .ruby-icon {
+.journal-notification .notice-icon {
   width: 32px;
   height: 32px;
   padding: 0;
   border-radius: 10px;
-  border: 1px solid currentColor;
+  border: 1px solid var(--toast-rim);
   color: var(--toast-ink);
-  background: color-mix(in srgb, var(--notice-peach) 68%, transparent);
-  box-shadow:
-    0 0 0 0.5px currentColor,
-    inset 0 0 0 0.5px currentColor;
+  background: color-mix(in srgb, var(--toast-soft) 12%, transparent);
+  box-shadow: none;
 }
-.journal-notification .ruby-icon:focus-visible {
+.journal-notification .notice-icon:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-.ruby-icon svg {
+.notice-icon svg {
   width: 16px;
   height: 16px;
   stroke-width: 2.25;
 }
-.ruby-bell {
-  color: var(--color-violet-800);
-  grid-column: 1;
-  grid-row: 1;
-  border-radius: 50%;
-  background: var(--intake-launch-peach);
-  transform-origin: 50% 12%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ruby-bell {
-    animation: ruby-bell-swing 3.8s ease-in-out infinite;
-  }
-  .ruby-bell :is(path:nth-of-type(2), path:nth-of-type(4)) {
-    animation: ruby-bell-echo 3.8s ease-out infinite;
-  }
-  [data-motion-paused="true"] .ruby-bell,
-  [data-motion-paused="true"] .ruby-bell path {
-    animation-play-state: paused;
-  }
-}
-@keyframes ruby-bell-swing {
-  0%,
-  46%,
-  100% {
-    transform: rotate(0);
-  }
-  9% {
-    transform: rotate(16deg);
-  }
-  19% {
-    transform: rotate(-12deg);
-  }
-  29% {
-    transform: rotate(6deg);
-  }
-  38% {
-    transform: rotate(-2deg);
-  }
-}
-@keyframes ruby-bell-echo {
-  0%,
-  35%,
-  100% {
-    opacity: 0;
-  }
-  10%,
-  21% {
-    opacity: 1;
-  }
-  15%,
-  27% {
-    opacity: 0.25;
-  }
-}
-.ruby-details {
+.notice-details {
   padding: 3px 16px 14px;
 }
-.ruby-links {
+.notice-links {
   flex-wrap: wrap;
   justify-content: flex-end;
   margin-top: 6px;
 }
-.ruby-links a {
+.notice-links a {
   display: inline-flex;
   gap: 4px;
   align-items: center;
@@ -255,31 +152,31 @@
   font-size: 12px;
   font-weight: 600;
 }
-.ruby-links a svg,
-.ruby-changes svg {
+.notice-links a svg,
+.notice-changes svg {
   width: 13px;
   height: 13px;
 }
-.ruby-error {
+.notice-error {
   margin: 0 16px 12px;
   font-size: 12px;
   font-weight: 650;
 }
-.ruby-changes {
+.notice-changes {
   display: flex;
   gap: 16px;
   overflow-x: auto;
   margin: 7px 0 0;
   font-size: 12px;
 }
-.ruby-changes > div,
-.ruby-changes dd {
+.notice-changes > div,
+.notice-changes dd {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
 }
-.ruby-changes dt {
+.notice-changes dt {
   font-weight: 650;
 }
 .journal-notice-wash {
@@ -290,10 +187,13 @@
   height: calc(
     var(--notice-list-height, 80px) + 2 * var(--notice-wash-reach, 40px)
   );
-  background: color-mix(in srgb, var(--intake-launch-peach) 55%, transparent);
+  background:
+    radial-gradient(ellipse at 18% 44%, #9156e77a, transparent 54%),
+    radial-gradient(ellipse at 87% 48%, #369ed36b, transparent 53%),
+    radial-gradient(ellipse at center, #20295cd6 8%, #191f4c96 54%, transparent 85%);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  mask-image: linear-gradient(transparent, black 50%, transparent);
+  mask-image: linear-gradient(transparent, black 35% 64%, transparent);
   pointer-events: none;
 }
 body:has([data-recent-notifications]) .journal-notice-wash {
@@ -301,7 +201,7 @@ body:has([data-recent-notifications]) .journal-notice-wash {
 }
 @media (prefers-reduced-transparency: reduce) {
   .journal-toaster .journal-notification[data-kind][data-phase] {
-    background: var(--intake-launch-peach);
+    background: #1e2540;
     backdrop-filter: none;
   }
   .journal-notice-wash {
@@ -310,7 +210,7 @@ body:has([data-recent-notifications]) .journal-notice-wash {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ruby-rail span {
+  .notice-rail span {
     transition: none;
   }
 }
@@ -325,6 +225,6 @@ body:has([data-recent-notifications]) .journal-notice-wash {
 }
 .journal-notification .journal-notification-action {
   color: var(--toast-ink);
-  background: var(--notice-peach);
+  background: var(--toast-quiet-fill);
   border-color: var(--toast-rim);
 }

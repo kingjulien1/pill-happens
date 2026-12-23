@@ -572,7 +572,7 @@
   flex: 1;
   min-width: 0;
   align-items: center;
-  grid-template-columns: max-content clamp(15px, 5cqi, 25px) minmax(0, 1fr);
+  grid-template-columns: max-content clamp(21px, 6.5cqi, 32px) minmax(0, 1fr);
   grid-template-rows: repeat(2, 1fr);
   column-gap: clamp(2px, .75cqi, 5px);
   min-height: 48px;
@@ -586,12 +586,13 @@
   align-items: center;
   padding-block-end: 17px;
 }
-.sleepConnector { grid-area: 1 / 2 / span 2; align-self: stretch; width: 100%; height: 100%; opacity: .63; }
+.sleepConnector { grid-area: 1 / 2 / span 2; align-self: stretch; width: 100%; height: 100%; color: var(--card-foreground); }
 .morningRow { display: flex; align-items: center; justify-content: space-between; gap: .35em; min-width: 0; }
 .morningTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
 .morningScore { flex: none; display: flex; justify-content: flex-end; align-items: baseline; gap: .3em; }
 .morningScore small { font-size: .8333em; font-weight: 542; }
-.morningScore strong { font-weight: inherit; }
+.morningScore strong { font-weight: 812; }
+.percentSign { font-size: .7143em; }
 @container (max-width: 305px) {
   .morningTitle { white-space: normal; text-wrap: balance; }
 }

@@ -126,3 +126,9 @@
 .card:global([data-intake-card]) :global(.intake-card-dose-group) {
   column-gap: calc(var(--entry-dose-gap) * (1 + 1 / 3.5) * 4 / 3);
 }
+
+
+/* Measure the leading column from the enlarged clock, including its colon. */
+.card[data-intake-card] :global(.intake-card-heading):not([data-has-leading="false"]) {
+  --entry-time-width: max-content;
+}

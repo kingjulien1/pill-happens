@@ -14,7 +14,6 @@ import {
 } from "react";
 import {
   ArrowUpRight,
-  BellRing,
   BookOpenText,
   CalendarDays,
   Check,
@@ -863,7 +862,7 @@ export function JournalNotification({
     <div
       ref={root}
       className="journal-notification"
-      data-receipt-paper
+      data-notification-surface
       data-notification-id={id}
       data-notification-host-id={nativeHostId}
       data-kind={kind}
@@ -875,7 +874,7 @@ export function JournalNotification({
       data-motion-paused="true"
       data-timer-mode={Number.isFinite(duration) ? "countdown" : "indefinite"}
       onPointerEnter={(event) => {
-        if (event.pointerType !== "touch") pause("hover", true);
+        if (event.pointerType === "mouse" && window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches) pause("hover", true);
       }}
       onPointerLeave={() => pause("hover", false)}
       onPointerDownCapture={(event) => {
@@ -931,32 +930,24 @@ export function JournalNotification({
         if (stack.expanded && stack.count > 1) stack.collapse();
       }}
     >
-      <span className="journal-notice-rim" aria-hidden="true" />
       {Number.isFinite(seconds) && (
-        <div className="ruby-rail" aria-hidden="true">
+        <div className="notice-rail" aria-hidden="true">
           <span
             ref={progress}
             style={{ transform: `scaleX(${initialReading.progress})` }}
           />
         </div>
       )}
-      <div className="ruby-meta">
-          <BellRing
-            className="ruby-bell"
-            size={16}
-            strokeWidth={2.2}
-            aria-hidden="true"
-          />
-
-        {Number.isFinite(seconds) && (
-          <span className="ruby-time" role="timer" aria-live="off">
-            <b>{seconds}</b> sec remaining
-          </span>
-        )}
-        <span className="ruby-status" data-status={kind}>
+      <div className="notice-meta">
+        <span className="notice-status" data-status={kind}>
           <status.Icon aria-hidden="true" />
           {status.label}
         </span>
+        {Number.isFinite(seconds) && (
+          <span className="notice-time" role="timer" aria-live="off">
+            <b>{seconds}</b> sec remaining
+          </span>
+        )}
       </div>
       <NotificationPullIndicator ref={pullIndicator} expanded={expanded} />
       <div className="journal-notification-header">
@@ -991,12 +982,12 @@ export function JournalNotification({
             </span>
           </span>
         </button>
-        <div className="ruby-tools">
+        <div className="notice-tools">
           {undo && (
             <Button
               variant="ghost"
               size="icon"
-              className="ruby-icon"
+              className="notice-icon"
               aria-label={undoLabel}
               title={undoLabel}
               data-undo-state={undoState}
@@ -1016,7 +1007,7 @@ export function JournalNotification({
             <Button
               variant="ghost"
               size="icon"
-              className="ruby-icon"
+              className="notice-icon"
               title="Apply update"
               aria-label="Apply update"
               disabled={phase !== "idle"}
@@ -1032,7 +1023,7 @@ export function JournalNotification({
             <Button
               variant="ghost"
               size="icon"
-              className="ruby-icon"
+              className="notice-icon"
               title="Dismiss"
               aria-label="Dismiss notification"
               disabled={phase !== "idle" || undoState === "pending"}
@@ -1044,7 +1035,7 @@ export function JournalNotification({
         </div>
       </div>
       {undoError && (
-        <p className="ruby-error" role="alert">
+        <p className="notice-error" role="alert">
           {undoError}
         </p>
       )}
@@ -1061,11 +1052,11 @@ export function JournalNotification({
       >
         <div className="journal-notification-details-inner">
           {expanded && (
-            <div className="ruby-details">
+            <div className="notice-details">
               {details?.preview && (
                 <NotificationChangePreview preview={details.preview} />
               )}
-              <div className="ruby-links">
+              <div className="notice-links">
                 {details?.links?.map((link) => {
                   const { Icon } = linkPresentation(link.href, link.label);
                   return (
@@ -1085,7 +1076,7 @@ export function JournalNotification({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="ruby-icon"
+                  className="notice-icon"
                   aria-label="Collapse notification details"
                   onClick={collapseDetails}
                 >

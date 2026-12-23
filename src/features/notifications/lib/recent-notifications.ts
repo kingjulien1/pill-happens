@@ -1,11 +1,11 @@
-/** A ten-minute reading history independent of toast admission, dismissal and undo. */
+/** A 30-minute reading history independent of toast admission, dismissal and undo. */
 export type RecentNotice = {
   key: string;
   createdAt: number;
   heading: string;
   message: string;
 };
-export const recentWindow = 10 * 60_000;
+export const recentWindow = 30 * 60_000;
 const empty: readonly RecentNotice[] = [];
 let entries = empty;
 let prefix: string | null = null;

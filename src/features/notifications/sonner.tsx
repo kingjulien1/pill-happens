@@ -151,7 +151,7 @@ export function Toaster({
       const box = list.getBoundingClientRect();
       const cards = list.querySelectorAll<HTMLElement>(".journal-notification");
       const edgeHeight = Math.max(cards[0]?.offsetHeight ?? 80, cards[cards.length - 1]?.offsetHeight ?? 80);
-      wrapper.style.setProperty("--notice-wash-reach", Math.ceil(edgeHeight * 0.4) + "px");
+      wrapper.style.setProperty("--notice-wash-reach", Math.ceil(Math.min(window.innerHeight * 0.42, Math.max(155, edgeHeight * 1.65))) + "px");
       wrapper.style.setProperty("--notice-list-height", box.height + "px");
       wrapper.style.setProperty("--notice-list-top", box.top + "px");
     };

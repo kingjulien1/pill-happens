@@ -1,23 +1,14 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
-import {
-  emptyRecentSnapshot,
-  recentSnapshot,
-  refreshRecent,
-  subscribeRecent,
-} from "./lib/recent-notifications";
+import { NotificationHistory } from "./notification-history";
+import { refreshRecent } from "./lib/recent-notifications";
 import styles from "@/components/layout/page-topbar.module.css";
 
 export function NotificationRecallTrigger() {
   const [open, setOpen] = useState(false);
   const start = useRef<{ id: number; x: number; y: number } | null>(null);
-  const notices = useSyncExternalStore(
-    subscribeRecent,
-    recentSnapshot,
-    emptyRecentSnapshot,
-  );
   const showHistory = () => {
     refreshRecent();
     setOpen(true);
@@ -28,7 +19,7 @@ export function NotificationRecallTrigger() {
         type="button"
         className={styles.recall}
         data-available="true"
-        aria-label="Show notifications from the last ten minutes"
+        aria-label="Show notifications from the last 30 minutes"
         aria-haspopup="dialog"
         aria-expanded={open}
         onPointerDown={(event) => {
@@ -65,41 +56,10 @@ export function NotificationRecallTrigger() {
           open={open}
           onOpenChange={setOpen}
           title="Recent notifications"
-          description="The last ten minutes, newest first."
+          description="The last 30 minutes, newest first."
           showFooterNavigation={false}
         >
-          <div data-recent-notifications>
-            {notices.length ? (
-              <ol className="grid gap-3">
-                {notices.map((notice) => (
-                  <li
-                    key={notice.key}
-                    className="rounded-xl border border-border bg-muted/25 p-3"
-                  >
-                    <div className="flex items-baseline justify-between gap-3">
-                      <strong className="text-sm">{notice.heading}</strong>
-                      <time
-                        className="text-xs tabular-nums text-muted-foreground"
-                        dateTime={new Date(notice.createdAt).toISOString()}
-                      >
-                        {new Date(notice.createdAt).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </time>
-                    </div>
-                    {notice.message && notice.message !== notice.heading && (
-                      <p className="mt-1 text-xs">{notice.message}</p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No notifications in the last ten minutes.
-              </p>
-            )}
-          </div>
+          <div data-recent-notifications><NotificationHistory /></div>
         </ResponsiveModal>
       )}
     </>

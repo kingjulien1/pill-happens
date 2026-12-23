@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "@base-ui/react/menu";
 import {
   BookOpenText,
+  BellRing,
   ArrowRight,
   ArrowUpRight,
   ArrowUpToLine,
@@ -91,6 +92,7 @@ const library = [
     icon: CalendarClock,
     hint: "Daily timelines",
   },
+  { href: "/notifications", page: "notifications", label: "Notifications", icon: BellRing, hint: "Last 30 minutes" },
   {
     href: "/guide#start",
     page: "guide",
@@ -665,7 +667,7 @@ function NavigationContents({
                   ? pathname === "/guide" && !backups
                   : pathname === href || pathname.startsWith(`${href}/`);
               const summary =
-                page === "streaks" || page === "guide"
+                page === "streaks" || page === "guide" || page === "notifications"
                   ? undefined
                   : summaries?.[page];
               return (

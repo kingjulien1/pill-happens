@@ -1,5 +1,4 @@
-/* One opaque face keeps folded entries legible. The accent comes from the
-   medication or check-in period; receipt paper can request light ink locally. */
+/* One opaque face keeps folded entries legible. The accent comes from the medication or check-in period. */
 .surface {
   --timeline-base: #cfc3c5;
   --timeline-ink: #261e28;
@@ -7,7 +6,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .surface:not(:global([data-receipt-paper] *)) {
+  .surface {
     --timeline-base: #302a38;
     --timeline-ink: #fcf3f5;
     --timeline-edge: #bbaeba;

@@ -3704,45 +3704,14 @@ input[type="time"] {
 .journal-note-links { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .8em; }
 .journal-note-link { color: var(--primary); text-decoration: underline; text-underline-offset: .17em; }
 
-/* A receipt is a light sheet even when the surrounding journal uses dark mode. */
-[data-receipt-paper] {
-  color-scheme: light;
-  --foreground: #2b2029;
-  --canvas-foreground: var(--foreground);
-  --card-foreground: var(--foreground);
-  --muted-foreground: #62505c;
-  --background: #fff6f5;
-  --popover: #fff6f5;
-  --popover-foreground: var(--foreground);
-  --card: #fff7f6;
-  --ring: #733854;
-  --receipt-highlight: #613249;
-  --receipt-pigment: #986579;
+/* Expanded receipts share the dark palette of their notification, including in daylight mode. */
+[data-notification-surface] .intake-log-card[data-medication-card] {
+  --timeline-base: #212743;
+  --timeline-ink: #f2f5ff;
+  --timeline-edge: #a2b3d9;
+  --entry-intake-base: #212743;
+  --medication-detail-ink: var(--timeline-ink);
 }
-[data-receipt-paper] .intake-log-card[data-medication-card] {
-  --entry-intake-base: #fff6f6;
-  --medication-detail-ink: var(--foreground);
-  color: var(--foreground);
-}
-[data-receipt-paper] .intake-log-card[data-medication-card] .intake-card-indicator,
-[data-receipt-paper] .intake-log-card[data-medication-card] .intake-card-indicator svg {
-  color: var(--foreground) !important;
-}
-[data-receipt-paper] .intake-log-card [data-intake-quantity],
-[data-receipt-paper] .intake-log-card [data-intake-quantity] > span {
-  color: var(--foreground);
-  text-shadow: none;
-}
-[data-receipt-paper] .intake-group[data-grouped="true"] {
-  --intake-group-border: #b090a3;
-  --check-in-art-base: #f0dce5;
-  --check-in-art-copy: var(--foreground);
-}
-[data-receipt-paper] .intake-group .intake-group-label {
-  color: var(--foreground);
-  background-color: #f6e8ed;
-}
-
 :root {
   --goal-trigger-glass: linear-gradient(110deg, #312e8160, #581c8730, #0369a140);
   /* The subsection wash uses the same stops with 25% more alpha at each stop. */
@@ -3767,3 +3736,29 @@ input[type="time"] {
     linear-gradient(to top, color-mix(in srgb, var(--color-fuchsia-300) 3%, transparent), transparent),
     color-mix(in srgb, var(--intake-field-pigment) 14%, transparent);
 }
+
+/* A compound input paints its glass once, on its enclosing control. Native
+   fields and picker triggers share the same face without changing dimensions. */
+:root {
+  --field-edge: #a5b4fc73;
+  --field-glass: var(--goal-trigger-glass);
+}
+:where([data-timing-pinned="true"], [data-medication-locked="true"], [data-log-locked="true"] [data-intake-amount-field]) {
+  --field-edge: var(--intake-locked-rim);
+  --field-glass: linear-gradient(var(--intake-locked-wash) 0 0), var(--intake-field-glass);
+}
+body :is(
+  input:not([type]), input:is([type="text"], [type="search"], [type="password"], [type="email"],
+    [type="number"], [type="tel"], [type="url"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]),
+  textarea, select, [role="combobox"], [data-compact-choice-trigger], [data-intake-amount-field]
+):not(:where([data-intake-amount-field] input, [hidden], .sr-only)) {
+  box-sizing: border-box;
+  background: var(--field-glass) !important;
+  border: 1px solid var(--field-edge) !important;
+  box-shadow: inset 0 0 0 .167px var(--field-edge);
+  backdrop-filter: blur(16px);
+}
+:is(input, textarea, select, [role="combobox"], [data-compact-choice-trigger]):focus-visible,
+[data-intake-amount-field]:focus-within { --field-edge: var(--ring); }
+:is(input, textarea, select, [role="combobox"], [data-compact-choice-trigger])[aria-invalid="true"],
+[data-intake-amount-field][data-invalid] { --field-edge: var(--destructive); }

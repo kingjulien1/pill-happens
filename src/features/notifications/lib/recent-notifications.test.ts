@@ -8,7 +8,8 @@ import {
   refreshRecent,
 } from "./recent-notifications";
 
-test("the archive keeps every issuance for ten minutes independently of toast slots or replacement IDs", (t) => {
+test("the archive keeps every issuance for 30 minutes independently of toast slots or replacement IDs", (t) => {
+  assert.equal(recentWindow, 30 * 60_000);
   const now = new Date("2026-12-18T12:00:00Z");
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now });
   bindRecent(null);

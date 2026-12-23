@@ -16,8 +16,14 @@ function TooltipProvider({
   );
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+function Tooltip({ onOpenChange, ...props }: TooltipPrimitive.Root.Props) {
+  return <TooltipPrimitive.Root data-slot="tooltip" {...props} onOpenChange={(open, details) => {
+    if (open && details.reason === "trigger-hover" && !window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches) {
+      details.cancel();
+      return;
+    }
+    onOpenChange?.(open, details);
+  }} />;
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {

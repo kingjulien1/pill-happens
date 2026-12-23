@@ -154,7 +154,7 @@ export function InteractionReference() {
         <p className={styles.sectionIntro}>
           Tap a notification to inspect its change. Timed notices count down ten
           visible seconds and pause while you read. Pull down between the top
-          controls to revisit notices from the last ten minutes.
+          controls to revisit notices from the last 30 minutes.
         </p>
         <GuideNotifications>
           <GuideNotificationDemo />

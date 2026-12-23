@@ -75,7 +75,7 @@ function RecordReceiptPreview({ preview }: { preview: ChangePreview }) {
         <RecordPreview record={record} />
       </section>
       {!!content?.changes.length && (
-        <dl className="ruby-changes" aria-label="Changed values" tabIndex={0}>
+        <dl className="notice-changes" aria-label="Changed values" tabIndex={0}>
           {content.changes.map((change) => (
             <div key={change.label}>
               <dt>{change.label}</dt>

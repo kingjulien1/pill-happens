@@ -249,7 +249,7 @@ export function GuideNotificationDemo() {
       </div>
       <p className={styles.intro}>
         Show a notice, open its details, pause the countdown and swipe it away.
-        Pull down between the logo and menu to see every notice from the last ten minutes.
+        Open Notifications from the menu, or pull down between the logo and menu, to see the last 30 minutes.
       </p>
       <div className={styles.kinds} aria-label="Notification type examples">
         {kinds.map(({ kind, label, Icon }) => (
