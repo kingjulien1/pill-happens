@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
+import {
+  adjacentMonth,
+  findJournalWriting,
+  journalMonth,
+} from "./journal-almanac";
 import { reflectionStats } from "./reflection-writing";
 import {
   journalEntryTitle,
+  savedJournalWriting,
   journalLibraryEntries,
 } from "./journal-library";
 
@@ -108,4 +114,31 @@ test("the first real Markdown heading supplies the title while code and comments
     journalEntryTitle("No heading here", "2026-11-08"),
     "November 8, 2026",
   );
+});
+
+test("the archive includes short notes and calendar statistics count distinct writing days", () => {
+  const entries = savedJournalWriting([
+    checkIn({ day: "2024-02-29", note: "Quiet morning" }),
+    checkIn({ day: "2024-02-28", note: words(101) }),
+    checkIn({ day: "2024-02-25", note: "A quiet walk" }),
+    checkIn({ day: "2024-03-01", note: "March" }),
+  ]);
+  const feb = journalMonth("2024-02", entries);
+  assert.equal(feb.days.length, 29);
+  assert.equal(feb.offset, 3);
+  assert.deepEqual([feb.writingDays, feb.words, feb.longestRun], [3, 106, 2]);
+  assert.equal(adjacentMonth("2024-01", -1), "2023-12");
+  assert.deepEqual(
+    findJournalWriting(entries, "quiet FEBRUARY", "notes", "oldest").map(
+      (e) => e.day,
+    ),
+    ["2024-02-25", "2024-02-29"],
+  );
+  assert.deepEqual(
+    findJournalWriting(entries, "", "pages", "longest", "2024-02").map(
+      (e) => e.day,
+    ),
+    ["2024-02-28"],
+  );
+  assert.equal(entries[0].day, "2024-03-01");
 });

@@ -1,127 +1,300 @@
 .library {
+  --archive-ink: var(--foreground);
+  --archive-muted: color-mix(in srgb, var(--foreground) 70%, var(--card));
+  --archive-accent: color-mix(
+    in srgb,
+    var(--color-violet-400) 54%,
+    var(--foreground)
+  );
+  --archive-edge: color-mix(in srgb, var(--archive-accent) 24%, transparent);
   min-width: 0;
   color: var(--foreground);
-  text-shadow: none;
 }
-.total {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  white-space: nowrap;
+.calendar,
+.archive {
+  border-radius: 22px;
+  padding: clamp(14px, 3.4vw, 26px);
+  border: 1px solid var(--archive-edge);
 }
-.total > strong {
-  font-size: 20px;
-  font-weight: 700;
+.calendar {
+  color: #f5efff;
+  border-color: #b7a3df54;
+  background:
+    radial-gradient(ellipse at 99% 0, #354a6b80, transparent 62%),
+    radial-gradient(ellipse at 0% 95%, #62386460, transparent 53%),
+    linear-gradient(115deg, #34283f, #26263f 70%, #1d283c);
+  box-shadow:
+    inset 0 1px #e9d8ff19,
+    0 12px 30px -19px #150f27a0;
+}
+.monthHeader,
+.archiveHeader,
+.result,
+.monthControls,
+.archiveHeader h2,
+.archiveHeader button {
+  display: flex;
+  align-items: center;
+}
+.monthHeader,
+.archiveHeader,
+.result {
+  justify-content: space-between;
+  gap: 8px;
+}
+.monthHeader p {
+  font-size: 11px;
+  font-weight: 650;
+  color: #d3bfe3;
+  letter-spacing: 0.07em;
+}
+.monthHeader h2 {
+  margin-top: 3px;
+  font:
+    500 clamp(26px, 5vw, 36px)/1.12 Georgia,
+    serif;
+  letter-spacing: -0.032em;
+}
+.monthHeader h2 span {
+  color: #c9bddc;
+}
+.monthControls {
+  gap: 2px;
+}
+.monthControls button {
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 8vw, 40px);
+  min-height: 42px;
+  border-radius: 10px;
+  background: #d9deff0c;
+}
+.monthControls button svg {
+  width: 17px;
+}
+.monthControls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.monthBody {
+  margin-top: 16px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.days > span {
+  padding-bottom: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  color: #bfb9cf;
+}
+.days button {
+  position: relative;
+  min-height: 34px;
+  border-radius: 9px;
+  color: #e5dfef;
+  font-size: 13px;
+  font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
-.total > span {
-  color: var(--canvas-muted-foreground);
-  font-size: 12px;
-  font-weight: 500;
+.days button:disabled {
+  color: #938ba4;
+  opacity: 0.7;
+  cursor: default;
 }
-.searchRow {
+.days button[data-written] {
+  color: #faf2ff;
+  background: linear-gradient(130deg, #d9bcff2e, #9daff024);
+  font-weight: 720;
+}
+.days button[data-written]::after,
+.calendarHint i {
+  background: #dcbcf5;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.days button[data-written]::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 2px);
+}
+.days button[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px #e5ceff9c;
+}
+.calendarHint {
   display: flex;
-  height: 48px;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 14px 2px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface-raised);
+  align-items: baseline;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: #d3c7db;
+  font-size: 11px;
+  line-height: 1.5;
 }
-.searchRow > svg {
-  width: 17px;
-  height: 17px;
+.calendarHint i {
   flex: none;
-  color: var(--muted-foreground);
+  align-self: center;
 }
-.searchRow > input {
-  width: 100%;
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 15px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid #cdbfe72e;
+}
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+}
+.stats dt {
+  font-size: 11px;
+  color: #d3c7db;
+}
+.stats dd {
+  font:
+    500 clamp(18px, 4vw, 26px)/1.2 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.stats small {
+  font:
+    500 11px var(--font-sans),
+    sans-serif;
+  color: #d3c7db;
+}
+.archive {
+  margin-top: 18px;
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+}
+.archiveHeader h2 {
+  gap: 9px;
+  font:
+    500 clamp(21px, 4vw, 27px)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.archiveHeader button,
+.result button,
+.more {
+  color: var(--archive-accent);
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 38px;
+}
+.archiveHeader button {
+  gap: 5px;
+}
+.archiveHeader button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.search {
+  position: relative;
+  margin-top: 17px;
+}
+.search > svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--archive-muted);
+  z-index: 1;
+}
+.search input {
+  padding-left: 37px;
+}
+.filters {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.filters select {
   min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--foreground);
-  font-size: 16px;
-}
-.searchRow > input::placeholder {
-  color: var(--muted-foreground);
-}
-.searchRow:focus-within {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-.searchRow > button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  place-items: center;
-  border: 0;
+  width: 100%;
+  padding: 6px;
+  min-height: 39px;
+  color: var(--archive-ink);
+  font-size: clamp(11px, 2.7vw, 13px);
   border-radius: 9px;
-  background: transparent;
+  text-overflow: ellipsis;
+}
+.filters option {
+  background: var(--card);
   color: var(--foreground);
 }
-.searchRow > button > svg {
-  width: 15px;
-  height: 15px;
-}
-.collectionLabel {
-  margin: 22px 2px 12px;
-  color: var(--canvas-muted-foreground);
+.result {
+  min-height: 42px;
+  margin-top: 3px;
   font-size: 11px;
-  font-weight: 500;
-  line-height: 17px;
+  font-weight: 650;
+  color: var(--archive-muted);
 }
-.entries {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+.empty {
+  padding-block: 18px;
+  border-top: 1px solid var(--archive-edge);
+  font-size: 13px;
+  color: var(--archive-muted);
 }
-.loadMore {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  margin: 20px auto 0;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-raised);
-  color: var(--foreground);
-  font-size: 12px;
-  font-weight: 550;
+.more {
+  display: block;
+  margin: 12px auto 0;
+  padding-inline: 16px;
+  border: 1px solid var(--archive-edge);
+  border-radius: 10px;
 }
-.footnote {
-  max-width: 62ch;
-  margin: 24px auto 0;
-  padding-inline: 8px;
-  color: var(--canvas-muted-foreground);
-  font-size: 11px;
-  line-height: 1.75;
-  text-align: center;
+@media (min-width: 600px) {
+  .monthBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 0.42fr);
+    gap: 28px;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+    align-content: space-evenly;
+    margin: 0;
+    padding: 0 0 0 22px;
+    border-top: 0;
+    border-left: 1px solid #cdbfe72e;
+  }
+  .days button {
+    min-height: 37px;
+  }
 }
-.searchRow > button:focus-visible,
-.loadMore:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .loadMore:hover {
-    background: color-mix(in srgb, var(--primary) 10%, var(--surface-raised));
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .calendar button:enabled:hover {
+    background-color: #d5c7f723;
   }
 }
 
-@media (prefers-color-scheme: light) {
-  .searchRow {
-    background: color-mix(in srgb, var(--surface-raised) 94%, transparent);
-    box-shadow: 0 3px 12px color-mix(in srgb, var(--foreground) 4%, transparent);
-  }
+.monthPicker {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
 }
-@media (min-width: 768px) {
-  .searchRow > input {
-    font-size: 14px;
-  }
+.monthPicker > svg {
+  flex: none;
+  color: #cfbde0;
+}
+.monthPicker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.monthPicker:has(select:focus-visible) {
+  outline: 2px solid #e0ccff;
+  outline-offset: 3px;
+  border-radius: 3px;
 }

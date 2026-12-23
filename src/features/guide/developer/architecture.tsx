@@ -816,7 +816,7 @@ export function ArchitectureReference() {
         >
           <p>
             The persistent Journal destination at <code>/journal</code>
-            collects only saved notes with more than 100 Markdown-aware words.
+            includes saved writing of any length. More than 100 Markdown-aware words qualifies as a long-form page.
             The library shows one page per tracking day, newest first, in
             batches of 20. Each card shows its date, last edit time, word count
             and estimated reading time.
@@ -824,9 +824,7 @@ export function ArchitectureReference() {
           <p>
             The card face opens that day’s Journal Check-In. A separate book
             button opens the saved page in the reader. Both controls support
-            keyboard navigation and restore focus on close. The inset frame
-            matches the Morning Check-In card. Each day’s identifier selects
-            its accent and positions three static highlights.
+            keyboard navigation and restore focus on close. The monthly calendar opens saved writing directly and opens the editor for an empty tracking day. Excerpts stay hidden until enabled.
           </p>
           <p>
             The library reader displays saved text; the check-in doorway’s

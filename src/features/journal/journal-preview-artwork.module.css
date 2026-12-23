@@ -1,9 +1,8 @@
 .tile {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--journal-accent) 25%, var(--card));
-  box-shadow: 0 0 0 3.125px var(--journal-icon-rim);
+  display: inline-flex;
+  color: var(--archive-accent);
+}
+.tile svg {
+  width: 21px;
+  height: 21px;
 }

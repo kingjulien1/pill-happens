@@ -831,11 +831,9 @@ export function GuidePage() {
               </div>
             </dl>
             <p>
-              <strong>Find longer writing in Journal.</strong> Saved entries
-              with more than 100 words appear there automatically, with search
-              and a reading view. Shorter saved notes stay in their check-in and
-              can still open through a direct journal link. Open Journal Check-In
-              on that page to resume its draft.
+              <strong>Revisit your writing in Journal.</strong> Choose a marked calendar
+              day to read it, or search the archive for a word, title or date.
+              Short notes and longer pages both appear after saving.
             </p>
             <PageLink href="/journal">Browse Journal Pages</PageLink>
             <p>
@@ -1074,10 +1072,9 @@ export function GuidePage() {
             </GuideDetail>
             <GuideDetail title="Why Is My Writing Missing From Journal?">
               <p>
-                Journal gathers saved writing with more than 100 words. Exactly
-                100 words, shorter notes and unfinished drafts stay with their
-                Morning or Evening Check-In. Check the writing’s save status,
-                then reopen the original day and check-in to find it.
+                Choose All writing and All dates, then clear the search. Notes of
+                up to 100 words appear under Short notes. If a draft is missing,
+                open its day’s check-in and check its save status.
               </p>
               <PageLink href="/journal">Open Journal</PageLink>
             </GuideDetail>

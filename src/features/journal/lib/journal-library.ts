@@ -90,7 +90,7 @@ const savedLibraries = new WeakMap<
 >();
 
 /** Newest saved version wins before eligibility; local drafts are never a source. */
-export function journalLibraryEntries(
+export function savedJournalWriting(
   checkIns: readonly DailyCheckIn[] | undefined,
 ): JournalLibraryEntry[] {
   const cached = checkIns && savedLibraries.get(checkIns);
@@ -99,7 +99,7 @@ export function journalLibraryEntries(
   for (const [day, checkIn] of dailyJournalPages(checkIns)) {
     if (!isValidDayKey(day)) continue;
     const stats = reflectionStats(checkIn.note);
-    if (stats.words <= JOURNAL_LIBRARY_MIN_WORDS) continue;
+    if (!stats.words) continue;
     entries.push({
       id: day,
       day,
@@ -115,4 +115,13 @@ export function journalLibraryEntries(
   const result = entries.sort((a, b) => b.day.localeCompare(a.day));
   if (checkIns) savedLibraries.set(checkIns, result);
   return [...result];
+}
+
+/** Long-form pages are the collection counted by the library header and navigation. */
+export function journalLibraryEntries(
+  checkIns: readonly DailyCheckIn[] | undefined,
+) {
+  return savedJournalWriting(checkIns).filter(
+    (entry) => entry.words > JOURNAL_LIBRARY_MIN_WORDS,
+  );
 }

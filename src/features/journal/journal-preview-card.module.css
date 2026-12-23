@@ -1,154 +1,99 @@
 .card {
-  composes: frame from "../../components/buttons/inset-button-frame.module.css";
-  --frame-ink: color-mix(in srgb, var(--journal-accent) 58%, var(--foreground));
-  --frame-edge: transparent;
-  --frame-glow: color-mix(in srgb, var(--journal-accent) 32%, transparent);
-  --frame-halo: color-mix(in srgb, var(--journal-accent) 20%, transparent);
-  --journal-icon-rim: color-mix(
-    in srgb,
-    var(--journal-accent) 55%,
-    transparent
-  );
-  --face: color-mix(in srgb, var(--card-foreground) 4%, transparent);
-  isolation: isolate;
-  container-type: inline-size;
-  width: min(100%, var(--intake-launch-width));
-  height: 80px;
-  margin-inline: auto;
-  color: var(--card-foreground);
-  background:
-    radial-gradient(
-      ellipse at 4% 0%,
-      color-mix(in srgb, var(--journal-accent) 9%, transparent),
-      transparent 66%
-    ),
-    var(--face);
-  -webkit-backdrop-filter: blur(33px);
-  backdrop-filter: blur(33px);
-}
-.card::before {
-  z-index: 1;
-}
-.darkJournalLayer,
-.highlights {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.darkJournalLayer {
-  --shade: color-mix(in srgb, var(--color-mauve-950) 7.75%, transparent);
-  opacity: 0.7;
-  background:
-    radial-gradient(ellipse 20% 44% at 10% 0%, var(--shade), transparent),
-    radial-gradient(ellipse 15% 34% at 68% 12%, var(--shade), transparent),
-    radial-gradient(ellipse 24% 42% at 94% 100%, var(--shade), transparent),
-    color-mix(in srgb, var(--color-mauve-900) 8.5%, transparent);
-}
-.highlights {
-  background:
-    radial-gradient(
-      ellipse 14% 46% at var(--shine-left),
-      var(--journal-icon-rim),
-      transparent
-    ),
-    radial-gradient(
-      ellipse 11% 32% at var(--shine-middle),
-      var(--journal-icon-rim),
-      transparent
-    ),
-    radial-gradient(
-      ellipse 14% 39% at var(--shine-right),
-      var(--journal-icon-rim),
-      transparent
-    ),
-    color-mix(in srgb, var(--frame-ink) 20%, transparent);
-}
-.face,
-.read {
-  position: absolute;
-  color: inherit;
-  cursor: pointer;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  color: var(--archive-ink);
+  border-top: 1px solid var(--archive-edge);
 }
 .face {
-  inset: 0;
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  justify-items: center;
+  flex: 1;
+  min-width: 0;
+  display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 12px 64px 12px 15px;
-  border-radius: inherit;
+  gap: clamp(9px, 2vw, 15px);
   text-align: start;
+  padding: 14px 0;
+}
+.date {
+  width: 43px;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  border-inline-start: 2px solid var(--archive-accent);
+  padding: 4px 2px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--archive-accent) 9%, transparent),
+    transparent
+  );
+}
+.date small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 650;
+  color: var(--archive-accent);
+}
+.date b {
+  font:
+    550 24px/1.05 Georgia,
+    serif;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .details {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
   display: grid;
-  gap: 7px;
-  font-variant-numeric: tabular-nums;
-}
-.row {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-.row > strong:first-child {
+  gap: 4px;
   min-width: 0;
+}
+.details strong {
+  font-size: 15px;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.row > .label {
-  flex: none;
-}
-.row strong {
-  font-size: 15px;
-  font-weight: 650;
-}
-.label {
-  color: color-mix(in srgb, currentColor 82%, transparent);
+.meta,
+.actions time,
+.excerpt {
   font-size: 12px;
-  font-weight: 560;
+  color: var(--archive-muted);
 }
-.clock {
-  font-size: 8px;
-  font-weight: 650;
+.excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
 }
-.read {
-  inset-inline-end: 14px;
-  top: 50%;
-  translate: 0 -50%;
+.actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: 5px;
+}
+.actions time {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.actions button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  border: 1px solid var(--journal-icon-rim);
-  background: color-mix(in srgb, var(--journal-accent) 12%, transparent);
+  width: 42px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--archive-accent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
-.face:focus-visible,
-.read:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-@container (max-width: 325px) {
-  .face {
-    grid-template-columns: 46px minmax(0, 1fr);
-    gap: 7px;
-    padding-inline: 12px 52px;
+@media (max-width: 550px) {
+  .actions {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 2px;
   }
-  .read {
-    inset-inline-end: 10px;
-  }
-  .row {
-    gap: 3px;
-  }
-}
-@media (prefers-color-scheme: light) {
-  .card {
-    --face: color-mix(in srgb, var(--surface-reading) 94%, transparent);
+  .actions time {
+    font-size: 9px;
   }
 }
