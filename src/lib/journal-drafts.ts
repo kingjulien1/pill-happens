@@ -24,7 +24,7 @@ export type RememberedDialog = {
 };
 
 export type DraftStorageStatus = "saved" | "memory" | "error";
-type DraftRecord = { value: unknown; updatedAt: number };
+export type DraftRecord = { value: unknown; updatedAt: number; revision?: string };
 
 /** A completed save may clear only the revision that was submitted. */
 export function sameDraftRevision(
@@ -32,6 +32,7 @@ export function sameDraftRevision(
   current: DraftRecord | undefined,
 ) {
   if (!submitted || !current) return submitted === current;
+  if (submitted.revision && current.revision) return submitted.revision === current.revision;
   return (
     submitted.updatedAt === current.updatedAt &&
     JSON.stringify(submitted.value) === JSON.stringify(current.value)
@@ -58,6 +59,7 @@ type SavedWorkspace = {
   version: 1;
   scope: string;
   drafts: Record<string, DraftRecord>;
+  draftBases: Record<string, string>;
   screens: Record<string, ScreenRecord>;
   stackViews: Record<string, RememberedStackDay>;
   scrollViews: Record<string, RememberedDialogScroll>;
@@ -170,6 +172,8 @@ export function safeDraftKey(key: unknown): key is string {
     ].includes(key)
   )
     return true;
+  if (/^intake:new:(today|\d{4}-\d{2}-\d{2}):[a-f0-9-]{36}$/.test(key))
+    return key.split(":")[2] === "today" || isValidDayKey(key.split(":")[2]);
   const reminder = /^intake:reminder:(\d{4}-\d{2}-\d{2}):(.+)$/.exec(key);
   if (reminder)
     return isValidDayKey(reminder[1]) && idPattern.test(reminder[2]);
@@ -368,11 +372,22 @@ function validJson(value: unknown, depth = 0): boolean {
     )
   );
 }
+export function sharedDraftKey(key: unknown): key is string {
+  return safeDraftKey(key) && !key.startsWith("view:");
+}
+
+export function validDraftRecord(key: string, value: unknown): value is DraftRecord {
+  return plain(value) && Number.isSafeInteger(value.updatedAt) && Number(value.updatedAt) >= 0 &&
+    (value.revision === undefined || (typeof value.revision === "string" && /^[a-f0-9-]{36}$/.test(value.revision))) &&
+    validJson(value.value) && jsonBytes(value.value) <= draftByteLimit(key);
+}
+
 function fresh(scope: string): SavedWorkspace {
   return {
     version: 1,
     scope,
     drafts: {},
+    draftBases: {},
     screens: {},
     stackViews: {},
     scrollViews: {},
@@ -470,7 +485,14 @@ function parseWorkspace(
         damaged = true;
         continue;
       }
-      result.drafts[key] = { value: draft.value, updatedAt: draft.updatedAt };
+      result.drafts[key] = { value: draft.value, updatedAt: draft.updatedAt,
+        ...(typeof draft.revision === "string" && /^[a-f0-9-]{36}$/.test(draft.revision) && { revision: draft.revision }) };
+    }
+    if (plain(value.draftBases)) {
+      for (const [key, token] of Object.entries(value.draftBases)) {
+        if (sharedDraftKey(key) && typeof token === "string" && /^[\w-]{1,64}$/.test(token))
+          result.draftBases[key] = token;
+      }
     }
     for (const [path, screen] of Object.entries(value.screens)) {
       if (!safeWorkspacePath(path) || !plain(screen)) {
@@ -584,6 +606,7 @@ export function createDraftWorkspace(scope: string) {
   // A clean local snapshot is not a write: another tab may have changed or
   // cleared its drafts since this instance last read the shared workspace.
   const dirtyDrafts = new Map<string, DraftRecord | null>();
+  const dirtyBases = new Map<string, string | undefined>();
   let latestCache: {
     raw: string | null;
     workspace: SavedWorkspace;
@@ -595,6 +618,7 @@ export function createDraftWorkspace(scope: string) {
     version: state.version,
     scope,
     drafts: state.drafts,
+    draftBases: state.draftBases,
     screens: state.screens,
     stackViews: state.stackViews,
     scrollViews: state.scrollViews,
@@ -632,6 +656,11 @@ export function createDraftWorkspace(scope: string) {
       if (record === null) delete drafts[draftKey];
       else drafts[draftKey] = record;
     }
+    const draftBases = { ...latest.draftBases };
+    for (const [key, token] of dirtyBases) {
+      if (token) draftBases[key] = token;
+      else delete draftBases[key];
+    }
     const checkInOpenedAt = { ...state.checkInOpenedAt };
     let count = Object.keys(checkInOpenedAt).length;
     let overflow = false;
@@ -645,9 +674,10 @@ export function createDraftWorkspace(scope: string) {
       } else overflow = true;
     }
     const changed =
+      !sameRecords(state.draftBases, draftBases) ||
       !sameRecords(state.drafts, drafts) ||
       !sameRecords(state.checkInOpenedAt, checkInOpenedAt);
-    if (changed) state = { ...state, drafts, checkInOpenedAt };
+    if (changed) state = { ...state, drafts, draftBases, checkInOpenedAt };
     return { changed, overflow };
   };
   const bytesForDraft = (record: DraftRecord) => {
@@ -690,6 +720,7 @@ export function createDraftWorkspace(scope: string) {
         // bytes still take the full parse/validation/merge path before writing.
         latestCache = { raw, workspace: savedWorkspace(), damaged: false };
         dirtyDrafts.clear();
+        dirtyBases.clear();
         status =
           damaged || (preserveError && previousStatus === "error")
             ? "error"
@@ -802,6 +833,23 @@ export function createDraftWorkspace(scope: string) {
       }
       return false;
     },
+    /** Apply downloaded records and their acknowledged revisions in one local write. */
+    applyShared(records: Record<string, DraftRecord | null>, bases: Record<string, string | undefined>) {
+      const drafts = { ...state.drafts };
+      const draftBases = { ...state.draftBases };
+      for (const [key, record] of Object.entries(records)) {
+        dirtyDrafts.set(key, record);
+        if (record) drafts[key] = record;
+        else delete drafts[key];
+      }
+      for (const [key, token] of Object.entries(bases)) {
+        dirtyBases.set(key, token);
+        if (token) draftBases[key] = token;
+        else delete draftBases[key];
+      }
+      state = { ...state, drafts, draftBases };
+      persist();
+    },
     setDraft(draftKey: string, value: unknown) {
       if (!safeDraftKey(draftKey) || !validJson(value)) {
         state = { ...state, status: "error" };
@@ -811,6 +859,7 @@ export function createDraftWorkspace(scope: string) {
       const record = {
         value: JSON.parse(JSON.stringify(value)),
         updatedAt: Date.now(),
+        revision: crypto.randomUUID(),
       };
       dirtyDrafts.set(draftKey, record);
       state = {
@@ -827,6 +876,14 @@ export function createDraftWorkspace(scope: string) {
     },
     clearDraft(draftKey: string) {
       if (!safeDraftKey(draftKey)) return;
+      // A first upload can finish after this tab closes. Remember its revision so
+      // the next launch recognizes the local deletion instead of restoring it.
+      const prior = state.drafts[draftKey];
+      if (prior && sharedDraftKey(draftKey) && !state.draftBases[draftKey]) {
+        const token = prior.revision ?? String(prior.updatedAt);
+        dirtyBases.set(draftKey, token);
+        state = { ...state, draftBases: { ...state.draftBases, [draftKey]: token } };
+      }
       dirtyDrafts.set(draftKey, null);
       const drafts = { ...state.drafts };
       delete drafts[draftKey];

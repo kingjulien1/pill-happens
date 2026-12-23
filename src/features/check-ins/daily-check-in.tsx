@@ -41,6 +41,7 @@ import {
 import { validClock } from "@/features/today/lib/day-clock-averages";
 import { MorningAlarm, MorningCardReadings } from "./morning-card-readings";
 import { SleepScoreRing } from "./sleep-score-ring";
+import { getMorningSleepSummary, recordedSleepOnset } from "./sleep/lib/morning-sleep";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
 import styles from "./daily-check-in.module.css";
 
@@ -162,6 +163,10 @@ export function DailyCheckInSection({
   const score = draftReadings
     ? draftReadings.score
     : morningRecord?.morningSleep?.reportScore;
+  const morningSleep = morningRecord?.morningSleep;
+  const reportedWake = draftReadings ? draftReadings.wake : morningSleep?.gotUp;
+  const onset = draftReadings ? draftReadings.onset : recordedSleepOnset(morningSleep);
+  const efficiency = draftReadings ? draftReadings.efficiency : getMorningSleepSummary(morningSleep).sleepEfficiency;
   const savedBedtime = morning ? morningRecord?.morningSleep?.lightsOut : currentCheckIn?.bedtime;
   const draftBedtime = morning ? formDraft?.morningSleep?.lightsOut : formDraft?.bedtime;
   // A cleared field stays empty. An unfinished edit can still show the last valid clock.
@@ -247,15 +252,14 @@ export function DailyCheckInSection({
           {morning ? (
             <MorningCardReadings
               id={previewId}
-              clock={stamp?.time ?? wakeUp}
-              dateTime={stamp?.dateTime ?? wakeUp}
-              clockLabel={stampLabel}
-              bedtime={bedtime}
+              wake={validClock(reportedWake) ? reportedWake : wakeUp}
+              bedtime={onset || bedtime}
+              bedtimeLabel={onset ? "Fell asleep" : "Lights out"}
+              efficiency={efficiency}
               score={score}
               duration={duration}
               estimated={estimated}
               durationLabel={durationLabel}
-              secondary={secondary}
             />
           ) : (
             <span className={styles.cardReadings} id={previewId}>

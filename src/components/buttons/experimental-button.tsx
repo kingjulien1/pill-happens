@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useId } from "react";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import {
   BrandingOutlined,
   intakeBrandSize,
   intakeBrandStroke,
 } from "@/components/icons/branding-outlined";
-import { useVisibleMotion } from "@/hooks/use-visible-motion";
 import styles from "./experimental-button.module.css";
 
 export function ExperimentalButton({
@@ -17,8 +16,7 @@ export function ExperimentalButton({
   todayCount: number;
   onClick: () => void;
 }) {
-  const id = useId();
-  const ref = useVisibleMotion<HTMLButtonElement>(true);
+  const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const button = ref.current;
     const timeline = document.querySelector(
@@ -70,33 +68,50 @@ export function ExperimentalButton({
     };
   }, [ref]);
   return (
-    <button
+    <IntakeActionButton
       ref={ref}
       type="button"
-      className={styles.button}
       data-intake-launch
-      aria-labelledby={id}
-      aria-describedby={id + "-count"}
       aria-haspopup="dialog"
       onClick={onClick}
+      detail={<>we’re at <b>{todayCount}</b> loggies</>}
+    >
+      Lil’ Log
+    </IntakeActionButton>
+  );
+}
+
+/** Shared launch and submit face. Only the Today launcher measures the timeline. */
+export function IntakeActionButton({
+  children,
+  detail,
+  disabled,
+  "aria-describedby": describedBy,
+  ...props
+}: Omit<ComponentProps<"button">, "className"> & { detail?: ReactNode }) {
+  const id = useId();
+  const TrailingIcon = disabled && !props["aria-busy"] ? LockKeyhole : ArrowRight;
+  return (
+    <button
+      {...props}
+      className={styles.button}
+      disabled={disabled}
+      aria-labelledby={id}
+      aria-describedby={[detail && id + "-detail", describedBy].filter(Boolean).join(" ") || undefined}
     >
       <span className={styles.copy}>
         <strong id={id} className={styles.title}>
-          <BrandingOutlined
-            size={intakeBrandSize}
-            strokeWidth={intakeBrandStroke}
-            animated="breathe"
-          />
-          Lil’ Log
+          <BrandingOutlined size={intakeBrandSize} strokeWidth={intakeBrandStroke} />
+          {children}
         </strong>
-        <span aria-hidden="true" className={styles.dot}>
-          ·
-        </span>
-        <span className={styles.note} id={id + "-count"}>
-          we’re at <b>{todayCount}</b> loggies
-        </span>
+        {detail && (
+          <>
+            <span aria-hidden="true" className={styles.dot}>·</span>
+            <span className={styles.note} id={id + "-detail"}>{detail}</span>
+          </>
+        )}
       </span>
-      <ArrowRight className={styles.arrow} aria-hidden="true" />
+      <TrailingIcon className={styles.arrow} aria-hidden="true" />
     </button>
   );
 }

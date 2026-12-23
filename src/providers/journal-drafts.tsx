@@ -28,6 +28,7 @@ import {
 import {
   createDraftWorkspace,
   safeRememberedDialog,
+  sameDraftRevision,
   safeWorkspaceHash,
   safeWorkspacePath,
   shouldRestoreLastScreen,
@@ -43,6 +44,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 export type { RememberedDialog } from "@/lib/journal-drafts";
+import { createDraftSync } from "@/lib/draft-sync";
+import { DraftConflictNotice, DraftSyncContext, SharedDraftStatus } from "./draft-sync-status";
+
 const destinationEvent = "pill:workspace-destination";
 
 /** A full document navigation can declare its destination before pagehide. */
@@ -90,6 +94,7 @@ export function JournalDraftProvider({
   children: ReactNode;
 }) {
   const store = useMemo(() => createDraftWorkspace(scope), [scope]);
+  const sync = useMemo(() => createDraftSync(store), [store]);
   const path = usePathname();
   const selectWorkspace = useCallback(
     (snapshot: WorkspaceSnapshot) => ({
@@ -121,6 +126,8 @@ export function JournalDraftProvider({
       if (resumeTimer.current) clearTimeout(resumeTimer.current);
     };
   }, [store]);
+
+  useEffect(() => snapshot.hydrated ? sync.start() : undefined, [sync, snapshot.hydrated]);
 
   useEffect(() => {
     if (!snapshot.hydrated) return;
@@ -303,7 +310,7 @@ export function JournalDraftProvider({
       rememberDestination,
     ],
   );
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+  return <Context.Provider value={value}><DraftSyncContext.Provider value={sync}>{children}<DraftConflictNotice /></DraftSyncContext.Provider></Context.Provider>;
 }
 
 export function useOptionalJournalWorkspace() {
@@ -445,7 +452,10 @@ export function usePersistentDraft<T>(
       snapshot.draft !== undefined && !hasDraft
         ? ("error" as const)
         : snapshot.status,
-    clearDraft: () => store.clearDraft(key),
+    clearDraft: () => {
+      store.synchronize();
+      if (sameDraftRevision(snapshot.draft, store.getSnapshot().drafts[key])) store.clearDraft(key);
+    },
     resetDraft: (next: T) => {
       setBaseline({ key, value: next });
       setRestored(false);
@@ -486,10 +496,10 @@ export function DraftStatus({
       ? "Draft couldn’t be restored. You can start fresh."
       : "Device storage unavailable. Draft lasts this visit."
     : !hasDraft
-      ? (copy?.idle ?? "Edits stay on this device until saved.")
+      ? (copy?.idle ?? "Edits are kept as a draft.")
       : restored
-        ? (copy?.restored ?? "Restored draft on this device.")
-        : (copy?.saved ?? "Draft saved on this device.");
+        ? (copy?.restored ?? "Restored draft.")
+        : (copy?.saved ?? "Draft saved locally.");
 
   return (
     <div
@@ -511,6 +521,7 @@ export function DraftStatus({
           <History size={14} aria-hidden="true" />{text}
         </button>
       ) : <SaveStatusLine text={text} tone={durable ? draftTone : "warning"} />}
+      {hasDraft && <small className="block text-center text-xs opacity-75"><SharedDraftStatus /></small>}
       {hasDraft && onReset && (
         <DraftResetTarget><Button
           variant="ghost"

@@ -51,9 +51,8 @@
   --stat-pink: var(--color-pink-500);
   --page-heading-size: clamp(22px, 6.2vw, 26px);
 }
-:is([data-intake-launch], [data-brand-refresh], [data-navigation-trigger]) {
-  --action-glow: 0 0 4px 1.5px var(--secondary-main),
-    0 0 var(--action-glow-radius, 4.5px) 1px color-mix(in srgb, var(--action-aura) 85%, transparent),
+:is([data-intake-launch], [data-intake-submit], [data-brand-refresh], [data-navigation-trigger]) {
+  --action-glow: 0 0 var(--action-glow-radius, 4.5px) 1px color-mix(in srgb, var(--action-aura) 85%, transparent),
     0 1px var(--action-halo-radius, 11.25px) color-mix(in srgb, var(--action-aura) 44%, transparent);
 }
 @media (min-width: 640px) {
@@ -1327,21 +1326,23 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   --entry-dose-gap: 4px;
   align-items: center;
 }
+[data-intake-card] { --intake-badge-scale: calc(1 + 1 / 7.75); }
+
 /* Grow the previously reduced total by exactly 5/12 (41 2/3%), the midpoint
    of one third and one half. Keep recorded-dose arithmetic unchanged. */
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-value {
-  font-size: calc(15px * 17 / 24 * 17 / 12);
+  font-size: calc(15px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1));
   line-height: 20px;
 }
 :is([data-intake-card], [data-medication-library-card])
   .intake-card-total[data-total-long="true"]
   .intake-card-total-value {
-  font-size: calc(13.5px * 17 / 24 * 17 / 12);
+  font-size: calc(13.5px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1));
 }
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-unit {
-  font-size: calc(9px * 17 / 12);
+  font-size: calc(9px * 17 / 12 * var(--intake-badge-scale, 1));
 }
 @media (min-width: 768px) {
   :is([data-intake-card], [data-medication-library-card])

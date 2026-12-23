@@ -62,11 +62,11 @@
   background: var(--focus-rim);
 }
 .pointer[data-side="top"] {
-  bottom: -4px;
+  bottom: -7px;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 .pointer[data-side="bottom"] {
-  top: -4px;
+  top: -7px;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 @media (prefers-reduced-motion: no-preference) {

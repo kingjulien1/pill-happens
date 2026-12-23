@@ -5,6 +5,7 @@ import {
 } from "./medication-card-icon";
 import { getMedicationColor } from "../lib/medication-appearance";
 import {
+  getIntakeCornerPigment,
   getMedicationFramePigment,
   getMedicationIconPigment,
 } from "../lib/medication-preview-colors";
@@ -76,6 +77,7 @@ export function MedicationCardBase({
 
   const frameStyle = {
     "--entry-color": color.hex,
+    "--entry-corner-pigment": props["data-intake-card"] === undefined ? undefined : getIntakeCornerPigment(color.value),
     "--entry-icon-tint": `${color.hex}66`,
     "--entry-frame-pigment": getMedicationFramePigment(color.value),
     "--intake-identity-color": getMedicationIconPigment(color.value, icon),

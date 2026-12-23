@@ -2,7 +2,7 @@ import { MedicationIcon } from "@/features/medications/medication-icon";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { SubjectGoalCheckIn } from "./day-goals";
 import { formatDose, type AppData, type Medication } from "@/lib/domain";
-import { seriesSubject, shortGoalDate, type ProjectedGoalReading } from "./lib/goal-progress";
+import { seriesSubject, type ProjectedGoalReading } from "./lib/goal-progress";
 import { goalLimit, goalUnit, unitLabel } from "./lib/goal-target";
 import { GoalReadingList } from "./goal-progress";
 import { StatisticBar } from "@/components/statistics/statistic-bar";
@@ -59,6 +59,19 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
   );
 }
 
+/** Summarize the result of saving. Goals with different units stay independent. */
+function projectedStatus(readings: ProjectedGoalReading[]) {
+  if (readings.length === 1) {
+    const { goal, amount } = readings[0];
+    const remaining = Number((goalLimit(goal) - amount).toFixed(8));
+    if (remaining === 0) return "At daily limit";
+    const distance = Math.abs(remaining);
+    return `${formatDose(distance)} ${unitLabel(goalUnit(goal), distance)} ${remaining < 0 ? "over" : "left"}`;
+  }
+  const within = readings.filter(({ status }) => status === "within" || status === "at").length;
+  return `${within} of ${readings.length} within limit`;
+}
+
 export function IntakeGoalProjection({
   readings,
   data,
@@ -84,8 +97,7 @@ export function IntakeGoalProjection({
     <DialogSubsection
       abbreviate={false}
       caption="Daily goals"
-      context="Save preview"
-      detail={shortGoalDate(day)}
+      detail={<strong data-intake-section-context="goals" className={styles.projectedStatus}>{projectedStatus(readings)}</strong>}
       description={editing
         ? "See where your edited dose would put each total. The entry you opened is counted once."
         : "See how much this dose would add to each goal and how much room would remain for the day."}

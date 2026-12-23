@@ -1,3 +1,4 @@
+import { CompactBadge } from "@/components/ui/compact-badge";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import styles from "./intake-card.module.css";
@@ -15,20 +16,19 @@ export function IntakeBorderTabs({
   return (
     <>
       {draft && (
-        <span className={`${styles.borderTab} ${styles.draftTab}`}>
+        <CompactBadge className={styles.draftTab}>
           Draft/Unsaved Log
-        </span>
+        </CompactBadge>
       )}
       <span className={styles.borderTabs}>
-        <span
-          className={styles.borderTab}
+        <CompactBadge
           data-intake-quantity={quantity}
           title={`Amount taken: ${quantity}`}
           aria-hidden="true"
         >
           {quantity}
           <X aria-hidden="true" />
-        </span>
+        </CompactBadge>
         {children}
       </span>
     </>

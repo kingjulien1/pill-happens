@@ -21,7 +21,6 @@ export function IntakeReviewBody({
   mg,
   editing,
   confirmed = false,
-  shared,
   today,
   hintId,
 }: {
@@ -36,7 +35,6 @@ export function IntakeReviewBody({
   mg: number;
   editing: boolean;
   confirmed?: boolean;
-  shared: boolean;
   today?: string;
   hintId?: string;
 }) {
@@ -44,7 +42,6 @@ export function IntakeReviewBody({
     <div
       className={styles.review}
       data-intake-review-body
-      data-receipt-paper
       data-confirmed={confirmed || undefined}
     >
       <ReceiptComparison
@@ -75,9 +72,7 @@ export function IntakeReviewBody({
         strength={entry.strengthMg}
         mg={mg}
         count={count}
-        name={after.name}
         hintId={hintId}
-        shared={shared}
         editing={editing}
         confirmed={confirmed}
       />

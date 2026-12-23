@@ -1,0 +1,85 @@
+.shelf {
+  margin: 1rem 0 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid #aa91d64a;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #5b4b8e30, #41274d24);
+}
+.bar,
+.caption,
+.row,
+.toggle,
+.add {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.caption {
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.toggle,
+.add {
+  min-height: 38px;
+  gap: 0.45rem;
+  border-radius: 10px;
+  padding: 0 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 640;
+}
+.toggle b {
+  border-radius: 6px;
+  padding: 0.05rem 0.4rem;
+  background: #ad94e82b;
+  font-variant-numeric: tabular-nums;
+}
+.add {
+  background: #c397f21f;
+}
+.add:disabled {
+  opacity: 0.48;
+}
+.panel {
+  padding: 0.45rem;
+  max-height: 15rem;
+  overflow: auto;
+}
+.caption,
+.panel p {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  padding: 0.35rem;
+}
+.row {
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 10px;
+  text-align: start;
+}
+.row[aria-pressed="true"] {
+  background: #9572db26;
+}
+.row > span {
+  flex: 1;
+  min-width: 0;
+}
+.row strong,
+.row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row strong {
+  font-size: 0.87rem;
+}
+.row small,
+.row time {
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+.shelf button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}

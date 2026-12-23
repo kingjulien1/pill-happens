@@ -402,16 +402,14 @@ export function GuidePage() {
             </GuideDetail>
             <GuideDetail title="Pick Up Where You Left Off" icon="save">
               <p>
-                Intake, medication, goal, check-in and preference forms keep
-                drafts on this device when browser storage is available. Reopen
-                the app to return to your last screen and form. Each medication,
-                tracking day and check-in period keeps its own draft.
+                Sign in to the same journal to continue a draft on another device.
+                Drafts sync while connected and retry when you reconnect. If two devices
+                change the same draft offline, choose which version to keep.
               </p>
               <p>
-                Draft Saved means the form is kept locally. Save records the
-                change in your journal; Reset Draft starts the form over.
-                Closing an intake form does not record an intake. Drafts do not
-                sync to other devices, and clearing site data removes them.
+                In Log Intake, open Drafts to switch unfinished doses for that tracking
+                day. New draft keeps your current dose in the list. Save records only
+                the selected dose, and Reset Draft discards only that draft.
               </p>
               <p>
                 <strong>Journal writing has its own save status.</strong> It

@@ -1,3 +1,4 @@
+import { CompactBadge } from "@/components/ui/compact-badge";
 import { doseMg, formatDose } from "@/lib/domain";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,8 @@ export function MedicationCardDose({
         </span>
         <span className="intake-card-mg">{"\u2009"}mg</span>
       </span>
-      <span
+      <CompactBadge
+        variant="inline"
         className="intake-card-total"
         data-intake-total={!isDefault || undefined}
         data-medication-default-dose={isDefault || undefined}
@@ -71,7 +73,7 @@ export function MedicationCardDose({
           {renderValue("total", total)}
         </span>
         <span className="intake-card-total-unit">mg</span>
-      </span>
+      </CompactBadge>
     </div>
   );
 }

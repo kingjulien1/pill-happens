@@ -1,4 +1,3 @@
-import { observeIntakeTilt } from "@/features/intakes/timeline/intake-scroll-tilt";
 import { ReceiptDayOverlay } from "@/features/intakes/form/receipt-day-overlay";
 import { IntakeBorderTabs } from "@/features/intakes/timeline/intake-border-tabs";
 import type { HTMLAttributes } from "react";
@@ -62,7 +61,6 @@ export function MedicationPreview({
             className={cn("intake-card-time", timeDecoration?.className)}
             dateTime={record.takenAt}
             title={time + " · " + record.timeZone}
-            ref={observeIntakeTilt}
             data-intake-time
           >
             {time}

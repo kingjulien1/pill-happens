@@ -132,9 +132,10 @@
     [data-intake-preview-skeleton]
   ) {
   --entry-wash-pigment: var(--entry-frame-pigment);
+  --entry-right-alpha: .18;
   --entry-tint-right: color-mix(
     in srgb,
-    var(--entry-wash-pigment) 18%,
+    var(--entry-wash-pigment) calc(100% * var(--entry-right-alpha)),
     transparent
   );
   --entry-tint-turn: color-mix(
@@ -157,21 +158,31 @@
 }
 
 .card[data-intake-card]:not([data-intake-preview-skeleton]) {
-  --entry-wash-pigment: color-mix(
-    in srgb,
-    var(--entry-frame-pigment) 58.33%,
-    transparent
-  );
-  --entry-diagonal-strength: 23.94%;
-  --entry-surface-paint:
+  /* The glass keeps its blur and base. Its pseudo-element composites the fades
+     together so the opacity adjustment never touches text, rims or badges. */
+  --entry-surface-paint: linear-gradient(transparent, transparent);
+  --entry-diagonal-alpha: .2394;
+  --entry-uphill-alpha: calc(var(--entry-diagonal-alpha) * 17 / 13);
+}
+.card[data-intake-card]:not([data-intake-preview-skeleton]) :global(.intake-card-glass)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: calc(.5833 * (1 + 1 / 7.5));
+  /* At bottom right the uphill diagonal is halfway through its fade.
+     Combine the three overlapping alphas to match their painted strength. */
+  --corner-alpha: calc(100% * (1 - (1 - var(--entry-uphill-alpha) / 2) * (1 - var(--entry-diagonal-alpha)) * (1 - var(--entry-right-alpha))));
+  background:
+    radial-gradient(ellipse 32% 52% at top left,
+      color-mix(in srgb, var(--entry-corner-pigment) var(--corner-alpha), transparent), transparent),
     linear-gradient(
       to top right,
-      color-mix(in srgb, var(--entry-wash-pigment) calc(var(--entry-diagonal-strength) * 17 / 13), transparent),
+      color-mix(in srgb, var(--entry-wash-pigment) calc(100% * var(--entry-uphill-alpha)), transparent),
       transparent
     ),
     linear-gradient(
       to top left,
-      color-mix(in srgb, var(--entry-wash-pigment) var(--entry-diagonal-strength), transparent),
+      color-mix(in srgb, var(--entry-wash-pigment) calc(100% * var(--entry-diagonal-alpha)), transparent),
       transparent 55%
     ),
     var(--entry-horizontal-wash);
@@ -406,4 +417,14 @@
     var(--check-in-outer-color) 47%,
     transparent
   );
+}
+
+/* Fill the former fine edge with the face itself, preserving the visible footprint
+   and the measured dimensions used to position cards in a collapsed stack. */
+.card:global(.intake-log-card)[data-intake-card] {
+  --entry-fine-rim-color: transparent;
+}
+.card:global(.intake-log-card)[data-intake-card] :global(.intake-card-glass) {
+  inset: calc(-1 * var(--entry-fine-rim-width));
+  border-radius: calc(var(--entry-card-radius) + var(--entry-fine-rim-width));
 }

@@ -1,44 +1,49 @@
 import styles from "./daily-check-in.module.css";
 
-/** Morning uses the intake card’s shared time column and title alignment in both rows. */
+function Percentage({ label, value }: { label: string; value?: number | null }) {
+  const available = typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+  return (
+    <span className={styles.morningScore}>
+      <small>{label}</small>
+      <strong>{available ? `${Math.round(value)}%` : <span aria-label="Unavailable">—</span>}</strong>
+    </span>
+  );
+}
+
 export function MorningCardReadings({
-  id, clock, dateTime, clockLabel, bedtime, score, duration, estimated, durationLabel, secondary,
+  id, wake, bedtime, bedtimeLabel, score, efficiency, duration, estimated, durationLabel,
 }: {
   id: string;
-  clock: string;
-  dateTime: string;
-  clockLabel: string;
+  wake: string;
   bedtime?: string | null;
+  bedtimeLabel: string;
   score?: number | null;
+  efficiency: number | null;
   duration: number | null;
   estimated: boolean;
   durationLabel: string;
-  secondary: string;
 }) {
-  const hasScore = typeof score === "number" && Number.isFinite(score) && score >= 0 && score <= 100;
   return (
-    <span id={id} className="intake-card-details medication-card-details">
-      <span className="intake-card-heading medication-card-heading">
-        <time className="intake-card-time" dateTime={dateTime} title={clockLabel} aria-label={clockLabel}>{clock}</time>
-        <strong className="intake-card-name" data-check-in-title>Morning Check-In</strong>
-        <span className={styles.morningScore} aria-label={hasScore ? `Sleep score: ${score}%` : "No sleep score recorded"}>
-          <span className={styles.scoreCaption}>Sleep</span>
-          <strong>{hasScore ? `${score}%` : "—"}</strong>
-        </span>
+    <span id={id} className={styles.morningReadings}>
+      <time dateTime={wake} title="Wake up"><span className="sr-only">Wake up </span>{wake}</time>
+      <svg className={styles.sleepConnector} viewBox="0 0 28 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <g stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 12 H7 C18 12 10 36 21 36 M3 36 H25 M21 32.5 25 36 21 39.5" vectorEffect="non-scaling-stroke" />
+          <circle cx="3" cy="12" r="1.6" fill="currentColor" />
+          <circle cx="3" cy="36" r="1.6" fill="currentColor" />
+        </g>
+      </svg>
+      <span className={styles.morningRow}>
+        <strong className={styles.morningTitle} data-check-in-title>Morning Check-In</strong>
+        <Percentage label="Sleep" value={score} />
       </span>
-      <span className="intake-card-heading medication-card-heading" data-has-indicators="false">
-        <span className="intake-card-time" title="Lights out">
-          <span className="sr-only">Lights out </span>
-          {bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}
+      <span title={bedtimeLabel}><span className="sr-only">{bedtimeLabel} </span>{bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}</span>
+      <span className={styles.morningRow}>
+        <span className={styles.morningDuration} data-estimated={estimated || undefined} title={durationLabel}>
+          <span className="sr-only">{durationLabel} </span>
+          {duration === null ? "—" : `${Math.floor(duration / 60)}h ${duration % 60}m`}
         </span>
-        <span className={styles.morningDuration} data-estimated={estimated || undefined} title={`${durationLabel} · ${secondary}`}>
-          {duration === null ? secondary : (
-            <>
-              {estimated ? "avg sleep" : "slept for"}{" "}
-              <span className="intake-card-time">{Math.floor(duration / 60)}h {duration % 60}m</span>
-            </>
-          )}
-        </span>
+        <Percentage label="Efficiency" value={efficiency} />
       </span>
     </span>
   );

@@ -10,7 +10,7 @@
 .timingSummary {
   display: grid;
   min-width: 0;
-  margin-block-start: clamp(30px, 7vw, 42px);
+  margin-block-start: clamp(18px, 4vw, 24px);
 }
 .footer > [data-draft-reset-footer] {
   /* Include the footer grid's 10px gap in the clearance above its border. */
@@ -44,11 +44,19 @@
 [data-intake-form] .medicationSection [data-intake-medication-route-fields] [data-compact-choice-trigger] {
   background: var(--amount-surface);
 }
-[data-intake-form] .medicationSection [data-intake-medication-route-fields] [data-medication-locked="true"] [data-compact-choice-trigger] {
+[data-intake-form] .medicationSection [data-medication-locked="true"] [data-compact-choice-trigger],
+[data-intake-form][data-log-locked="true"] .medicationSection [data-intake-amount-field]:not([data-invalid]) {
+  transition: none;
+  --amount-text: var(--intake-locked-text);
+  --intake-input-font-weight: 500;
   background: linear-gradient(var(--intake-locked-wash) 0 0), var(--intake-field-glass);
   border-color: var(--intake-locked-rim);
   box-shadow: inset 0 0 0 1px var(--intake-locked-rim);
   backdrop-filter: blur(16px);
+}
+[data-intake-form][data-log-locked="true"] .medicationSection [data-intake-amount-field]:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .inputTypography
   :is([data-compact-choice-trigger], [data-intake-date-time-fields] input) {
@@ -116,10 +124,10 @@
 }
 .previewDivider {
   /* The receipt region also supplies 8px of space above its divider. */
-  margin-block: 8.65px calc(var(--form-row-gap) + var(--intake-divider-extra));
+  margin-block: 8px 18px;
 }
 .goalsSection {
-  margin-block-start: clamp(52px, 10vw, 80px);
+  margin-block-start: clamp(20px, 5vw, 28px);
 }
 .goalsSection + .footer {
   --draft-action-clearance: clamp(36px, 7vw, 48px);
@@ -137,7 +145,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--receipt-gap);
-  padding: clamp(24px, 6vw, 32px) var(--receipt-gutter) calc(clamp(32px, 8vw, 44px) * (1 - 1 / 2.75));
+  padding: 14px var(--receipt-gutter);
 }
 .receiptBody > dl {
   --lift: calc(var(--receipt-gap) * 0.4);
@@ -150,7 +158,7 @@
   gap: 8px;
 }
 .preview > [data-final-look-heading] {
-  margin-block-end: calc(clamp(28px, 7vw, 38px) - 8px);
+  margin-block-end: 4px;
 }
 .preview[data-preview-empty="true"] {
   --preview-empty-surface: var(--color-mauve-600, #594c5b);

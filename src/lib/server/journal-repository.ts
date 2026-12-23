@@ -1,3 +1,4 @@
+import type { DraftDocument } from "../shared-drafts";
 import { emptyData, type AppData } from "@/lib/domain";
 import { newJournalData } from "@/features/guide/lib/guide-onboarding";
 import type { PasswordVerifier } from "./passwords";
@@ -17,6 +18,12 @@ export type Query = (
 
 /** Internal repository IDs must come from verified sessions, never request input. */
 export interface JournalRepository {
+  readDrafts(journalId: string, known?: number): Promise<DraftDocument | null>;
+  writeDrafts(
+    journalId: string,
+    expected: number,
+    drafts: DraftDocument["drafts"],
+  ): Promise<boolean>;
   credentialSnapshot(): Promise<CredentialSnapshot>;
   createJournal(
     version: number,
@@ -39,6 +46,11 @@ export const JOURNAL_SCHEMA = [
     data JSONB NOT NULL,
     version INTEGER NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS pill_happens_drafts (
+    journal_id TEXT PRIMARY KEY REFERENCES pill_happens_state(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL,
+    drafts JSONB NOT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS pill_happens_login_attempts (
     id TEXT PRIMARY KEY,
@@ -80,6 +92,34 @@ export function createPostgresJournalRepository(
   }
 
   return {
+    async readDrafts(journalId, known) {
+      await initialize();
+      const [row] = await query(
+        "SELECT version, CASE WHEN version = $2 THEN NULL ELSE drafts END AS drafts FROM pill_happens_drafts WHERE journal_id = $1",
+        [journalId, known ?? -1],
+      );
+      if (!row) return known === 0 ? null : { version: 0, drafts: {} };
+      return row.drafts === null
+        ? null
+        : {
+            version: Number(row.version),
+            drafts: row.drafts as DraftDocument["drafts"],
+          };
+    },
+    async writeDrafts(journalId, expected, drafts) {
+      await initialize();
+      const rows =
+        expected === 0
+          ? await query(
+              "INSERT INTO pill_happens_drafts (journal_id, version, drafts) VALUES ($1, 1, $2::jsonb) ON CONFLICT DO NOTHING RETURNING version",
+              [journalId, JSON.stringify(drafts)],
+            )
+          : await query(
+              "UPDATE pill_happens_drafts SET version = version + 1, drafts = $2::jsonb WHERE journal_id = $1 AND version = $3 RETURNING version",
+              [journalId, JSON.stringify(drafts), expected],
+            );
+      return rows.length === 1;
+    },
     async credentialSnapshot() {
       await initialize();
       // One statement gives the registry version and credentials the same snapshot.
@@ -123,7 +163,8 @@ export function createPostgresJournalRepository(
     async stateVersion(journalId) {
       await initialize();
       const [row] = await query(
-        "SELECT version, updated_at::text AS stamp FROM pill_happens_state WHERE id = $1", [journalId],
+        "SELECT version, updated_at::text AS stamp FROM pill_happens_state WHERE id = $1",
+        [journalId],
       );
       return row ? String(row.version) + "/" + String(row.stamp) : undefined;
     },

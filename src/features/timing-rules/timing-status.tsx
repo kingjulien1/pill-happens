@@ -1,5 +1,6 @@
 "use client";
 
+import { CompactBadge } from "@/components/ui/compact-badge";
 import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
 
 import {
@@ -94,9 +95,7 @@ export function useIntakeLockDeadline(entryId: string) {
 export function IntakeTimingBadge({
   clears,
   id,
-  className,
 }: {
-  className: string;
   clears: number;
   id: string;
 }) {
@@ -112,8 +111,7 @@ export function IntakeTimingBadge({
         : "seconds";
   const countdown = cardCountdown(remaining);
   return (
-    <span
-      className={className}
+    <CompactBadge
       id={id}
       data-intake-cooldown="waiting"
       title={countdown + " remaining (" + units + ")"}
@@ -121,6 +119,6 @@ export function IntakeTimingBadge({
       <LockKeyhole aria-hidden="true" />
       {countdown}
       <span className="sr-only"> {units} remaining on logging interval</span>
-    </span>
+    </CompactBadge>
   );
 }

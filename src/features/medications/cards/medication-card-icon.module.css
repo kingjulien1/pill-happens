@@ -561,10 +561,3 @@
   --medication-icon-face: transparent;
   background-image: none;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  :global([data-intake-card]) .mark > :global([data-medication-glyph]) {
-    rotate: var(--intake-scroll-angle, 0deg);
-    transition: rotate 150ms ease-out;
-  }
-}

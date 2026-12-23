@@ -39,8 +39,6 @@ import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
 import { reviewEntries } from "../lib/intake-day-review";
 import { IntakeReviewBody } from "./intake-review-body";
 import { TimelineTimingRules } from "@/features/timing-rules/timing-status";
-import { IntakeReceiptLine } from "./intake-receipt-line";
-import { activeSelectionLock } from "@/features/timing-rules/calculation/selection-locks";
 import { IntakePreviewSkeleton } from "./intake-preview-skeleton";
 import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
 import { IntakeGoalProjection } from "@/features/goals/intake-goal-projection";
@@ -69,7 +67,8 @@ import {
   medicationQuantityControls,
 } from "@/features/medications/lib/medication-types";
 import { useJournal, useDailyDerived } from "@/providers/journal-provider";
-import { usePersistentDraft } from "@/providers/journal-drafts";
+import { sameDraftRevision } from "@/lib/journal-drafts";
+import { useJournalWorkspace, usePersistentDraft } from "@/providers/journal-drafts";
 import {
   intakeDraftDisplayTime,
   intakeDraftTimestamp,
@@ -80,7 +79,6 @@ import {
   dayKey,
   dayIntakes,
   doseMg,
-  formatDose,
   totalsForDay,
   type AppData,
   type Intake,
@@ -107,6 +105,7 @@ import styles from "./intake-form.module.css";
  * independent draft keys, while all entry points can use the shared time pin.
  */
 export function IntakeForm({
+  draftKey,
   intake,
   initialReview,
   initialDay,
@@ -115,6 +114,7 @@ export function IntakeForm({
   onDelete,
   deletionSnapshot,
 }: {
+  draftKey?: string;
   initialReview?: "reset" | "delete";
   intake?: Intake;
   initialDay?: string;
@@ -140,12 +140,11 @@ export function IntakeForm({
   const reminderMedication = reminder
     ? medications.find((m) => m.id === reminder.medicationId)
     : undefined;
+  const { store } = useJournalWorkspace();
+  const key = draftKey ?? (intake ? `intake:edit:${intake.id}` : reminder
+    ? reminderDraftKey(reminder.medicationId, reminder.day) : `intake:new:${initialDay ?? "today"}`);
   const draft = usePersistentDraft(
-    intake
-      ? `intake:edit:${intake.id}`
-      : reminder
-        ? reminderDraftKey(reminder.medicationId, reminder.day)
-        : `intake:new:${initialDay ?? "today"}`,
+    key,
     () =>
       newIntakeFormDraft({
         intake,
@@ -161,6 +160,9 @@ export function IntakeForm({
     draft: draft.value,
     hasDraft: draft.hasDraft,
     editing: Boolean(intake),
+    rememberTiming: draftKey ? preference => draft.setValue(current => preference.mode === "pinned"
+      ? { ...current, initialTimestamp: preference.initialTimestamp, takenAt: preference.takenAt, timezone: preference.timezone, clockMode: "pinned" }
+      : { ...current, clockMode: "automatic" }) : undefined,
     startWithLiveClock: !!reminder && !draft.value.reminderUsesTimeLock,
     initialDay,
     timezone,
@@ -220,8 +222,14 @@ export function IntakeForm({
       ),
     [data, medicationId, contextTime, intake?.id],
   );
+  const ownClock = draftKey ? {
+    initialTimestamp: timing.draft.initialTimestamp,
+    takenAt: timing.draft.takenAt,
+    timezone: timing.draft.timezone,
+    clockMode: timing.pinned ? "pinned" as const : "automatic" as const,
+  } : undefined;
   const setQuantity = (value: string) =>
-    draft.setValue((current) => ({ ...current, quantity: value }));
+    draft.setValue((current) => ({ ...current, ...ownClock, quantity: value }));
   const [error, setError] = useState<DialogIssue | null>(null);
   const reset = () => {
     logging.resetOverride();
@@ -526,12 +534,14 @@ export function IntakeForm({
         );
         return;
       }
+      const submittedDraft = store.getSnapshot().drafts[key];
       submitPending.current = true;
       const saved = await mutate(
         intake ? `intakes/${intake.id}` : "intakes",
         {
           medicationId,
           quantity: amount,
+          ...(!intake && draft.value.submissionId && { draftId: draft.value.submissionId }),
           route,
           takenAt: timestamp,
           ...(conflicts.length ? { timingOverride: conflicts } : {}),
@@ -548,7 +558,8 @@ export function IntakeForm({
         intake ? "PATCH" : "POST",
       );
       notifyIntakeSaved({ saved, data: data!, intake, timestamp, medicationId, timingRule });
-      draft.clearDraft();
+      store.synchronize();
+      if (sameDraftRevision(submittedDraft, store.getSnapshot().drafts[key])) store.clearDraft(key);
       onSaved();
     } catch (err) {
       if (submitPending.current) void refresh();
@@ -623,6 +634,7 @@ export function IntakeForm({
                       setError(null);
                     draft.setValue((current) => ({
                       ...current,
+                      ...ownClock,
                       medicationId: value,
                       route: selectedRoute ?? (
                         !intake && value !== current.medicationId
@@ -657,7 +669,7 @@ export function IntakeForm({
                   onValueChange={(value) => {
                     if (error?.jump?.selector === "#intake-route")
                       setError(null);
-                    draft.setValue((current) => ({ ...current, route: value }));
+                    draft.setValue((current) => ({ ...current, ...ownClock, route: value }));
                   }}
                 />
               </div>
@@ -758,10 +770,8 @@ export function IntakeForm({
             <div className={styles.timingSummary}>
               <TimingReadout
                 name={intakeRuleLabel(timingRule, data!.medications)}
-                history={savedWindows}
                 projectionHistory={timingSeries.entries}
                 historyRule={timingRule}
-                matching={savedIndex?.forMedication(medicationId, medicationForm) ?? applicable}
                 projection={validQuantity ? draftProjection : undefined}
                 now={logging.clock}
                 zone={timezone}
@@ -780,14 +790,12 @@ export function IntakeForm({
           abbreviate={false}
           recap
           customHeader={
-            <><ReceiptHeading id={formId + "-receipt"} name={draftMedicationName}
+            <ReceiptHeading
+              id={formId + "-receipt"}
+              name={draftMedicationName}
               count={belongsTo && medicationId ? otherIntakes.savedCount : undefined}
-              mg={otherIntakes.savedMg} />
-              {hasPreview && effectiveQuantity !== null && <IntakeReceiptLine
-                takenAt={previewTime} timeZone={timezone} quantity={effectiveQuantity} strengthMg={strength}
-                route={route} lockedUntil={activeSelectionLock(savedIndex?.forMedication(medicationId, medicationForm) ?? applicable, logging.clock)?.deadline}
-              />}
-            </>
+              mg={otherIntakes.savedMg}
+            />
           }
           footer={
             previewHint && (
@@ -832,8 +840,8 @@ export function IntakeForm({
                     medications={data!.medications} saved={receiptEntries}
                     today={now ? dayKey(now, timezone) : undefined}
                     priorCount={otherIntakes.savedCount} priorMg={otherIntakes.savedMg}
-                    count={includingDraftCount} mg={includingDraftMg} hintId={previewHintId}
-                    editing={Boolean(intake)} shared={Boolean(timingRule && timingRule.scope !== "medication")}
+                    count={includingDraftCount} mg={includingDraftMg} hintId={previewHint ? undefined : previewHintId}
+                    editing={Boolean(intake)}
                   />
                 </TimelineTimingRules>
               ) : (

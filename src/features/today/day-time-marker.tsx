@@ -18,7 +18,7 @@ export function DayTimeMarker({
   sleepMinutes: number | null;
 }) {
   const morning = position === "start";
-  const label = morning ? "Wakey Wakey" : "Nighty Night";
+  const label = morning ? "Wake up" : "Bedtime";
   const period = morning ? "Morning" : "Evening";
   const context =
     boundary.source === "saved"

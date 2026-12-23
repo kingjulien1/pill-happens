@@ -270,7 +270,6 @@ export function CompactRefreshBrand() {
           data-brand-mark=""
           size={headerBrandSize}
           strokeWidth={intakeBrandStroke * (1 + (headerBrandSize / intakeBrandSize - 1) / 2)}
-          animated="fold"
         />
       </button>
       <span className="sr-only" id={hintId}>

@@ -1,4 +1,5 @@
-.themed[data-slot][data-dialog-surface] {
+.themed[data-slot][data-dialog-surface],
+.themed[data-navigation-menu] {
   --theme-paint-edge-depth: min(50%, var(--themed-dialog-edge-depth, 13rem));
   --theme-paint-corner: color-mix(
     in srgb,

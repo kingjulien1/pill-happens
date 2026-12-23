@@ -11,7 +11,7 @@
   display: grid;
   gap: 10px;
   min-width: 0;
-  margin-block-start: clamp(32px, 7vw, 44px);
+  margin-block-start: clamp(22px, 5vw, 32px);
 }
 .heading, .heading h3, .subject, .figures {
   display: flex;
@@ -47,7 +47,7 @@
 .total strong { color: #faf5ff; font-weight: 700; }
 .row + .row { margin-block-start: 1.5rem; }
 .chart {
-  margin-top: clamp(18px, 4vw, 26px);
+  margin-top: clamp(13px, 3vw, 20px);
 }
 .panel > details {
   margin-top: 8px;
@@ -57,4 +57,11 @@
   outline: 2px solid #c9b6ed;
   outline-offset: 1px;
   border-radius: 4px;
+}
+
+.projectedStatus {
+  color: var(--color-fuchsia-300);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }

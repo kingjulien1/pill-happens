@@ -72,50 +72,42 @@
   line-height: 1.5;
 }
 .tools {
-  display: flex;
-  justify-content: center;
-  align-items: start;
-  --tool-gap: clamp(6px, 2.8cqi, 14px);
-  gap: var(--tool-gap);
-  margin-top: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.26fr);
+  width: min(100%, 30rem);
+  margin: .55rem auto 0;
+  padding: 4px;
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--checkin-line) 24%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(110deg, #21193388, #201d3488);
 }
 .tools :is(a, button) {
   display: grid;
   justify-items: center;
-  align-content: start;
+  align-content: center;
   gap: 4px;
   min-width: 0;
-  padding: 2px;
-  border-radius: 7px;
-  color: inherit;
+  min-height: 46px;
+  padding: 4px 1px;
+  border-radius: 11px;
+  color: var(--color-violet-200);
+  text-decoration: none;
   cursor: pointer;
 }
-/* The resource gap plus this margin gives Example 2.3 times the regular gap. */
-.tools > button { margin-inline-start: calc(var(--tool-gap) * 1.3); }
-.tools > button .toolIcon {
-  border-color: color-mix(in srgb, var(--checkin-line) 68%, transparent);
-  box-shadow: 0 0 5px color-mix(in srgb, var(--checkin-line) 24%, transparent);
-}
-.toolIcon {
-  --sleep-mark-stroke: 2.3;
-  display: grid;
-  place-items: center;
-  width: clamp(24px, 8.85cqi, 32.5px);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--color-fuchsia-500) 23%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--import-caption) 33%, transparent);
-  color: var(--checkin-line);
-}
-.toolIcon svg { stroke-width: 2.3; }
-.toolLabel {
+.tools > button {
+  background: color-mix(in srgb, var(--import-caption) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--import-caption) 30%, transparent);
   color: var(--import-caption);
-  font-size: clamp(8.94px, 2.4cqi, 10.62px);
-  font-weight: 397;
-  line-height: 1.25;
-  opacity: .85;
 }
-.tools :is(a, button):hover .toolIcon, .infoButton:hover { filter: brightness(1.1); }
+.toolIcon { display: grid; place-items: center; --sleep-mark-stroke: 2; }
+.toolIcon svg { width: 18px; height: 18px; stroke-width: 2; }
+.toolLabel { font-size: clamp(10px, 2.8cqi, 12px); font-weight: 580; line-height: 1.15; }
+.tools :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (hover: hover) {
+  .tools :is(a, button):hover { background: color-mix(in srgb, currentColor 19%, transparent); }
+}
+.infoButton:hover { filter: brightness(1.1); }
 .suggestion {
   grid-row: suggestion;
   padding-top: 23.5px;

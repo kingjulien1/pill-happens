@@ -4,6 +4,7 @@ import test from "node:test";
 import { MEDICATION_COLORS } from "./medication-appearance";
 import { TAILWIND_MEDICATION_COLORS } from "./medication-palette";
 import {
+  getIntakeCornerPigment,
   getMedicationColorScale,
   getMedicationIconPigment,
   getMedicationPreviewAccents,
@@ -17,6 +18,17 @@ function hex(value: string) {
   assert.ok(color, `${value} exists in the installed palette`);
   return color.hex;
 }
+
+test("intake corner highlights follow the reference wheel without changing shade", () => {
+  for (const [selected, expected] of [
+    ["tw-teal-300", "tw-cyan-300"],
+    ["tw-purple-600", "tw-fuchsia-600"],
+    ["tw-red-950", "tw-rose-950"],
+    ["tw-rose-100", "tw-red-100"],
+    ["tw-stone-700", "tw-stone-700"],
+    ["tw-white", "tw-white"],
+  ]) assert.equal(getIntakeCornerPigment(selected), hex(expected));
+});
 
 test("preview gradients use actual neighboring Tailwind shades and a two-step deeper icon", () => {
   assert.deepEqual(getMedicationColorScale("tw-yellow-400"), {

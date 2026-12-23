@@ -9,12 +9,14 @@ import { isIntakeRoute, type IntakeRoute } from "./intake-routes";
 
 /** Raw controls stay strings; the original instant keeps seconds and DST offset. */
 export type IntakeFormDraft = {
+  submissionId?: string;
   medicationId: string;
   quantity: string;
   /** Empty for fresh drafts; missing legacy edit values retain the saved route. */
   route?: IntakeRoute;
   /** Manual timing from this reminder opts back into the shared Time Lock. */
   reminderUsesTimeLock?: boolean;
+  clockMode?: "automatic" | "pinned";
   initialTimestamp: string;
   takenAt: string;
   timezone: string;
@@ -42,6 +44,7 @@ export function newIntakeFormDraft({
       ? fromLocalInput(`${initialDay}T12:00`, timezone)
       : now.toISOString());
   return {
+    ...(!intake && { submissionId: crypto.randomUUID() }),
     medicationId,
     quantity: intake
       ? String(intake.quantity)
@@ -59,6 +62,14 @@ export function isIntakeFormDraft(value: unknown): value is IntakeFormDraft {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const item = value as Record<string, unknown>;
   if (
+    (item.submissionId !== undefined &&
+      (typeof item.submissionId !== "string" ||
+        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(
+          item.submissionId,
+        ))) ||
+    (item.clockMode !== undefined &&
+      item.clockMode !== "automatic" &&
+      item.clockMode !== "pinned") ||
     typeof item.medicationId !== "string" ||
     item.medicationId.length > 150 ||
     typeof item.quantity !== "string" ||

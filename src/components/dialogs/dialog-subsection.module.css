@@ -311,11 +311,21 @@
   50% { opacity: .37; }
 }
 
-[data-intake-form] .caption:has([data-intake-section-context="timing"]) {
+[data-intake-form] .caption:has([data-intake-section-context="goals"]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 48px; /* Reserve the pin diameter plus breathing room on each side. */
   align-items: center;
 }
-.caption:has([data-intake-section-context="timing"]) .labelRow { flex: none; }
-.caption:has([data-intake-section-context="timing"]) .detail { flex-shrink: 1; }
+.caption:has([data-intake-section-context="goals"]) .labelRow { flex: none; }
+.caption:has([data-intake-section-context="goals"]) .detail { flex-shrink: 1; }
+
+[data-intake-form] .caption:has([data-intake-section-context="timing"]) {
+  flex-wrap: nowrap;
+}
+.caption:has([data-intake-section-context="timing"]) .detail {
+  flex: 0 1 auto;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+}

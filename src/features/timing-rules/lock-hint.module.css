@@ -4,6 +4,7 @@
   justify-self: center;
   inline-size: min(100%, 32rem);
   margin-block-start: 40px;
+  margin-block-end: 6px;
   --pigment: var(--checkin-line, var(--intake-section-pigment));
   --rim: var(--intake-field-rim);
   --lock-button-face: var(--intake-field-glass);
@@ -41,9 +42,9 @@
   position: absolute;
   width: var(--hint-tip-size, 10px);
   height: var(--hint-tip-size, 10px);
-  bottom: calc(var(--hint-tip-size, 10px) * -0.6);
+  top: calc(100% + 3px);
   left: 50%;
-  transform: translateX(-50%) rotate(45deg);
+  transform: translate(-50%, -50%) rotate(45deg);
   background: var(--face);
   clip-path: polygon(0 100%, 100% 0, 100% 100%);
   border-right: 1px solid var(--rim);

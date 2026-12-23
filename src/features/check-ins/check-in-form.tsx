@@ -3,7 +3,6 @@
 import { useId, useRef, useState } from "react";
 import { toast } from "@/features/notifications/journal-toast";
 import { checkInNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
-import { EmeraldCheckInAction } from "./check-in-action";
 import { ActionIcon } from "@/components/icons/action-icon";
 import { ArrowRight, LoaderCircle, Stamp } from "lucide-react";
 import { DialogErrorPanel } from "@/components/dialogs/dialog-error-panel";
@@ -434,44 +433,29 @@ export function CheckInForm({
           {data && (
             <GoalCheckIn data={data} day={day} onNavigateAway={onSaved} />
           )}
-          {morning ? (
-            <button
-              type="submit"
-              className={styles.timelineCard}
-              data-check-in-save
-              data-check-in-launch
-              data-dialog-primary-button
-              disabled={locked}
-              aria-busy={locked}
-              aria-label={locked ? "Saving…" : "Save Check-In"}
-            >
-              <span className={styles.saveRow}>
-                {locked ? (
-                  <LoaderCircle aria-hidden="true" className={`${styles.saveMark} motion-safe:animate-spin`} />
-                ) : (
-                  <Stamp aria-hidden="true" className={styles.saveMark} strokeWidth={2.25} />
-                )}
-                <strong className={styles.saveTitle}>{locked ? "Saving…" : "Save Check-In"}</strong>
-                <span className={styles.saveAside}>
-                  {!locked && <span className={styles.saveDetail}>· Seal it</span>}
-                  <ArrowRight className={styles.saveArrow} aria-hidden="true" />
-                </span>
+          <button
+            type="submit"
+            className={styles.timelineCard}
+            data-check-in-save
+            data-check-in-launch
+            data-dialog-primary-button
+            disabled={locked}
+            aria-busy={locked}
+            aria-label={locked ? "Saving…" : "Save Check-In"}
+          >
+            <span className={styles.saveRow}>
+              {locked ? (
+                <LoaderCircle aria-hidden="true" className={`${styles.saveMark} motion-safe:animate-spin`} />
+              ) : (
+                <Stamp aria-hidden="true" className={styles.saveMark} strokeWidth={2.25} />
+              )}
+              <strong className={styles.saveTitle}>{locked ? "Saving…" : "Save Check-In"}</strong>
+              <span className={styles.saveAside}>
+                {!locked && <span className={styles.saveDetail}>· Seal it</span>}
+                <ArrowRight className={styles.saveArrow} aria-hidden="true" />
               </span>
-            </button>
-          ) : (
-            <EmeraldCheckInAction
-              type="submit"
-              icon={locked ? LoaderCircle : Stamp}
-              title={locked ? "Saving…" : "Save Check-In"}
-              detail={locked ? undefined : "Seal it"}
-              aria-label={locked ? "Saving…" : "Save Check-In"}
-              aria-busy={locked}
-              disabled={locked}
-              data-check-in-save
-              data-check-in-launch
-              data-dialog-primary-button
-            />
-          )}
+            </span>
+          </button>
           <DraftResetFooter
             draft={{
               ...draft,

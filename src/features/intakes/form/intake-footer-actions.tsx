@@ -68,7 +68,7 @@ export function FooterActionTile({
         <Tooltip.Positioner
           side="top"
           align="center"
-          sideOffset={8}
+          sideOffset={10}
           collisionPadding={8}
           className={styles.positioner}
         >

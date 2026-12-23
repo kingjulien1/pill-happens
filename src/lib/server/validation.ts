@@ -114,6 +114,7 @@ const calendarDate = z
   .refine(isValidDayKey, "Choose a valid calendar date.");
 
 export const createIntakeSchema = intakeSchema.extend({
+  draftId: z.string().uuid().optional(),
   reminderDay: calendarDate.optional(),
 });
 

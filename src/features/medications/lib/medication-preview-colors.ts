@@ -119,6 +119,20 @@ export function getMedicationFramePigment(value?: string): string {
   )!.hex;
 }
 
+const accentWheel = "red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose".split(" ");
+
+/** Follow the reference palette at the saved shade. Red borrows rose, and
+ * neutral families keep a tonal highlight. Legacy pigments use the closest swatch. */
+export function getIntakeCornerPigment(value?: string): string {
+  const selected = getMedicationColor(value);
+  if (selected.value === "tw-black" || selected.value === "tw-white") return selected.hex;
+  const color = colorsByValue.get(selected.value) ?? nearestRampColor(selected.hex);
+  const index = accentWheel.indexOf(color.family);
+  if (index < 0) return color.hex;
+  const family = index === 0 ? "rose" : accentWheel[(index + 1) % accentWheel.length];
+  return colorsByValue.get(`tw-${family}-${color.shade}`)!.hex;
+}
+
 /** Match the rendered glyph, including SVG artwork with its own saved pigment. */
 export function getMedicationIconPigment(
   value?: string,

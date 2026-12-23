@@ -1,12 +1,11 @@
-import { ArrowRight, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import styles from "./check-in-action.module.css";
 
-/** Shared trailing glyph for the report actions, draft, and Evening Check-In. */
-export function ReportActionArrow({ forward = false }: { forward?: boolean }) {
-  const Arrow = forward ? ArrowRight : ArrowUpRight;
+/** Shared trailing glyph for the report actions and draft. */
+export function ReportActionArrow() {
   return (
-    <Arrow
+    <ArrowUpRight
       className={styles.arrow}
       size={21}
       strokeWidth={2.2}
@@ -38,7 +37,7 @@ export function EmeraldCheckInAction({
         <strong>{title}</strong>
         {detail && <span>{detail}</span>}
       </span>
-      <ReportActionArrow forward={type === "submit"} />
+      <ReportActionArrow />
     </button>
   );
 }

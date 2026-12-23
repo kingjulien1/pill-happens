@@ -1,0 +1,28 @@
+.badge { border: 0; white-space: nowrap; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .232em;
+  padding: .116em .58em;
+  border-radius: 999px;
+  color: var(--card-foreground, currentColor);
+  background-color: var(--compact-badge-background, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: var(--compact-badge-size, 9.73px);
+  font-weight: 868;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pill {
+    transition: background-color 180ms ease-out;
+  }
+}
+.pill svg {
+  flex: none;
+  width: 1.035em;
+  height: 1.035em;
+  stroke-width: 3.36;
+}

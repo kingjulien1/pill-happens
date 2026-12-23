@@ -99,7 +99,7 @@
     linear-gradient(color-mix(in srgb, var(--other-day-ink) 17%, transparent) 0 0),
     color-mix(in srgb, var(--receipt-pigment) 40%, transparent);
 }
-.dayBadge {
+.history .dayBadge {
   display: none;
   position: absolute;
   z-index: 10;
@@ -107,19 +107,19 @@
   inset-inline-start: 8px;
   align-items: center;
   gap: 3px;
-  padding: 2px 6px;
+  padding: .22em .67em;
   border-radius: 999px;
-  border: 1px solid currentColor;
+  border: 0;
   color: var(--other-day-ink);
   background: color-mix(in srgb, currentColor 40%, transparent);
   backdrop-filter: blur(40px);
-  font-size: 9px;
+  font-size: calc(9px * var(--intake-badge-scale, 1.129));
   line-height: 1;
   font-weight: 780;
   pointer-events: none;
 }
 .history [data-intake-group][data-expanded="true"] .dayBadge { display: inline-flex; }
-.dayBadge svg { width: 10px; height: 10px; stroke-width: 2.8; }
+.dayBadge svg { width: 1.11em; height: 1.11em; stroke-width: 2.8; }
 
 .heading, .heading h3, .prior { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
 .heading { justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 650; }
@@ -168,11 +168,19 @@
   display: grid;
   min-width: 0;
   gap: 8px;
-  padding: 14px 10px;
+  padding: 4px 0;
   border-radius: 16px;
-  background: #f2e7ec;
+
   color: var(--foreground);
 }
-.review[data-confirmed] { padding: 0; background: transparent; }
+.review:not([data-confirmed]) {
+  color-scheme: dark;
+  --canvas-foreground: var(--color-mauve-50);
+  --foreground: var(--color-mauve-50);
+  --background: var(--color-mauve-950);
+  --surface-reading: var(--color-mauve-900);
+}
+.review[data-confirmed] { padding: 0; }
+.review .comparison { margin-block-end: 6px; }
 .review .total { margin-block-start: 10px; }
 .review .total p + p { color: var(--muted-foreground); opacity: 1; }

@@ -15,8 +15,13 @@
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: 10px;
 }
+[data-intake-form] .stage {
+  --change-paper: var(--color-emerald-950);
+  --change-ink: var(--color-emerald-200);
+}
+[data-intake-form] .tip { color: var(--color-emerald-100); }
 .changed {
   --medication-detail-ink: var(--change-ink);
   position: relative;
@@ -81,15 +86,10 @@
   content: "";
   position: absolute;
   left: clamp(7px, var(--pointer, 50%), calc(100% - 7px));
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 5px;
   background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-.tip[data-side="top"]::after {
-  bottom: -1px;
-  transform: translate(-50%, 50%) rotate(45deg);
-}
-.tip[data-side="bottom"]::after {
-  top: -1px;
-  transform: translate(-50%, -50%) rotate(225deg);
-}
+.tip[data-side="top"]::after { top: calc(100% + 2px); transform: translateX(-50%); }
+.tip[data-side="bottom"]::after { bottom: calc(100% + 2px); transform: translateX(-50%) rotate(180deg); }

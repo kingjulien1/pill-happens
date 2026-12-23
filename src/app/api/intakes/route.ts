@@ -12,12 +12,18 @@ export function POST(request: Request) {
   return api(
     request,
     async () => {
-      const { reminderDay, timingOverride, ...input } = createIntakeSchema.parse(
-        await jsonBody(request),
-      );
-      const id = randomUUID();
+      const { draftId, reminderDay, timingOverride, ...input } =
+        createIntakeSchema.parse(await jsonBody(request));
+      const id = draftId ?? randomUUID();
       const createdAt = new Date().toISOString();
       return mutateStateWithUndo({ kind: "intake", id }, (state) => {
+        // The repository reruns this check on contention, including simultaneous
+        // submissions from two devices holding the same unfinished dose.
+        if (draftId && state.intakes.some((entry) => entry.id === id))
+          throw new ApiError(
+            409,
+            "This draft was already logged. Open the saved intake to edit it, or start a new draft.",
+          );
         const medication = state.medications.find(
           (item) => item.id === input.medicationId && !item.archived,
         );

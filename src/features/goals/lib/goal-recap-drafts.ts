@@ -70,11 +70,12 @@ export function goalRecapDrafts(
     let targetDay: string;
     try {
       if (reminder && !draft.reminderUsesTimeLock) targetDay = reminder[1];
-      else if (preference?.mode === "pinned")
+      else if (draft.clockMode === "pinned") targetDay = dayKey(intakeDraftTimestamp(draft), zone);
+      else if (!draft.clockMode && preference?.mode === "pinned")
         targetDay = dayKey(intakeDraftTimestamp(preference), zone);
-      else if (!preference && hasEditedIntakeTiming(draft))
+      else if (!draft.clockMode && !preference && hasEditedIntakeTiming(draft))
         targetDay = dayKey(intakeDraftTimestamp(draft), zone);
-      else if (key === "intake:new:today" || reminder) targetDay = today;
+      else if (key === "intake:new:today" || key.startsWith("intake:new:today:") || reminder) targetDay = today;
       else
         targetDay = dayKey(original?.takenAt ?? draft.initialTimestamp, zone);
     } catch {

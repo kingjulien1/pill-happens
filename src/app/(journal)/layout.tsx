@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createHash } from "node:crypto";
+import { draftScope } from "@/lib/server/draft-scope";
 import { configurationReady, authenticatedJournal } from "@/lib/server/auth";
 import { JournalProvider } from "@/providers/journal-provider";
 import { JournalTopbar } from "@/components/layout/journal-topbar";
@@ -14,9 +14,7 @@ export default async function JournalLayout({
 }) {
   const journalId = configurationReady() ? await authenticatedJournal() : null;
   if (!journalId) redirect("/login");
-  const scope = createHash("sha256")
-    .update(`pill-workspace-v1:${journalId}`)
-    .digest("hex");
+  const scope = draftScope(journalId);
   return (
     <JournalProvider key={scope} notificationScope={scope}>
       <JournalDraftProvider key={scope} scope={scope}>

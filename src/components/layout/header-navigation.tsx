@@ -51,6 +51,7 @@ import {
 import { journalLibraryEntries } from "@/features/journal/lib/journal-library";
 import { cn } from "@/lib/utils";
 import styles from "./navigation-panel.module.css";
+import themed from "@/components/dialogs/themed-dialog.module.css";
 import menuStyles from "./header-menus.module.css";
 import { DialogCornerButton, DialogCornerClose } from "@/components/dialogs/dialog-corner-close";
 import closeStyles from "@/components/dialogs/dialog-close.module.css";
@@ -264,46 +265,6 @@ function NavigationContents({
 }) {
   const scrollArea = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const scroll = scrollArea.current;
-    const menu = scroll?.closest<HTMLElement>("[data-navigation-menu]");
-    const todayLink = scroll?.querySelector<HTMLElement>('[data-page="today"]');
-    const helpLabel = scroll?.querySelector<HTMLElement>(
-      "[data-navigation-help-label]",
-    );
-    if (!scroll || !menu || !todayLink || !helpLabel) return;
-
-    // Layout offsets ignore the drawer's swipe transform and the cards' entry animation.
-    function centerInMenu(item: HTMLElement, scrollTop: number) {
-      let center = item.offsetHeight / 2 - scrollTop;
-      for (
-        let node: HTMLElement | null = item;
-        node && node !== menu;
-        node = node.offsetParent as HTMLElement | null
-      ) {
-        center += node.offsetTop;
-      }
-      return center;
-    }
-    const updateFades = () => {
-      const top = centerInMenu(todayLink, scroll.scrollTop);
-      const bottom = centerInMenu(helpLabel, scroll.scrollTop);
-      menu.style.setProperty("--nav-today-center", `${top}px`);
-      menu.style.setProperty("--nav-help-center", `${bottom}px`);
-    };
-    updateFades();
-    const observer = new ResizeObserver(updateFades);
-    observer.observe(menu);
-    observer.observe(scroll);
-    observer.observe(todayLink);
-    observer.observe(helpLabel);
-    for (const section of scroll.children) observer.observe(section);
-    scroll.addEventListener("scroll", updateFades, { passive: true });
-    return () => {
-      observer.disconnect();
-      scroll.removeEventListener("scroll", updateFades);
-    };
-  }, []);
   const goToTop = () => {
     scrollArea.current?.scrollTo({
       top: 0,
@@ -814,7 +775,7 @@ function NavigationMenu({
           <ResponsiveDialogSurface
             showCornerClose={false}
             finalFocus={returnFocus}
-            className={cn(styles.popup, styles.navigation, styles.mobileDialog)}
+            className={cn(themed.themed, themed.goalPalette, styles.popup, styles.navigation, styles.mobileDialog)}
             data-navigation-menu
             data-navigation-layout="dialog"
           >
@@ -847,7 +808,7 @@ function NavigationMenu({
               <Menu.Popup
                 finalFocus={returnFocus}
                 aria-label="Main navigation"
-                className={cn(styles.popup, styles.navigation)}
+                className={cn(themed.themed, themed.goalPalette, styles.popup, styles.navigation)}
                 data-navigation-menu
                 data-navigation-layout="menu"
               >

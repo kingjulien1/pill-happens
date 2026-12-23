@@ -1,3 +1,4 @@
+import type { DraftDocument } from "../shared-drafts";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -112,7 +113,24 @@ export function createLocalJournalRepository(
     if (!isJournalId(id)) throw new Error("The journal identifier is invalid.");
   }
 
+  async function draftDocument(id: string): Promise<DraftDocument> {
+    validId(id);
+    return (await readJson(path.join(directory, `drafts-${id}.json`)) as DraftDocument | undefined) ?? { version: 0, drafts: {} };
+  }
+
   return {
+    async readDrafts(id, known) {
+      await runtime.queue;
+      const doc = await draftDocument(id);
+      return doc.version === known ? null : doc;
+    },
+    async writeDrafts(id, expected, drafts) {
+      return exclusive(async () => {
+        if ((await draftDocument(id)).version !== expected) return false;
+        await atomicWrite(path.join(directory, `drafts-${id}.json`), { version: expected + 1, drafts });
+        return true;
+      });
+    },
     async credentialSnapshot() {
       await runtime.queue;
       const { version, credentials } = await registry();

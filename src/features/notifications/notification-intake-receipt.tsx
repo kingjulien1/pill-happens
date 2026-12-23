@@ -79,7 +79,6 @@ export function NotificationIntakeReceipt({
             after={after}
             editing={Boolean(before)}
             confirmed
-            shared={review.shared}
             today={dayKey(new Date(), after.timeZone)}
             priorCount={totals.priorCount}
             priorMg={totals.priorMg}

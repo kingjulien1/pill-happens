@@ -19,6 +19,7 @@ import { IntakeDeletionExit } from "./intake-deletion-exit";
 import styles from "./intake-entry-dialogs.module.css";
 import deletionStyles from "./intake-deletion-exit.module.css";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
+import { IntakeDraftPicker } from "./intake-draft-picker";
 import { reminderDraftKey } from "../lib/intake-reminders";
 import { formatDay, formatDose, type AppData, type Intake } from "@/lib/domain";
 
@@ -257,14 +258,13 @@ export function LogIntakeDialog({
           : "Choose your medication and how you took it, then enter the amount. If you’re logging later, adjust the date and time to match when you took it."
       }
     >
-      {open && (
-        <IntakeForm
-          key={reminderId ? reminderDraftKey(reminderId, day) : "ordinary"}
-          reminder={reminderId ? { medicationId: reminderId, day } : undefined}
-          initialDay={historical && !reminderId ? day : undefined}
-          onSaved={onClose}
-        />
-      )}
+      {open && (reminderId ? (
+        <IntakeForm key={reminderDraftKey(reminderId, day)} reminder={{ medicationId: reminderId, day }} onSaved={onClose} />
+      ) : (
+        <IntakeDraftPicker key={historical ? day : "today"} day={historical ? day : undefined}>
+          {draftKey => <IntakeForm key={draftKey} draftKey={draftKey} initialDay={historical ? day : undefined} onSaved={onClose} />}
+        </IntakeDraftPicker>
+      ))}
     </ThemedDialog>
   );
 }

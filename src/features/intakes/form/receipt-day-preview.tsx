@@ -114,10 +114,8 @@ export function ReceiptTotal({
   quantity,
   strength,
   mg,
-  name,
   count,
   hintId,
-  shared,
   editing,
   confirmed,
 }: {
@@ -126,11 +124,9 @@ export function ReceiptTotal({
   quantity: number;
   strength: number;
   mg: number;
-  name: string;
   count: number;
   hintId?: string;
   confirmed?: boolean;
-  shared: boolean;
   editing: boolean;
 }) {
   const amounts = useMemo(() => {
@@ -165,9 +161,7 @@ export function ReceiptTotal({
         = <b>{formatDose(mg)}mg</b>
       </p>
       <p id={hintId}>
-        {shared
-          ? `Shared-rule entries appear here. Only ${name} counts toward this total.`
-          : confirmed
+        {confirmed
             ? "Each dose counts once, using its recorded strength."
             : editing
             ? "Saving replaces the original entry. The total includes your edit once."

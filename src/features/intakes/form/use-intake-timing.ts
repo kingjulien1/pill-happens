@@ -26,6 +26,7 @@ export function useIntakeTiming({
   timezone,
   now,
   savedTimestamp,
+  rememberTiming,
   startWithLiveClock = false,
 }: {
   draft: IntakeFormDraft;
@@ -35,6 +36,7 @@ export function useIntakeTiming({
   timezone: string;
   now: Date;
   savedTimestamp?: string;
+  rememberTiming?: (value: IntakeTimingPreference) => void;
   startWithLiveClock?: boolean;
 }) {
   const shared = usePersistentDraft<IntakeTimingPreference>(
@@ -51,12 +53,14 @@ export function useIntakeTiming({
   const [editingAt, setEditingAt] = useState<Date | null>(null);
   const migration =
     !startWithLiveClock &&
+    !draft.clockMode &&
     !shared.hasDraft &&
     hasDraft &&
     hasEditedIntakeTiming(draft);
   const preference: IntakeTimingPreference = startWithLiveClock
     ? { mode: "automatic" }
-    : migration
+    : draft.clockMode === "automatic" ? { mode: "automatic" }
+    : draft.clockMode === "pinned" || migration
       ? pinnedIntakeTiming(draft)
       : shared.value;
   const setSharedTiming = shared.setValue;
@@ -82,6 +86,10 @@ export function useIntakeTiming({
     followClock,
   );
 
+  function setTiming(value: IntakeTimingPreference) {
+    shared.setValue(value);
+    rememberTiming?.(value);
+  }
   return {
     draft: effectiveDraft,
     followsClock: followClock && preference.mode === "automatic" && editingAt === null,
@@ -94,7 +102,7 @@ export function useIntakeTiming({
     status: shared.status,
     restored: restoredPin,
     pin: (takenAt: string) =>
-      shared.setValue(
+      setTiming(
         pinnedIntakeTiming({ ...effectiveDraft, takenAt, timezone }),
       ),
     fixTime: () => {
@@ -106,12 +114,12 @@ export function useIntakeTiming({
         new Date(),
         preference.mode === "pinned" || followClock,
       );
-      shared.setValue(pinnedIntakeTiming(fixed));
+      setTiming(pinnedIntakeTiming(fixed));
       setRestoredPin(false);
     },
     reset: (target: "clock" | "form" = "clock") => {
       // Keep an automatic marker so old per-entry timing cannot resurrect a pin.
-      if (!startWithLiveClock) shared.setValue({ mode: "automatic" });
+      if (!startWithLiveClock) setTiming({ mode: "automatic" });
       setRestoredPin(false);
       setResetAt(target === "clock" ? new Date() : null);
       setEditingAt(null);

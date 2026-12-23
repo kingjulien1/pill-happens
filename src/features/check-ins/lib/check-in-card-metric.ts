@@ -2,6 +2,8 @@ import type { SleepAverage } from "@/lib/daily-derived-values";
 import { morningSleepForDraft, type CheckInDraft } from "./check-in-draft";
 import type { DailyCheckIn, DailyCheckInPeriod } from "./daily-check-in";
 import {
+  getMorningSleepSummary,
+  recordedSleepOnset,
   morningSleepDefaults,
   parseMorningSleepDraft,
 } from "../sleep/lib/morning-sleep";
@@ -20,8 +22,15 @@ export function cardSleepReadings(
     sleepHours: sleep.sleepHours,
     sleepMinutes: sleep.sleepMinutes,
   });
+  const minutes = parsed.value?.totalSleepMinutes ?? null;
   return {
-    minutes: parsed.value?.totalSleepMinutes ?? null,
+    minutes,
+    wake: sleep.gotUp,
+    onset: recordedSleepOnset({
+      ...sleep,
+      fallAsleepMinutes: sleep.fallAsleepMinutes.trim() ? Number(sleep.fallAsleepMinutes) : null,
+    }),
+    efficiency: getMorningSleepSummary({ ...sleep, totalSleepMinutes: minutes }).sleepEfficiency,
     score: sleep.reportScore?.trim() ? Number(sleep.reportScore) : null,
   };
 }
