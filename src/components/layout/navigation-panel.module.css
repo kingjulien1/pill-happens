@@ -6,7 +6,7 @@
   --nav-ink: #f1faff;
   --nav-muted: color-mix(in srgb, var(--nav-ink) 70%, #b7a4e5);
   --nav-edge: color-mix(in srgb, var(--color-violet-300) 22%, transparent);
-  --nav-card: color-mix(in srgb, var(--color-indigo-950) 43%, transparent);
+  --nav-card: #151327;
   --foreground: var(--nav-ink);
   --muted-foreground: var(--nav-muted);
   --ring: var(--color-violet-300);
@@ -16,7 +16,14 @@
     transparent
   );
   --dialog-mauve: var(--color-mauve-950, #0c090c);
-  --goal-edge-gradient: linear-gradient(to top, var(--theme-paint-edge-ink), transparent var(--theme-paint-edge-depth));
+  /* Both the drawer glass and desktop popup layer these pools into the Goal Check-In paint. */
+  --goal-edge-gradient:
+    radial-gradient(ellipse 66% 39% at 2% 2%, #00b8ed94, transparent 96%),
+    radial-gradient(ellipse 78% 45% at 107% 19%, #ce32f6ba, transparent 90%),
+    radial-gradient(ellipse 73% 48% at -12% 61%, #7549f7d9, transparent 89%),
+    radial-gradient(ellipse 52% 38% at 108% 62%, #ff6289a3, transparent 95%),
+    radial-gradient(ellipse 92% 39% at 55% 109%, #17cfb8a6, transparent 96%),
+    linear-gradient(to top, var(--theme-paint-edge-ink), transparent var(--theme-paint-edge-depth));
   --drawer-bleed-background: var(--theme-paint-field-start);
   position: relative;
   isolation: isolate;
@@ -49,14 +56,13 @@
   flex-direction: column;
 }
 .masthead {
-  --header-inset: 20px;
   position: relative;
   display: grid;
   flex: none;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 5px 8px;
-  padding: 16px var(--header-inset) 17px;
+  padding: 16px 3px 20px;
 }
 .masthead .title {
   display: flex;
@@ -71,13 +77,17 @@
   line-height: 1.12;
 }
 .masthead .subtitle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   grid-column: 1 / -1;
   margin: 0;
   color: var(--nav-muted);
-  font-size: calc(11px * (1 + 1 / 2.4));
+  font-size: 12px;
   line-height: 1.42;
   text-wrap: pretty;
 }
+.subtitle svg { color: var(--color-sky-200); }
 .subtitle strong {
   color: var(--nav-ink);
   font-weight: 590;
@@ -97,47 +107,81 @@
   display: none;
 }
 .scrollArea > [data-navigation-section] {
-  --violet-purple: color-mix(in srgb, var(--color-violet-400), var(--color-purple-400));
-  --group-tint: color-mix(in srgb, color-mix(in srgb, var(--violet-purple) 62%, var(--color-fuchsia-400)) 92%, var(--color-pink-400));
+  --group-tint: var(--color-violet-300);
+  --group-edge: color-mix(in srgb, var(--group-tint) 48%, transparent);
   min-inline-size: 0;
   margin: 0;
   padding: 8px 9px 10px;
-  border: 1.5px solid color-mix(in srgb, var(--group-tint) 48%, transparent);
+  border: 1.5px solid var(--group-edge);
   border-radius: 20px;
-  background: linear-gradient(130deg, color-mix(in srgb, var(--group-tint) 14%, transparent), color-mix(in srgb, var(--group-tint) 5%, transparent));
+  background:
+    linear-gradient(125deg, color-mix(in srgb, var(--group-tint) 10%, transparent), transparent 58%),
+    color-mix(in srgb, var(--nav-card) 69%, transparent);
+  box-shadow: 0 5px 16px #100c232d;
 }
-.scrollArea > [data-navigation-section]:first-child { margin-block-start: 14px; }
+.scrollArea > [data-navigation-section="daily"] { --group-tint: var(--color-sky-300); }
+.scrollArea > [data-navigation-section="tracking"] { --group-tint: var(--color-fuchsia-300); }
+.scrollArea > [data-navigation-section="resources"] { --group-tint: var(--color-teal-300); }
 .sectionLabel {
   margin-inline-start: 9px;
   padding-inline: 8px;
-  color: var(--color-purple-200);
+  color: color-mix(in srgb, var(--group-tint) 65%, white);
   font-size: 11.25px;
   font-weight: 800;
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.withSummary { width: calc(100% - 18px); }
+.legendRow, .groupMeta, .week { display: flex; align-items: center; }
+.legendRow { gap: 8px; }
+.legendLine { height: 1px; flex: 1; background: var(--group-edge); }
+.groupMeta {
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--group-edge);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nav-card) 90%, var(--group-tint));
+  color: color-mix(in srgb, var(--group-tint) 60%, white);
+  font-size: 10px;
+  font-weight: 630;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+.groupMeta svg { width: 12px; height: 12px; }
+.week { gap: 2px; margin-inline-end: 2px; }
+.week i {
+  width: 3px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--group-tint) 22%, transparent);
+}
+.week i[data-recorded="true"] { background: currentColor; }
 .directory {
   display: grid;
-  gap: 11px;
+  gap: 8px;
 }
 .today,
 .entry {
+  --link-key: var(--group-tint);
+  --link-edge: color-mix(in srgb, var(--link-key) 29%, transparent);
+  --link-paint: linear-gradient(115deg, color-mix(in srgb, var(--link-key) 19%, transparent), transparent 71%);
   position: relative;
   min-width: 0;
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-}
-.today,
-.entry {
   display: grid;
-  grid-template-columns: 31px minmax(0, 1fr) 20px;
+  grid-template-columns: 36px minmax(0, 1fr) 25px;
   align-items: center;
   gap: 13px;
-  min-height: 70px;
-  padding: 12px 15px;
-  border: 1px solid var(--nav-edge);
+  min-height: 60px;
+  padding: 9px 13px;
+  border: 1px solid var(--link-edge);
+  background: color-mix(in srgb, var(--nav-card) 77%, transparent);
+  box-shadow: inset 0 1px #ffffff0f;
   border-radius: 15px;
   isolation: isolate;
   -webkit-backdrop-filter: blur(11px);
@@ -150,23 +194,30 @@
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: var(--link-paint, var(--nav-card));
-  opacity: .27;
+  background: var(--link-paint);
   pointer-events: none;
 }
 .today {
+  --link-key: var(--color-amber-200);
   --link-paint: linear-gradient(
     110deg,
     color-mix(in srgb, var(--color-violet-700) 22%, var(--nav-card)),
     var(--nav-card)
   );
 }
+.entry[data-page="journal"], .entry[data-page="goals"] { --link-key: var(--color-violet-300); }
+.entry[data-page="medications"], .entry[data-page="guide"] { --link-key: var(--color-teal-300); }
+.entry[data-page="timing-rules"] { --link-key: var(--color-sky-300); }
+.entry[data-page="streaks"] { --link-key: var(--color-orange-300); }
 .tabIcon {
   display: grid;
   place-items: center;
-  width: 31px;
-  height: 31px;
-  color: var(--nav-ink);
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--link-key);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 18%, transparent);
 }
 .tabIcon svg {
   width: 24px;
@@ -277,6 +328,15 @@
 }
 .footerLink {
   position: relative;
+  --tool-ink: var(--color-sky-200);
+}
+.footerLink[data-navigation-report-bug] { --tool-ink: var(--color-orange-200); }
+.footerLink[data-navigation-developer-guide] { --tool-ink: var(--color-violet-200); }
+.footerLink .toolFace {
+  color: var(--tool-ink);
+  border-color: color-mix(in srgb, var(--tool-ink) 60%, transparent);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--tool-ink) 23%, var(--nav-card)), var(--nav-card));
+  box-shadow: inset 0 1px #ffffff1a, 0 0 8px color-mix(in srgb, var(--tool-ink) 12%, transparent);
 }
 .footerLink[aria-current] .toolFace {
   background: color-mix(in srgb, var(--color-violet-500) 25%, var(--nav-card));
@@ -288,7 +348,7 @@
   overflow: hidden;
   margin: 16px 5px 0;
   color: var(--nav-ink);
-  opacity: 0.41;
+  opacity: 0.72;
   font-size: 11px;
   line-height: 1.55;
   text-align: center;
@@ -333,9 +393,6 @@
   padding-top: 9px;
 }
 @media (max-width: 359px) {
-  .masthead {
-    --header-inset: 16px;
-  }
   .masthead .title {
     font-size: 21px;
     column-gap: 5px;
@@ -360,8 +417,8 @@
 @media (hover: hover) and (pointer: fine) {
   .today:hover,
   .entry:hover {
-    --link-paint: color-mix(in srgb, var(--color-violet-400) 50%, var(--nav-card));
-    border-color: color-mix(in srgb, var(--color-violet-300) 55%, transparent);
+    --link-paint: linear-gradient(105deg, color-mix(in srgb, var(--link-key) 25%, var(--nav-card)), var(--nav-card));
+    border-color: color-mix(in srgb, var(--group-tint) 65%, transparent);
   }
   .footerLink:hover .toolFace {
     background-color: color-mix(

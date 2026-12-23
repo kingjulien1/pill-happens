@@ -4,6 +4,8 @@
   --frame-edge: var(--intake-launch-edge);
   --title-size: calc(clamp(.91rem, 3.75vw, 1.05rem) * (1 + 1 / 7.75));
   --title-weight: 710;
+  --button-padding-y: calc(0.6rem * (1 + 1 / 7.25) * (1 + 1 / 3.5));
+  --button-height: calc(25px + (64px - 25px) * (1 + 1 / 7.25) + 0.39rem);
   --ink: var(--intake-launch-ink);
   --old-ink: color-mix(
     in oklab,
@@ -15,17 +17,31 @@
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  min-height: calc(25px + (64px - 25px) * (1 + 1 / 7.25) + 0.39rem);
-  padding: calc(0.6rem * (1 + 1 / 7.25) * (1 + 1 / 3.5))
-    clamp(1rem, 3.8vw, 1.25rem);
+  min-height: var(--button-height);
+  padding: var(--button-padding-y) clamp(1rem, 3.8vw, 1.25rem);
   background: var(--intake-launch-face);
   box-shadow: 0 0 0 1px var(--frame-edge), var(--action-glow);
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;
 }
+.button[data-intake-launch] {
+  min-height: calc(var(--button-height) + 2 * var(--button-padding-y) / 7);
+  padding-block: calc(var(--button-padding-y) * 8 / 7);
+}
+.button[data-intake-launch] .note b {
+  font-size: calc(var(--title-size) * (1 - 1 / 6.5));
+  font-weight: calc(var(--title-weight) * (1 + 1 / 6.75));
+}
 @media (prefers-reduced-motion: no-preference) {
   .button:enabled .arrow { animation: nudgeForward 10s ease-in-out infinite; }
+  .button[data-intake-launch]:enabled .arrow { animation-name: arrowBounce; }
+}
+@keyframes arrowBounce {
+  0%, 92%, 100% { transform: none; }
+  94% { transform: translateX(-1.5px); }
+  96% { transform: translateX(4px); }
+  98% { transform: translateX(-0.75px); }
 }
 @keyframes nudgeForward {
   0%, 93%, 100% { transform: none; }

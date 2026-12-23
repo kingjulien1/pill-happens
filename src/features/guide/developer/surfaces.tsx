@@ -92,35 +92,24 @@ export function SurfaceReference() {
           <p>
             The Journal index opens as an anchored Base UI Menu from 768px and
             as a modal bottom sheet on smaller screens. Appearance and Close sit
-            in the header. The area beneath it scrolls through Today, the
-            Library and Help &amp; tools, including on short screens. The phone
+            in the header, which scrolls with the groups. To Top returns to
+            those controls. The phone
             sheet supports swiping and accounts for the bottom safe area.
           </p>
           <p>
-            The amber Today link uses the journal’s tracking date and shows
-            intake and check-in counts. The four Library links show saved
-            journal pages, past days, medications in rotation and active goals.
-            Counts use the loaded journal and update while the index is open.
-            Descriptive labels stand in while the journal loads.
+            Today shows intake and check-in counts for the tracking date.
+            Library marks activity over the last seven tracking days. Tracking
+            shows the next scheduled goal change or the number of medications
+            in rotation. These summaries use the journal already loaded.
           </p>
           <p>
-            The current Library destination carries a colored edge and a
-            checkmark. Keyboard focus has its own outline. The calendar leaf
-            tips into place as the index opens. Reduced motion displays the
+            The current destination carries a colored edge and a
+            checkmark. Keyboard focus has its own outline. Reduced motion displays the
             index in its settled state.
           </p>
           <p>
-            Streaks is not listed in the navigation menu. The existing Explore
-            Streak Milestones link in Getting Started Guide still opens
-            /streaks, and milestone detail routes remain available. The page
-            navigation trigger has no streak star, pulse or moving border trail.
-            Streak calculations, the 06:00 boundary and milestone pages are
-            unchanged.
-          </p>
-          <p>
-            Help &amp; tools groups Getting started, Backups &amp; export,
-            Report a bug and the Developer guide. The bug report opens GitHub in
-            a new tab.
+            Streaks lives in Tracking. Help &amp; tools groups Backups,
+            Report bug and Dev guide. Report bug opens GitHub in a new tab.
           </p>
           <p>
             Navigation keys its host by pathname and responsive layout. A route

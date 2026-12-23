@@ -922,12 +922,11 @@ export function GuidePage() {
             </GuideDetail>
             <GuideDetail title="A Place For Everything" icon="menu">
               <p>
-                Open the Journal index beside the animated tablets. The amber
-                Today card shows the tracking date, logged intakes and saved
-                check-ins. Open it to return to your day. The Library links take
-                you to Journal, Past Days, Medications and Goals. Under Help
-                &amp; tools you can find Getting started, Backups &amp; export,
-                Report a bug and the Developer guide.
+                In the Journal index, Library shows which of the last seven
+                tracking days have entries. Choose Today to return to your
+                daily log. Tracking brings together medications, substances,
+                goals, timing rules and streaks. Backups and support are under
+                Help &amp; tools.
               </p>
             </GuideDetail>
             <GuideDetail title="Find Your Light" icon="palette">

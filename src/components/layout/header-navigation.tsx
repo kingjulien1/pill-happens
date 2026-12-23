@@ -19,6 +19,8 @@ import {
   ArrowUpRight,
   ArrowUpToLine,
   CalendarClock,
+  CalendarDays,
+  MapPin,
   FlaskConical,
   Feather,
   PillBottle,
@@ -31,6 +33,7 @@ import {
   CloudDownload,
   BugPlay,
   Braces,
+  type LucideIcon,
 } from "lucide-react";
 import {
   ResponsiveDialog,
@@ -43,7 +46,13 @@ import { NavigationMenuMark } from "./navigation-menu-mark";
 import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { goalPlanKey } from "@/features/goals/lib/goal-target";
-import { dayIntakeCount, dayKey, formatDay, goalForDay } from "@/lib/domain";
+import {
+  dayIntakeCount,
+  dayKey,
+  formatDay,
+  goalForDay,
+  shiftDayKey,
+} from "@/lib/domain";
 import {
   checkInForDay,
   journalDays,
@@ -53,9 +62,11 @@ import { cn } from "@/lib/utils";
 import styles from "./navigation-panel.module.css";
 import themed from "@/components/dialogs/themed-dialog.module.css";
 import menuStyles from "./header-menus.module.css";
-import { DialogCornerButton, DialogCornerClose } from "@/components/dialogs/dialog-corner-close";
+import {
+  DialogCornerButton,
+  DialogCornerClose,
+} from "@/components/dialogs/dialog-corner-close";
 import closeStyles from "@/components/dialogs/dialog-close.module.css";
-import { DialogFooterActionFace } from "@/components/dialogs/dialog-footer-navigation";
 import footerStyles from "@/components/dialogs/dialog-footer-navigation.module.css";
 import topbarStyles from "./page-topbar.module.css";
 import { Button } from "@/components/ui/button";
@@ -97,7 +108,13 @@ const tracking = [
     icon: PillBottle,
     hint: "Strengths and forms",
   },
-  { href: "/substances", page: "substances", label: "Active substances", icon: FlaskConical, hint: "Ingredients and linked medications" },
+  {
+    href: "/substances",
+    page: "substances",
+    label: "Active substances",
+    icon: FlaskConical,
+    hint: "Ingredients and linked medications",
+  },
   {
     href: "/goals",
     page: "goals",
@@ -125,6 +142,7 @@ const cardGroups = [
   { title: "Library", section: "daily", links: library },
   { title: "Tracking", section: "tracking", links: tracking },
 ] as const;
+const directoryLinks = [...library, ...tracking];
 
 function amount(value: number) {
   return <b className={styles.amount}>{value.toLocaleString("en")}</b>;
@@ -135,6 +153,14 @@ function countCaption(value: number, singular: string, plural = singular) {
     <>
       {amount(value)} {value === 1 ? singular : plural}
     </>
+  );
+}
+
+function ToolFace({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className={cn(footerStyles.face, styles.toolFace)} aria-hidden="true">
+      <Icon className={footerStyles.arrow} />
+    </span>
   );
 }
 
@@ -276,6 +302,7 @@ function NavigationContents({
       heading.current
         ?.querySelector<HTMLElement>("[data-navigation-title]")
         ?.focus({ preventScroll: true });
+    else appearanceTrigger.current?.focus({ preventScroll: true });
   };
   const { data, now } = useJournal();
   const workspace = useJournalWorkspace();
@@ -290,11 +317,19 @@ function NavigationContents({
     const active = data.medications.filter(
       (medication) => !medication.archived,
     );
-    const history = journalDays(
+    const recorded = journalDays(
       data.intakes,
       data.dailyCheckIns,
       data.settings.timezone,
-    ).filter((day) => day < today);
+    );
+    const history = recorded.filter((day) => day < today);
+    const weekStart = shiftDayKey(today, -6);
+    const recent = new Set(
+      recorded.filter((day) => day >= weekStart && day <= today),
+    );
+    const week = Array.from({ length: 7 }, (_, index) =>
+      recent.has(shiftDayKey(weekStart, index)),
+    );
     const pages = journalLibraryEntries(data.dailyCheckIns);
     const words = pages.reduce((sum, entry) => sum + entry.words, 0);
     const archived = data.medications.length - active.length;
@@ -306,18 +341,34 @@ function NavigationContents({
       (g) =>
         g.startsOn > today &&
         goalForDay(data, goalPlanKey(g), g.startsOn)?.id === g.id,
-    ).length;
+    );
+    const nextGoal = upcoming.reduce<string | undefined>(
+      (first, goal) =>
+        !first || goal.startsOn < first ? goal.startsOn : first,
+      undefined,
+    );
     const checkIns = (["morning", "evening"] as const).filter((period) =>
       checkInForDay(data.dailyCheckIns, today, period),
     ).length;
     return {
+      week,
+      daysRecorded: recent.size,
+      nextGoal,
+      inRotation: active.length,
       intakes: dayIntakeCount(data, today),
       checkIns,
       "timing-rules": {
         count: countCaption(data.timingRules?.length ?? 0, "rule", "rules"),
         detail: "Logging intervals",
       },
-      substances: {count: countCaption(data.activeSubstances?.length ?? 0, "substance", "substances"), detail: "Ingredient library"},
+      substances: {
+        count: countCaption(
+          data.activeSubstances?.length ?? 0,
+          "substance",
+          "substances",
+        ),
+        detail: "Ingredient library",
+      },
       journal: {
         count: countCaption(pages.length, "page", "pages"),
         detail: countCaption(words, "word", "words"),
@@ -328,7 +379,11 @@ function NavigationContents({
           history[0] && `Last ${formatDay(history[0], { weekday: undefined })}`,
       },
       medications: {
-        count: countCaption(active.length, "in rotation"),
+        count: countCaption(
+          data.medications.length,
+          "medication",
+          "medications",
+        ),
         detail: countCaption(archived, "benched"),
       },
       goals: {
@@ -339,7 +394,7 @@ function NavigationContents({
           "active goal",
           "active goals",
         ),
-        detail: countCaption(upcoming, "upcoming"),
+        detail: countCaption(upcoming.length, "upcoming"),
       },
     };
   }, [data, today]);
@@ -354,8 +409,18 @@ function NavigationContents({
   };
   const lightSwitch = (
     <>
-      <Sun aria-hidden="true" className={menuStyles.lightIcon} size={19} strokeWidth={2.68} />
-      <Moon aria-hidden="true" className={menuStyles.darkIcon} size={19} strokeWidth={2.68} />
+      <Sun
+        aria-hidden="true"
+        className={menuStyles.lightIcon}
+        size={19}
+        strokeWidth={2.68}
+      />
+      <Moon
+        aria-hidden="true"
+        className={menuStyles.darkIcon}
+        size={19}
+        strokeWidth={2.68}
+      />
     </>
   );
   const toolLinks = (
@@ -372,7 +437,7 @@ function NavigationContents({
         className={cn(styles.footerLink, footerStyles.actionControl)}
         data-navigation-backups
       >
-        <DialogFooterActionFace icon={CloudDownload} className={styles.toolFace} />
+        <ToolFace icon={CloudDownload} />
         <span>Backups</span>
       </NavigationLink>
       <NavigationLink
@@ -386,7 +451,7 @@ function NavigationContents({
         className={cn(styles.footerLink, footerStyles.actionControl)}
         data-navigation-report-bug
       >
-        <DialogFooterActionFace icon={BugPlay} className={styles.toolFace} />
+        <ToolFace icon={BugPlay} />
         <span>Report bug</span>
       </NavigationLink>
       <NavigationLink
@@ -401,7 +466,7 @@ function NavigationContents({
         className={cn(styles.footerLink, footerStyles.actionControl)}
         data-navigation-developer-guide
       >
-        <DialogFooterActionFace icon={Braces} className={styles.toolFace} />
+        <ToolFace icon={Braces} />
         <span>Dev guide</span>
       </NavigationLink>
     </>
@@ -410,8 +475,26 @@ function NavigationContents({
   const Description = mobile ? DrawerDescription : "p";
   const Group = mobile ? "fieldset" : Menu.Group;
   const groupProps = mobile ? {} : { render: <fieldset /> };
+  const currentPage =
+    pathname === "/"
+      ? "Today"
+      : pathname === "/developer-guide"
+        ? "Developer guide"
+        : pathname === "/guide"
+          ? backups
+            ? "Backups"
+            : "Getting started"
+          : directoryLinks.find(
+              ({ href }) =>
+                pathname === href || pathname.startsWith(href + "/"),
+            )?.label;
   return (
-    <>
+    <div
+      ref={scrollArea}
+      className={styles.scrollArea}
+      data-navigation-scroll
+      data-dialog-scroll
+    >
       <div ref={heading} className={styles.masthead} data-navigation-masthead>
         <Title data-navigation-title tabIndex={-1} className={styles.title}>
           <span>Journal index</span>
@@ -438,7 +521,13 @@ function NavigationContents({
             </Menu.Item>
           )}
           {mobile ? (
-            <DialogCornerClose aria-label="Close navigation" title="Close navigation" data-navigation-close data-modal-close onClick={closeNavigation} />
+            <DialogCornerClose
+              aria-label="Close navigation"
+              title="Close navigation"
+              data-navigation-close
+              data-modal-close
+              onClick={closeNavigation}
+            />
           ) : (
             <Menu.Item
               render={<DialogCornerClose />}
@@ -452,231 +541,268 @@ function NavigationContents({
           )}
         </div>
         <Description className={styles.subtitle}>
-          Find today’s logs and past journal entries in <strong>Library</strong>
-          . Open <strong>Tracking</strong> for medications, timing rules, and
-          goals.
+          <MapPin size={13} aria-hidden="true" />
+          {currentPage ? (
+            <>
+              Currently viewing <strong>{currentPage}</strong>
+            </>
+          ) : (
+            "Choose a journal page"
+          )}
         </Description>
       </div>
-      <div
-        ref={scrollArea}
-        className={styles.scrollArea}
-        data-navigation-scroll
-        data-dialog-scroll
-      >
-        {cardGroups.map(({ title, section, links }) => (
-          <Group
-            {...groupProps}
-            key={section}
-            aria-label={title}
-            data-navigation-section={section}
+      {cardGroups.map(({ title, section, links }) => (
+        <Group
+          key={section}
+          {...groupProps}
+          aria-label={title}
+          data-navigation-section={section}
+        >
+          <legend
+            className={cn(styles.sectionLabel, summaries && styles.withSummary)}
           >
-            <legend className={styles.sectionLabel}>{title}</legend>
-            <div className={styles.directory}>
-              {section === "daily" && (
-                <NavigationLink
-                  mobile={mobile}
-                  href="/"
-                  label="Today"
-                  onFollow={followLink}
-                  aria-current={pathname === "/" ? "page" : undefined}
-                  className={styles.today}
-                  data-navigation-link
-                  data-page="today"
-                  data-active={pathname === "/"}
-                >
-                  <span className={styles.tabIcon} aria-hidden="true">
-                    <TodayMark />
-                  </span>
-                  <span className={styles.rowCopy}>
-                    <span className={styles.todayTitle}>
-                      <strong>Today</strong>
-                      {today && (
+            <span className={styles.legendRow}>
+              {title}
+              {summaries && (
+                <>
+                  <span className={styles.legendLine} aria-hidden="true" />
+                  {section === "daily" ? (
+                    <span
+                      className={styles.groupMeta}
+                      title={`Activity on ${summaries.daysRecorded} of the last seven tracking days`}
+                    >
+                      <span className={styles.week} aria-hidden="true">
+                        {summaries.week.map((recorded, i) => (
+                          <i key={i} data-recorded={recorded} />
+                        ))}
+                      </span>
+                      {summaries.daysRecorded}/7 days
+                      <span className="sr-only"> with journal activity</span>
+                    </span>
+                  ) : (
+                    <span className={styles.groupMeta}>
+                      {summaries.nextGoal ? (
                         <>
-                          <span
-                            className={styles.dateSeparator}
-                            aria-hidden="true"
-                          >
-                            ·
-                          </span>
-                          <time dateTime={today}>{formatDay(today)}</time>
+                          <CalendarDays /> Next goal{" "}
+                          <time dateTime={summaries.nextGoal}>
+                            {formatDay(summaries.nextGoal, {
+                              weekday: undefined,
+                              month: "short",
+                            })}
+                          </time>
+                        </>
+                      ) : (
+                        <>
+                          <PillBottle /> {summaries.inRotation} in rotation
                         </>
                       )}
                     </span>
-                    <span className={styles.entryDetail}>
-                      <span>
-                        {summaries
-                          ? countCaption(summaries.intakes, "intake", "intakes")
-                          : "Intakes"}
-                      </span>
-                      <span>
-                        {summaries ? (
-                          <>
-                            {amount(summaries.checkIns)} of {amount(2)}{" "}
-                            check-ins
-                          </>
-                        ) : (
-                          "Daily check-ins"
-                        )}
-                      </span>
-                    </span>
-                  </span>
-                  <span className={styles.todayArrow} aria-hidden="true">
-                    {pathname === "/" ? (
-                      <CurrentPageMark />
-                    ) : (
-                      <ArrowRight className={marks.forward} />
-                    )}
-                  </span>
-                </NavigationLink>
+                  )}
+                </>
               )}
-              {links.map(({ href, label, page, icon: Icon, hint }) => {
-                const active =
-                  page === "guide"
-                    ? pathname === "/guide" && !backups
-                    : pathname === href || pathname.startsWith(`${href}/`);
-                const summary =
-                  page === "streaks" || page === "guide"
-                    ? undefined
-                    : summaries?.[page];
-                return (
-                  <NavigationLink
-                    key={href}
-                    prefetch={page === "guide" ? false : undefined}
-                    mobile={mobile}
-                    href={href}
-                    label={label}
-                    onFollow={followLink}
-                    onNavigate={
-                      page === "journal"
-                        ? () => workspace.rememberDestination(href)
-                        : undefined
-                    }
-                    aria-current={active ? "page" : undefined}
-                    data-active={active}
-                    data-page={page}
-                    data-navigation-link
-                    className={styles.entry}
-                  >
-                    <span className={styles.tabIcon} aria-hidden="true">
-                      <Icon className={marks[page]} strokeWidth={1.8} />
-                    </span>
-                    <span className={styles.rowCopy}>
-                      <strong>{label}</strong>
-                      <span className={styles.entryDetail}>
-                        <span>{summary?.count ?? hint}</span>
-                        {summary?.detail && <span>{summary.detail}</span>}
-                      </span>
-                    </span>
-                    {active ? (
-                      <CurrentPageMark className={styles.direction} />
-                    ) : (
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className={cn(styles.direction, marks.diagonal)}
-                      />
-                    )}
-                  </NavigationLink>
-                );
-              })}
-            </div>
-          </Group>
-        ))}
-        <Group
-          {...groupProps}
-          aria-label="Help and tools"
-          data-navigation-section="resources"
-          data-navigation-footer
-        >
-          <legend
-            className={styles.sectionLabel}
-            data-navigation-help-label
-          >
-            Help and tools
+            </span>
           </legend>
-          <div className={styles.footerControls} data-dialog-footer-navigation>
-            {mobile ? (
-              <>
-                <button
-                  type="button"
-                  className={cn(
-                    footerStyles.labeledControl,
-                    footerStyles.control,
-                    footerStyles.top,
-                  )}
-                  onClick={closeNavigation}
-                  aria-label="Close navigation"
-                >
-                  <span className={footerStyles.face} aria-hidden="true">
-                    <X className={footerStyles.arrow} />
+          <div className={styles.directory}>
+            {section === "daily" && (
+              <NavigationLink
+                mobile={mobile}
+                href="/"
+                label="Today"
+                onFollow={followLink}
+                aria-current={pathname === "/" ? "page" : undefined}
+                className={styles.today}
+                data-navigation-link
+                data-page="today"
+                data-active={pathname === "/"}
+              >
+                <span className={styles.tabIcon} aria-hidden="true">
+                  <TodayMark />
+                </span>
+                <span className={styles.rowCopy}>
+                  <span className={styles.todayTitle}>
+                    <strong>Today</strong>
+                    {today && (
+                      <>
+                        <span
+                          className={styles.dateSeparator}
+                          aria-hidden="true"
+                        >
+                          ·
+                        </span>
+                        <time dateTime={today}>{formatDay(today)}</time>
+                      </>
+                    )}
                   </span>
-                  <span>Close</span>
-                </button>
-                {toolLinks}
-                <button
-                  type="button"
-                  className={cn(
-                    footerStyles.labeledControl,
-                    footerStyles.control,
-                    footerStyles.top,
-                  )}
-                  onClick={goToTop}
-                  aria-label="Back to top"
-                >
-                  <span className={footerStyles.face} aria-hidden="true">
-                    <ArrowUpToLine className={footerStyles.arrow} />
+                  <span className={styles.entryDetail}>
+                    <span>
+                      {summaries
+                        ? countCaption(summaries.intakes, "intake", "intakes")
+                        : "Intakes"}
+                    </span>
+                    <span>
+                      {summaries ? (
+                        <>
+                          {amount(summaries.checkIns)} of {amount(2)} check-ins
+                        </>
+                      ) : (
+                        "Daily check-ins"
+                      )}
+                    </span>
                   </span>
-                  <span>To Top</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Menu.Item
-                  render={<button type="button" />}
-                  nativeButton
-                  className={cn(
-                    footerStyles.labeledControl,
-                    footerStyles.control,
-                    footerStyles.top,
+                </span>
+                <span className={styles.todayArrow} aria-hidden="true">
+                  {pathname === "/" ? (
+                    <CurrentPageMark />
+                  ) : (
+                    <ArrowRight className={marks.forward} />
                   )}
-                  label="Close navigation"
-                  aria-label="Close navigation"
-                  onClick={closeNavigation}
-                >
-                  <span className={footerStyles.face} aria-hidden="true">
-                    <X className={footerStyles.arrow} />
-                  </span>
-                  <span>Close</span>
-                </Menu.Item>
-                {toolLinks}
-                <Menu.Item
-                  render={<button type="button" />}
-                  nativeButton
-                  className={cn(
-                    footerStyles.labeledControl,
-                    footerStyles.control,
-                    footerStyles.top,
-                  )}
-                  label="Back to top"
-                  aria-label="Back to top"
-                  closeOnClick={false}
-                  onClick={goToTop}
-                >
-                  <span className={footerStyles.face} aria-hidden="true">
-                    <ArrowUpToLine className={footerStyles.arrow} />
-                  </span>
-                  <span>To Top</span>
-                </Menu.Item>
-              </>
+                </span>
+              </NavigationLink>
             )}
+            {links.map(({ href, label, page, icon: Icon, hint }) => {
+              const active =
+                page === "guide"
+                  ? pathname === "/guide" && !backups
+                  : pathname === href || pathname.startsWith(`${href}/`);
+              const summary =
+                page === "streaks" || page === "guide"
+                  ? undefined
+                  : summaries?.[page];
+              return (
+                <NavigationLink
+                  key={href}
+                  prefetch={page === "guide" ? false : undefined}
+                  mobile={mobile}
+                  href={href}
+                  label={label}
+                  onFollow={followLink}
+                  onNavigate={
+                    page === "journal"
+                      ? () => workspace.rememberDestination(href)
+                      : undefined
+                  }
+                  aria-current={active ? "page" : undefined}
+                  data-active={active}
+                  data-page={page}
+                  data-navigation-link
+                  className={styles.entry}
+                >
+                  <span className={styles.tabIcon} aria-hidden="true">
+                    <Icon className={marks[page]} strokeWidth={1.8} />
+                  </span>
+                  <span className={styles.rowCopy}>
+                    <strong>{label}</strong>
+                    <span className={styles.entryDetail}>
+                      <span>{summary?.count ?? hint}</span>
+                      {summary?.detail && <span>{summary.detail}</span>}
+                    </span>
+                  </span>
+                  {active ? (
+                    <CurrentPageMark className={styles.direction} />
+                  ) : (
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className={cn(styles.direction, marks.diagonal)}
+                    />
+                  )}
+                </NavigationLink>
+              );
+            })}
           </div>
-          <p className={styles.footerNote}>
-            {mobile
-              ? "Backups explains the export file. Report bug opens GitHub in a new tab."
-              : "Use the arrow keys to browse, or type the first letters of a page. Escape closes the index."}
-          </p>
         </Group>
-      </div>
-    </>
+      ))}
+      <Group
+        {...groupProps}
+        aria-label="Help and tools"
+        data-navigation-section="resources"
+        data-navigation-footer
+      >
+        <legend className={styles.sectionLabel} data-navigation-help-label>
+          Help and tools
+        </legend>
+        <div className={styles.footerControls} data-dialog-footer-navigation>
+          {mobile ? (
+            <>
+              <button
+                type="button"
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.top,
+                )}
+                onClick={closeNavigation}
+                aria-label="Close navigation"
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <X className={footerStyles.arrow} />
+                </span>
+                <span>Close</span>
+              </button>
+              {toolLinks}
+              <button
+                type="button"
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.top,
+                )}
+                onClick={goToTop}
+                aria-label="Back to top"
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <ArrowUpToLine className={footerStyles.arrow} />
+                </span>
+                <span>To Top</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Menu.Item
+                render={<button type="button" />}
+                nativeButton
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.top,
+                )}
+                label="Close navigation"
+                aria-label="Close navigation"
+                onClick={closeNavigation}
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <X className={footerStyles.arrow} />
+                </span>
+                <span>Close</span>
+              </Menu.Item>
+              {toolLinks}
+              <Menu.Item
+                render={<button type="button" />}
+                nativeButton
+                className={cn(
+                  footerStyles.labeledControl,
+                  footerStyles.control,
+                  footerStyles.top,
+                )}
+                label="Back to top"
+                aria-label="Back to top"
+                closeOnClick={false}
+                onClick={goToTop}
+              >
+                <span className={footerStyles.face} aria-hidden="true">
+                  <ArrowUpToLine className={footerStyles.arrow} />
+                </span>
+                <span>To Top</span>
+              </Menu.Item>
+            </>
+          )}
+        </div>
+        <p className={styles.footerNote}>
+          {mobile
+            ? "Backups explains the export file. Report bug opens GitHub in a new tab."
+            : "Use the arrow keys to browse, or type the first letters of a page. Escape closes the index."}
+        </p>
+      </Group>
+    </div>
   );
 }
 
@@ -775,7 +901,13 @@ function NavigationMenu({
           <ResponsiveDialogSurface
             showCornerClose={false}
             finalFocus={returnFocus}
-            className={cn(themed.themed, themed.goalPalette, styles.popup, styles.navigation, styles.mobileDialog)}
+            className={cn(
+              themed.themed,
+              themed.goalPalette,
+              styles.popup,
+              styles.navigation,
+              styles.mobileDialog,
+            )}
             data-navigation-menu
             data-navigation-layout="dialog"
           >
@@ -808,7 +940,12 @@ function NavigationMenu({
               <Menu.Popup
                 finalFocus={returnFocus}
                 aria-label="Main navigation"
-                className={cn(themed.themed, themed.goalPalette, styles.popup, styles.navigation)}
+                className={cn(
+                  themed.themed,
+                  themed.goalPalette,
+                  styles.popup,
+                  styles.navigation,
+                )}
                 data-navigation-menu
                 data-navigation-layout="menu"
               >
