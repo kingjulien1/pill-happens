@@ -236,7 +236,7 @@
 }
 
 [data-intake-form] .section > .frame {
-  background: var(--color-mauve-950, #0c090c);
+  background: var(--goal-subsection-glass), var(--color-mauve-950, #0c090c);
   --foreground: var(--color-mauve-50);
   --muted-foreground: var(--color-mauve-300);
   color: var(--foreground);

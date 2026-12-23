@@ -349,8 +349,7 @@
   color: var(--muted-foreground);
 }
 .form::before,
-.sectionDivider,
-.submitArea::before {
+.sectionDivider {
   content: "";
   display: block;
   border-top: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
@@ -373,11 +372,11 @@
 .submitArea {
   --draft-action-leading-gap: var(--form-row-gap);
 }
+.submitArea [data-draft-action-footer] {
+  --draft-action-clearance: clamp(36px, 5vw, 44px);
+}
 .submitArea [data-draft-action-footer] > [data-check-in-trigger] {
   margin-block-end: clamp(14px, 2vw, 18px);
-}
-.form[data-check-in-form="morning"] .submitArea::before {
-  border-top: 0;
 }
 @media (max-width: 359px) {
   .card {
@@ -420,6 +419,7 @@
 .checkInDialog[data-slot][data-dialog-surface] {
   --subsection-backdrop: blur(27px);
   --subsection-background:
+    var(--goal-subsection-glass),
     radial-gradient(ellipse at 2% 0%, color-mix(in srgb, var(--color-violet-300) 8%, transparent), transparent 50%),
     radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-indigo-400) 7%, transparent), transparent 55%),
     linear-gradient(130deg, color-mix(in srgb, var(--color-slate-950) 69%, transparent),
@@ -507,7 +507,6 @@
 
 .timelineCard {
   composes: frame from "../../components/buttons/inset-button-frame.module.css";
-  --intake-launch-hue: 182;
   --frame-edge: var(--intake-launch-edge);
   --frame-glow: var(--intake-launch-glow);
   --frame-halo: var(--intake-launch-halo);

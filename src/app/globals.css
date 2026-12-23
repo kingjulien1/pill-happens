@@ -5,6 +5,11 @@
 
 /* Launch surfaces share lightness and chroma at each stop. The hue alone can
    be overridden on a check-in card without shifting the gradient's brightness. */
+[data-check-in-card],
+[data-check-in-save] {
+  --intake-launch-hue: 182;
+}
+
 :root,
 .journal-notification,
 [data-check-in-card],
@@ -3739,6 +3744,8 @@ input[type="time"] {
 
 :root {
   --goal-trigger-glass: linear-gradient(110deg, #312e8160, #581c8730, #0369a140);
+  /* The subsection wash uses the same stops with 25% more alpha at each stop. */
+  --goal-subsection-glass: linear-gradient(110deg, #312e8178, #581c873c, #0369a150);
   --goal-trigger-edge: #a5b4fc66;
 }
 

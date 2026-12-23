@@ -10,7 +10,7 @@
   gap: 30px;
   padding-top: 28px;
   border-top: 1px solid #c4b5fd44;
-  --section-content-bg: rgb(19 16 34 / 90%);
+  --section-content-bg: var(--goal-subsection-glass), rgb(19 16 34 / 90%);
   --subsection-glow-opacity: .9;
 }
 .panel { min-width:0; padding:18px; color:var(--foreground); }

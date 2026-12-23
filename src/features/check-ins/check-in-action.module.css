@@ -16,6 +16,20 @@
   text-align: start;
   cursor: pointer;
 }
+.card[data-check-in-save] {
+  position: relative;
+  background: var(--intake-launch-face);
+  outline: none;
+  color: var(--intake-launch-ink);
+}
+.card[data-check-in-save]::before {
+  content: "";
+  position: absolute;
+  inset: 3.43px;
+  border-radius: calc(21px - 3.43px);
+  box-shadow: inset 0 0 0 2.44px currentColor;
+  pointer-events: none;
+}
 .card:focus-visible { outline: 2px solid var(--color-emerald-200); outline-offset: 2px; }
 .card:disabled { opacity: .55; cursor: default; }
 .icon {
@@ -30,6 +44,11 @@
 .copy { display: grid; gap: 3px; }
 .copy strong { font-size: 15px; font-weight: 650; }
 .copy > span { font-size: 11px; color: var(--color-emerald-200); }
+.card[data-check-in-save] .icon {
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.card[data-check-in-save] .copy > span { color: inherit; opacity: .8; }
 .arrow { justify-self: end; flex: none; }
 .card .arrow { margin-inline-start: 15px; }
 @media (prefers-reduced-motion: no-preference) {
