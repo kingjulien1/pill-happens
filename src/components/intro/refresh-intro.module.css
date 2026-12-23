@@ -1,0 +1,166 @@
+.screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #f7f1ff;
+  color-scheme: dark;
+  isolation: isolate;
+  z-index: 2147483647;
+  background:
+    radial-gradient(ellipse at 38% 38%, #61418939, transparent 44%),
+    radial-gradient(ellipse at 63% 55%, #30556332, transparent 42%),
+    linear-gradient(155deg, #100e21, #191425 55%, #0a111c);
+}
+:global(html[data-refresh-intro]) .screen {
+  display: grid;
+  place-items: center;
+}
+.screen::backdrop {
+  background: transparent;
+}
+.screen[data-playing] {
+  animation-name: introduction;
+  animation-fill-mode: both;
+  animation-timing-function: ease-in-out;
+}
+.composition {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding-bottom: 4vh;
+}
+.stage {
+  width: min(91vw, 57vh, 470px);
+  aspect-ratio: 1;
+  position: relative;
+}
+.stage canvas,
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage canvas {
+  pointer-events: none;
+}
+.poster {
+  display: grid;
+  place-items: center;
+  color: #d5c1ef;
+}
+.poster svg {
+  filter: drop-shadow(0 5px 16px #a270c855);
+}
+.stage[data-rendered] .poster {
+  visibility: hidden;
+}
+.signature {
+  text-align: center;
+  margin-top: clamp(10px, 2vh, 18px);
+  position: relative;
+}
+.signature h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(34px, 6vmin, 58px);
+  font-weight: 400;
+  letter-spacing: -0.063em;
+  line-height: 1.04;
+  margin: 0;
+}
+.signature h1 span {
+  color: #b5bcfa;
+}
+.signature p {
+  font:
+    500 clamp(11px, 1.9vmin, 15px)/1.5 system-ui,
+    sans-serif;
+  color: #cbbfd9;
+  letter-spacing: 0.08em;
+  margin: 10px 0 0;
+}
+.screen[data-playing] .signature {
+  animation: signature 5.6s both;
+}
+.screen[data-playing] .poster svg {
+  animation: talisman 5.6s both;
+}
+.skip {
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 12px;
+  background: transparent;
+  color: #d0c6df;
+  font:
+    500 13px system-ui,
+    sans-serif;
+  border: 0;
+  border-radius: 14px;
+}
+.screen:not([open]) .skip {
+  visibility: hidden;
+}
+.skip span {
+  margin-left: 6px;
+}
+.skip:focus-visible {
+  outline: 2px solid #d5c4ff;
+  outline-offset: 2px;
+}
+@keyframes introduction {
+  0%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes signature {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  52%,
+  83% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@keyframes talisman {
+  0% {
+    opacity: 0.15;
+    transform: scale(0.7) rotate(-24deg);
+  }
+  45%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.91);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-refresh-intro]) .screen {
+    display: none;
+  }
+}

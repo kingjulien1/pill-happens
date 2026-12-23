@@ -1,3 +1,5 @@
+import { RefreshIntro } from "@/components/intro/refresh-intro";
+import { REFRESH_INTRO_BOOT } from "@/components/intro/refresh-intro-boot";
 import type { Metadata, Viewport } from "next";
 import { JournalBackground } from "@/components/layout/journal-background";
 import { PwaProvider } from "@/providers/pwa-provider";
@@ -67,8 +69,10 @@ export default function RootLayout({
           data-page-refresh-boot
           dangerouslySetInnerHTML={{ __html: PAGE_REFRESH_BOOT_SCRIPT }}
         />
+        <script dangerouslySetInnerHTML={{ __html: REFRESH_INTRO_BOOT }} />
       </head>
       <body>
+        <RefreshIntro />
         <AppearanceProvider>
           <PwaProvider>
             <JournalBackground />
