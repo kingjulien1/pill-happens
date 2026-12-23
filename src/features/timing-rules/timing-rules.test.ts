@@ -1,5 +1,5 @@
 import { advanceLockTime, cardCountdown } from "./calculation/lock-time";
-import { clearedHistory, untimedHistory, lockContribution } from "./calculation/readout-history";
+import { carriedContributions, clearedHistory, untimedHistory, lockContribution } from "./calculation/readout-history";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { emptyData, type Intake, type Medication } from "@/lib/domain";
@@ -328,4 +328,27 @@ test("timing history stays hidden during a lock and shows three recent cleared e
   assert.deepEqual(untimed.map(row => row.entry.id), ["3","2","1"]);
   assert.ok(untimed.every(row => row.clears === undefined));
   assert.deepEqual(lockContribution(history[1].at, history[1].clears, history[0].clears), { carried: 59 * 60_000, added: 60_000 });
+});
+
+test("carried slices sum to the projected balance across ties, caps, backfills and edits", () => {
+  const data = fixture();
+  data.intakes = [
+    { ...intake("a1", "a", 0), quantity: 0.5 },
+    intake("a2", "a", 10),
+    intake("a3", "a", 10),
+    intake("a4", "a", 80),
+  ];
+  for (const exclude of [undefined, "a2"]) {
+    const series = timingIndex(data, exclude).series.get("medication:a")!;
+    for (const minute of [-1, 0, 10, 15, 30, 70, 80, 140]) {
+      const at = start + minute * 60_000;
+      const preview = assessTiming([series], at).projection!;
+      const parts = carriedContributions(series.entries, at);
+      assert.equal(parts.reduce((sum, part) => sum + part.remaining, 0),
+        lockContribution(at, preview.clears, preview.prior?.clears).carried);
+      assert.ok(parts.every(({ window, remaining }) => window.at <= at && window.entry.id !== exclude && remaining > 0));
+      if (minute === 15 && !exclude) assert.deepEqual(parts.map(({ window, remaining }) =>
+        [window.entry.id, remaining / 60_000]), [["a1", 15], ["a2", 40]]);
+    }
+  }
 });

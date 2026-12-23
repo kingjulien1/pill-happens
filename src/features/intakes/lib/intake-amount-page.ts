@@ -1,10 +1,8 @@
 import {
   INTAKE_QUANTITY_DECIMAL_PLACES,
   MAX_INTAKE_QUANTITY,
-  MIN_EDITABLE_INTAKE_QUANTITY,
 } from "./intake-quantity";
 
-const scale = 10 ** INTAKE_QUANTITY_DECIMAL_PLACES;
 const pageSize = 5;
 const pageShift = 3;
 
@@ -13,12 +11,14 @@ export function intakeAmountPage(
   shortcuts: readonly number[],
   increment: number,
   requestedStart = 0,
+  places = INTAKE_QUANTITY_DECIMAL_PLACES,
 ) {
+  const scale = 10 ** places;
   const seed = [...new Set(shortcuts)]
     .filter(
       (amount) =>
         Number.isFinite(amount) &&
-        amount >= MIN_EDITABLE_INTAKE_QUANTITY &&
+        amount >= 1 / scale &&
         amount <= MAX_INTAKE_QUANTITY &&
         Math.round(amount * scale) / scale === amount,
     )
@@ -31,11 +31,11 @@ export function intakeAmountPage(
   const step =
     Number.isFinite(increment) && increment > 0
       ? Math.max(1, Math.round(increment * scale))
-      : scale / 4;
+      : Math.max(1, Math.round(scale / 4));
   const first = seed[0];
   const last = seed[seed.length - 1];
   const minimumIndex = Math.ceil(
-    (MIN_EDITABLE_INTAKE_QUANTITY * scale - first) / step,
+    (1 - first) / step,
   );
   const maximumIndex =
     seed.length - 1 + Math.floor((MAX_INTAKE_QUANTITY * scale - last) / step);

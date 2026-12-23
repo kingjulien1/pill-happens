@@ -556,3 +556,15 @@
     inset 0 0 0 6px var(--intake-artwork-rim),
     0 0 9px 0.5px var(--intake-artwork-glow);
 }
+
+:global([data-intake-card]) .mark:global(.intake-card-mark) {
+  --medication-icon-face: transparent;
+  background-image: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-intake-card]) .mark > :global([data-medication-glyph]) {
+    rotate: var(--intake-scroll-angle, 0deg);
+    transition: rotate 150ms ease-out;
+  }
+}

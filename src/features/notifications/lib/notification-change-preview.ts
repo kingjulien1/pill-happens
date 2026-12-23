@@ -15,6 +15,7 @@ export type NotificationMedicationSnapshot = {
   activeIngredient?: string;
   strengthMg: number;
   defaultQuantity: number;
+  decimalPrecision?: number;
   reminderTime?: string | null;
   form: MedicationType;
   color: Medication["color"];
@@ -131,6 +132,7 @@ export function notificationChangeSummary(
       (a.reminderTime ?? null) !== (b.reminderTime ?? null),
       "intake reminder",
     );
+    changed((a.decimalPrecision ?? 2) !== (b.decimalPrecision ?? 2), "intake decimal places");
     changed(a.defaultQuantity !== b.defaultQuantity, "default quantity");
     changed(a.form !== b.form, "medication type");
     changed(
@@ -209,6 +211,7 @@ export function medicationNotificationSnapshot(
     activeIngredient: medication.activeIngredient,
     strengthMg: medication.strengthMg,
     defaultQuantity: medication.defaultQuantity ?? 1,
+    ...(medication.decimalPrecision !== undefined ? { decimalPrecision: medication.decimalPrecision } : {}),
     ...(medication.reminderTime
       ? { reminderTime: medication.reminderTime }
       : {}),

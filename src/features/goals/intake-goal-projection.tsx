@@ -1,4 +1,3 @@
-import { compactText } from "@/lib/compact-text";
 import { MedicationIcon } from "@/features/medications/medication-icon";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { SubjectGoalCheckIn } from "./day-goals";
@@ -26,12 +25,12 @@ function ProjectionRow({ reading, medication, name }: { reading: ProjectedGoalRe
     <div className={styles.row} data-projected-goal={reading.key}>
       <header className={styles.heading}>
         <h3>
-          <span title={heading}>{compactText(heading)}</span>
+          <span title={heading}>{heading}</span>
           <small className={styles.limitLabel}><span aria-hidden="true">·</span> Daily limit</small>
         </h3>
         <span className={styles.subject}>
           <MedicationIcon small className={styles.medIcon} color={medication?.color} icon={medication?.icon} rotation={medication?.iconRotation} />
-          <b className={styles.name} title={name}>{compactText(name)}</b>
+          <b className={styles.name} title={name}>{name}</b>
         </span>
         <span className={styles.figures}>
           <span aria-hidden="true">·</span>
@@ -83,6 +82,7 @@ export function IntakeGoalProjection({
     : [...new Set(readings.map((row) => seriesSubject(row.key)))];
   return (
     <DialogSubsection
+      abbreviate={false}
       caption="Daily goals"
       context="Save preview"
       detail={shortGoalDate(day)}

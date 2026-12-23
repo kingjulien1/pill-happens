@@ -5,7 +5,7 @@
  * The timing index owns chronological replay and excludes the intake being edited.
  */
 import type { Intake } from "@/lib/domain";
-import { afterInstant } from "../timing-rules";
+import { afterInstant, type TimingWindow } from "../timing-rules";
 
 export type HistoryEntry = { at: number; entry: Intake; clears?: number };
 
@@ -52,4 +52,25 @@ export function clearedHistory<T extends HistoryEntry>(entries: readonly T[], no
   if (active) return [];
   const end = afterInstant(entries, now);
   return entries.slice(Math.max(0, end - 3), end).reverse();
+}
+
+/**
+ * Attribute the balance at the draft time to outstanding slices of the saved
+ * rule's capped timeline. Earlier slices are consumed first. A log that did
+ * not extend the deadline contributes nothing, even when its lock is active.
+ * @param entries Chronologically replayed windows for the projected rule,
+ * excluding the original intake when editing.
+ * @param at Draft time in epoch milliseconds, inclusive of simultaneous logs.
+ * @returns Chronological contributions in milliseconds whose sum is the carry.
+ */
+export function carriedContributions(entries: readonly TimingWindow[], at: number) {
+  const parts: { window: TimingWindow; remaining: number }[] = [];
+  for (let i = afterInstant(entries, at) - 1; i >= 0; i--) {
+    const window = entries[i];
+    if (window.clears <= at) break;
+    // Each log owns only the tail it appended to the preceding capped deadline.
+    const remaining = window.clears - Math.max(at, entries[i - 1]?.clears ?? at);
+    if (remaining > 0) parts.push({ window, remaining });
+  }
+  return parts.reverse();
 }

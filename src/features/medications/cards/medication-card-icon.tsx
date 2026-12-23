@@ -83,8 +83,7 @@ export function MedicationCardIconFrame({
       style={
         {
           color: scale.icon,
-          backgroundColor:
-            getMedicationPreviewSurface(identity) ?? "var(--popover)",
+          backgroundColor: `var(--medication-icon-face, ${getMedicationPreviewSurface(identity) ?? "var(--popover)"})`,
           "--medication-frame-pigment": getMedicationFramePigment(color.value),
           ...style,
         } as CSSProperties

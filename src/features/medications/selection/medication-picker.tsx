@@ -88,7 +88,7 @@ export default function MedicationPicker({
     return medicationChoices(medications, history).map((row) => {
       const med = row.medication;
       const categories = getMedicationCategories(med).map(
-        (id) => getMedicationCategory(id).shortLabel,
+        (id) => intakeRoutes && id === "benzodiazepine" ? getMedicationCategory(id).label : getMedicationCategory(id).shortLabel,
       );
       const ranked = intakeRoutes
         ? sortIntakeRoutesByUsage(med.id, history).filter(

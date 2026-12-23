@@ -5,10 +5,10 @@
   inline-size: min(100%, 32rem);
   margin-block-start: 40px;
   --pigment: var(--checkin-line, var(--intake-section-pigment));
-  --rim: color-mix(in srgb, var(--pigment) 20%, transparent);
+  --rim: var(--intake-field-rim);
+  --lock-button-face: var(--intake-field-glass);
   --face: color-mix(in srgb, var(--pigment) 14%, transparent);
   --tint: var(--color-fuchsia-300);
-  --tip: oklch(from var(--tint) 0.25 0.045 h);
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
   font-size: calc(12px * (1 + 1 / 7.6));
@@ -25,24 +25,12 @@
   padding: 21px 16px 13px;
   border: 1px solid var(--rim);
   border-radius: 14px;
-  background-color: var(--face);
+  background: var(--lock-button-face);
+  backdrop-filter: blur(16px);
   overflow-wrap: anywhere;
-}
-.hint[data-unlocked="false"] .surface {
-  --pink: color-mix(in srgb, var(--color-pink-300), var(--color-pink-200));
-  --haze: color-mix(in srgb, var(--pink) 3%, transparent);
-  background-image:
-    radial-gradient(ellipse at top, var(--haze), transparent 70%),
-    linear-gradient(145deg, var(--haze), transparent 65%),
-    linear-gradient(
-      to top,
-      color-mix(in srgb, var(--tint) 3%, transparent),
-      transparent
-    );
 }
 .hint[data-unlocked="true"] .badge {
   --tint: color-mix(in oklab, var(--color-emerald-300), var(--color-teal-300));
-  --tip: oklch(from var(--tint) 0.25 0.045 h);
 }
 .liveLock {
   margin: 3px auto 14px;
@@ -64,6 +52,7 @@
 }
 .subject,
 .interval {
+  color: var(--color-fuchsia-300);
   font-weight: 650;
 }
 .interval {
@@ -98,8 +87,9 @@
   left: 50%;
   top: 1px;
   translate: -50% -50%;
-  width: 29.35px;
-  height: 29.35px;
+  --lock-glyph-size: calc(17px * (1 + 1 / 7.5));
+  width: calc(29.35px * (1 + 1 / 7.5));
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   padding: 0;
@@ -107,11 +97,7 @@
   border-radius: 50%;
   background: transparent;
   --lock-button-rim: oklch(from var(--tint) 0.76 0.075 h);
-  --lock-button-face: linear-gradient(
-    145deg,
-    oklch(from var(--tint) 0.36 0.065 h),
-    var(--tip)
-  );
+  backdrop-filter: blur(16px);
   color: var(--tint);
   cursor: pointer;
 }

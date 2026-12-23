@@ -12,7 +12,7 @@ export function SleepReportExample({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  returnFocus: RefObject<HTMLButtonElement | null>;
+  returnFocus: RefObject<HTMLElement | null>;
 }) {
   const [expanded, setExpanded] = useState(false);
   const ZoomIcon = expanded ? Minimize2 : Maximize2;

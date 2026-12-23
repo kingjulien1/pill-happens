@@ -59,3 +59,8 @@ test("sparse or invalid shortcuts never produce invalid amount buttons", () => {
   assert.deepEqual(upper.amounts, [9996, 9997, 9998, 9999, 10000]);
   assert.equal(upper.nextStart, null);
 });
+
+test("preset paging preserves fine fractions and provides whole-unit pages at zero precision", () => {
+  assert.deepEqual(intakeAmountPage([0.000001], 0.000001, 0, 6).amounts, [0.000001, 0.000002, 0.000003, 0.000004, 0.000005]);
+  assert.deepEqual(intakeAmountPage([1, 1.5], 1, 0, 0).amounts, [1, 2, 3, 4, 5]);
+});

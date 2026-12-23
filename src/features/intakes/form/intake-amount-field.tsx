@@ -11,10 +11,10 @@ import { formatDose } from "@/lib/domain";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import {
   MAX_INTAKE_QUANTITY,
-  MIN_EDITABLE_INTAKE_QUANTITY,
   limitIntakeQuantityInput,
   parseIntakeQuantity,
 } from "../lib/intake-quantity";
+import { intakePrecision } from "@/features/medications/lib/intake-precision";
 import styles from "./intake-amount-field.module.css";
 
 const doseFormat = new Intl.NumberFormat("en", {
@@ -25,6 +25,7 @@ const doseFormat = new Intl.NumberFormat("en", {
 /** One quantity editor; its dose is calculated, never interpreted as the quantity. */
 export function IntakeAmountField({
   value,
+  precision,
   onChange,
   onStep,
   increment,
@@ -41,6 +42,7 @@ export function IntakeAmountField({
   invalid = false,
 }: {
   value: string;
+  precision?: number;
   onChange: (value: string) => void;
   onStep: (delta: number) => void;
   increment: number;
@@ -60,17 +62,22 @@ export function IntakeAmountField({
   const composing = useRef(false);
   const parsed = parseIntakeQuantity(value);
   const shown = composition ?? value;
+  const places = intakePrecision(precision);
+  const minimum = 1 / 10 ** places;
   const commit = (raw: string) => {
-    const limited = limitIntakeQuantityInput(raw);
-    if (limited !== null) onChange(limited);
+    const limited = limitIntakeQuantityInput(raw, places);
+    if (limited !== null) onChange(precision === undefined ? limited : raw.trim());
   };
   const dose =
     calculatedDose !== null && Number.isFinite(calculatedDose)
-      ? calculatedDose > 0 && calculatedDose < 0.01
+      ? precision !== undefined
+        ? (calculatedDose > 0 && calculatedDose < 1e-8 ? "<0.00000001" : formatDose(calculatedDose))
+        : calculatedDose > 0 && calculatedDose < 0.01
         ? "<0.01"
         : doseFormat.format(calculatedDose)
       : "—";
   const doseRounded =
+    precision === undefined &&
     calculatedDose !== null &&
     Number.isFinite(calculatedDose) &&
     calculatedDose >= 0.01 &&
@@ -152,9 +159,8 @@ export function IntakeAmountField({
               originalQuantityPreserved && parsed === 0
                 ? 0
                 : Math.min(
-                    parsed || MIN_EDITABLE_INTAKE_QUANTITY,
-                    MIN_EDITABLE_INTAKE_QUANTITY,
-                  )
+                    parsed || minimum,
+                                    )
             }
             aria-valuemax={MAX_INTAKE_QUANTITY}
             aria-valuenow={parsed ?? undefined}

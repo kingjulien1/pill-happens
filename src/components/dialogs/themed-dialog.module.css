@@ -70,5 +70,5 @@
   --themed-dialog-edge-paint:
     linear-gradient(to bottom right, var(--goal-corner-wash), transparent 49%),
     linear-gradient(to top left, var(--goal-corner-wash), transparent 49%),
-    var(--theme-paint-edges);
+    var(--goal-edge-gradient, var(--theme-paint-edges));
 }

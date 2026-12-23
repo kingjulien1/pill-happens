@@ -8,10 +8,10 @@
   width: 100%;
   min-width: 0;
   padding: 9px 12px;
-  border: 1px solid #a5b4fc66;
+  border: 1px solid var(--goal-trigger-edge);
   border-radius: 13px;
   color: var(--canvas-foreground, var(--foreground));
-  background: linear-gradient(110deg, #312e8160, #581c8730, #0369a140);
+  background: var(--goal-trigger-glass);
   text-align: left;
   cursor: pointer;
   backdrop-filter: blur(16px);

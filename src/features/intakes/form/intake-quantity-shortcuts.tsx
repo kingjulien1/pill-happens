@@ -12,6 +12,7 @@ import { intakeAmountPage } from "../lib/intake-amount-page";
 import styles from "./intake-quantity-shortcuts.module.css";
 
 export function IntakeQuantityShortcuts({
+  precision,
   amounts,
   value,
   strengthMg,
@@ -23,6 +24,7 @@ export function IntakeQuantityShortcuts({
   onSelect,
 }: {
   amounts: number[];
+  precision: number;
   value: number | null;
   strengthMg: number;
   unit: string;
@@ -33,7 +35,7 @@ export function IntakeQuantityShortcuts({
   onSelect: (amount: number) => void;
 }) {
   const headingId = useId();
-  const pageKey = JSON.stringify([resetKey, amounts, increment]);
+  const pageKey = JSON.stringify([resetKey, amounts, increment, precision]);
   const [position, setPosition] = useState({
     key: pageKey,
     start: 0,
@@ -43,6 +45,7 @@ export function IntakeQuantityShortcuts({
     amounts,
     increment,
     position.key === pageKey ? position.start : 0,
+    precision,
   );
   const move = (start: number | null, direction: "left" | "right") => {
     if (disabled || start === null) return;

@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import {
-  ArrowUpRight,
   FolderOpen,
   Import,
   Paperclip,
@@ -20,6 +19,7 @@ import {
   isSleepImagePasteTarget,
   readSleepImageClipboard,
 } from "./lib/sleep-image-clipboard";
+import { ReportActionArrow } from "../check-in-action";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
@@ -71,7 +71,7 @@ function ReportAction({
             <small>{aside}</small>
           </span>
         </span>
-        <ArrowUpRight className={styles.actionArrow} aria-hidden="true" />
+        <ReportActionArrow />
       </span>
     </button>
   );
@@ -104,14 +104,14 @@ export function SleepCycleImport({
   }
   const input = useRef<HTMLInputElement>(null);
   const section = useRef<HTMLElement>(null);
-  const exampleTrigger = useRef<HTMLButtonElement>(null);
+  const exampleTrigger = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const picker = useRef<((file: File | null) => void) | null>(null);
   const [source, setSource] = useState<ReportSource | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState("");
   const [exampleOpen, setExampleOpen] = useState(false);
-  function openExample(trigger: HTMLButtonElement) {
+  function openExample(trigger: HTMLElement) {
     exampleTrigger.current = trigger;
     setExampleOpen(true);
   }
@@ -123,9 +123,19 @@ export function SleepCycleImport({
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => openExample(event.currentTarget),
   };
   const reportGuide = (
-    <button {...exampleLink} className={styles.guideLink}>
+    <a
+      href="/examples/sleep-cycle-night.webp"
+      className={styles.guideLink}
+      aria-haspopup="dialog"
+      aria-expanded={exampleOpen}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        openExample(event.currentTarget);
+      }}
+    >
       See how to copy the full report in 3 steps and under a minute.
-    </button>
+    </a>
   );
   const pendingImage = usePendingSleepImage();
   const open = useCallback((request: ReportSource) => {

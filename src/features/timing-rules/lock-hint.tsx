@@ -1,4 +1,3 @@
-import { compactText } from "@/lib/compact-text";
 import { AnimatedLockButton } from "@/components/buttons/animated-lock-button";
 import { toLocalInput } from "@/lib/domain";
 import { TimingSubjectGlyph } from "./timing-subject-glyph";
@@ -35,7 +34,7 @@ function LockMessage({
       <span className={styles.glyph} aria-hidden="true">
         <TimingSubjectGlyph rule={rule} medicationIcon={medicationIcon} />
       </span>
-      <span title={subjectName}>{compactText(subjectName)}</span>
+      <span title={subjectName}>{subjectName}</span>
     </strong>
   );
   return (

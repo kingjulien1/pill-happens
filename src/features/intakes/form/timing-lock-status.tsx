@@ -3,7 +3,7 @@ import type { AppData } from "@/lib/domain";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
 import { activeSelectionLock, snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
 import { elapsedLabel } from "@/features/timing-rules/current-lock";
-import { ruleLabel } from "@/features/timing-rules/timing-rules";
+import { intakeRuleLabel } from "@/features/timing-rules/timing-rules";
 import { useRuleClock } from "@/features/timing-rules/use-rule-clock";
 import { TimingStatusLine } from "@/features/timing-rules/timing-status-line";
 
@@ -30,7 +30,7 @@ export function TimingLockStatus({
     <TimingStatusLine active={!!active}>
       {active ? (
         <>
-          {ruleLabel(active.rule, data.medications)}
+          {intakeRuleLabel(active.rule, data.medications)}
           <Minus aria-hidden />
           {elapsedLabel(Math.ceil((active.deadline - clock) / 1000) * 1000)}
         </>

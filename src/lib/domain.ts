@@ -23,6 +23,8 @@ export type Medication = {
   strengthMg: number;
   /** Prefills new intakes; older medications use one unit. */
   defaultQuantity?: number;
+  /** Maximum decimal places when entering intake quantities in units. */
+  decimalPrecision?: number;
   /** Optional reminder cutoff in the journal timezone, using a 24-hour clock. */
   reminderTime?: string | null;
   form: MedicationType;

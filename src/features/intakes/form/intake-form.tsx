@@ -28,7 +28,7 @@ import { IntakeSaveButton } from "@/components/buttons/intake-save-button";
 import { MedicationSelect } from "@/features/medications/selection/medication-select";
 import {
   assessTiming,
-  ruleLabel,
+  intakeRuleLabel,
   sameIntakeTiming,
   timingConflictsAcknowledged,
 } from "@/features/timing-rules/timing-rules";
@@ -98,6 +98,7 @@ import {
   formatQuantityShortcut,
 } from "../lib/intake-quantity";
 
+import { DEFAULT_INTAKE_DECIMALS, intakePrecision } from "@/features/medications/lib/intake-precision";
 import { DialogSubsection, DialogSubsectionHeader } from "@/components/dialogs/dialog-subsection";
 import checkStyles from "@/features/check-ins/daily-check-in.module.css";
 import styles from "./intake-form.module.css";
@@ -243,18 +244,22 @@ export function IntakeForm({
   const strength = medication?.strengthMg ?? fallbackIntake?.strengthMg ?? 0;
   const medicationForm = medication?.form ?? fallbackIntake?.medicationForm;
   const type = getMedicationType(medicationForm);
-  const { increment, presets: fallbackPresets } = medicationQuantityControls(
+  const precision = intakePrecision(medication?.decimalPrecision);
+  const scale = 10 ** precision;
+  const { increment: preferredStep, presets: fallbackPresets } = medicationQuantityControls(
     medicationForm,
     medication?.name ?? fallbackIntake?.medicationName,
   );
+  const increment = Math.max(1, Math.round(preferredStep * scale)) / scale;
   const presets = intakeQuantityShortcuts(
     medicationId,
     data!.intakes,
     medication?.defaultQuantity,
     fallbackPresets,
-    derived
+    derived && precision === DEFAULT_INTAKE_DECIMALS
       ? (derived.intakePreferences[medicationId]?.quantities ?? [])
       : undefined,
+    precision,
   );
   const {
     editorQuantity,
@@ -268,6 +273,7 @@ export function IntakeForm({
     reminderMedication?.id === medicationId
       ? (reminderMedication.defaultQuantity ?? 1)
       : undefined,
+    medication?.decimalPrecision,
   );
   const logging = useIntakeRule(
     data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1,
@@ -284,7 +290,7 @@ export function IntakeForm({
   const stepQuantity = (delta: number) => {
     if (delta < 0 && visibleQuantity !== null && visibleQuantity <= increment)
       return;
-    const next = stepEditableIntakeQuantity(editorQuantity, delta);
+    const next = stepEditableIntakeQuantity(editorQuantity, delta, precision);
     if (next !== null)
       setQuantity(
         delta < 0 && Number(next) < increment ? String(increment) : next,
@@ -418,6 +424,7 @@ export function IntakeForm({
         className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing}`}
       >
         <DialogSubsectionHeader
+          abbreviate={false}
           caption="Medication"
           context="Set up"
           headingId={`${formId}-medication-heading`}
@@ -483,7 +490,7 @@ export function IntakeForm({
       if (!validQuantity || amount === null) {
         setError(
           fieldIssue(
-            "Enter an amount from 0.01 to 10000 with at most two decimal places. Use a comma or dot for decimals.",
+            `Enter an amount from ${1 / scale} to 10000. ${precision === 0 ? "Use whole units." : `Use up to ${precision} decimal place${precision === 1 ? "" : "s"}.`}`,
             "#intake-quantity",
             "Edit amount",
           ),
@@ -568,12 +575,14 @@ export function IntakeForm({
       }}
       className={`${checkStyles.form} ${checkStyles.intakeHeaderSpacing} ${styles.inputTypography}`}
       data-intake-form={intake ? "edit" : "new"}
+      data-log-locked={locked}
     >
       <fieldset
         disabled={busy}
         className="flex min-w-0 flex-col gap-[var(--form-row-gap)]"
       >
         <DialogSubsection
+          abbreviate={false}
           caption="Medication"
           headingId={`${formId}-medication-heading`}
           context="Dose & route"
@@ -664,6 +673,7 @@ export function IntakeForm({
             )}
             <div className={styles.amountControls}>
               <IntakeQuantityShortcuts
+                precision={precision}
                 amounts={presets}
                 increment={increment}
                 resetKey={medicationId}
@@ -694,6 +704,7 @@ export function IntakeForm({
                   </span>
                 </div>
                 <IntakeAmountField
+                  precision={medication?.decimalPrecision}
                   value={editorQuantity}
                   onChange={setQuantity}
                   onStep={stepQuantity}
@@ -743,11 +754,12 @@ export function IntakeForm({
           timezone={timezone}
           disabled={busy}
         >
-          {timingRule && savedWindows && (
+          {timingRule && timingSeries && savedWindows && (
             <div className={styles.timingSummary}>
               <TimingReadout
-                name={ruleLabel(timingRule, data!.medications)}
+                name={intakeRuleLabel(timingRule, data!.medications)}
                 history={savedWindows}
+                projectionHistory={timingSeries.entries}
                 historyRule={timingRule}
                 matching={savedIndex?.forMedication(medicationId, medicationForm) ?? applicable}
                 projection={validQuantity ? draftProjection : undefined}
@@ -765,6 +777,7 @@ export function IntakeForm({
           role="separator"
         />
         <DialogSubsection
+          abbreviate={false}
           recap
           customHeader={
             <><ReceiptHeading id={formId + "-receipt"} name={draftMedicationName}
@@ -864,7 +877,7 @@ export function IntakeForm({
               preview={preview}
               {...currentLock}
               timezone={timezone}
-              subjectName={ruleLabel(preview.rule, data!.medications)}
+              subjectName={intakeRuleLabel(preview.rule, data!.medications)}
               medicationIcon={medication?.icon}
               unlocked={logging.unlocked}
               disabled={busy}

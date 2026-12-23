@@ -3,6 +3,7 @@ import { cloneElement, isValidElement, type ReactNode } from "react";
 import styles from "./dialog-subsection.module.css";
 
 type DialogSubsectionHeaderProps = {
+  abbreviate?: boolean;
   caption?: ReactNode;
   context?: ReactNode;
   contextSeparator?: ReactNode;
@@ -27,6 +28,7 @@ function compactCopy(content: ReactNode): ReactNode {
 }
 
 export function DialogSubsectionHeader({
+  abbreviate = true,
   caption,
   context,
   contextSeparator = "/",
@@ -35,28 +37,29 @@ export function DialogSubsectionHeader({
   headingId,
   description,
 }: DialogSubsectionHeaderProps) {
+  const display = abbreviate ? compactCopy : (content: ReactNode) => content;
   return (
     <div className={styles.header} data-has-action={action ? "" : undefined}>
       <div className={styles.caption}>
         <div className={styles.labelRow}>
           {headingId ? (
             <h3 id={headingId} className={styles.title}>
-              {compactCopy(caption)}
+              {display(caption)}
             </h3>
           ) : (
-            <strong className={styles.title}>{compactCopy(caption)}</strong>
+            <strong className={styles.title}>{display(caption)}</strong>
           )}
           {context && (
             <span className={styles.contextGroup}>
               <span aria-hidden="true">{contextSeparator}</span>
-              <span className={styles.context}>{compactCopy(context)}</span>
+              <span className={styles.context}>{display(context)}</span>
             </span>
           )}
         </div>
-        {detail != null && <span className={styles.detail}>{compactCopy(detail)}</span>}
+        {detail != null && <span className={styles.detail}>{display(detail)}</span>}
       </div>
       {action && <div className={styles.action}>{action}</div>}
-      {description && <p className={styles.description}>{compactCopy(description)}</p>}
+      {description && <p className={styles.description}>{display(description)}</p>}
     </div>
   );
 }
@@ -87,7 +90,7 @@ export function DialogSubsection({
         {children}
         <span className={styles.glow} aria-hidden="true" />
       </div>
-      {compactCopy(footer)}
+      {header.abbreviate === false ? footer : compactCopy(footer)}
     </div>
   );
 }

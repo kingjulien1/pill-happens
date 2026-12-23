@@ -4,15 +4,14 @@
   initial-value: 0;
 }
 .timingBody {
-  --timing-surface: color-mix(in srgb, var(--input) 30%, transparent);
-  --timing-border: var(--input);
+  --timing-border: var(--intake-field-rim);
   --intake-time-lock-progress: 0;
   display: grid;
   padding: 1.65rem 1rem 1rem;
 }
 .timingBody[data-pinned="true"] {
   --intake-time-lock-progress: 1;
-  --timing-border: color-mix(in oklab, var(--lock-wash) 58%, var(--input));
+  --timing-border: var(--intake-locked-rim);
 }
 
 .fields {
@@ -21,7 +20,7 @@
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  gap: 8px;
+  gap: calc(8px * (1 + 1 / 2.75));
 }
 
 .field {
@@ -31,12 +30,12 @@
   grid-template-rows: subgrid;
   row-gap: 6px;
 }
-.fieldLabel .labelStatus { inline-size: 8ch; justify-content: flex-start; }
+.fieldLabel .labelStatus { justify-content: flex-end; }
 .fieldLabel {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-inline-end: 10px;
+  padding-inline-end: 0;
   column-gap: 4px;
   white-space: nowrap;
 }
@@ -69,16 +68,9 @@
   pointer-events: none;
 }
 .field input.input {
-  background-color: var(--timing-surface);
-  background-image: linear-gradient(var(--timing-tint), var(--timing-tint));
-}
-.timingBody {
-  --timing-tint: color-mix(
-    in srgb,
-    var(--lock-wash) calc(19% * var(--intake-time-lock-progress)),
-    transparent
-  );
-
+  background: var(--intake-field-glass);
+  border-color: var(--timing-border);
+  backdrop-filter: blur(16px);
 }
 .field .input {
   display: flex;
@@ -157,16 +149,6 @@
   line-height: 1.2;
 }
 
-.lockControl {
-  --pin-face: var(--pin-face-open);
-  --rim: var(--time-lock-open-rim);
-  --icon-ink: var(--color-violet-50);
-}
-.lockControl[aria-pressed="true"] {
-  --pin-face: var(--pin-face-fixed);
-  --rim: var(--time-lock-fixed-rim);
-  --icon-ink: var(--lock-ink);
-}
 .pinGuide {
   display: block;
   margin: 7px 0 0;
@@ -176,9 +158,7 @@
   line-height: 1.6;
 }
 .pinAnchor {
-  --time-lock-size: calc(26px * (1 + 1 / 3.75));
-  --time-lock-open-rim: #b695c9;
-  --time-lock-fixed-rim: var(--lock-cue);
+  --time-lock-size: calc(26px * (1 + 1 / 3.75) * (1 + 1 / 7.5));
   position: absolute;
   z-index: 3;
   top: -6.47px; /* Midline of the frame’s 7.81px rim, inset outward by 10.375px. */
@@ -190,7 +170,7 @@
 .lockControl[data-slot="button"] {
   --lock-radius: 50%;
   --rim-width: 1.9px;
-  --lock-glyph-size: 1.07rem;
+  --lock-glyph-size: calc(1.07rem * (1 + 1 / 7.5));
   --lock-glyph-stroke: 2.15;
   display: grid;
   place-items: center;
@@ -203,10 +183,10 @@
   border: 0;
   border-radius: var(--lock-radius);
   background: transparent;
-  --lock-button-face: var(--pin-face);
-  --lock-button-rim: var(--rim);
+  --lock-button-face: var(--intake-field-glass);
+  --lock-button-rim: var(--timing-border);
   --lock-button-rim-width: var(--rim-width);
-  color: var(--icon-ink);
+  color: var(--color-fuchsia-300);
   cursor: pointer;
 }
 @media (pointer: coarse) {

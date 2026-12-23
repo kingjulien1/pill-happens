@@ -86,6 +86,7 @@ export function goalRecapDrafts(
       reminder && medication?.id === reminder[2]
         ? (medication.defaultQuantity ?? 1)
         : undefined,
+      medication?.decimalPrecision,
     );
     if (!validQuantity || effectiveQuantity === null) {
       if (targetDay === day) add(draft.medicationId, "incomplete", 1, 1);

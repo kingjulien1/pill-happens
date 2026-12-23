@@ -1,5 +1,6 @@
 "use client";
 
+import { observeIntakeTilt } from "@/features/intakes/timeline/intake-scroll-tilt";
 import { ReceiptDayOverlay } from "../form/receipt-day-overlay";
 import { IntakeBorderTabs } from "./intake-border-tabs";
 import Link from "next/link";
@@ -158,6 +159,7 @@ export function IntakeCard({
           className="intake-card-time"
           dateTime={entry.takenAt}
           title={`${time}${nextMorning ? " · next morning" : ""}`}
+          ref={observeIntakeTilt}
           data-intake-time
         >
           {time}

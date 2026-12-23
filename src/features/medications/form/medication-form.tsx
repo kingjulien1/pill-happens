@@ -55,6 +55,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDose, type Medication } from "@/lib/domain";
 
+import { DEFAULT_INTAKE_DECIMALS, MAX_INTAKE_DECIMALS, fitsIntakePrecision, isIntakePrecision } from "../lib/intake-precision";
+
 const forms = MEDICATION_TYPES;
 
 const inputClass = "h-11 rounded-xl px-3 text-base md:text-sm";
@@ -76,6 +78,7 @@ type MedicationDraft = {
   categories: MedicationCategory[];
   strength: string;
   defaultQuantity: string;
+  decimalPrecision?: number;
   reminderTime?: string;
   form: Medication["form"];
   color: Medication["color"];
@@ -93,6 +96,7 @@ function medicationDefaults(medication?: Medication, linkedIngredient = ""): Med
     categories: getMedicationCategories(medication),
     strength: medication ? String(medication.strengthMg) : "",
     defaultQuantity: String(medication?.defaultQuantity ?? 1),
+    decimalPrecision: medication ? medication.decimalPrecision : DEFAULT_INTAKE_DECIMALS,
     reminderTime: medication?.reminderTime ?? "",
     form: medication?.form ?? "tablet",
     color: medication?.color ?? "rose",
@@ -118,6 +122,7 @@ function isMedicationDraft(value: unknown): value is MedicationDraft {
     ) &&
     typeof draft.strength === "string" &&
     draft.strength.length <= 256 &&
+    (draft.decimalPrecision === undefined || isIntakePrecision(draft.decimalPrecision)) &&
     typeof draft.defaultQuantity === "string" &&
     draft.defaultQuantity.length <= 256 &&
     (draft.reminderTime === undefined ||
@@ -180,6 +185,7 @@ export function MedicationForm({
     categories,
     strength,
     defaultQuantity,
+    decimalPrecision = medication?.decimalPrecision,
     reminderTime = medication?.reminderTime ?? "",
     form,
     color,
@@ -258,6 +264,11 @@ export function MedicationForm({
       );
       return;
     }
+    if (decimalPrecision !== undefined && !fitsIntakePrecision(quantity, decimalPrecision)) {
+      setError(fieldIssue("The default amount needs more decimal places. Increase intake decimal places or change the default amount.",
+        '[name="decimalPrecision"]', "Edit decimal places"));
+      return;
+    }
     if (!isMedicationIcon(icon)) {
       setError(
         fieldIssue(
@@ -292,6 +303,7 @@ export function MedicationForm({
           isOpioid,
           strengthMg,
           defaultQuantity: quantity,
+          decimalPrecision,
           ...(reminderTime || medication?.reminderTime
             ? { reminderTime: reminderTime || null }
             : {}),
@@ -525,6 +537,20 @@ export function MedicationForm({
               Per {type.unit}, as packaged.
             </p>
           </div>
+        </div>
+
+        <div className="min-w-0 space-y-2">
+          <Label htmlFor={`${id}-precision`}>Intake decimal places</Label>
+          <select id={`${id}-precision`} name="decimalPrecision" className={`${inputClass} w-full border border-input bg-background`}
+            aria-describedby={`${id}-precision-help`} value={decimalPrecision ?? DEFAULT_INTAKE_DECIMALS}
+            onChange={(event) => setField("decimalPrecision", Number(event.target.value))}>
+            {Array.from({ length: MAX_INTAKE_DECIMALS + 1 }, (_, places) => (
+              <option key={places} value={places}>{places === 0 ? "0 · Whole units" : places}</option>
+            ))}
+          </select>
+          <p id={`${id}-precision-help`} className="text-[10px] leading-relaxed text-muted-foreground">
+            Sets the smallest fraction you can log. Existing intakes keep their recorded amounts.
+          </p>
         </div>
 
         <div className="min-w-0 space-y-2">

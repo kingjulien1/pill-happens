@@ -1,6 +1,6 @@
-import { ArrowUpRight, FileClock } from "lucide-react";
+import { FileClock } from "lucide-react";
 import { recordedStageMinutes, type MorningSleepDraft } from "./lib/morning-sleep";
-import styles from "./sleep-report-draft-card.module.css";
+import { EmeraldCheckInAction } from "../check-in-action";
 
 /** One tap resumes the review. Only show metrics that the report actually contains. */
 export function SleepReportDraftCard({ values, durable, disabled, onResume }: {
@@ -19,13 +19,13 @@ export function SleepReportDraftCard({ values, durable, disabled, onResume }: {
   ].filter(Boolean).join(" · ");
 
   return (
-    <button type="button" className={styles.card} disabled={disabled} onClick={onResume} aria-haspopup="dialog">
-      <span className={styles.icon}><FileClock size={23} aria-hidden="true" /></span>
-      <span className={styles.copy}>
-        <strong>Sleep report draft</strong>
-        <span>{summary || "Resume review"}{!durable && " · This visit only"}</span>
-      </span>
-      <ArrowUpRight size={17} aria-hidden="true" />
-    </button>
+    <EmeraldCheckInAction
+      icon={FileClock}
+      title="Sleep report draft"
+      detail={`${summary || "Resume review"}${durable ? "" : " · This visit only"}`}
+      disabled={disabled}
+      onClick={onResume}
+      aria-haspopup="dialog"
+    />
   );
 }

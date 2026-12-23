@@ -1,3 +1,4 @@
+import { MAX_INTAKE_DECIMALS } from "@/features/medications/lib/intake-precision";
 import { DAILY_JOURNAL_MAX_LENGTH } from "@/features/journal/lib/daily-journal";
 import {
   getMorningSleepValidationError,
@@ -61,6 +62,7 @@ const medicationFieldsSchema = z.object({
     .transform(normalizeMedicationCategories)
     .optional(),
   strengthMg: positiveAmount,
+  decimalPrecision: z.number().int().min(0).max(MAX_INTAKE_DECIMALS).optional(),
   reminderTime: journalClock.nullable().optional(),
   defaultQuantity: positiveAmount
     .min(0.000001, "Use an intake amount of at least 0.000001.")

@@ -114,3 +114,10 @@
     color: var(--card-foreground) !important;
   }
 }
+
+.card:global([data-intake-card]) :global(.intake-card-time) {
+  color: color-mix(in srgb, var(--card-foreground) 75%, var(--entry-color));
+}
+.card:global([data-intake-card]) :global(.intake-card-dose-group) {
+  column-gap: calc(var(--entry-dose-gap) * (1 + 1 / 3.5));
+}

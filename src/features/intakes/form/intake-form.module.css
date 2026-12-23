@@ -44,6 +44,12 @@
 [data-intake-form] .medicationSection [data-intake-medication-route-fields] [data-compact-choice-trigger] {
   background: var(--amount-surface);
 }
+[data-intake-form] .medicationSection [data-intake-medication-route-fields] [data-medication-locked="true"] [data-compact-choice-trigger] {
+  background: linear-gradient(var(--intake-locked-wash) 0 0), var(--intake-field-glass);
+  border-color: var(--intake-locked-rim);
+  box-shadow: inset 0 0 0 1px var(--intake-locked-rim);
+  backdrop-filter: blur(16px);
+}
 .inputTypography
   :is([data-compact-choice-trigger], [data-intake-date-time-fields] input) {
   padding-inline: calc(var(--content-min-gap-secondary, 6.5px) + 6px)

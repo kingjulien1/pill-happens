@@ -35,6 +35,11 @@
   --check-in-rim-glint: #ffebec;
 }
 
+.checkInDialog {
+  composes: goalPalette from "../../components/dialogs/themed-dialog.module.css";
+  --goal-edge-gradient: linear-gradient(to top, var(--theme-paint-edge-ink), transparent var(--theme-paint-edge-depth));
+}
+
 /* Give each time marker more room while keeping the intake side compact. */
 .section[data-check-in-period="morning"] {
   padding-block-start: var(--check-in-marker-inset, 8px);
@@ -414,16 +419,12 @@
 
 .checkInDialog[data-slot][data-dialog-surface] {
   --subsection-backdrop: blur(27px);
-  --check-in-violet-wash: color-mix(in srgb, var(--color-violet-300) 17%, transparent);
   --subsection-background:
-    linear-gradient(to top right, color-mix(in srgb, var(--color-violet-300) 24%, transparent), transparent),
-    linear-gradient(var(--check-in-violet-wash), var(--check-in-violet-wash)),
-    linear-gradient(to top left, color-mix(in srgb, var(--color-mauve-950) 6%, transparent), transparent),
-    linear-gradient(to top right, color-mix(in srgb, var(--color-mauve-950) 12%, transparent), transparent),
-    color-mix(in srgb, var(--color-mauve-950) 40%, transparent);
-  --themed-dialog-highlight: var(--check-in-start);
-  --themed-dialog-base: var(--check-in-icon-background);
-  --themed-dialog-shade: var(--check-in-middle);
+    radial-gradient(ellipse at 2% 0%, color-mix(in srgb, var(--color-violet-300) 8%, transparent), transparent 50%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-indigo-400) 7%, transparent), transparent 55%),
+    linear-gradient(130deg, color-mix(in srgb, var(--color-slate-950) 69%, transparent),
+      color-mix(in srgb, var(--color-mauve-950) 78%, transparent));
+  --subsection-glow-opacity: .6;
   --foreground: var(--check-in-ink);
   --popover-foreground: var(--check-in-ink);
   --muted-foreground: color-mix(in srgb, var(--check-in-ink) 76%, var(--check-in-middle));

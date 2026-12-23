@@ -1,3 +1,4 @@
+import { assertIntakePrecision } from "@/lib/server/intake-precision";
 import { productProfile } from "@/features/substances/references";
 import { randomUUID } from "node:crypto";
 import { api, ApiError, jsonBody } from "@/lib/server/api";
@@ -12,6 +13,7 @@ export function POST(request: Request) {
     request,
     async () => {
       const input = medicationSchema.parse(await jsonBody(request));
+      assertIntakePrecision(input.defaultQuantity ?? 1, input.decimalPrecision);
       const medication = {
         ...input,
         activeIngredient:

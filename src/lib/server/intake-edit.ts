@@ -1,3 +1,4 @@
+import { assertIntakePrecision } from "@/lib/server/intake-precision";
 import type { AppData, Intake } from "@/lib/domain";
 import { ApiError } from "./api-error";
 import { checkIntakeTiming } from "./timing-rules";
@@ -28,16 +29,17 @@ export function intakeEditMutation(
     },
     mutate(state: AppData) {
       const intake = current(state);
+      const selected = state.medications.find((item) => item.id === input.medicationId);
+      if (intake.medicationId !== input.medicationId || intake.quantity !== input.quantity)
+        assertIntakePrecision(input.quantity, selected?.decimalPrecision);
       const takenAt = new Date(input.takenAt).toISOString();
       checkIntakeTiming(state, input, intake, timingOverride);
       if (intake.medicationId === input.medicationId) {
         Object.assign(intake, input, { takenAt });
         return;
       }
-      const medication = state.medications.find(
-        (entry) => entry.id === input.medicationId && !entry.archived,
-      );
-      if (!medication) throw new ApiError(400, "Choose a medication in your rotation.");
+      const medication = selected;
+      if (!medication || medication.archived) throw new ApiError(400, "Choose a medication in your rotation.");
       if (state.intakes.some((entry) => entry.id === replacement.id))
         throw new ApiError(
           409,

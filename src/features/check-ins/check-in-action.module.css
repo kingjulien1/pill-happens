@@ -1,0 +1,38 @@
+.card {
+  display: grid;
+  width: 100%;
+  min-height: 80px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 11.25px 18px;
+  border-radius: 21px;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--color-emerald-200) 6%, transparent), transparent 55%, color-mix(in srgb, var(--color-teal-300) 5%, transparent)),
+    linear-gradient(110deg, #42374f, #302a38);
+  outline: 2px solid color-mix(in srgb, var(--color-emerald-300) 60%, transparent);
+  outline-offset: -5px;
+  color: var(--color-emerald-100);
+  text-align: start;
+  cursor: pointer;
+}
+.card:focus-visible { outline: 2px solid var(--color-emerald-200); outline-offset: 2px; }
+.card:disabled { opacity: .55; cursor: default; }
+.icon {
+  display: grid;
+  width: 40px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--color-emerald-300) 50%, transparent);
+  border-radius: 12px;
+  color: var(--color-emerald-200);
+}
+.copy { display: grid; gap: 3px; }
+.copy strong { font-size: 15px; font-weight: 650; }
+.copy > span { font-size: 11px; color: var(--color-emerald-200); }
+.arrow { justify-self: end; flex: none; }
+.card .arrow { margin-inline-start: 15px; }
+@media (prefers-reduced-motion: no-preference) {
+  .card[aria-busy="true"] .icon svg { animation: turn 1s linear infinite; }
+}
+@keyframes turn { to { transform: rotate(1turn); } }

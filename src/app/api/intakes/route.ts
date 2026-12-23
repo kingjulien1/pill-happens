@@ -1,3 +1,4 @@
+import { assertIntakePrecision } from "@/lib/server/intake-precision";
 import { randomUUID } from "node:crypto";
 import { api, ApiError, jsonBody } from "@/lib/server/api";
 import { mutateStateWithUndo } from "@/lib/server/store";
@@ -22,6 +23,7 @@ export function POST(request: Request) {
         );
         if (!medication)
           throw new ApiError(400, "Choose a medication in your rotation.");
+        assertIntakePrecision(input.quantity, medication.decimalPrecision);
         if (
           reminderDay &&
           (dayKey(input.takenAt, state.settings.timezone) !== reminderDay ||

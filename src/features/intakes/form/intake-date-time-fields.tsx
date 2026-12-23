@@ -104,6 +104,7 @@ export function IntakeTimingSection({
   };
   return (
     <DialogSubsection
+      abbreviate={false}
       caption="When Taken"
       headingId={headingId}
       detail={context}

@@ -3736,3 +3736,26 @@ input[type="time"] {
   color: var(--foreground);
   background-color: #f6e8ed;
 }
+
+:root {
+  --goal-trigger-glass: linear-gradient(110deg, #312e8160, #581c8730, #0369a140);
+  --goal-trigger-edge: #a5b4fc66;
+}
+
+/* The save hint, timestamp controls and projected lock share the override state. */
+[data-intake-form] {
+  --intake-field-glass: var(--goal-trigger-glass);
+  --intake-field-rim: var(--goal-trigger-edge);
+  --intake-locked-wash: color-mix(in srgb, var(--color-fuchsia-300) 12%, transparent);
+  --intake-locked-rim: color-mix(in srgb, var(--color-fuchsia-300) 62%, var(--input));
+}
+[data-intake-form][data-log-locked="true"] {
+  --intake-field-haze: color-mix(in srgb, color-mix(in srgb, var(--color-pink-300), var(--color-pink-200)) 3%, transparent);
+  --intake-field-pigment: var(--checkin-line, var(--intake-section-pigment));
+  --intake-field-rim: color-mix(in srgb, var(--intake-field-pigment) 20%, transparent);
+  --intake-field-glass:
+    radial-gradient(ellipse at top, var(--intake-field-haze), transparent 70%),
+    linear-gradient(145deg, var(--intake-field-haze), transparent 65%),
+    linear-gradient(to top, color-mix(in srgb, var(--color-fuchsia-300) 3%, transparent), transparent),
+    color-mix(in srgb, var(--intake-field-pigment) 14%, transparent);
+}

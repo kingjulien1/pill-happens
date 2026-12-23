@@ -1,9 +1,10 @@
+import { DEFAULT_INTAKE_DECIMALS, fitsIntakePrecision } from "@/features/medications/lib/intake-precision";
 import { intakeHistoryIndex } from "./intake-history-index";
 
 export const MIN_INTAKE_QUANTITY = 0.000001;
 export const MAX_INTAKE_QUANTITY = 10_000;
 /** Editor precision is independent of a medication's quantity-step setting. */
-export const INTAKE_QUANTITY_DECIMAL_PLACES = 2;
+export const INTAKE_QUANTITY_DECIMAL_PLACES = DEFAULT_INTAKE_DECIMALS;
 export const MIN_EDITABLE_INTAKE_QUANTITY = 0.01;
 
 type Decimal = { coefficient: bigint; scale: number };
@@ -69,53 +70,52 @@ export function stepIntakeQuantity(raw: string, delta: number): string | null {
  * exponent, unit label or grouping separator as a different quantity. Extra
  * fractional keystrokes/pasted digits are limited, never carried into a dose.
  */
-export function limitIntakeQuantityInput(raw: string): string | null {
+export function limitIntakeQuantityInput(raw: string, places = DEFAULT_INTAKE_DECIMALS): string | null {
   if (typeof raw !== "string" || raw.length > 256) return null;
   const text = raw.trim();
   if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d*)?$/.test(text)) return null;
   const mark = text.search(/[.,]/);
   return mark === -1
     ? text
-    : text.slice(0, mark + 1 + INTAKE_QUANTITY_DECIMAL_PLACES);
+    : text.slice(0, mark + 1 + places);
 }
 
-const editorScale = 10n ** BigInt(INTAKE_QUANTITY_DECIMAL_PLACES);
-
 /** Non-negative decimal rounding uses integer arithmetic, including half ties. */
-const atEditorScale = ({ coefficient, scale }: Decimal): bigint => {
-  const shift = scale - INTAKE_QUANTITY_DECIMAL_PLACES;
+const atEditorScale = ({ coefficient, scale }: Decimal, places: number): bigint => {
+  const shift = scale - places;
   if (shift <= 0) return coefficient * 10n ** BigInt(-shift);
   const divisor = 10n ** BigInt(shift);
   return (coefficient + divisor / 2n) / divisor;
 };
 
-const formatEditorScale = (coefficient: bigint, comma = false): string => {
+const formatEditorScale = (coefficient: bigint, places: number, comma = false): string => {
+  const editorScale = 10n ** BigInt(places);
   const whole = coefficient / editorScale;
   const fraction = String(coefficient % editorScale)
-    .padStart(INTAKE_QUANTITY_DECIMAL_PLACES, "0")
+    .padStart(places, "0")
     .replace(/0+$/, "");
   return fraction ? `${whole}${comma ? "," : "."}${fraction}` : String(whole);
 };
 
 /**
- * Display existing/default values with at most two decimal places. Already
+ * Display existing/default values at the selected precision. Already
  * editable strings keep their decimal mark, zeros and unfinished state. This
  * does not mutate a draft or record, clamp a tiny value upwards, or make a
  * rounded zero valid for saving.
  */
-export function normalizeIntakeQuantityForEditor(raw: string): string | null {
-  const limited = limitIntakeQuantityInput(raw);
+export function normalizeIntakeQuantityForEditor(raw: string, places = DEFAULT_INTAKE_DECIMALS): string | null {
+  const limited = limitIntakeQuantityInput(raw, places);
   if (limited === null) return null;
   const current = decimal(raw);
-  if (!current || current.scale <= INTAKE_QUANTITY_DECIMAL_PLACES)
+  if (!current || current.scale <= places)
     return limited;
-  return formatEditorScale(atEditorScale(current), raw.includes(","));
+  return formatEditorScale(atEditorScale(current, places), places, raw.includes(","));
 }
 
 /** Distinguish real precision loss from harmless zeros or decimal-mark changes. */
-export function hasIntakeQuantityEditorPrecisionLoss(raw: string): boolean {
+export function hasIntakeQuantityEditorPrecisionLoss(raw: string, places = DEFAULT_INTAKE_DECIMALS): boolean {
   const current = decimal(raw);
-  const normalized = normalizeIntakeQuantityForEditor(raw);
+  const normalized = normalizeIntakeQuantityForEditor(raw, places);
   const visible = normalized === null ? null : decimal(normalized);
   if (!current || !visible) return false;
   const scale = Math.max(current.scale, visible.scale);
@@ -130,29 +130,36 @@ export function resolveIntakeQuantity(
   raw: string,
   original?: number,
   reminder?: number,
+  precision?: number,
 ) {
+  const places = precision ?? DEFAULT_INTAKE_DECIMALS;
+  const minimum = 1 / 10 ** places;
   const unchanged =
     original !== undefined &&
     (raw === String(original) || parseIntakeQuantity(raw) === original);
   const exactReminder = reminder !== undefined && raw === String(reminder);
-  const normalized = normalizeIntakeQuantityForEditor(raw);
-  const editorQuantity = exactReminder
+  const normalized = normalizeIntakeQuantityForEditor(raw, places);
+  // A restored draft may predate a precision change. Keep the entered digits
+  // visible and require correction before saving a different dose.
+  const needsCorrection = precision !== undefined && !unchanged && hasIntakeQuantityEditorPrecisionLoss(raw, places);
+  const editorQuantity = needsCorrection || exactReminder
     ? raw
     : (normalized ??
-      (unchanged && original < MIN_EDITABLE_INTAKE_QUANTITY ? "0" : ""));
+      (unchanged && original < minimum ? "0" : ""));
   const visibleQuantity = parseIntakeQuantity(editorQuantity);
   const originalQuantityPreserved =
     unchanged &&
-    (normalized === null || hasIntakeQuantityEditorPrecisionLoss(raw));
+    (normalized === null || hasIntakeQuantityEditorPrecisionLoss(raw, places));
   const effectiveQuantity = originalQuantityPreserved
     ? original
     : visibleQuantity;
   const validQuantity =
     effectiveQuantity !== null &&
+    !needsCorrection &&
     effectiveQuantity > 0 &&
     (originalQuantityPreserved ||
       exactReminder ||
-      effectiveQuantity >= MIN_EDITABLE_INTAKE_QUANTITY) &&
+      effectiveQuantity >= minimum) &&
     effectiveQuantity <= MAX_INTAKE_QUANTITY;
   return {
     editorQuantity,
@@ -165,23 +172,24 @@ export function resolveIntakeQuantity(
 
 /**
  * Keep the general legacy stepper above lossless. Only this editor variant
- * rounds its result to hundredths and uses the editor's representable bounds.
+ * rounds its result to the selected precision and uses the editor's representable bounds.
  */
 export function stepEditableIntakeQuantity(
   raw: string,
   delta: number,
+  places = DEFAULT_INTAKE_DECIMALS,
 ): string | null {
-  const visible = normalizeIntakeQuantityForEditor(raw);
+  const visible = normalizeIntakeQuantityForEditor(raw, places);
   const next = visible === null ? null : stepIntakeQuantity(visible, delta);
   if (next === null) return null;
   const stepped = decimal(next);
   if (!stepped) return null;
-  const rounded = atEditorScale(stepped);
-  const minimum = atEditorScale(numericDecimal(MIN_EDITABLE_INTAKE_QUANTITY));
-  const maximum = atEditorScale(numericDecimal(MAX_INTAKE_QUANTITY));
+  const rounded = atEditorScale(stepped, places);
+  const minimum = 1n;
+  const maximum = atEditorScale(numericDecimal(MAX_INTAKE_QUANTITY), places);
   const bounded =
     rounded < minimum ? minimum : rounded > maximum ? maximum : rounded;
-  return formatEditorScale(bounded);
+  return formatEditorScale(bounded, places);
 }
 
 /** Shortcut quantities use the editor's fixed decimal precision. */
@@ -201,12 +209,12 @@ export function formatQuantityShortcut(quantity: number): string {
 }
 
 /** Rank exact, editable quantities by use, then by most recent intake. */
-const quantityRanks = new WeakMap<object, number[]>();
-const editableShortcut = (n: number) =>
+const quantityRanks = new WeakMap<object, Map<number, number[]>>();
+const editableShortcut = (n: number, places: number) =>
   Number.isFinite(n) &&
-  n >= MIN_EDITABLE_INTAKE_QUANTITY &&
+  n >= 1 / 10 ** places &&
   n <= MAX_INTAKE_QUANTITY &&
-  Number(n.toFixed(INTAKE_QUANTITY_DECIMAL_PLACES)) === n;
+  fitsIntakePrecision(n, places);
 
 export function rankedIntakeQuantities(
   medicationId: string,
@@ -215,16 +223,19 @@ export function rankedIntakeQuantities(
     quantity: number;
     takenAt: string;
   }[],
+  places = DEFAULT_INTAKE_DECIMALS,
 ): readonly number[] {
   const usage = intakeHistoryIndex(entries).quantities.get(medicationId);
   if (!usage) return [];
-  const cached = quantityRanks.get(usage);
+  const ranks = quantityRanks.get(usage) ?? new Map<number, number[]>();
+  const cached = ranks.get(places);
   if (cached) return cached;
   const ranked = [...usage]
-    .filter(([n]) => editableShortcut(n))
+    .filter(([n]) => editableShortcut(n, places))
     .sort(([a, x], [b, y]) => y.count - x.count || y.latest - x.latest || a - b)
     .map(([n]) => n);
-  quantityRanks.set(usage, ranked);
+  ranks.set(places, ranked);
+  quantityRanks.set(usage, ranks);
   return ranked;
 }
 
@@ -238,10 +249,11 @@ export function intakeQuantityShortcuts(
   defaultQuantity: number | undefined,
   fallback: readonly number[],
   cachedRank?: readonly number[],
+  places = DEFAULT_INTAKE_DECIMALS,
 ) {
-  const ranked = cachedRank ?? rankedIntakeQuantities(medicationId, entries);
+  const ranked = cachedRank ?? rankedIntakeQuantities(medicationId, entries, places);
   const choices = new Set(
-    [...ranked, defaultQuantity ?? 1, ...fallback].filter(editableShortcut),
+    [...ranked, defaultQuantity ?? 1, ...fallback].filter(n => editableShortcut(n, places)),
   );
   return [...choices].slice(0, 5).sort((a, b) => a - b);
 }

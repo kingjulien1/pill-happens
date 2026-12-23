@@ -43,6 +43,13 @@ export function ruleLabel(
   );
 }
 
+/** In intake dialogs a category identifies the whole group of matching medications. */
+export function intakeRuleLabel(rule: TimingRule, medications: Medication[]) {
+  return rule.scope === "category" && rule.target === "benzodiazepine"
+    ? "Benzodiazepines"
+    : ruleLabel(rule, medications);
+}
+
 export function intervalText(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;

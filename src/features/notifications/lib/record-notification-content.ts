@@ -81,6 +81,7 @@ export function recordNoticeChanges(
       y = b.medication;
     add("Name", x.name, y.name);
     add("Strength", dose(x.strengthMg), dose(y.strengthMg));
+    add("Intake decimal places", String(x.decimalPrecision ?? 2), String(y.decimalPrecision ?? 2));
     add("Intake reminder", x.reminderTime ?? "Off", y.reminderTime ?? "Off");
     if (x.defaultQuantity !== y.defaultQuantity) {
       const amount = (medication: typeof x) => {

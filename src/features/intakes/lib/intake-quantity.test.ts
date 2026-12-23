@@ -10,6 +10,7 @@ import {
   formatQuantityShortcut,
   normalizeIntakeQuantityForEditor,
   parseIntakeQuantity,
+  resolveIntakeQuantity,
   stepEditableIntakeQuantity,
   stepIntakeQuantity,
 } from "./intake-quantity";
@@ -227,4 +228,17 @@ test("shortcut labels show exact reduced fractions, mixed numbers and whole unit
     [0.01, 0.03, 0.1, 0.25, 0.5, 0.75, 0.33, 1, 1.25, 2.55, 2].map(formatQuantityShortcut),
     ["1/100", "3/100", "1/10", "1/4", "1/2", "3/4", "33/100", "1", "1 1/4", "2 11/20", "2"],
   );
+});
+
+test("medication-specific precision is shared by quantity entry, steps, history presets and draft previews", () => {
+  const entries = [1, 0.125, 0.000001].map(quantity => ({ medicationId: "a", quantity, takenAt: new Date(0).toISOString() }));
+  assert.deepEqual(intakeQuantityShortcuts("a", entries, 1, [], undefined, 0), [1]);
+  assert.deepEqual(intakeQuantityShortcuts("a", entries, 1, [], undefined, 6), [0.000001, 0.125, 1]);
+  assert.equal(resolveIntakeQuantity("0,000001", undefined, undefined, 6).effectiveQuantity, 0.000001);
+  assert.equal(stepEditableIntakeQuantity("0.001", 0.125, 3), "0.126");
+  assert.equal(stepEditableIntakeQuantity("1", 1, 0), "2");
+  const restored = resolveIntakeQuantity("0.125", undefined, undefined, 1);
+  assert.equal(restored.editorQuantity, "0.125");
+  assert.equal(restored.validQuantity, false);
+  assert.equal(resolveIntakeQuantity("0.125", 0.125, undefined, 0).effectiveQuantity, 0.125);
 });

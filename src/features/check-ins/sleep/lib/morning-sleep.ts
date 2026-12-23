@@ -270,7 +270,7 @@ export function hasMorningSleepContent(draft: MorningSleepDraft) {
 }
 
 /** Prefer a directly entered sleep onset. A bedtime alone cannot establish when sleep began. */
-export function recordedSleepOnset(sleep?: MorningSleep | null) {
+export function recordedSleepOnset(sleep?: Pick<MorningSleep, "lightsOut" | "fellAsleep" | "fallAsleepMinutes"> | null) {
   if (sleep?.fellAsleep && clockMinutes(sleep.fellAsleep) !== null) return sleep.fellAsleep;
   const bed = clockMinutes(sleep?.lightsOut);
   const latency = sleep?.fallAsleepMinutes;

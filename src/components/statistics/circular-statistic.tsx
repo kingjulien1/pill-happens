@@ -7,21 +7,6 @@ import { statisticStops } from "./statistics-theme";
 import styles from "./circular-statistic.module.css";
 
 const ARC = "M55.653283 184.346717 A91 91 0 1 1 184.346717 184.346717";
-// A closed ribbon gives the unfilled portion one crisp cut and a rounded tip,
-// including at 0% and for very small remainders near 100%.
-function remainderArc(share: number) {
-  function point(ratio: number, radius: number) {
-    const angle = ((135 + 270 * ratio) * Math.PI) / 180;
-    return [
-      120 + radius * Math.cos(angle),
-      120 + radius * Math.sin(angle),
-    ].join(" ");
-  }
-  const large = 270 * (1 - share) > 180 ? 1 : 0;
-  const start = point(share, 98);
-  const close = share === 0 ? `A7 7 0 0 1 ${start} Z` : "Z";
-  return `M${start} A98 98 0 ${large} 1 ${point(1, 98)} A7 7 0 0 1 ${point(1, 84)} A84 84 0 ${large} 0 ${point(share, 84)} ${close}`;
-}
 function RingStar({ share }: { share: number }) {
   // Reuse one glyph. Choose its next origin on the filled arc while it is invisible.
   function placeStar(event: AnimationEvent<SVGSVGElement>) {
@@ -168,7 +153,7 @@ export function CircularStatistic({
             />
           ))}
         </g>
-        <path className={styles.track} d={ARC} />
+        <path className={styles.track} d={ARC} stroke={`url(#${id}-score-pigment)`} />
         <g className={styles.filled}>
           <g className={styles.arcGlow}>
             <path
@@ -193,15 +178,6 @@ export function CircularStatistic({
             stroke={`url(#${id}-score-pigment)`}
           />
         </g>
-        {known && share < 1 && (
-          <path
-            d={remainderArc(share)}
-            fill="#f6f7ff"
-            stroke="#151321"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-        )}
       </svg>
       {positive && <RingStar share={share} />}
       <div className={styles.copy}>

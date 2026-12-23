@@ -98,6 +98,7 @@ export function MedicationCard({
   ...props
 }: MedicationCardProps) {
   const indicators = getMedicationCategories(medication);
+  const railCategories = props["data-intake-card"] === undefined ? indicators : [];
   const hasType = form !== undefined && MEDICATION_TYPE_VALUES.includes(form);
   const typeLabel = hasType ? getMedicationType(form).label : "Medicine";
   const activeIngredient = ingredient?.trim();
@@ -107,7 +108,7 @@ export function MedicationCard({
     leading !== undefined && leading !== null && leading !== false;
   const iconPresentation = formPresentation !== "text";
   const quantityBadge = iconPresentation && showArtworkQuantity && (
-    <MedicationQuantityBadge quantity={quantity} hasIndicators={indicators.length > 0} />
+    <MedicationQuantityBadge quantity={quantity} hasIndicators={railCategories.length > 0} />
   );
 
   return (
@@ -149,7 +150,7 @@ export function MedicationCard({
           className="medication-card-heading intake-card-heading"
           data-intake-heading
           data-has-leading={hasLeading}
-          data-has-indicators={indicators.length > 0 || iconPresentation}
+          data-has-indicators={railCategories.length > 0 || iconPresentation}
         >
           {leading}
           <div className="intake-card-title-group" data-intake-title-group>
@@ -165,7 +166,7 @@ export function MedicationCard({
               {renderDetail("name", name)}
             </h3>
           </div>
-          {(indicators.length > 0 || iconPresentation) && (
+          {(railCategories.length > 0 || iconPresentation) && (
             <span
               className={cn("intake-card-tags", styles.rail)}
               data-medication-indicators
@@ -213,14 +214,14 @@ export function MedicationCard({
                       )}
                     </span>
                   </span>
-                  {indicators.length > 0 && (
+                  {railCategories.length > 0 && (
                     <span className={styles.railDot} aria-hidden="true">
                       ·
                     </span>
                   )}
                 </>
               )}
-              {indicators.map((kind) => (
+              {railCategories.map((kind) => (
                 <MedicationIndicatorMark
                   key={kind}
                   kind={kind}

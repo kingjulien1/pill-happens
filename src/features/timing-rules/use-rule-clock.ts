@@ -11,7 +11,7 @@ export function useRuleClock(
   tick: 1000 | 60000 = 1000,
 ) {
   // Align each tick to the deadline, including its millisecond fraction.
-  const offset = until % tick;
+  const offset = Number.isFinite(until) ? until % tick : 0;
   const subscribe = useCallback(
     (notify: () => void) => {
       let timer: ReturnType<typeof setTimeout>;
