@@ -63,35 +63,23 @@
 .stage[data-rendered] .poster {
   visibility: hidden;
 }
-.orrery {
-  position: relative;
-  width: min(56vmin, 350px);
-  aspect-ratio: 1;
-  transform-style: preserve-3d;
+.capsule {
+  width: min(24vmin, 145px);
+  aspect-ratio: 1 / 2.42;
+  border-radius: 999px;
+  transform: rotate(32deg);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3%, #31285670 3.2% 3.8%, #fff8 4%, transparent 4.5%),
+    linear-gradient(90deg, #423681, transparent 22%, #fffc 36%, transparent 48%, #56448e40 85%, #f9f4ffc0),
+    linear-gradient(0deg, #818fee, #93e8ea 48%, #f7d8a9 49%, #f7d8a9 51%, #ba8fee 52%, #adbcff);
+  box-shadow: inset 0 0 12px #29225180;
 }
-.orrery i {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, #ab9df7, #d6f7ff 72deg, #988be9 120deg, transparent 120deg);
-  mask-image: radial-gradient(closest-side, transparent 94%, black 95%);
-  --end: 0deg;
-  --bank: -35deg;
+.screen[data-playing] .capsule {
+  animation: roll var(--intro-duration) ease-in-out both;
 }
-.orrery i:nth-child(2) { --end: 120deg; --bank: 58deg; }
-.orrery i:nth-child(3) { --end: 240deg; --bank: 99deg; }
-.orrery b {
-  position: absolute;
-  inset: 41%;
-  border-radius: 50%;
-  transform: rotate(-30deg);
-  background: linear-gradient(90deg, #c7c3ff 46%, #766fb1 47% 52%, #ddeaff 53%);
-}
-.screen[data-playing] .orrery i { animation: spin var(--intro-duration) both; }
-.screen[data-playing] .orrery b { animation: tablet var(--intro-duration) both; }
 .signature {
   position: absolute;
-  top: max(8%, env(safe-area-inset-top));
+  top: max(8%, calc(env(safe-area-inset-top) + 38px));
   width: 100%;
   margin: 0;
   text-align: center;
@@ -101,6 +89,12 @@
   line-height: 1.5;
   letter-spacing: -.025em;
   color: #e3ddfe;
+}
+.brandIcon {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  translate: -50% 0;
 }
 .skip {
   position: absolute;
@@ -152,12 +146,10 @@
     opacity: 0.24;
   }
 }
-@keyframes spin {
-  0% { transform: rotateZ(var(--bank)) rotateX(68deg) scale(.5); }
-  45% { transform: rotateZ(calc(var(--bank) + 180deg)) rotateY(55deg) scale(1.1); }
-  80%, 100% { transform: rotateZ(calc(var(--end) + 360deg)) rotateY(0deg) scale(1); }
+@keyframes roll {
+  0%, 100% { transform: perspective(600px) rotateZ(32deg) rotateY(-12deg); }
+  50% { transform: perspective(600px) rotateZ(-26deg) rotateY(28deg); }
 }
-@keyframes tablet { 0%, 45% { opacity: 1; } 80%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .skip { animation: skipGlow 2.8s ease-in-out infinite alternate; }
   @keyframes skipGlow { from { box-shadow: 0 2px 14px #9a88ff33; } to { box-shadow: 0 2px 22px #9a88ff78; } }

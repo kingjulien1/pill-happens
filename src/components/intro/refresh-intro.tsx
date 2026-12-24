@@ -1,6 +1,10 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef } from "react";
+import {
+  BrandingOutlined,
+  headerBrandIconProps,
+} from "@/components/icons/branding-outlined";
 import { INTRO_DURATION_MS } from "./refresh-intro-boot";
 import styles from "./refresh-intro.module.css";
 
@@ -52,10 +56,10 @@ export function RefreshIntro() {
     motion.addEventListener("change", finish, options);
     window.addEventListener("pill:intro-release", finish, options);
     document.addEventListener("visibilitychange", onVisibility, options);
-    void import("./stellar-orbits")
-      .then(({ playStellarOrbits }) => {
+    void import("./capsule-bloom")
+      .then(({ playCapsuleBloom }) => {
         if (!stopped && performance.now() - start < INTRO_DURATION_MS - 1200) {
-          disposeScene = playStellarOrbits(host, start);
+          disposeScene = playCapsuleBloom(host, start);
         }
       })
       .catch(() => {
@@ -78,15 +82,16 @@ export function RefreshIntro() {
       <div className={styles.nebula} aria-hidden="true" />
       <div ref={stage} className={styles.stage} aria-hidden="true">
         <div className={styles.poster}>
-          <div className={styles.orrery}>
-            <i />
-            <i />
-            <i />
-            <b />
-          </div>
+          <div className={styles.capsule} />
         </div>
       </div>
-      <p className={styles.signature}>Pill Happens</p>
+      <p className={styles.signature}>
+        <BrandingOutlined
+          className={styles.brandIcon}
+          {...headerBrandIconProps}
+        />
+        Pill Happens
+      </p>
       <button className={styles.skip} onClick={() => dismiss.current()}>
         Skip intro <span aria-hidden="true">→</span>
       </button>

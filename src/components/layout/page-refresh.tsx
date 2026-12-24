@@ -15,7 +15,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import styles from "./page-refresh.module.css";
 import topbarStyles from "./page-topbar.module.css";
-import { BrandingOutlined, headerBrandSize, intakeBrandSize, intakeBrandStroke } from "@/components/icons/branding-outlined";
+import { BrandingOutlined, headerBrandIconProps } from "@/components/icons/branding-outlined";
 import { useJournalState } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import {
@@ -268,8 +268,7 @@ export function CompactRefreshBrand() {
       >
         <BrandingOutlined
           data-brand-mark=""
-          size={headerBrandSize}
-          strokeWidth={intakeBrandStroke * (1 + (headerBrandSize / intakeBrandSize - 1) / 2)}
+          {...headerBrandIconProps}
         />
       </button>
       <span className="sr-only" id={hintId}>
