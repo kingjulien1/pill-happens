@@ -29,7 +29,7 @@
   font-size: calc(1em * (1 + 1 / 7.25));
   font-weight: 505;
 }
-.ruleNote { margin-top: .5rem; }
+.ruleNote { margin-top: .5rem; font-size: calc(1.138em * (1 - 1 / 2.75)); opacity: .5; padding-bottom: .3rem; }
 .ruleNote span, .ruleNote strong, .source time { color: var(--color-fuchsia-300); font-weight: 680; }
 .source { color: var(--muted-foreground); }
 .logContext {
@@ -41,7 +41,8 @@
 }
 .logContext svg, .logContext time { color: var(--color-fuchsia-300); }
 .logContext strong, .logContext small { display: block; }
-.logContext small { color: var(--muted-foreground); overflow-wrap: anywhere; }
+.logContext strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.neighborTime { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .logContext time { white-space: nowrap; font-weight: 630; }
 .equation {
   margin: .6rem -.5rem 0;

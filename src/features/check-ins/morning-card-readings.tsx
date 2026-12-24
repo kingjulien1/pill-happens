@@ -10,6 +10,18 @@ function Percentage({ label, value }: { label: string; value?: number | null }) 
   );
 }
 
+export function TimeConnector() {
+  return (
+      <svg className={styles.sleepConnector} viewBox="0 0 36 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <g stroke="currentColor" strokeWidth="2.03" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 12 C14 12 19 36 31 36 M3 36 H33 M29 32.5 33 36 29 39.5" vectorEffect="non-scaling-stroke" />
+          <path d="M3 12h.01" strokeWidth="4.56" vectorEffect="non-scaling-stroke" />
+          <path d="M3 36h.01" strokeWidth="4.56" vectorEffect="non-scaling-stroke" />
+        </g>
+      </svg>
+  );
+}
+
 export function MorningCardReadings({
   id, wake, bedtime, bedtimeLabel, score, efficiency, duration, estimated, durationLabel,
 }: {
@@ -26,13 +38,7 @@ export function MorningCardReadings({
   return (
     <span id={id} className={styles.morningReadings}>
       <time className={styles.morningClock} dateTime={wake} title="Wake up"><span className="sr-only">Wake up </span>{wake}</time>
-      <svg className={styles.sleepConnector} viewBox="0 0 36 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <g stroke="currentColor" strokeWidth="2.03" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 12 C14 12 19 36 31 36 M3 36 H33 M29 32.5 33 36 29 39.5" vectorEffect="non-scaling-stroke" />
-          <path d="M3 12h.01" strokeWidth="4.56" vectorEffect="non-scaling-stroke" />
-          <path d="M3 36h.01" strokeWidth="4.56" vectorEffect="non-scaling-stroke" />
-        </g>
-      </svg>
+      <TimeConnector />
       <span className={styles.morningRow}>
         <strong className={styles.morningTitle} data-check-in-title>Morning Check-In</strong>
         <Percentage label="Sleep" value={score} />
@@ -42,7 +48,7 @@ export function MorningCardReadings({
         <span className={styles.morningDuration} data-estimated={estimated || undefined} title={durationLabel}>
           <span className="sr-only">{durationLabel} </span>
           <span>{duration === null ? "—" : `${Math.floor(duration / 60)}h ${duration % 60}m`}</span>
-          {duration !== null && <small className={styles.readingLabel}><span aria-hidden="true">· </span>time slept</small>}
+          {duration !== null && <small className={styles.readingLabel}><span aria-hidden="true">· </span>{estimated ? "avg sleep" : "time slept"}</small>}
         </span>
         <Percentage label="Efficiency" value={efficiency} />
       </span>
@@ -67,6 +73,7 @@ export function MorningAlarm() {
         <circle cx="12" cy="13" r="8" />
         <path d="M5 3 2 6m20 0-3-3M6.38 18.7 4 21m13.64-2.33L20 21" />
         <path className={styles.minuteHand} d="M12 13V8.6" />
+        <circle cx="12" cy="13" r="1.15" fill="currentColor" stroke="none" />
         <path className={styles.hourHand} d="m12 13 2.4 1.8" />
       </g>
       <path

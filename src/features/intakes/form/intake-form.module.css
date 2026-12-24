@@ -302,6 +302,9 @@
   }
 }
 
-.reviewScope { display: flex; padding: 3px; margin-bottom: 12px; background: #141327; border: 1px solid #958bd24f; border-radius: 14px; }
-.reviewScope button { flex: 1; min-width: 0; overflow-wrap: anywhere; min-height: 36px; border-radius: 10px; padding: 4px 8px; color: #bab7d4; font-size: 12px; }
-.reviewScope button[aria-pressed="true"] { color: #fff; background: #514572; font-weight: 650; }
+.reviewSwipe { min-width: 0; touch-action: pan-y pinch-zoom; }
+.reviewScope { display: flex; padding: 3px; margin-bottom: 12px; background: #141327b8; border: 1px solid #958bd24f; border-radius: 14px; }
+.reviewScope button { display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1; min-width: 0; overflow-wrap: anywhere; min-height: 36px; border-radius: 10px; padding: 4px 8px; color: #bab7d4; font-size: 12px; }
+.reviewScope button[aria-pressed="true"] { color: #f0ebff; background: #514572ae; font-weight: 600; }
+
+.reviewScope svg { width: 13px; height: 13px; stroke-width: 1.64; flex: none; }

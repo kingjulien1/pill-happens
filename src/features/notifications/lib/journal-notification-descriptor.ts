@@ -44,6 +44,7 @@ const previewRecord = z.union([
   z.object({
     kind: z.literal("intake"),
     lockedUntil: finite.optional(),
+    lockLabel: text.optional(),
     review: z.object({
       shared: z.boolean(),
       medications: z.array(medication.extend({ id: text })),

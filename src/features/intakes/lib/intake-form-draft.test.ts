@@ -6,6 +6,7 @@ import {
   intakeDraftTimestamp,
   isIntakeFormDraft,
   newIntakeFormDraft,
+  newIntakeDrafts,
 } from "./intake-form-draft";
 
 test("an unfinished intake keeps its original instant and repeated DST-hour offset", () => {
@@ -255,4 +256,18 @@ test("timing-only drafts round-trip without inventing medication selections", ()
   assert.equal(restored.route, undefined);
   assert.equal(restored.takenAt, "2026-11-20T17:35");
   assert.equal(intakeDraftTimestamp(restored), "2026-11-20T16:35:00.000Z");
+});
+
+test("a launcher's draft count includes only resumable drafts for its day", () => {
+  const saved = { value: newIntakeFormDraft({ medications: [], timezone: "UTC" }), updatedAt: 123 };
+  const drafts = {
+    "intake:new:today": saved,
+    "intake:new:today:second": saved,
+    "intake:new:today:invalid": { ...saved, value: null },
+    "intake:new:2026-12-24": saved,
+    "intake:edit:one": saved,
+    "intake:reminder:2026-12-24:one": saved,
+  };
+  assert.deepEqual(newIntakeDrafts(drafts).map(({ key }) => key), ["intake:new:today", "intake:new:today:second"]);
+  assert.deepEqual(newIntakeDrafts(drafts, "2026-12-24").map(({ key }) => key), ["intake:new:2026-12-24"]);
 });

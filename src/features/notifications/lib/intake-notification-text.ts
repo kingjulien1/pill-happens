@@ -5,7 +5,7 @@ import type { NotificationChangePreview } from "./notification-change-preview";
 
 export type ReceiptLineFields = Pick<
   IntakeSnapshot,
-  "takenAt" | "timeZone" | "quantity" | "strengthMg" | "route" | "lockedUntil"
+  "takenAt" | "timeZone" | "quantity" | "strengthMg" | "route" | "lockedUntil" | "lockLabel"
 >;
 
 /** The visible line and plain-text history use the same readings and journal timezone. */

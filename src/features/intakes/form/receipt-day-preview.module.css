@@ -150,20 +150,9 @@
   }
 }
 
-.receiptLine {
-  display: block;
-  overflow: hidden;
-  color: inherit;
-  font-size: 11.5px;
-  line-height: 1.5;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.receiptLine b {
-  color: var(--foreground);
-  font-size: 1.1333em;
-  font-weight: 700;
-}
+.receiptLine { color: inherit; font: inherit; white-space: normal; }
+.receiptSeparator { padding-inline: .25em; }
+.lockClock { color: var(--color-fuchsia-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .review {
   display: grid;
   min-width: 0;
@@ -181,7 +170,7 @@
   --surface-reading: var(--color-mauve-900);
 }
 .review[data-confirmed] { padding: 0; }
-.review .comparison { margin-block-end: 6px; }
+.review .comparison { margin-block-end: 20px; }
 .review .total { margin-block-start: 10px; }
 .review .total p + p { color: var(--muted-foreground); opacity: 1; }
 

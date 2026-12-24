@@ -371,6 +371,7 @@ function show(entry: LiveNotice) {
     <JournalNotification
       key={version}
       id={id}
+      createdAt={entry.createdAt}
       nativeHostId={hostId}
       kind={kind}
       heading={heading}

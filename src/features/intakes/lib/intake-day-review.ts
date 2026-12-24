@@ -8,6 +8,7 @@ import {
   snapshotTimingIndex,
 } from "@/features/timing-rules/calculation/selection-locks";
 import {
+  intakeRuleLabel,
   timingBadges,
   type TimingWindow,
   type TimingRule,
@@ -85,11 +86,13 @@ export function confirmedIntakeReview(
         id: keys.get(m.id)!,
       })),
   };
+  const lock = activeSelectionLock(
+    index.forMedication(entry.medicationId, entry.medicationForm),
+    now,
+  );
   return {
     review,
-    lockedUntil: activeSelectionLock(
-      index.forMedication(entry.medicationId, entry.medicationForm),
-      now,
-    )?.deadline,
+    lockedUntil: lock?.deadline,
+    lockLabel: lock && intakeRuleLabel(lock.rule, data.medications),
   };
 }

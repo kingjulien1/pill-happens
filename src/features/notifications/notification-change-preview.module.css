@@ -838,3 +838,9 @@
   background: color-mix(in srgb, var(--color-violet-100) 12%, transparent);
   pointer-events: none;
 }
+
+:global([data-intake-group][data-expanded="true"]) .draftWash {
+  background: linear-gradient(112deg, #ddc5ff30, #bba8ff09 48%, #9acaff18);
+  outline: 2px solid #d5c3ff;
+  box-shadow: inset 3px 0 #e4d7ff, 0 0 14px #b69afc65;
+}

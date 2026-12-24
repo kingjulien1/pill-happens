@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo } from "react";
-import { BedDouble, Moon } from "lucide-react";
+import { Moon } from "lucide-react";
 import {
   getCheckInCardProgress,
   getCheckInCardHint,
@@ -23,6 +23,7 @@ import {
 } from "@/features/journal/lib/daily-journal";
 import {
   checkInForDay,
+  dailyMoodById,
   type DailyCheckIn,
   type DailyCheckInPeriod,
 } from "./lib/daily-check-in";
@@ -39,8 +40,7 @@ import {
   getCheckInUpdatedTime,
 } from "./lib/check-in-logged-time";
 import { validClock } from "@/features/today/lib/day-clock-averages";
-import { MorningAlarm, MorningCardReadings } from "./morning-card-readings";
-import { SleepScoreRing } from "./sleep-score-ring";
+import { MorningAlarm, MorningCardReadings, TimeConnector } from "./morning-card-readings";
 import { getMorningSleepSummary, recordedSleepOnset } from "./sleep/lib/morning-sleep";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
 import styles from "./daily-check-in.module.css";
@@ -149,9 +149,6 @@ export function DailyCheckInSection({
   });
   const hint = getCheckInCardHint(period, progress);
   const stamp = savedDraft ?? getCheckInUpdatedTime(currentCheckIn, timeZone);
-  const stampLabel = savedDraft
-    ? `Draft saved at ${savedDraft.time}`
-    : (stamp?.label ?? `Wake-up time · ${wakeUp}`);
   const draftReadings = useMemo(() => {
     const draft = snapshot.morningDraft;
     return snapshot.status === "saved" &&
@@ -189,9 +186,10 @@ export function DailyCheckInSection({
         : draftReadings?.minutes != null
           ? "Sleep in saved morning draft"
           : "Recorded sleep";
+  const moods = formDraft?.moods ?? currentCheckIn?.moods ?? [];
   const secondary = hasChanges
     ? `Resume draft · ${progress.completion.completedCount}/${progress.completion.totalCount} sections`
-    : hint;
+    : moods.length ? moods.slice(0, 2).map((mood) => dailyMoodById(mood)?.label ?? mood).join(" · ") : hint;
   const openCheckIn = () =>
     workspace.openDialog({ kind: "check-in", day, period });
   const closeCheckIn = () =>
@@ -262,25 +260,21 @@ export function DailyCheckInSection({
               durationLabel={durationLabel}
             />
           ) : (
-            <span className={styles.cardReadings} id={previewId}>
-              <time className="intake-card-time" dateTime={stamp?.dateTime ?? wakeUp} title={stampLabel} aria-label={stampLabel}>
-                {stamp?.time ?? wakeUp}
-              </time>
-              <strong className={styles.cardTitle} data-check-in-title>{title}</strong>
-              <span className={styles.bedtime} title={bedtime ? `${bedtimeLabel} · ${bedtime}` : `No ${bedtimeLabel.toLowerCase()} recorded`}>
-                <BedDouble aria-hidden="true" />
+            <span className={styles.morningReadings} id={previewId}>
+              <span className={styles.morningClock} title={stamp?.label ?? "No check-in logged"}>
+                <span className="sr-only">{savedDraft ? "Draft saved " : "Last logged "}</span>
+                {stamp ? <time dateTime={stamp.dateTime}>{stamp.time}</time> : "—"}
+              </span>
+              <TimeConnector />
+              <strong className={styles.morningTitle} data-check-in-title>{title}</strong>
+              <span className={styles.morningClock} title={bedtimeLabel}>
                 <span className="sr-only">{bedtimeLabel} </span>
                 {bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}
               </span>
-              <span className={styles.nightStat} data-estimated={estimated || undefined} title={`${durationLabel} · ${secondary}`}>
-                {duration === null ? secondary : (
-                  <>
-                    {Math.floor(duration / 60)}h {duration % 60}m {estimated ? "avg sleep" : "sleep"}
-                    {hasChanges && " · Draft"}
-                  </>
-                )}
+              <span className={styles.eveningDetail}>
+                <strong>{bedtime ? "Bedtime" : "Plan bedtime"}</strong>
+                <small className={styles.readingLabel}>{secondary}</small>
               </span>
-              <SleepScoreRing score={score} />
             </span>
           )}
         </span>

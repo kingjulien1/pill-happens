@@ -7,7 +7,7 @@ import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selecti
  * The dialog shells own navigation and deletion; this form owns save receipts.
  */
 
-import { PillBottle } from "lucide-react";
+import { Layers, Pill, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
 import { getMedicationFramePigment } from "@/features/medications/lib/medication-preview-colors";
 
@@ -229,6 +229,7 @@ export function IntakeForm({
   } : undefined;
   const setQuantity = (value: string) =>
     draft.setValue((current) => ({ ...current, ...ownClock, quantity: value }));
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const [reviewScope, setReviewScope] = useState<"medication" | "group">("medication");
   const [error, setError] = useState<DialogIssue | null>(null);
   const reset = () => {
@@ -794,6 +795,25 @@ export function IntakeForm({
           className={`${checkStyles.sectionDivider} ${styles.previewDivider}`}
           role="separator"
         />
+        <div
+          className={styles.reviewSwipe}
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            swipeStart.current = sharedRule && hasPreview && event.touches.length === 1
+              ? { x: touch.clientX, y: touch.clientY } : null;
+          }}
+          onTouchCancel={() => { swipeStart.current = null; }}
+          onTouchEnd={(event) => {
+            const start = swipeStart.current;
+            swipeStart.current = null;
+            if (!start || event.touches.length || !sharedRule || !hasPreview) return;
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - start.x;
+            if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.5 * Math.abs(touch.clientY - start.y)) {
+              setReviewScope(dx < 0 ? "group" : "medication");
+            }
+          }}
+        >
         <DialogSubsection
           abbreviate={false}
           recap
@@ -819,6 +839,7 @@ export function IntakeForm({
             >
               {sharedRule && hasPreview && <div className={styles.reviewScope} role="group" aria-label="Intake review scope">
                 {(["medication", "group"] as const).map(scope => <button type="button" key={scope} aria-pressed={reviewScope === scope} onClick={() => setReviewScope(scope)}>
+                  {scope === "medication" ? <Pill aria-hidden /> : <Layers aria-hidden />}
                   {scope === "medication" ? draftMedicationName : intakeRuleLabel(sharedRule, data!.medications)}
                 </button>)}
               </div>}
@@ -859,6 +880,7 @@ export function IntakeForm({
             </section>
           </div>
         </DialogSubsection>
+        </div>
         {data && previewGoals.length > 0 && (
           <div className={styles.goalsSection}>
             <IntakeGoalProjection

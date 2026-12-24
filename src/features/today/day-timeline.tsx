@@ -32,7 +32,7 @@ import {
   recordedSleepAverage,
   recordedSleepMinutes,
 } from "@/lib/daily-derived-values";
-import { dayIntakeCount, dayIntakes, dayKey, shiftDayKey, type AppData } from "@/lib/domain";
+import { dayIntakes, dayKey, shiftDayKey, type AppData } from "@/lib/domain";
 import type { IntakeReview } from "@/features/intakes/timeline/intake-card-menu";
 import { EntryEditor } from "@/features/intakes/form/intake-entry-dialogs";
 
@@ -165,7 +165,6 @@ export function CheckInTimeline({
   const reminders = pendingIntakeReminders(data, day, now, reminderSchedule);
   const eveningReady = canCheckIn(day, visit.at, timeZone);
   const morningReady = canCheckIn(day, visit.at, timeZone, "morning");
-  const hasIntakes = dayIntakeCount(data, day) > 0;
   const evening = checkInForDay(data.dailyCheckIns, day);
   const morning = checkInForDay(data.dailyCheckIns, day, "morning");
   const daily = useDailyDerived(current);
@@ -203,7 +202,6 @@ export function CheckInTimeline({
         day={day}
         checkIn={evening}
         variant={evening ? "saved" : "prompt"}
-        intakeSpacing={hasIntakes || reminders.length ? "before" : undefined}
       />
     </div>
   );
@@ -213,7 +211,7 @@ export function CheckInTimeline({
       hidden={!morningReady}
       data-check-in-slot={current ? "current" : "past"}
       data-check-in-slot-period="morning"
-      data-check-in-position="before"
+      data-check-in-position="after"
     >
       <DailyCheckInSection
         wakeUp={boundaries.wakeUp.time}
@@ -224,7 +222,6 @@ export function CheckInTimeline({
         period="morning"
         checkIn={morning}
         variant={morning ? "saved" : "prompt"}
-        intakeSpacing="after"
       />
     </div>
   );
@@ -242,7 +239,6 @@ export function CheckInTimeline({
         sleepMinutes={sleepMinutes}
       />
       {current && <JournalCheckIn data={data} day={day} />}
-      {morningCard}
       <section
         key="intakes"
         aria-label={current ? "Today's entries" : "Day's entries"}
@@ -251,7 +247,6 @@ export function CheckInTimeline({
         <IntakeTimeline data={data} day={day} onLog={onLog} />
       </section>
       <IntakeReminders reminders={reminders} day={day} />
-      {eveningCard}
       {day <= trackingDay && (
         <GoalCheckIn data={data} day={day} hideWhenEmpty={!current} />
       )}
@@ -263,6 +258,7 @@ export function CheckInTimeline({
         relatedLabel="Saved wake-up time"
         sleepMinutes={sleepMinutes}
       />
+      <div className="daily-check-in-pair">{morningCard}{eveningCard}</div>
     </IntakeTimelineEntrance>
   );
 }

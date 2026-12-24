@@ -532,7 +532,7 @@
   background: color-mix(in srgb, var(--frame-edge) 31%, transparent);
 }
 .periodIcon svg { width: 26px; height: 26px; }
-[data-check-in-period="morning"] .periodIcon {
+[data-check-in-period] .periodIcon {
   box-shadow: 0 0 0 calc(3px / 4.75) var(--mark-rim);
 }
 .periodIcon .alarm { width: 34px; height: 34px; }
@@ -540,7 +540,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .alarmBody { transform-origin: 12px 19px; animation: alarmRing 6s ease-in-out infinite; }
   .soundWaves { animation: alarmSound 6s ease-out infinite; }
-  .hourHand, .minuteHand { transform-origin: 12px 13px; animation: clockTurn 96s linear infinite; }
+  .hourHand, .minuteHand { transform-box: fill-box; transform-origin: left bottom; animation: clockTurn 96s linear infinite; }
+  .hourHand { transform-origin: left top; }
   .minuteHand { animation-duration: 8s; }
 }
 @keyframes alarmRing {
@@ -583,7 +584,7 @@
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
-[data-check-in-period="morning"] .timelineCard > :global(.intake-card-content) {
+[data-check-in-period] .timelineCard > :global(.intake-card-content) {
   --entry-artwork-scale: calc(127 / 144 * (1 + 1 / 7.5));
   --previous-gap: 11px;
   /* Include the space between the edge of the painted tile and its 56px slot. */
@@ -592,9 +593,9 @@
   padding-block: 14.5px;
 }
 @media (max-width: 359px) {
-  [data-check-in-period="morning"] .timelineCard > :global(.intake-card-content) { --previous-gap: 7px; }
+  [data-check-in-period] .timelineCard > :global(.intake-card-content) { --previous-gap: 7px; }
 }
-[data-check-in-period="morning"] .periodIcon:global(.intake-card-mark) {
+[data-check-in-period] .periodIcon:global(.intake-card-mark) {
   background: var(--intake-launch-end);
 }
 .morningClock, .morningTitle, .morningDuration {
@@ -683,3 +684,11 @@
 .saveAside { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .saveDetail { font-size: 13px; font-weight: 550; opacity: .8; white-space: nowrap; }
 .saveArrow { width: 20px; height: 20px; flex-shrink: 0; margin-left: auto; }
+
+.morningClock, .morningDuration > span:not(:global(.sr-only)) {
+  font: var(--log-clock-weight) var(--log-clock-size) / 20px var(--log-clock-font);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--card-foreground) 75%, var(--intake-launch-end));
+}
+.eveningDetail { display: flex; gap: .4em; flex-wrap: wrap; align-items: baseline; }
+.eveningDetail small { white-space: normal; }

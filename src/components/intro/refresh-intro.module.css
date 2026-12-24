@@ -67,11 +67,11 @@
   width: min(24vmin, 145px);
   aspect-ratio: 1 / 2.42;
   border-radius: 999px;
-  transform: rotate(32deg);
+  transform: rotate(-32deg);
   background:
     repeating-linear-gradient(0deg, transparent 0 3%, #31285670 3.2% 3.8%, #fff8 4%, transparent 4.5%),
     linear-gradient(90deg, #423681, transparent 22%, #fffc 36%, transparent 48%, #56448e40 85%, #f9f4ffc0),
-    linear-gradient(0deg, #818fee, #93e8ea 48%, #f7d8a9 49%, #f7d8a9 51%, #ba8fee 52%, #adbcff);
+    linear-gradient(0deg, #bd8cff, #8595ff 43%, #e5e6ff 50%, #909fff 57%, #85dbff);
   box-shadow: inset 0 0 12px #29225180;
 }
 .screen[data-playing] .capsule {
@@ -147,7 +147,8 @@
   }
 }
 @keyframes roll {
-  0%, 100% { transform: perspective(600px) rotateZ(32deg) rotateY(-12deg); }
+  0% { transform: perspective(600px) rotateZ(-32deg) rotateY(-12deg); }
+  100% { transform: perspective(600px) rotateZ(32deg) rotateY(12deg); }
   50% { transform: perspective(600px) rotateZ(-26deg) rotateY(28deg); }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -116,3 +116,13 @@ export function intakeDraftDisplayTime(
     return draft.takenAt;
   }
 }
+
+/** The launch badge and picker must describe the same resumable forms. */
+export function newIntakeDrafts(drafts: Readonly<Record<string, {value: unknown; updatedAt: number}>>, day = "today") {
+  const base = `intake:new:${day}`;
+  return Object.entries(drafts).flatMap(([key, record]) =>
+    (key === base || key.startsWith(base + ":")) && isIntakeFormDraft(record.value)
+      ? [{ key, value: record.value, updated: record.updatedAt }]
+      : [],
+  );
+}

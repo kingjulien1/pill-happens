@@ -45,7 +45,7 @@ test("saved review replays the edited day, shares rule history and preserves the
       { ...entry, id: "previous-day", takenAt: "2026-12-20T04:50:00Z" },
     ],
   };
-  const { review, lockedUntil } = confirmedIntakeReview(
+  const { review, lockedUntil, lockLabel } = confirmedIntakeReview(
     data,
     entry,
     rule,
@@ -58,6 +58,7 @@ test("saved review replays the edited day, shares rule history and preserves the
       ["0", "2026-12-20T12:45:00Z"],
     ],
   );
+  assert.equal(lockLabel, "Tablet");
   assert.equal(lockedUntil, Date.parse("2026-12-20T14:00:00Z"));
   assert.equal(review.entries[0].lockedUntil, lockedUntil);
   assert.ok(!JSON.stringify(review).includes("private"));

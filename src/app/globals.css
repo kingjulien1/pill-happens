@@ -31,10 +31,13 @@
   --intake-launch-halo: color-mix(in srgb, var(--intake-launch-glow) 52%, transparent);
 }
 
-/* Rotate the launch gradient to fuchsia while retaining each stop’s OKLCH
+/* Rotate the launch gradient to pink while retaining each stop’s OKLCH
    lightness and chroma. Check-ins and notifications still set their own hue. */
 :root {
-  --intake-launch-hue: 322;
+  --intake-launch-hue: 354;
+  --log-clock-size: calc(13.5px * (1 + 1 / 7.75) * 5 / 6);
+  --log-clock-weight: calc(822 * (1 - 1 / 8.5));
+  --log-clock-font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
   --secondary-main: color-mix(in oklab,
     color-mix(in oklab, var(--color-violet-400), var(--color-purple-700)),
     color-mix(in oklab, var(--color-purple-500) 80%, var(--color-pink-600))
@@ -1338,23 +1341,26 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   --entry-dose-gap: 4px;
   align-items: center;
 }
-[data-intake-card] { --intake-badge-scale: calc(1 + 1 / 7.75); }
+[data-intake-card] { --intake-badge-scale: calc(1 + 1 / 7.75); --total-type-scale: calc(1 - 1 / 5.75); }
 
 /* Grow the previously reduced total by exactly 5/12 (41 2/3%), the midpoint
    of one third and one half. Keep recorded-dose arithmetic unchanged. */
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-value {
-  font-size: calc(15px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1));
+  font-weight: calc(650 * var(--total-type-scale, 1));
+  font-size: calc(15px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-type-scale, 1));
   line-height: 20px;
 }
 :is([data-intake-card], [data-medication-library-card])
   .intake-card-total[data-total-long="true"]
   .intake-card-total-value {
-  font-size: calc(13.5px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1));
+  font-weight: calc(650 * var(--total-type-scale, 1));
+  font-size: calc(13.5px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-type-scale, 1));
 }
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-unit {
-  font-size: calc(9px * 17 / 12 * var(--intake-badge-scale, 1));
+  font-weight: calc(650 * var(--total-type-scale, 1));
+  font-size: calc(9px * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-type-scale, 1));
 }
 @media (min-width: 768px) {
   :is([data-intake-card], [data-medication-library-card])
@@ -3774,3 +3780,13 @@ body :is(
 [data-intake-amount-field]:focus-within { --field-edge: var(--ring); }
 :is(input, textarea, select, [role="combobox"], [data-compact-choice-trigger])[aria-invalid="true"],
 [data-intake-amount-field][data-invalid] { --field-edge: var(--destructive); }
+
+.daily-check-in-pair { display: grid; gap: 7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .daily-check-in-pair > div { transition: transform 280ms ease-out; }
+  .daily-check-in-pair > div:focus-within { transform: translateY(-2px); }
+  @media (hover: hover) {
+    .daily-check-in-pair > div:hover { transform: translateY(-2px); }
+    .daily-check-in-pair > div:hover + div { transform: translateY(1px); }
+  }
+}

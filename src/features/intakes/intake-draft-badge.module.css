@@ -1,21 +1,21 @@
-/* Three quarters of the tab sits on the face, spanning the launcher's inset rim. */
+/* Anchor the count across the launcher's upper rim. */
 .badge {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 1.45rem;
-  transform: translateY(-25%);
+  transform: translateY(-46%);
   display: inline-flex;
   align-items: center;
   gap: 0.22rem;
-  padding: 0.12rem 0.38rem;
-  border: 1px solid var(--color-fuchsia-300);
-  border-radius: 0.32rem 0.32rem 0.48rem 0.48rem;
-  background: var(--color-mauve-900);
-  color: var(--color-fuchsia-100);
+  padding: 0.26rem 0.64rem;
+  border: 1px solid var(--color-pink-300);
+  border-radius: 999px;
+  background: linear-gradient(110deg, #43283c, #292135);
+  color: var(--color-pink-100);
   box-shadow: 0 1px 3px #24142433;
   font-family: inherit;
   font-weight: 600;
-  font-size: 0.625rem;
+  font-size: .74rem;
   line-height: 1.1;
   white-space: nowrap;
   pointer-events: none;
@@ -28,7 +28,7 @@
 .badge[data-empty] {
   border-style: dashed;
   border-color: var(--color-mauve-500);
-  background: var(--color-fuchsia-100);
+  background: var(--color-pink-100);
   color: var(--color-mauve-700);
   box-shadow: none;
 }

@@ -7,7 +7,7 @@ import {
   useWorkspaceSnapshot,
 } from "@/providers/journal-drafts";
 import { SharedDraftStatus } from "@/providers/draft-sync-status";
-import { isIntakeFormDraft } from "../lib/intake-form-draft";
+import { newIntakeDrafts } from "../lib/intake-form-draft";
 import { INTAKE_ROUTES } from "../lib/intake-routes";
 import styles from "./intake-draft-picker.module.css";
 
@@ -23,22 +23,15 @@ export function IntakeDraftPicker({
   const { data, busy } = useJournalState();
   const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
   const base = `intake:new:${day ?? "today"}`;
-  const rows = Object.entries(drafts)
-    .flatMap(([key, record]) => {
-      if (
-        (key !== base && !key.startsWith(base + ":")) ||
-        !isIntakeFormDraft(record.value)
-      )
-        return [];
-      const value = record.value;
+  const rows = newIntakeDrafts(drafts, day)
+    .map(({key, value, updated}) => {
       const medication = data?.medications.find(
         (m) => m.id === value.medicationId,
       );
-      return [
-        {
+      return {
           key,
           name: medication?.name ?? "Unfinished intake",
-          updated: record.updatedAt,
+          updated,
           detail: [
             value.quantity && `× ${value.quantity}`,
             INTAKE_ROUTES.find((route) => route.value === value.route)?.label,
@@ -46,8 +39,7 @@ export function IntakeDraftPicker({
           ]
             .filter(Boolean)
             .join(" · "),
-        },
-      ];
+      };
     })
     .sort((a, b) => b.updated - a.updated || a.key.localeCompare(b.key));
   const [blank, setBlank] = useState(() => base + ":" + crypto.randomUUID());

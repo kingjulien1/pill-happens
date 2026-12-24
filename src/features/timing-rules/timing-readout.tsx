@@ -5,6 +5,7 @@ import { DraftLockEquation } from "./draft-lock-equation";
 import { ClockTime, fixedDuration } from "./timing-values";
 import { useRuleClock } from "./use-rule-clock";
 import {
+  intervalText,
   afterInstant,
   type LockPreview,
   type TimingRule,
@@ -39,12 +40,11 @@ export function TimingReadout({
     <div className={styles.readout} data-timing-readout>
       {projection && (
         <div className={styles.logContext}>
-          <History aria-hidden="true" size={17} />
-          <span>
-            <strong>{overlapsNext ? "Next log inside this lock" : previous ? "Previous matching log" : "First log for this rule"}</strong>
-            {neighbor && <small>{neighbor.entry.medicationName}</small>}
-          </span>
-          {neighbor && <ClockTime at={neighbor.at} zone={zone} showDay />}
+          <History aria-hidden="true" size={17} strokeWidth={2.4} />
+          <strong title={neighbor?.entry.medicationName}>{overlapsNext ? "Next overlapping log of " : previous ? "Previous log of " : "First log for this rule"}{neighbor?.entry.medicationName}</strong>
+          {neighbor && <span className={styles.neighborTime}>
+            <ClockTime at={neighbor.at} zone={zone} /> / {intervalText(Math.floor(Math.abs(now - neighbor.at) / 60000))} {neighbor.at > now ? "from now" : "ago"}
+          </span>}
         </div>
       )}
       {projection ? (

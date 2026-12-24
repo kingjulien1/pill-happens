@@ -79,22 +79,18 @@ export function playCapsuleBloom(host: HTMLElement, start: number) {
   foils.instanceMatrix.setUsage(T.DynamicDrawUsage);
   scene.add(foils);
   const pose = new T.Object3D();
-  const lavender = new T.Color("#a999ff"),
-    violet = new T.Color("#705bd2");
-  const pool = new T.Color("#85eadc"),
-    ocean = new T.Color("#397dba");
-  const warm = new T.Color("#ffd9a6");
+  const violet = new T.Color("#bd8cff"), periwinkle = new T.Color("#8595ff");
+  const sky = new T.Color("#85dbff"), pearl = new T.Color("#e5e6ff");
   const slices = Array.from({ length: count }, (_, i) => {
     const u = (i + 0.5) / count;
     const y = (u - 0.5) * 3.65;
     const cap = Math.max(0, Math.abs(y) - 0.99) / 0.835;
     const width = 0.835 * Math.sqrt(Math.max(0, 1 - cap * cap));
     const a = u * turn;
-    const colour =
-      u < 0.5
-        ? ocean.clone().lerp(pool, 2 * u)
-        : violet.clone().lerp(lavender, 2 * u - 1);
-    if (Math.abs(u - 0.5) < 0.022) colour.copy(warm);
+    const colour = u < 0.54
+      ? violet.clone().lerp(periwinkle, u / 0.54)
+      : periwinkle.clone().lerp(sky, (u - 0.54) / 0.46);
+    colour.lerp(pearl, 1 - ease(Math.abs(u - 0.5), 0.006, 0.07));
     foils.setColorAt(i, colour);
     return { u, y, width, a };
   });
@@ -142,7 +138,7 @@ export function playCapsuleBloom(host: HTMLElement, start: number) {
     foils.rotation.set(
       0.19 + 0.3 * Math.sin(t * turn) + 0.12 * bloom,
       -0.34 + 0.68 * ease(t, 0, 0.93),
-      -0.57 + 0.94 * open - 0.88 * close,
+      0.57 - 0.94 * open - 0.20 * close,
       "ZXY",
     );
     for (let i = 0; i < count; i++) {

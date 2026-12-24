@@ -42,6 +42,7 @@ export type NotificationPreviewRecord =
       form?: MedicationType;
       review?: SavedIntakeReview;
       lockedUntil?: number;
+      lockLabel?: string;
       dayTotal?: { count: number; totalMg: number };
       takenAt: string;
       timeZone: string;
