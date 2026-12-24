@@ -5,7 +5,9 @@
 
 /* Launch surfaces share lightness and chroma at each stop. The hue alone can
    be overridden on a check-in card without shifting the gradient's brightness. */
-[data-check-in-card],
+[data-check-in-card] {
+  --intake-launch-hue: 277; /* Indigo */
+}
 [data-check-in-save] {
   --intake-launch-hue: 182;
 }
@@ -377,6 +379,16 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   overflow: visible;
   border-radius: var(--intake-card-radius);
   background: transparent;
+  pointer-events: none;
+}
+.intake-group-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: var(--goal-trigger-glass);
+  opacity: .33;
   pointer-events: none;
 }
 /* The glass and two quiet washes share the same inset rounded frame. */
