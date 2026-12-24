@@ -16,11 +16,15 @@ export function RefreshIntro() {
     const root = document.documentElement;
     if (!dialog || !host || !root.hasAttribute("data-refresh-intro")) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
     let stopped = false;
     let disposeScene: (() => void) | undefined;
     const timer = setTimeout(finish, INTRO_DURATION_MS);
     function cleanup() {
+      if (stopped) return;
       stopped = true;
+      listeners.abort();
       clearTimeout(timer);
       disposeScene?.();
       disposeScene = undefined;
@@ -37,58 +41,59 @@ export function RefreshIntro() {
       finish();
       return;
     }
-    dialog.showModal();
-    dialog.focus({ preventScroll: true });
+    // A non-modal overlay can open without moving focus away from the page.
+    dialog.open = true;
     dialog.setAttribute("data-playing", "");
     const start = performance.now();
     window.dispatchEvent(new Event("pill:intro-mounted"));
     const onVisibility = () => {
       if (document.hidden) finish();
     };
-    motion.addEventListener("change", finish);
-    window.addEventListener("pill:intro-release", finish);
-    document.addEventListener("visibilitychange", onVisibility);
-    void import("./intake-press")
-      .then(({ playIntakePress }) => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") finish();
+    };
+    const onPagePress = (event: PointerEvent) => {
+      if (event.target instanceof Node && !dialog.contains(event.target))
+        finish();
+    };
+    window.addEventListener("keydown", onKey, options);
+    window.addEventListener("pointerdown", onPagePress, {
+      ...options,
+      capture: true,
+    });
+    motion.addEventListener("change", finish, options);
+    window.addEventListener("pill:intro-release", finish, options);
+    document.addEventListener("visibilitychange", onVisibility, options);
+    void import("./capsule-ribbon")
+      .then(({ playCapsuleRibbon }) => {
         if (!stopped && performance.now() - start < INTRO_DURATION_MS - 1200) {
-          disposeScene = playIntakePress(host, start);
+          disposeScene = playCapsuleRibbon(host, start);
         }
       })
       .catch(() => {
         /* The animated poster uses the same exit and deadline. */
       });
-    return () => {
-      motion.removeEventListener("change", finish);
-      window.removeEventListener("pill:intro-release", finish);
-      document.removeEventListener("visibilitychange", onVisibility);
-      cleanup();
-    };
+    return cleanup;
   }, []);
   return (
     <dialog
       ref={panel}
       tabIndex={-1}
       className={styles.screen}
-      aria-labelledby="refresh-intro-title"
+      aria-label="Pill Happens introduction"
       style={{ "--intro-duration": `${INTRO_DURATION_MS}ms` } as CSSProperties}
       onCancel={(event) => {
         event.preventDefault();
         dismiss.current();
       }}
     >
-      <div className={styles.composition}>
-        <div ref={stage} className={styles.stage} aria-hidden="true">
-          <div className={styles.poster}>
-            <div className={styles.miniPress}>
-              <span className={styles.miniCapsule} />
-              <span className={styles.miniTicket}>Intake log</span>
-            </div>
+      <div ref={stage} className={styles.stage} aria-hidden="true">
+        <div className={styles.poster}>
+          <div className={styles.shells}>
+            <i />
+            <i />
+            <span />
           </div>
-        </div>
-        <div className={styles.signature}>
-          <h1 id="refresh-intro-title">
-            Pill happens<span>.</span>
-          </h1>
         </div>
       </div>
       <button className={styles.skip} onClick={() => dismiss.current()}>

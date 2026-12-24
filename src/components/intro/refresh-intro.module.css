@@ -3,19 +3,17 @@
   position: fixed;
   inset: 0;
   width: 100%;
-  max-width: none;
   height: 100%;
+  max-width: none;
   max-height: none;
   margin: 0;
+  padding: 0;
   border: 0;
   outline: 0;
-  padding: 0;
+  background: transparent;
   overflow: hidden;
-  color: #f7f1ff;
-  color-scheme: dark;
-  isolation: isolate;
+  pointer-events: none;
   z-index: 2147483647;
-  background: #261b34;
 }
 :global(html[data-refresh-intro]) .screen {
   display: grid;
@@ -25,20 +23,10 @@
   background: transparent;
 }
 .screen[data-playing] {
-  animation-duration: var(--intro-duration);
-  animation-name: introduction;
-  animation-fill-mode: both;
-  animation-timing-function: ease-in-out;
-}
-.composition {
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  padding-bottom: 4vh;
+  animation: finish var(--intro-duration) both;
 }
 .stage {
-  width: min(98vw, 63dvh, 560px);
+  width: min(100vw, 91dvh, 860px);
   aspect-ratio: 1;
   position: relative;
 }
@@ -49,173 +37,151 @@
   width: 100%;
   height: 100%;
 }
-.stage canvas {
-  pointer-events: none;
-}
 .poster {
   display: grid;
   place-items: center;
-  color: #d5c1ef;
-}
-.miniPress {
-  position: relative;
-  width: 58%;
-  height: 25%;
-  background: #a78bfa;
-  border-radius: 12% / 22%;
-  border-bottom: 0.6em solid #705887;
-  transform: rotate(-4deg);
-}
-.miniPress::before {
-  content: "";
-  position: absolute;
-  top: 12%;
-  left: 26%;
-  width: 48%;
-  height: 11%;
-  background: #32203f;
-  border-radius: 99px;
-}
-.miniPress::after {
-  content: "";
-  position: absolute;
-  background: #32203f;
-  top: 62%;
-  left: 14%;
-  width: 72%;
-  height: 10%;
-  border-radius: 99px;
-}
-.miniCapsule {
-  position: absolute;
-  bottom: 116%;
-  left: 34%;
-  width: 31%;
-  height: 34%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #c026d3 50%, #f0abfc 50%);
-  transform: rotate(-28deg);
-}
-.miniTicket {
-  position: absolute;
-  top: 68%;
-  left: 18%;
-  width: 64%;
-  padding: 0.6em 0.2em 1.15em;
-  text-align: center;
-  font:
-    700 clamp(13px, 3vmin, 20px)/1.3 system-ui,
-    sans-serif;
-  color: #32203f;
-  background: #ede9fe;
-  transform-origin: top;
-  transform: scaleY(0);
-}
-.screen[data-playing] .miniTicket {
-  animation: print var(--intro-duration) both;
-}
-.screen[data-playing] .miniCapsule {
-  animation: drop var(--intro-duration) both;
 }
 .stage[data-rendered] .poster {
   visibility: hidden;
 }
-.signature {
-  text-align: center;
-  margin-top: clamp(10px, 2vh, 18px);
+.shells {
+  width: 24%;
+  aspect-ratio: 2.16;
   position: relative;
+  transform: rotate(-25deg);
 }
-.signature h1 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(34px, 6vmin, 58px);
-  font-weight: 400;
-  letter-spacing: -0.063em;
-  line-height: 1.04;
-  margin: 0;
+.shells i,
+.shells span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
 }
-.signature h1 span {
-  color: #b5bcfa;
+.shells i:first-child {
+  left: 0;
+  background: #f027c5;
+  border-radius: 99px 0 0 99px;
 }
-.screen[data-playing] .signature {
-  animation: signature var(--intro-duration) both;
+.shells i:nth-child(2) {
+  right: 0;
+  background: #a477ff;
+  border-radius: 0 99px 99px 0;
+}
+.shells span {
+  left: 50%;
+  top: 40%;
+  height: 21%;
+  width: 180%;
+  border-radius: 50%;
+  background: linear-gradient(
+    to bottom,
+    #64e8dc 32%,
+    #a477ff 32% 67%,
+    #f027c5 67%
+  );
+  transform: translateX(-50%) scaleX(0);
+}
+.screen[data-playing] .shells {
+  animation: sweep var(--intro-duration) both;
+}
+.screen[data-playing] .shells i:first-child {
+  animation: left-shell var(--intro-duration) both;
+}
+.screen[data-playing] .shells i:nth-child(2) {
+  animation: right-shell var(--intro-duration) both;
+}
+.screen[data-playing] .shells span {
+  animation: stretch var(--intro-duration) both;
 }
 .skip {
   position: absolute;
-  right: max(22px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
   min-height: 44px;
-  padding: 0 12px;
-  background: transparent;
-  color: #d0c6df;
+  padding: 0 14px;
+  cursor: pointer;
+  pointer-events: auto;
   font:
-    500 13px system-ui,
+    600 13px system-ui,
     sans-serif;
-  border: 0;
-  border-radius: 14px;
+  color: var(--foreground, #ede9fe);
+  background: var(--background, #21182c);
+  border: 1px solid currentColor;
+  border-radius: 99px;
 }
 .screen:not([open]) .skip {
   visibility: hidden;
 }
 .skip span {
-  margin-left: 6px;
+  margin-left: 5px;
 }
 .skip:focus-visible {
-  outline: 2px solid #d5c4ff;
-  outline-offset: 2px;
+  outline: 2px solid #a477ff;
+  outline-offset: 3px;
 }
-@keyframes introduction {
+@keyframes finish {
   0%,
-  92% {
+  96% {
     opacity: 1;
   }
   100% {
     opacity: 0;
   }
 }
-@keyframes signature {
-  0%,
-  8% {
-    opacity: 0;
-    transform: translateY(12px);
+@keyframes sweep {
+  0% {
+    transform: translate(-220%, -60%) rotate(-58deg);
   }
-  28%,
-  92% {
-    opacity: 1;
+  19% {
+    transform: rotate(-24deg);
+  }
+  48% {
+    transform: rotate(-52deg);
+  }
+  76% {
+    transform: rotate(22deg);
+  }
+  86% {
+    transform: rotate(16deg);
+  }
+  100% {
+    transform: translate(260%, -95%) rotate(-25deg);
+  }
+}
+@keyframes left-shell {
+  0%,
+  18%,
+  82%,
+  100% {
     transform: none;
   }
-  100% {
-    opacity: 0;
-    transform: translateY(-5px);
+  43%,
+  62% {
+    transform: translateX(-178%);
   }
 }
-@keyframes drop {
+@keyframes right-shell {
   0%,
-  15% {
-    transform: translateY(-45%) rotate(-48deg);
-  }
-  31% {
-    transform: rotate(-5deg);
-  }
-  44%,
+  18%,
+  82%,
   100% {
-    transform: translateY(260%) scaleY(0);
-    opacity: 0;
+    transform: none;
+  }
+  43%,
+  62% {
+    transform: translateX(178%);
   }
 }
-@keyframes print {
+@keyframes stretch {
   0%,
-  46% {
-    transform: scaleY(0);
-  }
-  58% {
-    transform: scaleY(0.42);
-  }
-  68% {
-    transform: scaleY(0.77);
-  }
-  78%,
+  18%,
+  82%,
   100% {
-    transform: scaleY(1);
+    transform: translateX(-50%) scaleX(0);
+  }
+  43%,
+  62% {
+    transform: translateX(-50%) scaleX(1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
