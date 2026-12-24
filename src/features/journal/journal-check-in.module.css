@@ -162,3 +162,26 @@
 }
 .writingStatus strong { font-size: 14px; font-weight: 650; line-height: 1.4; }
 .writingStatus span { font-size: 12px; font-weight: 500; line-height: 1.5; }
+
+.reviewPanel, .filePanel { display: grid; min-width: 0; gap: 12px; padding: 18px; border-radius: 18px; color: var(--foreground); }
+.reviewPanel { background: linear-gradient(120deg, #393054, #21243e); border: 1px solid #a798ee66; color: #f0eefa; }
+.reviewPanel header, .reviewSwitch, .fileRow { display: flex; align-items: center; gap: 12px; }
+.reviewPanel header { border-bottom: 1px solid #aba1d83b; padding-bottom: 10px; }
+.reviewPanel header label { flex: 1; font-weight: 700; font-size: 16px; }
+.reviewSwitch { justify-content: space-between; min-height: 36px; font-size: 13px; }
+.reviewSwitch input { appearance: none; flex: none; width: 38px; height: 23px; border-radius: 12px; background: #191627; border: 1px solid #a79ac7; cursor: pointer; }
+.reviewSwitch input::before { content: ''; display: block; width: 15px; height: 15px; margin: 3px; border-radius: 50%; background: #d3cbdf; }
+.reviewSwitch input:checked { background: #7256ac; }
+.reviewSwitch input:checked::before { transform: translateX(15px); background: white; }
+.reviewSwitch input:disabled { opacity: .55; }
+.reviewPanel p, .reviewPanel small, .filePanel p { font-size: 12px; line-height: 1.5; margin: 0; }
+.reviewPanel small { color: #c3bdd5; }
+.reviewPanel details { font-size: 12px; }
+.reviewPanel summary { cursor: pointer; padding: 6px 0; color: #c4dfff; }
+.reviewResult { border-top: 1px solid #a798ee55; padding-top: 12px; }
+.fileRow { align-items: flex-start; }
+.fileRow > svg { flex: none; width: 20px; color: var(--color-violet-300); }
+.fileRow + .fileRow { border-top: 1px solid #a19ac03d; padding-top: 14px; }
+.fileRow p { margin: 4px 0; color: var(--muted-foreground); }
+.fileRow button { color: #c7d8ff; padding: 7px 0; text-decoration: underline; }
+.fileRow button:disabled { opacity: .5; }

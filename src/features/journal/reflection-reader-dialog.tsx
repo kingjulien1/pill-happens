@@ -56,7 +56,6 @@ export function ReflectionReaderDialog({
               <JournalCheckIn
                 data={data}
                 day={day}
-                onOpenLibrary={() => onOpenChange(false)}
               />
             </div>
           </div>

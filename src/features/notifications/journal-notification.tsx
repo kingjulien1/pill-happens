@@ -23,7 +23,7 @@ import {
   Moon,
   PillBottle,
   Target,
-  Undo2,
+  RotateCcw,
   X,
 } from "lucide-react";
 import type { Action, ExternalToast } from "sonner";
@@ -999,7 +999,7 @@ export function JournalNotification({
               ) : undoState === "done" ? (
                 <Check />
               ) : (
-                <Undo2 />
+                <RotateCcw />
               )}
             </Button>
           )}
@@ -1019,7 +1019,7 @@ export function JournalNotification({
               <CheckCheck />
             </Button>
           )}
-          {dismissible && (
+          {dismissible && !expanded && (
             <Button
               variant="ghost"
               size="icon"

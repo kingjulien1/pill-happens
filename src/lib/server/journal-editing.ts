@@ -3,6 +3,7 @@ import { saveDayWriting } from "./daily-journal";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { dayKey, isValidDayKey, type AppData } from "@/lib/domain";
 import { DAILY_REFLECTION_MAX_LENGTH, getCheckInPeriod, type DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
+import { defaultReviewPreferences } from "@/features/journal/lib/journal-editing";
 import type {
   JournalEditingReport,
   JournalEditingRevision,
@@ -96,6 +97,11 @@ export function journalEditingContext(
       });
   }
   return {
+    ...(state.journalEditing?.preferences?.includeCheckIns ? {
+      checkIns: (state.dailyCheckIns ?? []).filter(record => record.day === entry.day).map(record => ({
+        period: getCheckInPeriod(record), moods: record.moods, sleepHours: record.sleepHours, helped: record.helped,
+      })),
+    } : {}),
     note: entry.note,
     day: entry.day,
     timezone: state.settings.timezone,
@@ -155,7 +161,19 @@ function validateResult(
   );
 }
 
-function candidates(state: AppData, now: Date, includeDeferred = false) {
+function automaticReviewEnabled(state: AppData) {
+  const prefs = state.journalEditing?.preferences ?? defaultReviewPreferences;
+  return prefs.enabled && prefs.automatic;
+}
+
+function hasCurrentSuggestion(state: AppData, entry: DailyCheckIn) {
+  const suggestion = state.journalEditing?.suggestions?.[entry.day];
+  if (!suggestion) return false;
+  const hash = journalNoteHash(entry.note);
+  return suggestion.sourceHash === hash || suggestion.outputHash === hash;
+}
+
+function candidates(state: AppData, now: Date, includeDeferred = false, suggestionsOnly = false) {
   const today = dayKey(now, state.settings.timezone);
   return [...dailyJournalPages(state.dailyCheckIns).values()]
     .filter(
@@ -165,6 +183,7 @@ function candidates(state: AppData, now: Date, includeDeferred = false) {
         entry.note.length <= DAILY_REFLECTION_MAX_LENGTH &&
         entry.note.replace(/^# [^\n]*--[^\n]*\n?/u, "").trim().length > 0 &&
         !alreadyReviewed(state, entry) &&
+        (!suggestionsOnly || !hasCurrentSuggestion(state, entry)) &&
         (includeDeferred ||
           !state.journalEditing?.failures?.some(
             (failure) =>
@@ -193,12 +212,14 @@ export async function runJournalEditing({
   generate,
   now = () => new Date(),
   limit = JOURNAL_EDITING_BATCH_SIZE,
+  suggestionsOnly = false,
 }: {
   repository: Repository;
   journalId: string;
   generate: Generator;
   now?: () => Date;
   limit?: number;
+  suggestionsOnly?: boolean;
 }): Promise<JournalEditingReport> {
   if (
     !isJournalId(journalId) ||
@@ -215,6 +236,7 @@ export async function runJournalEditing({
     remaining: 0,
     busy: false,
   };
+  if (suggestionsOnly && !automaticReviewEnabled(await repository.readState(journalId))) return report;
   const started = now().getTime();
   const leaseId = randomUUID();
   let initial: AppData;
@@ -236,16 +258,18 @@ export async function runJournalEditing({
     throw error;
   }
   try {
-    for (const entry of candidates(initial, now()).slice(0, limit)) {
+    for (const entry of candidates(initial, now(), false, suggestionsOnly).slice(0, limit)) {
       // Leave room for the provider's45s timeout and a final atomic write.
       if (now().getTime() - started > JOURNAL_EDITING_BUDGET_MS - 60_000) break;
       const current = await repository.readState(journalId);
+      if (suggestionsOnly && !automaticReviewEnabled(current)) break;
       const latest = dailyJournalForDay(current.dailyCheckIns, entry.day);
       if (
         !latest ||
         latest.note !== entry.note ||
         latest.updatedAt !== entry.updatedAt ||
-        alreadyReviewed(current, latest)
+        alreadyReviewed(current, latest) ||
+        (suggestionsOnly && hasCurrentSuggestion(current, latest))
       ) {
         report.skipped++;
         continue;
@@ -275,6 +299,12 @@ export async function runJournalEditing({
           )
             throw new EntryChanged();
           validateResult(state, target, result);
+          if (suggestionsOnly) {
+            if (!automaticReviewEnabled(state) || hasCurrentSuggestion(state, target)) throw new EntryChanged();
+            const suggestions = (state.journalEditing!.suggestions ??= {});
+            suggestions[target.day] = { ...result, sourceHash: journalNoteHash(target.note), outputHash: journalNoteHash(result.markdown) };
+            return;
+          }
           const changed = target.note !== result.markdown;
           const revision: JournalEditingRevision = {
             id: revisionId,
@@ -301,7 +331,7 @@ export async function runJournalEditing({
           }
         });
         report.reviewed++;
-        if (result.markdown !== latest.note) report.changed++;
+        if (!suggestionsOnly && result.markdown !== latest.note) report.changed++;
       } catch (error) {
         if (error instanceof EntryChanged) report.skipped++;
         else {
@@ -350,6 +380,7 @@ export async function runJournalEditing({
       await repository.readState(journalId),
       now(),
       true,
+      suggestionsOnly,
     ).length;
     return report;
   } finally {

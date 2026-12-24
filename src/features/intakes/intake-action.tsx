@@ -5,11 +5,12 @@ import {
   subscribePageEntryReadiness,
 } from "@/lib/navigation/page-entry-readiness";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useId, useRef } from "react";
 import { MedicationIndicatorMark } from "@/features/medications/medication-indicator-mark";
 import type { AppThemeHex } from "@/lib/app-theme";
 import type { PillCounts } from "./lib/pill-counts";
 import { formatDose } from "@/lib/domain";
+import { IntakeDraftBadge } from "./intake-draft-badge";
 import { ExperimentalButton } from "@/components/buttons/experimental-button";
 import { IntakeEncouragement } from "@/components/buttons/intake-encouragement";
 import { IntakeLaunchButton } from "@/components/buttons/intake-launch-button";
@@ -197,6 +198,7 @@ export function IntakeAction({
   stimulantCount: number;
 }) {
   const entryRoot = useIntakeActionEntrance();
+  const draftBadgeId = useId();
   const action = (
     <div
       ref={entryRoot}
@@ -246,17 +248,18 @@ export function IntakeAction({
         </div>
       </div>
       <div
-        className="intake-action-entry-button"
+        className="intake-action-entry-button relative"
         data-intake-entry-part="button"
       >
         {USE_EXPERIMENTAL_BUTTON ? (
           <>
-            <ExperimentalButton todayCount={todayCount} onClick={onClick} />
+            <ExperimentalButton todayCount={todayCount} onClick={onClick} describedBy={draftBadgeId} />
             <IntakeEncouragement />
           </>
         ) : (
           <IntakeLaunchButton onClick={onClick} face={face} />
         )}
+        <IntakeDraftBadge id={draftBadgeId} />
       </div>
     </div>
   );

@@ -1,0 +1,40 @@
+/* Three quarters of the tab sits on the face, spanning the launcher's inset rim. */
+.badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 1.45rem;
+  transform: translateY(-25%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.12rem 0.38rem;
+  border: 1px solid var(--color-fuchsia-300);
+  border-radius: 0.32rem 0.32rem 0.48rem 0.48rem;
+  background: var(--color-mauve-900);
+  color: var(--color-fuchsia-100);
+  box-shadow: 0 1px 3px #24142433;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.625rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.badge b {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.08em;
+  font-weight: 800;
+}
+.badge[data-empty] {
+  border-style: dashed;
+  border-color: var(--color-mauve-500);
+  background: var(--color-fuchsia-100);
+  color: var(--color-mauve-700);
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  .badge,
+  .badge[data-empty] {
+    border-color: ButtonText;
+  }
+}

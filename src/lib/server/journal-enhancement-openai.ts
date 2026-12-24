@@ -102,6 +102,7 @@ export async function generateOpenAIJournalEnhancement({
           "Add structure only when a genuinely long entry benefits: at most two added H2 headings and at most two horizontal separators, none for fewer than 80 words. Do not add heading levels other than H2. Prefer no extra sections unless they help. Preserve authored structure even when it already exceeds these limits.",
           "Use bold or italic (_italic_ is welcome) selectively throughout longer entries: approximately two to five short useful spans, proportional to length, and at most one for a short note. No emphasis is required when it adds no value. Never blanket-emphasize paragraphs or add strikethrough; preserve any authored correction/retraction markup. No newly invented lists, tables, quotes, decorative images, HTML or code. Keep the body complete, with no preface, commentary or sign-off.",
           "Prioritize useful internal references: wrap an exact existing medication, ingredient, category, day or week label in a Markdown link only using the supplied allowedReferences matching that exact label. Link only its first useful occurrence, not every repetition. Preserve the label, including its @ or / marker when present; do not introduce a new mention, link an ambiguous name, or change existing links. Never add external URLs. Omitting a link is better than guessing.",
+          ...(input.checkIns ? ["Use the supplied morning and evening check-ins only to clarify references already present in the writing. Never insert a new fact or quote from a check-in."] : []),
           "When uncertain, leave the wording unchanged. Returning the unchanged body with a small faithful summary is a good result.",
         ].join(" "),
         input: [
@@ -111,6 +112,7 @@ export async function generateOpenAIJournalEnhancement({
               day: input.day,
               timezone: input.timezone,
               journal: input.note,
+              checkIns: input.checkIns,
               medications,
               allowedReferences: references,
             }),

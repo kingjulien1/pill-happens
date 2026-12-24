@@ -7,6 +7,7 @@ import styles from "./lock-hint.module.css";
 
 type MessageProps = {
   remaining: number;
+  currentDeadline?: number;
   preview: LockPreview;
   timezone: string;
   subjectName: string;
@@ -44,7 +45,7 @@ function LockMessage({
         <>This entry would overlap the log at {time(next.at)}.</>
       ) : prior ? (
         <>
-          The {time(prior.at)} log locked entries until {time(prior.clears)}.
+          At the selected time, the {time(prior.at)} log was locked until {time(prior.clears)}.
         </>
       ) : (
         <>This time falls within the rule’s lock period.</>
@@ -59,6 +60,7 @@ export function LockHint({
   disabled,
   onToggle,
   remaining,
+  currentDeadline,
   ...message
 }: MessageProps & {
   id: string;
@@ -75,7 +77,8 @@ export function LockHint({
         <div className={styles.surface}>
           {remaining > 0 && (
             <div className={styles.liveLock}>
-              <CurrentLock remaining={remaining} />
+              <CurrentLock remaining={remaining} /> left now
+              {currentDeadline && <> · Clears <strong>{toLocalInput(new Date(currentDeadline), message.timezone).slice(11)}</strong></>}
             </div>
           )}
           <LockMessage {...message} />

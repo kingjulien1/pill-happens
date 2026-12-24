@@ -1258,3 +1258,28 @@ test("Postgres editing isolates journals, protects concurrent changes, and durab
     },
   );
 });
+
+test("scheduled reviews require opt-in and retain one suggestion per writing version without editing the page", async () => {
+  const { repository } = memory();
+  const calls: JournalEnhancementInput[] = [];
+  const run = () => runJournalEditing({ repository, journalId: OWNER, now, suggestionsOnly: true, generate(input) {
+    calls.push(input);
+    return polished(input);
+  } });
+  assert.equal((await run()).reviewed, 0);
+  await repository.mutateState(OWNER, current => {
+    current.journalEditing = { revisions: [], preferences: { enabled: true, automatic: true, includeCheckIns: true } };
+  });
+  assert.equal((await run()).reviewed, 1);
+  const reviewed = await repository.readState(OWNER);
+  assert.equal(reviewed.dailyCheckIns![0].note, entry().note);
+  assert.ok(reviewed.journalEditing!.suggestions?.[entry().day]?.markdown);
+  assert.equal(calls[0].checkIns?.[0].period, "evening");
+  assert.equal((await run()).reviewed, 0);
+  await repository.mutateState(OWNER, current => {
+    current.dailyCheckIns![0].note += " took a walk.";
+    current.journalEditing!.preferences!.includeCheckIns = false;
+  });
+  assert.equal((await run()).reviewed, 1);
+  assert.equal(calls[1].checkIns, undefined);
+});

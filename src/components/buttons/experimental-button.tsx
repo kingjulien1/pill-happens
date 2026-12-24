@@ -12,8 +12,10 @@ import styles from "./experimental-button.module.css";
 export function ExperimentalButton({
   todayCount,
   onClick,
+  describedBy,
 }: {
   todayCount: number;
+  describedBy?: string;
   onClick: () => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -73,6 +75,7 @@ export function ExperimentalButton({
       type="button"
       data-intake-launch
       aria-haspopup="dialog"
+      aria-describedby={describedBy}
       onClick={onClick}
       detail={<>we’re at <b>{todayCount}</b> loggies</>}
     >

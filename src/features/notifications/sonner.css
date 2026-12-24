@@ -194,13 +194,18 @@ body:has([data-recent-notifications]) .journal-toaster { visibility: hidden; }
   overflow: visible;
   overscroll-behavior: auto;
 }
-.journal-toaster.journal-toaster-scroll[data-sonner-toaster]:has(
-    .journal-notification[data-expanded="true"]
-  ) {
-  max-height: calc(
-    var(--notification-view-height, 100dvh) * 0.82875 -
-      var(--notification-viewport-top)
-  );
+.journal-toaster.journal-toaster-scroll[data-sonner-toaster] .journal-notification[data-expanded="true"] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--notification-view-height, 100dvh) * .82875 - var(--notification-viewport-top) - 30px);
+  overflow: hidden;
+}
+.journal-notification[data-expanded="true"] .journal-notification-header { flex: none; }
+.journal-notification[data-expanded="true"] .journal-notification-details { min-height: 0; }
+.journal-toaster.journal-toaster-scroll[data-sonner-toaster] .journal-notification[data-expanded="true"] .journal-notification-details-inner {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 @media (max-width: 600px) {
   .journal-toaster.journal-toaster-scroll[data-sonner-toaster] {

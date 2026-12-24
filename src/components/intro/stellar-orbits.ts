@@ -1,5 +1,5 @@
 /** A kinetic orrery with a scored tablet at its center. Three separately banked
- * crescents carry their own star shoals through arrival, eclipse and fly-through. */
+ * crescents carry their own star shoals through arrival and alignment into a single ring. */
 import * as T from "three";
 import { INTRO_DURATION_MS } from "./refresh-intro-boot";
 import { createShoal } from "./star-shoal";
@@ -38,12 +38,15 @@ const orbits = [
 function crescent(radius: number, ink: string, edge: string) {
   const vertices: number[] = [],
     colors: number[] = [],
+    ring: number[] = [],
+    pearl: number[] = [],
     indices: number[] = [];
   const shades = [
     new T.Color(ink).multiplyScalar(0.66),
     new T.Color(ink),
     new T.Color(edge),
   ];
+  const pearlShades = ["#635cb5", "#a9aff7", "#e7faff"].map(color => new T.Color(color));
   const edges = [-1, 0.25, 0.78, 1];
   for (let row = 0; row <= 120; row++) {
     const u = row / 120,
@@ -58,7 +61,13 @@ function crescent(radius: number, ink: string, edge: string) {
           r * Math.sin(a),
           0.14 * Math.sin(2 * a) + width * (1 - Math.abs(w)),
         );
-        const c = shades[strip];
+        // Each finished blade spans one third of the same flat annulus.
+        const endAngle = turn * (u - 1) / 3;
+        const endRadius = 1.68 + w * .066;
+        ring.push(endRadius * Math.cos(endAngle), endRadius * Math.sin(endAngle), 0);
+        const finishColor = pearlShades[strip];
+        pearl.push(finishColor.r, finishColor.g, finishColor.b);
+        const c = shades[strip].clone().multiplyScalar(1 - .21 * Math.sin(u * Math.PI * 32) ** 16);
         colors.push(c.r, c.g, c.b);
       }
       const j = row * 6 + 2 * strip;
@@ -68,6 +77,9 @@ function crescent(radius: number, ink: string, edge: string) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
   geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  geometry.morphAttributes.position = [new T.Float32BufferAttribute(ring, 3)];
+  geometry.morphAttributes.color = [new T.Float32BufferAttribute(pearl, 3)];
+  geometry.morphAttributes.normal = [new T.Float32BufferAttribute(ring.map((_, i) => i % 3 === 2 ? 1 : 0), 3)];
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
@@ -148,15 +160,14 @@ export function playStellarOrbits(host: HTMLElement, start: number) {
         rotor = new T.Group();
       sculpture.add(gimbal);
       gimbal.add(rotor);
-      rotor.add(
-        new T.Mesh(crescent(spec.radius, spec.ink, spec.edge), bladeMaterial),
-      );
+      const blade = new T.Mesh(crescent(spec.radius, spec.ink, spec.edge), bladeMaterial);
+      rotor.add(blade);
       const stars = createShoal(spec.radius, spec.stars, i);
       rotor.add(stars);
-      return { gimbal, rotor, stars, spec };
+      return { gimbal, rotor, blade, stars, spec };
     });
 
-    // Sparse, fixed-depth starlight makes the camera's final push visible at the edges.
+    // A fixed-depth field behind the moving blades.
     const skyGeometry = new T.BufferGeometry(),
       skyPositions: number[] = [];
     for (let i = 0; i < 650; i++) {
@@ -228,33 +239,32 @@ export function playStellarOrbits(host: HTMLElement, start: number) {
       const t = Math.min(1, (performance.now() - start) / INTRO_DURATION_MS);
       const arrive = ease(t, 0, 0.24),
         swing = ease(t, 0.17, 0.63),
-        align = ease(t, 0.6, 0.78),
-        release = ease(t, 0.78, 1);
-      const eclipse = align * (1 - release);
-      const travel = 0.68 * t + 0.7 * swing + 0.46 * release;
+        align = ease(t, 0.53, 0.80);
+      const travel = 0.68 * t + 0.7 * swing;
+      const free = 1 - align;
       camera.position.set(
-        0.32 * Math.sin(turn * t),
-        0.36 * Math.cos(turn * t),
-        framing * (9.6 - 1.6 * arrive - 0.58 * swing - 5.8 * release),
+        0.32 * Math.sin(turn * t) * free,
+        0.36 * Math.cos(turn * t) * free,
+        framing * (9.6 - 1.6 * arrive - 0.58 * swing),
       );
       camera.lookAt(0, 0, 0);
       sculpture.rotation.set(
-        0.26 * Math.sin(turn * t) + 0.5 * release,
-        -0.6 + 0.7 * arrive + 0.85 * swing,
-        0.42 - 0.86 * swing + 0.61 * release,
+        0.26 * Math.sin(turn * t) * free,
+        (-0.6 + 0.7 * arrive + 0.85 * swing) * free,
+        (0.42 - 0.86 * swing) * free,
       );
       tablet.rotation.set(
         0.3 + turn * (0.8 * t + 0.38 * swing),
-        turn * (1.12 * t + 0.54 * swing + 0.4 * release),
+        turn * (1.12 * t + 0.54 * swing),
         0.45 + turn * 0.65 * t,
       );
       tablet.scale.setScalar(
-        (0.12 + 0.88 * arrive) * (1 - ease(t, 0.79, 0.92)),
+        (0.12 + 0.88 * arrive) * free,
       );
       halves.forEach((part, i) => {
         part.position.x = (i === 0 ? 1 : -1) * 0.14 * Math.sin(Math.PI * swing);
       });
-      lanes.forEach(({ gimbal, rotor, stars, spec }, i) => {
+      lanes.forEach(({ gimbal, rotor, blade, stars, spec }, i) => {
         const entry = ease(t, 0.018 * i, 0.25 + 0.028 * i),
           direction = i === 1 ? -1 : 1;
         gimbal.position.set(
@@ -262,21 +272,17 @@ export function playStellarOrbits(host: HTMLElement, start: number) {
           (i === 1 ? -2.8 : 1.9) * (1 - entry),
           -2 * (1 - entry),
         );
-        gimbal.scale.setScalar(0.32 + 0.68 * entry + 1.9 * release);
+        gimbal.scale.setScalar(0.32 + 0.68 * entry);
         gimbal.rotation.set(
-          (spec.tilt + 0.62 * Math.sin(turn * t + 2 * i)) * (1 - eclipse) +
-            0.21 * eclipse +
+          (spec.tilt + 0.62 * Math.sin(turn * t + 2 * i)) * free +
             direction * turn * ease(t, 0.18 + 0.06 * i, 0.56 + 0.064 * i),
-          (0.5 * Math.cos(turn * t + i) + direction * 0.77 * swing) *
-            (1 - eclipse),
-          spec.bank * (1 - eclipse) +
-            direction * 0.38 * Math.sin(turn * t) +
-            release * (i - 1) * 0.6,
+          (0.5 * Math.cos(turn * t + i) + direction * 0.77 * swing) * free,
+          (spec.bank + direction * 0.38 * Math.sin(turn * t)) * free,
         );
-        rotor.rotation.z = direction * turn * travel + i * 2.15;
+        rotor.rotation.z = direction * turn * (travel * free + align) + i * turn / 3;
+        blade.morphTargetInfluences![0] = align;
         stars.material.uniforms.time.value = (t * INTRO_DURATION_MS) / 1000;
-        stars.material.uniforms.reveal.value =
-          (0.25 + 0.75 * entry) * (1 + 0.3 * eclipse);
+        stars.material.uniforms.reveal.value = (0.25 + 0.75 * entry) * free;
       });
       skyLight.uniforms.seconds.value = (t * INTRO_DURATION_MS) / 1000;
       sky.rotation.z = 0.03 + 0.12 * travel;

@@ -39,8 +39,8 @@
   inset: -10%;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 35% 54%, #684ad932, transparent 29%),
-    radial-gradient(ellipse at 63% 46%, #387cd83a, transparent 28%),
+    radial-gradient(ellipse at 25% 60%, #834de56b, transparent 29%),
+    radial-gradient(ellipse at 72% 36%, #387cd874, transparent 28%),
     radial-gradient(ellipse at 51% 49%, #b5a7ff21, transparent 18%);
 }
 .screen[data-playing] .nebula {
@@ -72,44 +72,14 @@
 .orrery i {
   position: absolute;
   inset: 0;
-  border: clamp(2px, 0.55vmin, 5px) solid #ba94ff;
-  border-right-color: transparent;
-  border-left-color: #7166ff;
   border-radius: 50%;
-  box-shadow: inset 0 2px 3px #8d8cff80;
-  transform: rotateZ(var(--bank)) rotateX(58deg) rotateZ(var(--spin, 0deg));
-}
-.orrery i::before,
-.orrery i::after {
-  content: "✦";
-  position: absolute;
-  color: #fff;
-  text-shadow:
-    0 0 8px #ad9aff,
-    0 0 14px #87dbff;
-}
-.orrery i::before {
-  left: 15%;
-  top: 7%;
-  font-size: 1.3em;
-}
-.orrery i::after {
-  right: 2%;
-  bottom: 18%;
-  font-size: 0.8em;
-}
-.orrery i:nth-child(1) {
+  background: conic-gradient(from 0deg, #ab9df7, #d6f7ff 72deg, #988be9 120deg, transparent 120deg);
+  mask-image: radial-gradient(closest-side, transparent 94%, black 95%);
+  --end: 0deg;
   --bank: -35deg;
 }
-.orrery i:nth-child(2) {
-  --bank: 30deg;
-  inset: 7%;
-  border-color: #71caff transparent #706ef5 #c2edff;
-}
-.orrery i:nth-child(3) {
-  --bank: 94deg;
-  inset: 14%;
-}
+.orrery i:nth-child(2) { --end: 120deg; --bank: 58deg; }
+.orrery i:nth-child(3) { --end: 240deg; --bank: 99deg; }
 .orrery b {
   position: absolute;
   inset: 41%;
@@ -117,31 +87,24 @@
   transform: rotate(-30deg);
   background: linear-gradient(90deg, #c7c3ff 46%, #766fb1 47% 52%, #ddeaff 53%);
 }
-.screen[data-playing] .orrery {
-  animation: drift var(--intro-duration) both;
-}
-.screen[data-playing] .orrery i {
-  animation: spin 3s ease-in-out infinite alternate;
-}
-.screen[data-playing] .orrery i:nth-child(2) {
-  animation-direction: alternate-reverse;
-  animation-duration: 2.5s;
-}
+.screen[data-playing] .orrery i { animation: spin var(--intro-duration) both; }
+.screen[data-playing] .orrery b { animation: tablet var(--intro-duration) both; }
 .signature {
   position: absolute;
   top: max(8%, env(safe-area-inset-top));
   width: 100%;
   margin: 0;
   text-align: center;
-  font:
-    500 clamp(20px, 3.8vmin, 32px)/1.1 Georgia,
-    serif;
-  letter-spacing: -0.04em;
+  font-family: inherit;
+  font-size: clamp(21.4px, calc(15.4px + 1.5vw), 24.1px);
+  font-weight: 746;
+  line-height: 1.5;
+  letter-spacing: -.025em;
   color: #e3ddfe;
 }
 .skip {
   position: absolute;
-  bottom: max(4%, env(safe-area-inset-bottom));
+  bottom: max(7%, calc(env(safe-area-inset-bottom) + 18px));
   left: 50%;
   translate: -50% 0;
   cursor: pointer;
@@ -168,7 +131,7 @@
 }
 @keyframes finish {
   0%,
-  89% {
+  94% {
     opacity: 1;
   }
   100% {
@@ -181,7 +144,7 @@
     opacity: 0.62;
   }
   74% {
-    transform: scale(1.13) rotate(5deg);
+    transform: translate(4%, -3%) scale(1.13) rotate(16deg);
     opacity: 1;
   }
   100% {
@@ -190,27 +153,14 @@
   }
 }
 @keyframes spin {
-  from {
-    transform: rotateZ(var(--bank)) rotateX(28deg) rotateZ(0deg);
-  }
-  to {
-    transform: rotateZ(var(--bank)) rotateX(77deg) rotateZ(355deg);
-  }
+  0% { transform: rotateZ(var(--bank)) rotateX(68deg) scale(.5); }
+  45% { transform: rotateZ(calc(var(--bank) + 180deg)) rotateY(55deg) scale(1.1); }
+  80%, 100% { transform: rotateZ(calc(var(--end) + 360deg)) rotateY(0deg) scale(1); }
 }
-@keyframes drift {
-  0% {
-    transform: scale(0.25) rotate(-45deg);
-  }
-  25% {
-    transform: scale(1) rotate(20deg);
-  }
-  72% {
-    transform: scale(1.1) rotate(120deg);
-  }
-  100% {
-    transform: scale(3) rotate(180deg);
-    opacity: 0;
-  }
+@keyframes tablet { 0%, 45% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .skip { animation: skipGlow 2.8s ease-in-out infinite alternate; }
+  @keyframes skipGlow { from { box-shadow: 0 2px 14px #9a88ff33; } to { box-shadow: 0 2px 22px #9a88ff78; } }
 }
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-refresh-intro]) .screen {

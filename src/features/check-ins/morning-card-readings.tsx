@@ -29,8 +29,8 @@ export function MorningCardReadings({
       <svg className={styles.sleepConnector} viewBox="0 0 36 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
         <g stroke="currentColor" strokeWidth="1.76" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 12 H7 C15 12 13 36 22 36 M3 36 H33 M29 32.5 33 36 29 39.5" vectorEffect="non-scaling-stroke" />
-          <circle cx="3" cy="12" r="1.82" fill="currentColor" />
-          <circle cx="3" cy="36" r="1.82" fill="currentColor" />
+          <path d="M3 12h.01" strokeWidth="3.8" vectorEffect="non-scaling-stroke" />
+          <path d="M3 36h.01" strokeWidth="3.8" vectorEffect="non-scaling-stroke" />
         </g>
       </svg>
       <span className={styles.morningRow}>

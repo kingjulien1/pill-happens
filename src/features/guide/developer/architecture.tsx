@@ -788,16 +788,17 @@ export function ArchitectureReference() {
             Source/output hashes and the editing-policy version skip unchanged
             reviewed notes. The job takes at most eight entries per run within a
             240-second work budget, with a 45-second provider timeout and a
-            ten-minute lease against overlapping work. Applying a result
-            atomically compares the original note and its saved timestamp; a
-            concurrent edit is skipped rather than overwritten. Failed reviews
+            ten-minute lease against overlapping work. The job checks the saved
+            note and its timestamp before storing a suggestion. The owner
+            reviews it in Journal Check-In and chooses whether to apply it. Failed reviews
             preserve the original, keep safe hash-based failure metadata and
             defer unchanged retries from 48 hours up to seven days; editing the
             note makes it immediately eligible again. This is separate from
             typing autosave and manual Refresh.
           </p>
           <p>
-            Original and output Markdown remain in{" "}
+            Pending results are stored per day in <code>journalEditing.suggestions</code>.
+            Historical applied edits retain their original and output Markdown in{" "}
             <code>AppData.journalEditing.revisions</code>, with hashes,
             timestamps and policy metadata, and are included in the normal
             private <code>/api/export</code> response. An authenticated,

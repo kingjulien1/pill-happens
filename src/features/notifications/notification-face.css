@@ -228,3 +228,19 @@ body:has([data-recent-notifications]) .journal-notice-wash {
   background: var(--toast-quiet-fill);
   border-color: var(--toast-rim);
 }
+
+[data-notification-modal="true"] > .journal-notification-backdrop {
+  background: #100d25ae;
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+}
+.journal-notification[data-expanded="true"] .notice-details { padding-inline: 3px; }
+.journal-notification[data-expanded="true"] .journal-notification-description,
+.journal-notification[data-expanded="true"] .journal-notification-description > span { white-space: normal; overflow-wrap: anywhere; }
+.notice-status, .notice-time { padding-inline: 6px; border-radius: 6px; background: #c5cbff12; }
+.notice-links { border-top: 1px solid #bdcaff33; padding-top: 8px; }
+.notice-links a { min-height: 40px; padding-inline: 8px; border-radius: 10px; background: #b6c4ff15; }
+.journal-toaster .journal-notification-art { border-radius: 50%; background: radial-gradient(circle at 30% 20%, #829ff047, #3e41756b); }
+@media (prefers-reduced-transparency: reduce) {
+  [data-notification-modal="true"] > .journal-notification-backdrop { backdrop-filter:none; -webkit-backdrop-filter:none; background:#121323eb; }
+}

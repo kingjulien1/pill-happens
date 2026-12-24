@@ -78,7 +78,7 @@ export function ContributionReference() {
             </p>
             <p>
               Set <code>JOURNAL_EDITING_JOURNAL_ID</code> to the exact one
-              journal to edit. The endpoint requires a server-side{" "}
+              journal eligible for scheduled review. The endpoint requires a server-side{" "}
               <code>OPENAI_API_KEY</code>, <code>DATABASE_URL</code> and an
               independent <code>CRON_SECRET</code> of at least 32 characters.
               Vercel supplies that secret as bearer authorization. Scope is
@@ -91,11 +91,11 @@ export function ContributionReference() {
               variable, committed file or example export.
             </p>
             <p>
-              This optional operation sends eligible saved writing and relevant
-              medication/reference context to the configured provider. Reading,
-              local previews and manual Refresh do not make that request. The
-              daily job preserves revision history so an owner can inspect the
-              exact original and edited Markdown.
+              Enable Writing review and daily reviews in Journal Check-In to
+              queue suggestions for completed days. The provider receives eligible
+              writing, relevant references and, when selected, same-day check-in
+              context. Each new writing version can receive a suggestion. The
+              journal owner can read it and choose Apply suggestion or Keep original.
             </p>
             <DeveloperCode
               label="Daily Editing Cron Entry"

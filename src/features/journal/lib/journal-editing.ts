@@ -25,7 +25,19 @@ export type JournalEditingReport = {
   busy: boolean;
 };
 
+export const defaultReviewPreferences = { enabled: true, automatic: false, includeCheckIns: false };
+export type ReviewPreferences = typeof defaultReviewPreferences;
+export type JournalSuggestion = {
+  sourceHash: string;
+  outputHash: string;
+  markdown: string;
+  summary: string;
+  dismissed?: boolean;
+};
+
 export type JournalEditingState = {
+  preferences?: ReviewPreferences;
+  suggestions?: Record<string, JournalSuggestion>;
   revisions: JournalEditingRevision[];
   /** Safe retry metadata only; failed model output is never retained. */
   failures?: {

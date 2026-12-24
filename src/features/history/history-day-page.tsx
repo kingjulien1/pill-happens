@@ -1,5 +1,6 @@
 "use client";
 
+import { History } from "lucide-react";
 import Link from "next/link";
 import { ActionIcon } from "@/components/icons/action-icon";
 import { useJournal } from "@/providers/journal-provider";
@@ -51,7 +52,7 @@ export function DayPage({ day }: { day: string }) {
           className={`${historyStyles.dayPrevious} h-auto`}
         >
           <ActionIcon name="back" className="size-4" />
-          Previous day
+          <span>Previous<span className={historyStyles.dayWord}> day</span></span>
         </Button>
         {!isFuture && (
           <Button
@@ -59,7 +60,7 @@ export function DayPage({ day }: { day: string }) {
             className={historyStyles.dayAdd}
             onClick={() => openDialog({ kind: "intake-new", day })}
           >
-            <ActionIcon name="create" className="size-4.5" />
+            <History aria-hidden="true" className="size-4" />
             Add missed intake
           </Button>
         )}
@@ -72,7 +73,7 @@ export function DayPage({ day }: { day: string }) {
             render={<Link href={`/history/${shiftDayKey(day, 1)}`} />}
             className={`${historyStyles.dayNext} h-auto`}
           >
-            Next day
+            <span>Next<span className={historyStyles.dayWord}> day</span></span>
             <ActionIcon name="next" className="size-4" />
           </Button>
         )}

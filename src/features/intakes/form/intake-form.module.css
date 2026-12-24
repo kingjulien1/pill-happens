@@ -301,3 +301,7 @@
     --intake-input-font-size: 14px;
   }
 }
+
+.reviewScope { display: flex; padding: 3px; margin-bottom: 12px; background: #141327; border: 1px solid #958bd24f; border-radius: 14px; }
+.reviewScope button { flex: 1; min-width: 0; overflow-wrap: anywhere; min-height: 36px; border-radius: 10px; padding: 4px 8px; color: #bab7d4; font-size: 12px; }
+.reviewScope button[aria-pressed="true"] { color: #fff; background: #514572; font-weight: 650; }

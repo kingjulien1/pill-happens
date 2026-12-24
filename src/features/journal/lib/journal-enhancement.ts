@@ -13,6 +13,7 @@ export type JournalEnhancementInput = {
   day: string;
   timezone: string;
   medications?: readonly Pick<Medication, "id" | "name" | "activeIngredient">[];
+  checkIns?: readonly { period: string; moods: readonly string[]; sleepHours: number | null; helped: string }[];
   allowedReferences?: readonly JournalEnhancementReference[];
 };
 export type JournalEnhancementCandidate = { body: string; summary: string };

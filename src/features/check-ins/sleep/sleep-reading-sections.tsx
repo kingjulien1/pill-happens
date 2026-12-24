@@ -53,6 +53,10 @@ const originLabels = {
   kept: "Kept from your draft", entered: "Edited", personal: "Your entry",
 } satisfies Record<FieldOrigin, string>;
 
+function highlight(origin?: FieldOrigin) {
+  return origin === "missing" || origin === "partial" || origin === "calculated" ? origin : undefined;
+}
+
 function ReadingOrigin({ origin }: { origin?: FieldOrigin }) {
   if (!origin || origin === "read") return null;
   return <span className={styles.origin} data-origin={origin}>{originLabels[origin]}</span>;
@@ -95,6 +99,7 @@ function DurationField({
             </Label>
             <div className={styles.inputWithUnit}>
               <Input
+                highlight={highlight(origin)}
                 id={`${id}-${unit}`}
                 name={`${id}-${unit}`}
                 className={`${styles.input} ${styles.unitInput}`}
@@ -297,6 +302,7 @@ export function SleepReadingSections({
                 <div className={styles.field} key={key}>
                   <Label htmlFor={`${id}-${key}`}>{label}<ReadingOrigin origin={originFor(key)} /></Label>
                   <Input
+                    highlight={highlight(originFor(key))}
                     id={`${id}-${key}`}
                     name={key}
                     data-sleep-field={key}
@@ -323,6 +329,7 @@ export function SleepReadingSections({
                   <Label htmlFor={`${id}-${key}`}>{label}<ReadingOrigin origin={originFor(key)} /></Label>
                   <div className={styles.inputWithUnit}>
                     <Input
+                      highlight={highlight(originFor(key))}
                       id={`${id}-${key}`}
                       type="number"
                       min={0}

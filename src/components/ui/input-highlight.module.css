@@ -1,0 +1,18 @@
+.highlight[data-highlight] {
+  --field-accent: var(--color-teal-400);
+  border: 1.5px solid color-mix(in srgb, var(--field-accent) 70%, var(--border));
+  background-image: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--field-accent) 22%, transparent),
+    color-mix(in srgb, var(--field-accent) 8%, transparent)
+  );
+  box-shadow: inset 3px 0 var(--field-accent);
+}
+.highlight:is([data-highlight="missing"], [data-highlight="partial"]) {
+  --field-accent: var(--color-amber-400);
+  border-style: dashed;
+}
+.highlight[data-highlight]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

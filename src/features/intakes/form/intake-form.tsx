@@ -44,7 +44,6 @@ import { projectedGoalReadings } from "@/features/goals/lib/goal-progress";
 import { IntakeGoalProjection } from "@/features/goals/intake-goal-projection";
 import { FinalLookHeading } from "./final-look-heading";
 import { ReceiptHeading } from "./receipt-day-preview";
-import timingStyles from "./intake-date-time-fields.module.css";
 import {
   IntakeSectionContext,
   MedicationSectionDescription,
@@ -230,6 +229,7 @@ export function IntakeForm({
   } : undefined;
   const setQuantity = (value: string) =>
     draft.setValue((current) => ({ ...current, ...ownClock, quantity: value }));
+  const [reviewScope, setReviewScope] = useState<"medication" | "group">("medication");
   const [error, setError] = useState<DialogIssue | null>(null);
   const reset = () => {
     logging.resetOverride();
@@ -359,16 +359,22 @@ export function IntakeForm({
   );
   const previewHintId = `${formId}-preview-hint`;
   let previewHint: string;
+  let previewField: string;
   if (!medication && !fallbackIntake) {
+    previewField = "#intake-medication";
     previewHint = "Choose a medication to see the entry you’ll save.";
   } else if (!validQuantity) {
+    previewField = "#intake-quantity";
     previewHint = "Enter the amount you took to see the dose on your card.";
   } else if (!belongsTo) {
+    previewField = "[data-intake-date]";
     previewHint =
       "Set the date and time you took this dose to see it on your card.";
   } else if (route === undefined) {
+    previewField = "#intake-route";
     previewHint = "Choose how you took this medication to complete your card.";
   } else {
+    previewField = "";
     previewHint = "";
   }
 
@@ -387,11 +393,13 @@ export function IntakeForm({
   );
   const savedSeries = timingRule && savedIndex?.series.get(timingRule.scope + ":" + timingRule.target);
   const savedWindows = (savedSeries ?? timingSeries)?.entries;
-  const receiptEntries = useMemo(
-    () => reviewEntries(dayEntries, medicationId, intake?.id,
-      timingRule && timingRule.scope !== "medication" ? savedWindows : undefined),
-    [dayEntries, intake?.id, medicationId, timingRule, savedWindows],
-  );
+  const sharedSeries = timingSeries && timingRule?.scope !== "medication"
+    ? timingSeries
+    : applicable.find(series => series.rule.scope !== "medication");
+  const sharedRule = sharedSeries?.rule;
+  const groupReview = Boolean(sharedRule && reviewScope === "group");
+  const receiptEntries = reviewEntries(dayEntries, medicationId, intake?.id,
+    groupReview ? sharedSeries?.entries : undefined);
   const currentLock = useCurrentLock(savedWindows, logging.clock);
   const footerActions = (
     <DraftResetFooter
@@ -792,17 +800,11 @@ export function IntakeForm({
           customHeader={
             <ReceiptHeading
               id={formId + "-receipt"}
-              name={draftMedicationName}
-              count={belongsTo && medicationId ? otherIntakes.savedCount : undefined}
+              name={groupReview && sharedRule ? intakeRuleLabel(sharedRule, data!.medications) : draftMedicationName}
+              group={groupReview}
+              count={belongsTo && medicationId ? (groupReview ? receiptEntries.length : otherIntakes.savedCount) : undefined}
               mg={otherIntakes.savedMg}
             />
-          }
-          footer={
-            previewHint && (
-              <p id={previewHintId} className={timingStyles.pinGuide}>
-                {previewHint}
-              </p>
-            )
           }
         >
           <div
@@ -815,6 +817,11 @@ export function IntakeForm({
               data-preview-empty={!hasPreview || undefined}
               aria-labelledby="intake-preview-title"
             >
+              {sharedRule && hasPreview && <div className={styles.reviewScope} role="group" aria-label="Intake review scope">
+                {(["medication", "group"] as const).map(scope => <button type="button" key={scope} aria-pressed={reviewScope === scope} onClick={() => setReviewScope(scope)}>
+                  {scope === "medication" ? draftMedicationName : intakeRuleLabel(sharedRule, data!.medications)}
+                </button>)}
+              </div>}
               <FinalLookHeading
                 id="intake-preview-title"
                 showIcon
@@ -837,7 +844,7 @@ export function IntakeForm({
                       medicationForm, route, strengthMg: strength, quantity: effectiveQuantity,
                       takenAt: previewTime, createdAt: previewTime, note: "",
                     }}
-                    medications={data!.medications} saved={receiptEntries}
+                    groupReview={groupReview} medications={data!.medications} saved={receiptEntries}
                     today={now ? dayKey(now, timezone) : undefined}
                     priorCount={otherIntakes.savedCount} priorMg={otherIntakes.savedMg}
                     count={includingDraftCount} mg={includingDraftMg} hintId={previewHint ? undefined : previewHintId}
@@ -845,7 +852,9 @@ export function IntakeForm({
                   />
                 </TimelineTimingRules>
               ) : (
-                <IntakePreviewSkeleton />
+                <IntakePreviewSkeleton hint={previewHint} id={previewHintId} onChoose={() => {
+                  if (previewField) document.getElementById(formId)?.querySelector<HTMLElement>(previewField)?.focus();
+                }} />
               )}
             </section>
           </div>

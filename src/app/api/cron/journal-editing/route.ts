@@ -37,6 +37,7 @@ export async function GET(request: Request) {
     const result = await runJournalEditing({
       repository,
       journalId,
+      suggestionsOnly: true,
       generate: (input) =>
         generateOpenAIJournalEnhancement({
           ...input,

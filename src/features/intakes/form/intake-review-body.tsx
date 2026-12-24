@@ -1,4 +1,10 @@
-import { dayKey, type Intake, type Medication } from "@/lib/domain";
+import {
+  dayKey,
+  doseMg,
+  formatDose,
+  type Intake,
+  type Medication,
+} from "@/lib/domain";
 import type { IntakeSnapshot } from "../lib/intake-update-preview";
 import { IntakeReceiptCard } from "./intake-receipt-card";
 import {
@@ -21,6 +27,7 @@ export function IntakeReviewBody({
   mg,
   editing,
   confirmed = false,
+  groupReview = false,
   today,
   hintId,
 }: {
@@ -35,22 +42,42 @@ export function IntakeReviewBody({
   mg: number;
   editing: boolean;
   confirmed?: boolean;
+  groupReview?: boolean;
   today?: string;
   hintId?: string;
 }) {
+  const byMedication = new Map<string, { name: string; mg: number }>();
+  if (groupReview) {
+    for (const item of [entry, ...saved]) {
+      const current = byMedication.get(item.medicationId);
+      byMedication.set(item.medicationId, {
+        name: current?.name ?? item.medicationName,
+        mg: (current?.mg ?? 0) + doseMg(item),
+      });
+    }
+  }
   return (
     <div
       className={styles.review}
       data-intake-review-body
       data-confirmed={confirmed || undefined}
     >
-      <ReceiptComparison
-        editing={editing}
-        priorCount={priorCount}
-        priorMg={priorMg}
-        projectedCount={count}
-        projectedMg={mg}
-      />
+      {groupReview ? (
+        <p className={styles.groupCount}>
+          {saved.length} {editing ? "other saved" : "saved"} ·{" "}
+          <strong>
+            {saved.length + 1} with this {editing ? "edit" : "draft"}
+          </strong>
+        </p>
+      ) : (
+        <ReceiptComparison
+          editing={editing}
+          priorCount={priorCount}
+          priorMg={priorMg}
+          projectedCount={count}
+          projectedMg={mg}
+        />
+      )}
       <ReceiptHistory
         draft={entry}
         saved={saved}
@@ -65,17 +92,28 @@ export function IntakeReviewBody({
           showcase={confirmed ? "saved" : true}
         />
       </ReceiptHistory>
-      <ReceiptTotal
-        saved={saved}
-        medicationId={entry.medicationId}
-        quantity={entry.quantity}
-        strength={entry.strengthMg}
-        mg={mg}
-        count={count}
-        hintId={hintId}
-        editing={editing}
-        confirmed={confirmed}
-      />
+      {groupReview ? (
+        <dl className={styles.groupTotals} aria-label="Totals by medication">
+          {[...byMedication].map(([id, value]) => (
+            <div key={id}>
+              <dt>{value.name}</dt>
+              <dd>{formatDose(value.mg)} mg</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <ReceiptTotal
+          saved={saved}
+          medicationId={entry.medicationId}
+          quantity={entry.quantity}
+          strength={entry.strengthMg}
+          mg={mg}
+          count={count}
+          hintId={hintId}
+          editing={editing}
+          confirmed={confirmed}
+        />
+      )}
     </div>
   );
 }

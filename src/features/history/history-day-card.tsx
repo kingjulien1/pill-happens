@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, type CSSProperties } from "react";
+import { getIntakeCornerPigment, getMedicationFramePigment, getMedicationIconPigment } from "@/features/medications/lib/medication-preview-colors";
 import { Orbit } from "lucide-react";
 import {
   MedicationCardBackground,
@@ -56,6 +57,9 @@ export function HistoryDayCard({
       style={
         {
           "--entry-color": color.hex,
+          "--entry-frame-pigment": getMedicationFramePigment(color.value),
+          "--entry-corner-pigment": getIntakeCornerPigment(color.value),
+          "--intake-identity-color": getMedicationIconPigment(color.value, firstMedication?.icon),
           "--entry-icon-tint": `${color.hex}66`,
         } as CSSProperties
       }
@@ -76,6 +80,8 @@ export function HistoryDayCard({
         )}
         aria-label={linkLabel}
         title={linkLabel}
+        data-intake-card=""
+        data-medication-card-base
         data-history-day-link
       >
         <MedicationCardBackground />

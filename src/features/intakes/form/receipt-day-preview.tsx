@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
-import { IterationCcw, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { formatDose, type Medication, type Intake } from "@/lib/domain";
 import { IntakeCardGroup } from "../timeline/intake-card-group";
 
@@ -10,11 +10,13 @@ import styles from "./receipt-day-preview.module.css";
 export function ReceiptHeading({
   id,
   name,
+  group = false,
   count,
   mg,
 }: {
   id: string;
   name?: string;
+  group?: boolean;
   count?: number;
   mg: number;
 }) {
@@ -36,8 +38,9 @@ export function ReceiptHeading({
     const observer = new ResizeObserver(fit);
     for (const node of [el, stat, med]) observer.observe(node);
     return () => observer.disconnect();
-  }, [name, count, mg]);
+  }, [name, count, mg, group]);
   const prior = count === 1 ? "prior Intake" : "prior Intakes";
+  const amount = group ? "" : ` at ${formatDose(mg)} mg`;
   return (
     <div ref={row} className={styles.heading}>
       <h3 id={id} title={[name, "Intake Review"].filter(Boolean).join(" ")}>
@@ -47,17 +50,17 @@ export function ReceiptHeading({
       {count !== undefined && (
         <span
           className={styles.prior}
-          aria-label={`${count} ${prior} at ${formatDose(mg)} mg`}
+          aria-label={`${count} ${prior}${amount}`}
         >
           <span className={styles.measure} ref={full} aria-hidden="true">
-            {count} {prior} at {formatDose(mg)} mg
+            {count} {prior}{amount}
           </span>
           {count}{" "}
           <span className={styles.priorWordToken}>
             <span>{prior}</span>
             <span>{count === 1 ? "entry" : "entries"}</span>
           </span>{" "}
-          at {formatDose(mg)} mg
+          {amount}
         </span>
       )}
     </div>
@@ -207,7 +210,7 @@ export function ReceiptComparison({
             <span className="sr-only">Currently saved: </span>
             <Reading count={priorCount} mg={priorMg} />
           </div>
-          <IterationCcw aria-hidden="true" strokeWidth={3.86} />
+          <ArrowRight aria-hidden="true" strokeWidth={3.86} />
         </>
       )}
       <div>

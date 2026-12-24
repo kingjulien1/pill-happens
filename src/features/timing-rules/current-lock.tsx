@@ -21,6 +21,7 @@ export function useCurrentLock(
   const index = windows ? afterInstant(windows, clock) - 1 : -1;
   const latest = windows?.[index];
   return {
+    currentDeadline: latest?.clears,
     remaining: Math.max(0, (latest?.clears ?? clock) - clock),
   };
 }
