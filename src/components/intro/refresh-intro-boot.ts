@@ -1,6 +1,6 @@
 /** Decide before the first paint. The handoff has already validated any in-app
  * refresh marker. Fresh links and browser history traversals stay immediate. */
-export const INTRO_DURATION_MS = 5600;
+export const INTRO_DURATION_MS = 8000;
 export const REFRESH_INTRO_BOOT = `(() => {
   try {
     const root = document.documentElement;

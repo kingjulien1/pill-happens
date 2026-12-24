@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { BrandingOutlined } from "@/components/icons/branding-outlined";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { INTRO_DURATION_MS } from "./refresh-intro-boot";
 import styles from "./refresh-intro.module.css";
 
@@ -49,10 +48,10 @@ export function RefreshIntro() {
     motion.addEventListener("change", finish);
     window.addEventListener("pill:intro-release", finish);
     document.addEventListener("visibilitychange", onVisibility);
-    void import("./sculpture")
-      .then(({ playSculpture }) => {
+    void import("./intake-press")
+      .then(({ playIntakePress }) => {
         if (!stopped && performance.now() - start < INTRO_DURATION_MS - 1200) {
-          disposeScene = playSculpture(host, start);
+          disposeScene = playIntakePress(host, start);
         }
       })
       .catch(() => {
@@ -71,7 +70,7 @@ export function RefreshIntro() {
       tabIndex={-1}
       className={styles.screen}
       aria-labelledby="refresh-intro-title"
-      style={{ animationDuration: `${INTRO_DURATION_MS}ms` }}
+      style={{ "--intro-duration": `${INTRO_DURATION_MS}ms` } as CSSProperties}
       onCancel={(event) => {
         event.preventDefault();
         dismiss.current();
@@ -80,14 +79,16 @@ export function RefreshIntro() {
       <div className={styles.composition}>
         <div ref={stage} className={styles.stage} aria-hidden="true">
           <div className={styles.poster}>
-            <BrandingOutlined size="36%" strokeWidth={8} />
+            <div className={styles.miniPress}>
+              <span className={styles.miniCapsule} />
+              <span className={styles.miniTicket}>Intake log</span>
+            </div>
           </div>
         </div>
         <div className={styles.signature}>
           <h1 id="refresh-intro-title">
             Pill happens<span>.</span>
           </h1>
-          <p>One day at a time.</p>
         </div>
       </div>
       <button className={styles.skip} onClick={() => dismiss.current()}>

@@ -15,10 +15,7 @@
   color-scheme: dark;
   isolation: isolate;
   z-index: 2147483647;
-  background:
-    radial-gradient(ellipse at 38% 38%, #61418939, transparent 44%),
-    radial-gradient(ellipse at 63% 55%, #30556332, transparent 42%),
-    linear-gradient(155deg, #100e21, #191425 55%, #0a111c);
+  background: #261b34;
 }
 :global(html[data-refresh-intro]) .screen {
   display: grid;
@@ -28,6 +25,7 @@
   background: transparent;
 }
 .screen[data-playing] {
+  animation-duration: var(--intro-duration);
   animation-name: introduction;
   animation-fill-mode: both;
   animation-timing-function: ease-in-out;
@@ -40,7 +38,7 @@
   padding-bottom: 4vh;
 }
 .stage {
-  width: min(91vw, 57vh, 470px);
+  width: min(98vw, 63dvh, 560px);
   aspect-ratio: 1;
   position: relative;
 }
@@ -59,8 +57,65 @@
   place-items: center;
   color: #d5c1ef;
 }
-.poster svg {
-  filter: drop-shadow(0 5px 16px #a270c855);
+.miniPress {
+  position: relative;
+  width: 58%;
+  height: 25%;
+  background: #a78bfa;
+  border-radius: 12% / 22%;
+  border-bottom: 0.6em solid #705887;
+  transform: rotate(-4deg);
+}
+.miniPress::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 26%;
+  width: 48%;
+  height: 11%;
+  background: #32203f;
+  border-radius: 99px;
+}
+.miniPress::after {
+  content: "";
+  position: absolute;
+  background: #32203f;
+  top: 62%;
+  left: 14%;
+  width: 72%;
+  height: 10%;
+  border-radius: 99px;
+}
+.miniCapsule {
+  position: absolute;
+  bottom: 116%;
+  left: 34%;
+  width: 31%;
+  height: 34%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #c026d3 50%, #f0abfc 50%);
+  transform: rotate(-28deg);
+}
+.miniTicket {
+  position: absolute;
+  top: 68%;
+  left: 18%;
+  width: 64%;
+  padding: 0.6em 0.2em 1.15em;
+  text-align: center;
+  font:
+    700 clamp(13px, 3vmin, 20px)/1.3 system-ui,
+    sans-serif;
+  color: #32203f;
+  background: #ede9fe;
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.screen[data-playing] .miniTicket {
+  animation: print var(--intro-duration) both;
+}
+.screen[data-playing] .miniCapsule {
+  animation: drop var(--intro-duration) both;
 }
 .stage[data-rendered] .poster {
   visibility: hidden;
@@ -81,19 +136,8 @@
 .signature h1 span {
   color: #b5bcfa;
 }
-.signature p {
-  font:
-    500 clamp(11px, 1.9vmin, 15px)/1.5 system-ui,
-    sans-serif;
-  color: #cbbfd9;
-  letter-spacing: 0.08em;
-  margin: 10px 0 0;
-}
 .screen[data-playing] .signature {
-  animation: signature 5.6s both;
-}
-.screen[data-playing] .poster svg {
-  animation: talisman 5.6s both;
+  animation: signature var(--intro-duration) both;
 }
 .skip {
   position: absolute;
@@ -121,7 +165,7 @@
 }
 @keyframes introduction {
   0%,
-  86% {
+  92% {
     opacity: 1;
   }
   100% {
@@ -130,12 +174,12 @@
 }
 @keyframes signature {
   0%,
-  22% {
+  8% {
     opacity: 0;
     transform: translateY(12px);
   }
-  52%,
-  83% {
+  28%,
+  92% {
     opacity: 1;
     transform: none;
   }
@@ -144,19 +188,34 @@
     transform: translateY(-5px);
   }
 }
-@keyframes talisman {
-  0% {
-    opacity: 0.15;
-    transform: scale(0.7) rotate(-24deg);
+@keyframes drop {
+  0%,
+  15% {
+    transform: translateY(-45%) rotate(-48deg);
   }
-  45%,
-  80% {
-    opacity: 1;
-    transform: none;
+  31% {
+    transform: rotate(-5deg);
   }
+  44%,
   100% {
+    transform: translateY(260%) scaleY(0);
     opacity: 0;
-    transform: scale(0.91);
+  }
+}
+@keyframes print {
+  0%,
+  46% {
+    transform: scaleY(0);
+  }
+  58% {
+    transform: scaleY(0.42);
+  }
+  68% {
+    transform: scaleY(0.77);
+  }
+  78%,
+  100% {
+    transform: scaleY(1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
