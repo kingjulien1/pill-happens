@@ -112,7 +112,7 @@ html[data-page-refresh-active] .page-refresh-screen {
   --page-refresh-motion: var(--page-refresh-visibility, running);
   display: grid;
 }
-/* The incoming intro is transparent and the page beneath it remains visible. */
+/* Let the incoming intro own the screen while the page restores beneath it. */
 html[data-refresh-intro][data-page-refresh-active] .page-refresh-screen { display: none; }
 .page-refresh-screen,
 .page-refresh-screen *,

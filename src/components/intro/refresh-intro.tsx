@@ -41,33 +41,21 @@ export function RefreshIntro() {
       finish();
       return;
     }
-    // A non-modal overlay can open without moving focus away from the page.
-    dialog.open = true;
+    dialog.showModal();
+    dialog.focus({ preventScroll: true });
     dialog.setAttribute("data-playing", "");
     const start = performance.now();
     window.dispatchEvent(new Event("pill:intro-mounted"));
     const onVisibility = () => {
       if (document.hidden) finish();
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") finish();
-    };
-    const onPagePress = (event: PointerEvent) => {
-      if (event.target instanceof Node && !dialog.contains(event.target))
-        finish();
-    };
-    window.addEventListener("keydown", onKey, options);
-    window.addEventListener("pointerdown", onPagePress, {
-      ...options,
-      capture: true,
-    });
     motion.addEventListener("change", finish, options);
     window.addEventListener("pill:intro-release", finish, options);
     document.addEventListener("visibilitychange", onVisibility, options);
-    void import("./capsule-ribbon")
-      .then(({ playCapsuleRibbon }) => {
+    void import("./stellar-orbits")
+      .then(({ playStellarOrbits }) => {
         if (!stopped && performance.now() - start < INTRO_DURATION_MS - 1200) {
-          disposeScene = playCapsuleRibbon(host, start);
+          disposeScene = playStellarOrbits(host, start);
         }
       })
       .catch(() => {
@@ -87,15 +75,18 @@ export function RefreshIntro() {
         dismiss.current();
       }}
     >
+      <div className={styles.nebula} aria-hidden="true" />
       <div ref={stage} className={styles.stage} aria-hidden="true">
         <div className={styles.poster}>
-          <div className={styles.shells}>
+          <div className={styles.orrery}>
             <i />
             <i />
-            <span />
+            <i />
+            <b />
           </div>
         </div>
       </div>
+      <p className={styles.signature}>Pill Happens</p>
       <button className={styles.skip} onClick={() => dismiss.current()}>
         Skip intro <span aria-hidden="true">→</span>
       </button>
