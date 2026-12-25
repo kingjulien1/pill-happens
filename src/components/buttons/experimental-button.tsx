@@ -36,7 +36,7 @@ export function ExperimentalButton({
       const bedtime = timeline.querySelector(
         '[data-day-time-marker="end"] time',
       );
-      const goal = timeline.querySelector(":scope > [data-check-in-trigger]");
+      const actions = timeline.querySelector(".day-check-in-actions");
       if (!bedtime) return;
       const bottom = surface.getBoundingClientRect().bottom;
       const scrollLeftToEnd = docked
@@ -52,7 +52,7 @@ export function ExperimentalButton({
       const buttonTop = bottom - button.getBoundingClientRect().top;
       surface.style.setProperty(
         "--launch-near-stop",
-        Math.max(buttonTop, (buttonTop + heightTo(goal ?? bedtime)) / 2) + "px",
+        Math.max(buttonTop, (buttonTop + heightTo(actions ?? bedtime)) / 2) + "px",
       );
       surface.style.setProperty(
         "--launch-far-stop",

@@ -3393,13 +3393,21 @@ input[type="time"] {
 [data-intake-entry-root] {
   padding-block-start: 6px;
 }
-/* The timeline supplies 8px of each trigger's 23.35px clearance. */
-[data-check-in-timeline] > [data-check-in-trigger] {
-  margin-block: 15.35px;
+/* The timeline adds another 8px above these two actions. */
+.day-check-in-actions {
+  display: grid;
+  gap: 14px;
+  margin-block: 24px 12px;
 }
-[data-check-in-trigger] + [data-check-in-slot-period="morning"],
-[data-check-in-slot-period="evening"]:has(+ [data-check-in-trigger]) {
-  --check-in-marker-inset: 0px;
+.day-check-in-actions:empty { display: none; }
+.day-check-in-actions > [data-check-in-trigger] { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .day-check-in-actions > button { transition: transform 280ms ease-out; }
+  .day-check-in-actions > button:focus-visible { transform: translateY(-2px); }
+  @media (hover: hover) {
+    .day-check-in-actions > button:hover { transform: translateY(-2px); }
+    .day-check-in-actions > button:hover + button { transform: translateY(1px); }
+  }
 }
 
 /* The fixed dock stays still; only its already measured contents arrive. */
@@ -3780,13 +3788,3 @@ body :is(
 [data-intake-amount-field]:focus-within { --field-edge: var(--ring); }
 :is(input, textarea, select, [role="combobox"], [data-compact-choice-trigger])[aria-invalid="true"],
 [data-intake-amount-field][data-invalid] { --field-edge: var(--destructive); }
-
-.daily-check-in-pair { display: grid; gap: 7px; }
-@media (prefers-reduced-motion: no-preference) {
-  .daily-check-in-pair > div { transition: transform 280ms ease-out; }
-  .daily-check-in-pair > div:focus-within { transform: translateY(-2px); }
-  @media (hover: hover) {
-    .daily-check-in-pair > div:hover { transform: translateY(-2px); }
-    .daily-check-in-pair > div:hover + div { transform: translateY(1px); }
-  }
-}
