@@ -64,13 +64,18 @@ export function IntakeReviewBody({
     >
       {groupReview ? (
         <p className={styles.groupCount}>
-          {saved.length} {editing ? "other saved" : "saved"} ·{" "}
-          <strong>
-            {saved.length + 1} with this {editing ? "edit" : "draft"}
-          </strong>
+          {confirmed ? (
+            <strong>{saved.length + 1} saved {saved.length ? "intakes" : "intake"}</strong>
+          ) : (
+            <>
+              {saved.length} {editing ? "other saved" : "saved"} ·{" "}
+              <strong>{saved.length + 1} with this {editing ? "edit" : "draft"}</strong>
+            </>
+          )}
         </p>
       ) : (
         <ReceiptComparison
+          confirmed={confirmed}
           editing={editing}
           priorCount={priorCount}
           priorMg={priorMg}

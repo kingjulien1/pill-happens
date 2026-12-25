@@ -1,5 +1,6 @@
 "use client";
 
+import { dayKey } from "@/lib/domain";
 import { tactileFeedback } from "@/lib/tactile-feedback";
 import { isValidElement, type ReactNode } from "react";
 import { NOTIFICATION_CHECKPOINT_INTERVAL } from "./lib/notification-scheduling";
@@ -178,6 +179,27 @@ function noticeCopy(entry: LiveNotice) {
   return { heading: text?.heading ?? entry.heading, body: text?.message ?? entry.body };
 }
 
+/** Older saved receipts contain the subject ID in their medication link. */
+function restoredDetails(descriptor: PersistedNotificationDescriptor): JournalNotificationDetails | undefined {
+  const details = descriptor.details as JournalNotificationDetails | undefined;
+  if (!details) return;
+  const links = details.links?.filter((link) => link.label.trim().toLowerCase() !== "view entry");
+  const intake = details.preview?.after;
+  if (intake?.kind !== "intake") return { ...details, links };
+  let goalCheckIn = details.goalCheckIn;
+  if (!goalCheckIn) {
+    const link = links?.find((item) => item.href.startsWith("/medications?"));
+    const target = link && new URL(link.href, "https://local.invalid").searchParams.get("medication");
+    if (target) goalCheckIn = {
+      scope: "medication", target, label: intake.name, day: dayKey(intake.takenAt, intake.timeZone),
+    };
+  }
+  return {
+    ...details, links, goalCheckIn,
+    footer: details.footer === "Undo removes only this new entry. Your other entries stay as they are." ? undefined : details.footer,
+  };
+}
+
 function describe(
   entry: LiveNotice,
 ): PersistedNotificationDescriptor | undefined {
@@ -210,6 +232,7 @@ function describe(
         value: plainText(value),
       })),
       links: details.links,
+      goalCheckIn: details.goalCheckIn,
       footer:
         details.footer === undefined ? undefined : plainText(details.footer),
     },
@@ -612,7 +635,7 @@ export function bindJournalNotifications(
       clock: readingClock,
       options: {
         id: record.id,
-        details: descriptor.details as JournalNotificationDetails | undefined,
+        details: restoredDetails(descriptor),
         undo: restoredUndo,
         variant: descriptor.variant,
       },

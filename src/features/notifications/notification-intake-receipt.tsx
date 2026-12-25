@@ -13,10 +13,12 @@ export function NotificationIntakeReceipt({
   before,
   after,
   medicationChanged,
+  groupReview,
 }: {
   before?: IntakeSnapshot;
   after: IntakeSnapshot;
   medicationChanged?: boolean;
+  groupReview: boolean;
 }) {
   const { dayTotal, review } = after;
   const rows = useMemo(
@@ -79,6 +81,7 @@ export function NotificationIntakeReceipt({
             after={after}
             editing={Boolean(before)}
             confirmed
+            groupReview={groupReview}
             today={dayKey(new Date(), after.timeZone)}
             priorCount={totals.priorCount}
             priorMg={totals.priorMg}
@@ -89,7 +92,7 @@ export function NotificationIntakeReceipt({
       ) : (
         <>
           {totals && (
-            <ReceiptComparison editing={Boolean(before)} {...totals} />
+            <ReceiptComparison confirmed editing={Boolean(before)} {...totals} />
           )}
           <IntakeReceiptCard
             before={before}

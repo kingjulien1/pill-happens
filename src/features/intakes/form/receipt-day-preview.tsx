@@ -166,18 +166,16 @@ export function ReceiptTotal({
         ))}{" "}
         = <b>{formatDose(mg)}mg</b>
       </p>
-      <p id={hintId}>
-        {confirmed
-            ? "Each dose counts once, using its recorded strength."
-            : editing
-            ? "Saving replaces the original entry. The total includes your edit once."
-            : "The total includes this draft. Earlier doses keep their recorded strengths."}
-      </p>
+      {!confirmed && <p id={hintId}>
+        {editing
+          ? "Saving replaces the original entry. The total includes your edit once."
+          : "The total includes this draft. Earlier doses keep their recorded strengths."}
+      </p>}
     </div>
   );
 }
 
-function Reading({ count, mg }: { count: number; mg: number }) {
+function Reading({ count, mg, confirmed }: { count: number; mg: number; confirmed: boolean }) {
   return (
     <>
       <span>
@@ -186,13 +184,14 @@ function Reading({ count, mg }: { count: number; mg: number }) {
         </b>
       </span>{" "}
       <span>
-        - <b>{formatDose(mg)}mg</b> total
+        - <b>{formatDose(mg)}mg</b>{!confirmed && " total"}
       </span>
     </>
   );
 }
 
 export function ReceiptComparison({
+  confirmed = false,
   editing,
   priorCount,
   priorMg,
@@ -204,6 +203,7 @@ export function ReceiptComparison({
   priorMg: number;
   projectedCount: number;
   projectedMg: number;
+  confirmed?: boolean;
 }) {
   return (
     <div className={styles.comparison} data-editing={editing || undefined}>
@@ -211,14 +211,14 @@ export function ReceiptComparison({
         <>
           <div>
             <span className="sr-only">Currently saved: </span>
-            <Reading count={priorCount} mg={priorMg} />
+            <Reading confirmed={confirmed} count={priorCount} mg={priorMg} />
           </div>
           <ArrowRight aria-hidden="true" strokeWidth={3.86} />
         </>
       )}
       <div>
-        <span className="sr-only">After saving: </span>
-        <Reading count={projectedCount} mg={projectedMg} />
+        <span className="sr-only">{confirmed ? "Saved: " : "After saving: "}</span>
+        <Reading confirmed={confirmed} count={projectedCount} mg={projectedMg} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { receiptGoalReadings, receiptGoalHref } from "./receipt-goal-check-in";
 import { emptyData, type Goal, type Intake, type Medication } from "@/lib/domain";
 import {
   featuredCheckpoint,
@@ -71,6 +72,32 @@ function intake(takenAt: string, mg: number, medicationId = "a"): Intake {
     note: "",
   };
 }
+
+test("receipt check-ins use the selected scope and the goals active on the receipt day", () => {
+  const day = "2026-10-25";
+  const data = emptyData();
+  const medication: Medication = {
+    id: "a", name: "First", form: "tablet", strengthMg: 1, color: "rose",
+    archived: false, categories: ["opioid"], createdAt: day + "T12:00:00Z",
+  };
+  data.medications = [medication, { ...medication, id: "b", name: "Second", form: "capsule" }];
+  data.goals = [
+    goal("tablet", day, 3, day),
+    goal("capsule", day, 4, day, "b"),
+    { id: "class", category: "opioid", dailyLimitMg: 5, startsOn: day, endsOn: day, note: "", createdAt: medication.createdAt },
+  ];
+  for (const [scope, target, expected] of [
+    ["category", "opioid", "class"],
+    ["type", "capsule", "capsule"],
+    ["medication", "a", "tablet"],
+  ] as const) {
+    const subject = { scope, target };
+    assert.deepEqual(receiptGoalReadings(data, day, subject).map((row) => row.goal.id), [expected]);
+    assert.deepEqual(receiptGoalReadings(data, "2026-10-26", subject), []);
+    const query = new URL(receiptGoalHref(day, subject), "https://example.test").searchParams;
+    assert.deepEqual(Object.fromEntries(query), { day, checkIn: scope, target });
+  }
+});
 
 test("the directory and detail pick the same checkpoint through gaps and same-day replacements", () => {
   const history = goalHistory([

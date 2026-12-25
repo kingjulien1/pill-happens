@@ -136,6 +136,7 @@ export const journalNotificationDescriptor = z.object({
           goalNoteChanged: z.boolean().optional(),
         })
         .optional(),
+      goalCheckIn: z.object({ scope: z.enum(["medication", "category", "type"]), target: text, label: text, day }).optional(),
       paragraphs: z.array(text).optional(),
       facts: z.array(z.object({ label: text, value: text })).optional(),
       links: z

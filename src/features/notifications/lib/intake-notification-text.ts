@@ -1,7 +1,7 @@
 import { formatDose, toLocalInput } from "@/lib/domain";
 import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
 import { INTAKE_ROUTES } from "@/features/intakes/lib/intake-routes";
-import type { IntakeSnapshot } from "@/features/intakes/lib/intake-update-preview";
+import { intakeUpdatePreview, type IntakeSnapshot } from "@/features/intakes/lib/intake-update-preview";
 import type { NotificationChangePreview } from "./notification-change-preview";
 
 export type ReceiptLineFields = Pick<
@@ -42,10 +42,14 @@ export function intakeNotificationText({
   const line = receiptLineParts(after);
   if (!line) return;
   const dose = formatDose(after.quantity * after.strengthMg);
+  const change = before && intakeUpdatePreview(before, after).rows[0];
+  const message = change
+    ? `${change.label}: ${change.before} → ${change.after}`
+    : [`Taken ${line.time}`, `${line.quantity} × ${line.strength}`, line.route].filter(Boolean).join(" · ");
   return {
     heading: before
       ? `${dose} mg intake updated for ${after.name}.`
       : `${dose} mg recorded for ${after.name}.`,
-    message: `${line.time} – ${line.quantity} × ${line.strength}${line.route && " " + line.route}${line.until && " – locked until " + line.until}`,
+    message,
   };
 }

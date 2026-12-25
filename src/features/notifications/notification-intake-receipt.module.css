@@ -2,3 +2,12 @@
   min-width: 0;
   padding-inline: 2px;
 }
+
+/* Keep the stack frame and its outer stroke inside the scrolling receipt. */
+.receipt [data-receipt-history] [data-intake-group][data-grouped="true"] {
+  margin-inline: 0;
+  padding-block-start: 3px;
+}
+.receipt [data-receipt-history] :global(.intake-group-glass) {
+  mask-image: none;
+}

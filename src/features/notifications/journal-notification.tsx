@@ -28,6 +28,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import type { Action, ExternalToast } from "sonner";
 import {
   NOTIFICATION_COLLAPSE_EVENT,
@@ -38,8 +39,9 @@ import {
 import { NotificationPullIndicator } from "./notification-pull-indicator";
 import { useNotificationPull } from "./use-notification-pull";
 import { formatDose } from "@/lib/domain";
-import { receiptLineParts } from "./lib/intake-notification-text";
-import { IntakeReceiptLine } from "@/features/intakes/form/intake-receipt-line";
+import { NotificationLockMeta } from "./notification-lock-meta";
+import { receiptGoalHref, type ReceiptGoalScope } from "@/features/goals/lib/receipt-goal-check-in";
+import triggerStyles from "@/components/buttons/check-in-trigger.module.css";
 import { NotificationChangePreview } from "./notification-change-preview";
 import type { NotificationChangePreview as NotificationChangePreviewData } from "./lib/notification-change-preview";
 import type { JournalToastKind } from "./journal-toast";
@@ -64,6 +66,7 @@ import {
 export type JournalNotificationDetails = {
   /** Display-only snapshots of the actual affected records, never live editors. */
   preview?: NotificationChangePreviewData;
+  goalCheckIn?: ReceiptGoalScope & { day: string; label: string };
   paragraphs?: ReactNode[];
   facts?: { label: ReactNode; value: ReactNode }[];
   links?: { label: string; href: string }[];
@@ -748,7 +751,7 @@ export function JournalNotification({
     if (
       document.activeElement instanceof HTMLElement &&
       document.activeElement.matches(
-        ".journal-notification-undo, .journal-notification-footer-undo",
+        "[data-undo-state]",
       ) &&
       root.current?.contains(document.activeElement)
     )
@@ -866,14 +869,59 @@ export function JournalNotification({
         : (undo?.label ?? "Undo change");
   const after = details?.preview?.after;
   const intake = after?.kind === "intake" ? after : undefined;
-  const clockLabel = (intake && receiptLineParts(intake)?.time) ??
-    new Date(createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const issued = new Date(createdAt);
+  const clockLabel = issued.toLocaleTimeString("en-GB", {
+    hour: "2-digit", minute: "2-digit", timeZone: intake?.timeZone,
+  });
+  const goal = details?.goalCheckIn;
   const primaryAction = isAction(action) ? action : undefined;
   const primaryLabel = kind === "update" ? "Apply update" :
     typeof primaryAction?.label === "string" ? primaryAction.label : "Open action";
-  const hasDetails = Boolean(details?.preview || details?.links?.length || details?.paragraphs?.length ||
+  const hasDetails = Boolean(goal || details?.preview || details?.links?.length || details?.paragraphs?.length ||
     details?.facts?.length || details?.footer || cancel || action);
   const success = kind === "success" && variant !== "unchanged";
+  function primaryControl(footer = false) {
+    const className = footer ? "notice-footer-button" : "notice-icon";
+    let label: string;
+    let Icon;
+    let onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+    let disabled = phase !== "idle";
+    if (undo) {
+      label = undoLabel;
+      Icon = undoState === "pending" ? LoaderCircle : undoState === "done" ? Check : RotateCcw;
+      onClick = runUndo;
+      disabled ||= undoState !== "ready";
+    } else if (primaryAction) {
+      label = primaryLabel;
+      Icon = kind === "update" ? CheckCheck : ArrowUpRight;
+      onClick = (event) => {
+        event.stopPropagation();
+        primaryAction.onClick(event);
+        if (!event.defaultPrevented) onRequestDismiss("action");
+      };
+    } else if (hasDetails) {
+      label = expanded ? "Collapse details" : "Show details";
+      Icon = expanded ? Minimize2 : Maximize2;
+      onClick = toggle;
+    } else if (dismissible) {
+      label = "Dismiss notification";
+      Icon = X;
+      onClick = dismissFromFooter;
+    } else return null;
+    const controlsDetails = !undo && !primaryAction && hasDetails;
+    return (
+      <Button
+        type="button" variant="ghost" size="icon" className={className}
+        title={label} aria-label={footer && controlsDetails ? "Collapse notification details" : label}
+        aria-controls={controlsDetails ? detailsId : undefined}
+        aria-expanded={controlsDetails ? expanded : undefined}
+        disabled={disabled} data-undo-state={undo ? undoState : undefined} onClick={onClick}
+      >
+        <Icon aria-hidden="true" />
+        {footer && (controlsDetails ? "Collapse" : label)}
+      </Button>
+    );
+  }
   return (
     <div
       ref={root}
@@ -946,18 +994,11 @@ export function JournalNotification({
         if (stack.expanded && stack.count > 1) stack.collapse();
       }}
     >
-      {Number.isFinite(seconds) && (
-        <div className="notice-rail" aria-hidden="true">
-          <span
-            ref={progress}
-            style={{ transform: `scaleX(${initialReading.progress})` }}
-          />
-        </div>
-      )}
       <div className="notice-meta">
-        <time className="notice-stamp" dateTime={intake?.takenAt ?? new Date(createdAt).toISOString()}>
-          {clockLabel}
-        </time>
+        <div className="notice-stamps">
+          <time className="notice-stamp" dateTime={issued.toISOString()}>{clockLabel}</time>
+          {intake?.lockedUntil ? <NotificationLockMeta record={intake} /> : null}
+        </div>
         {Number.isFinite(seconds) && (
           <span className="notice-time" role="timer" aria-live="off"><b>{seconds}</b> sec remaining</span>
         )}
@@ -966,152 +1007,121 @@ export function JournalNotification({
           <span className={success ? "sr-only" : undefined}>{status.label}</span>
         </span>
       </div>
+      {Number.isFinite(seconds) && (
+        <div className="notice-rail" aria-hidden="true">
+          <span
+            ref={progress}
+            style={{ transform: `scaleX(${initialReading.progress})` }}
+          />
+        </div>
+      )}
       <NotificationPullIndicator ref={pullIndicator} expanded={expanded} />
-      <div className="journal-notification-header">
-        <button
-          type="button"
-          className="journal-notification-summary"
-          aria-expanded={expanded}
-          aria-controls={detailsId}
-          aria-labelledby={headingId}
-          aria-describedby={messageId}
-          onClick={toggle}
-        >
-          <span className="journal-notification-summary-content">
-            <span className="journal-notification-art" aria-hidden="true">
-              {intake || variant === "intake-saved" ? <CloudCheck /> : icon ?? (
-                <ToastSymbol
-                  kind={kind}
-                  variant={variant}
-                  reversed={reversed}
-                />
-              )}
-            </span>
-            <span className="journal-notification-copy">
-              <strong className="journal-toast-heading-text" id={headingId}>
-                {intake && success ? <>
-                  <b>{formatDose(intake.strengthMg * intake.quantity)} mg</b>
-                  {details?.preview?.before ? " intake updated for " : " recorded for "}
-                  <b>{intake.name}</b>.
-                </> : heading}
-              </strong>
-              <span className="journal-notification-description" id={messageId}>
-                {details?.preview?.after?.kind === "intake" ? (
-                  <IntakeReceiptLine {...details.preview.after} />
-                ) : message}
+      <div className="notice-content">
+        <div className="journal-notification-header">
+          <button
+            type="button"
+            className="journal-notification-summary"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            aria-labelledby={headingId}
+            aria-describedby={messageId}
+            onClick={toggle}
+          >
+            <span className="journal-notification-summary-content">
+              <span className="journal-notification-art" aria-hidden="true">
+                {intake || variant === "intake-saved" ? <CloudCheck /> : icon ?? (
+                  <ToastSymbol
+                    kind={kind}
+                    variant={variant}
+                    reversed={reversed}
+                  />
+                )}
+              </span>
+              <span className="journal-notification-copy">
+                <strong className="journal-toast-heading-text" id={headingId} title={typeof heading === "string" ? heading : undefined}>
+                  {intake && success ? <>
+                    <b>{formatDose(intake.strengthMg * intake.quantity)} mg</b>
+                    {details?.preview?.before ? " intake updated for " : " recorded for "}
+                    <b>{intake.name}</b>.
+                  </> : heading}
+                </strong>
+                <span className="journal-notification-description" id={messageId} title={typeof message === "string" ? message : undefined}>
+                  {message}
+                </span>
               </span>
             </span>
-          </span>
-        </button>
-        <div className="notice-tools">
-          {undo ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="notice-icon"
-              aria-label={undoLabel}
-              title={undoLabel}
-              data-undo-state={undoState}
-              disabled={undoState !== "ready" || phase !== "idle"}
-              onClick={runUndo}
-            >
-              {undoState === "pending" ? (
-                <LoaderCircle />
-              ) : undoState === "done" ? (
-                <Check />
-              ) : (
-                <RotateCcw />
-              )}
-            </Button>
-          ) : primaryAction ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="notice-icon"
-              title={primaryLabel}
-              aria-label={primaryLabel}
-              disabled={phase !== "idle"}
-              onClick={(event) => {
-                primaryAction.onClick(event);
-                if (!event.defaultPrevented) onRequestDismiss("action");
-              }}
-            >
-              {kind === "update" ? <CheckCheck /> : <ArrowUpRight />}
-            </Button>
-          ) : hasDetails ? (
-            <Button variant="ghost" size="icon" className="notice-icon" aria-label={expanded ? "Collapse details" : "Show details"} aria-expanded={expanded} aria-controls={detailsId} onClick={toggle}>
-              {expanded ? <Minimize2 /> : <Maximize2 />}
-            </Button>
-          ) : dismissible && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="notice-icon"
-              title="Dismiss"
-              aria-label="Dismiss notification"
-              disabled={phase !== "idle" || undoState === "pending"}
-              onClick={dismissFromFooter}
-            >
-              <X />
-            </Button>
-          )}
+          </button>
+          <div className="notice-tools">{primaryControl()}</div>
         </div>
-      </div>
-      {undoError && (
-        <p className="notice-error" role="alert">
-          {undoError}
-        </p>
-      )}
-      <div
-        className="journal-notification-details"
-        id={detailsId}
-        role={expanded ? "dialog" : "region"}
-        aria-modal={expanded || undefined}
-        aria-labelledby={headingId}
-        aria-hidden={!expanded}
-        inert={!expanded}
-        tabIndex={-1}
-        onPointerDown={(event) => event.stopPropagation()}
-      >
-        <div className="journal-notification-details-inner">
-          {expanded && (
-            <div className="notice-details">
-              {details?.preview && (
-                <NotificationChangePreview preview={details.preview} />
-              )}
-              {details?.paragraphs?.map((paragraph, index) => <p className="notice-foot-copy" key={index}>{paragraph}</p>)}
-              {!!details?.facts?.length && <dl className="notice-facts">{details.facts.map(({ label, value }, index) => <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-              <div className="notice-links">
-                {details?.links?.map((link) => {
-                  const { Icon } = linkPresentation(link.href, link.label);
-                  return (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      onClick={followRelatedLink}
-                    >
-                      <Icon aria-hidden="true" />
-                      {link.label}
-                    </a>
-                  );
-                })}
-                {renderAction(cancel, true)}
-                {(undo || !primaryAction) && renderAction(action)}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="notice-footer-button"
-                  aria-label="Collapse notification details"
-                  onClick={collapseDetails}
-                >
-                  <Minimize2 />
-                  Collapse
-                </Button>
+        {undoError && (
+          <p className="notice-error" role="alert">
+            {undoError}
+          </p>
+        )}
+        <div
+          className="journal-notification-details"
+          id={detailsId}
+          role={expanded ? "dialog" : "region"}
+          aria-modal={expanded || undefined}
+          aria-labelledby={headingId}
+          aria-hidden={!expanded}
+          inert={!expanded}
+          tabIndex={-1}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <div className="journal-notification-details-inner">
+            {expanded && (
+              <div className="notice-details">
+                {details?.preview && (
+                  <NotificationChangePreview preview={details.preview} groupReview={!!goal && goal.scope !== "medication"} />
+                )}
+                {details?.paragraphs?.map((paragraph, index) => <p className="notice-foot-copy" key={index}>{paragraph}</p>)}
+                {!!details?.facts?.length && <dl className="notice-facts">{details.facts.map(({ label, value }, index) => <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+                {goal && (
+                  <Link
+                    className={triggerStyles.trigger + " notice-goal"}
+                    href={receiptGoalHref(goal.day, goal)}
+                    onClick={followRelatedLink}
+                  >
+                    <Target aria-hidden="true" />
+                    <strong>Open Goal Check-In</strong>
+                    <span className={triggerStyles.summary} title={goal.label}>{goal.label}</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                )}
+                <div className="notice-links">
+                  {primaryControl(true)}
+                  {details?.links?.map((link) => {
+                    const { Icon } = linkPresentation(link.href, link.label);
+                    return (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        onClick={followRelatedLink}
+                      >
+                        <Icon aria-hidden="true" />
+                        {link.label}
+                      </a>
+                    );
+                  })}
+                  {renderAction(cancel, true)}
+                  {(undo || !primaryAction) && renderAction(action)}
+                  {(undo || primaryAction || !hasDetails) && <Button
+                    variant="ghost"
+                    size="icon"
+                    className="notice-footer-button"
+                    aria-label="Collapse notification details"
+                    onClick={collapseDetails}
+                  >
+                    <Minimize2 />
+                    Collapse
+                  </Button>}
+                </div>
+                {details?.footer && <p className="notice-foot-copy">{details.footer}</p>}
+                <p className="notice-footnote">{Number.isFinite(duration) ? "Countdown paused while you read." : "Notification details"}</p>
               </div>
-              {details?.footer && <p className="notice-foot-copy">{details.footer}</p>}
-              <p className="notice-footnote">{Number.isFinite(duration) ? "Countdown paused while you read." : "Notification details"}</p>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

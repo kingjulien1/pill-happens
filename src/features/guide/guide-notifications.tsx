@@ -93,7 +93,6 @@ export function useNotifiedIntake() {
             ),
           },
         } : {}),
-        paragraphs: ["Undo removes only this newly saved intake."],
         links: [{ label: "Open Daily Log", href: "/" }],
         footer: "Other entries stay as they are.",
       },

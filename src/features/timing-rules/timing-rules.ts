@@ -44,7 +44,7 @@ export function ruleLabel(
 }
 
 /** In intake dialogs a category identifies the whole group of matching medications. */
-export function intakeRuleLabel(rule: TimingRule, medications: Medication[]) {
+export function intakeRuleLabel(rule: Pick<TimingRule, "scope" | "target">, medications: Medication[]) {
   return rule.scope === "category" && rule.target === "benzodiazepine"
     ? "Benzodiazepines"
     : ruleLabel(rule, medications);

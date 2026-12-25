@@ -17,10 +17,10 @@ const record: Extract<NotificationPreviewRecord, { kind: "intake" }> = {
   timeZone: "Europe/Vienna",
 };
 
-test("new and edited receipts lead with local time and display the confirmed quantity and strength", () => {
+test("new receipts show the taken time and dose while edits identify the changed field", () => {
   assert.deepEqual(intakeNotificationText({ after: record }), {
     heading: "10 mg recorded for Ritalin.",
-    message: "14:39 – 1 × 10mg swallowed",
+    message: "Taken 14:39 · 1 × 10mg · swallowed",
   });
   assert.deepEqual(
     intakeNotificationText({
@@ -29,7 +29,7 @@ test("new and edited receipts lead with local time and display the confirmed qua
     }),
     {
       heading: "2.5 mg intake updated for Ritalin.",
-      message: "14:39 – 0.25 × 10mg nasal",
+      message: "Amount: 1 tablet → 0.25 tablets",
     },
   );
 });

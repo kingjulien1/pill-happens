@@ -25,6 +25,7 @@ const notice = {
         route: "oral",
       },
     },
+    goalCheckIn: { scope: "category", target: "opioid", label: "Opiate", day: "2026-11-17" },
     links: [
       { label: "View entry", href: "/history/2026-11-17?intake=synthetic" },
     ],

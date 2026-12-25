@@ -150,9 +150,6 @@
   }
 }
 
-.receiptLine { color: inherit; font: inherit; white-space: normal; }
-.receiptSeparator { padding-inline: .25em; }
-.lockClock { color: var(--color-fuchsia-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .review {
   display: grid;
   min-width: 0;
@@ -171,6 +168,7 @@
 }
 .review[data-confirmed] { padding: 0; }
 .review .comparison { margin-block-end: 20px; }
+.review[data-confirmed] .comparison { margin-block-end: 3.2px; }
 .review .total { margin-block-start: 10px; }
 .review .total p + p { color: var(--muted-foreground); opacity: 1; }
 

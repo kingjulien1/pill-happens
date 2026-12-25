@@ -40,8 +40,10 @@ import styles from "./notification-change-preview.module.css";
 /** Actual card presentation, backed only by confirmed immutable display data. */
 export function NotificationChangePreview({
   preview,
+  groupReview = false,
 }: {
   preview: ChangePreview;
+  groupReview?: boolean;
 }) {
   if (!preview.before && !preview.after) return null;
   if (
@@ -50,6 +52,7 @@ export function NotificationChangePreview({
   )
     return (
       <NotificationIntakeReceipt
+        groupReview={groupReview}
         before={preview.before}
         after={preview.after}
         medicationChanged={preview.medicationChanged}

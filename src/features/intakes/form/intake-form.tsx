@@ -576,7 +576,7 @@ export function IntakeForm({
         },
         intake ? "PATCH" : "POST",
       );
-      notifyIntakeSaved({ saved, data: data!, intake, timestamp, medicationId, timingRule });
+      notifyIntakeSaved({ saved, data: data!, intake, timestamp, medicationId, timingRule: groupReview ? sharedRule : undefined });
       store.synchronize();
       if (sameDraftRevision(submittedDraft, store.getSnapshot().drafts[key])) store.clearDraft(key);
       onSaved();

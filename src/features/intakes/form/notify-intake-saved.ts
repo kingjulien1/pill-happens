@@ -7,7 +7,7 @@ import { dayKey, totalsForDay, type AppData, type Intake } from "@/lib/domain";
 import type { JournalMutationResult } from "@/providers/journal-provider";
 
 import { confirmedIntakeReview } from "../lib/intake-day-review";
-import type { TimingRule } from "@/features/timing-rules/timing-rules";
+import { intakeRuleLabel, type TimingRule } from "@/features/timing-rules/timing-rules";
 
 /** Build a receipt from the acknowledged server snapshot. Edits and medication
  * replacements have different identities and must offer the matching Undo action.
@@ -77,7 +77,7 @@ export function notifyIntakeSaved({
             : undefined,
       }
     : undefined;
-  const dayHref = `/history/${savedDay}${savedId ? `?intake=${encodeURIComponent(savedId)}` : ""}`;
+  const subject = timingRule ?? { scope: "medication" as const, target: savedEntry?.medicationId ?? medicationId };
   toast.success(
     updated
       ? "Your entry is updated and back in place."
@@ -94,9 +94,14 @@ export function notifyIntakeSaved({
         preview,
         paragraphs: preview
           ? undefined
-          : ["Your intake was saved. Open Entry to review its current values."],
+          : ["Your intake was saved."],
+        goalCheckIn: {
+          scope: subject.scope,
+          target: subject.target,
+          day: savedEntry ? dayKey(savedEntry.takenAt, saved.data.settings.timezone) : savedDay,
+          label: subject.scope === "medication" && savedEntry ? savedEntry.medicationName : intakeRuleLabel(subject, saved.data.medications),
+        },
         links: [
-          { label: "View Entry", href: dayHref },
           {
             label: "Medication",
             href: `/medications?medication=${encodeURIComponent(medicationId)}`,
@@ -106,7 +111,7 @@ export function notifyIntakeSaved({
           ? "New medication, new entry. Undo restores the original intake and removes this replacement."
           : updated
             ? "Undo restores the previous saved values. Your other entries stay as they are."
-            : "Undo removes only this new entry. Your other entries stay as they are.",
+            : undefined,
       },
       undo: saved.undo
         ? {
