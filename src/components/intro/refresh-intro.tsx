@@ -79,7 +79,9 @@ export function RefreshIntro() {
         dismiss.current();
       }}
     >
-      <div className={styles.nebula} aria-hidden="true" />
+      <div className={styles.atmosphere} aria-hidden="true">
+        <div className={styles.nebula} />
+      </div>
       <div ref={stage} className={styles.stage} aria-hidden="true">
         <div className={styles.poster}>
           <div className={styles.capsule} />

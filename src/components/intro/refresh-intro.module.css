@@ -14,6 +14,14 @@
   isolation: isolate;
   color-scheme: dark;
   color: #e7e6ff;
+  background: transparent;
+  z-index: 2147483647;
+}
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
   background-color: #100e26;
   background-image:
     var(
@@ -23,7 +31,6 @@
     radial-gradient(ellipse at 18% 72%, #402268 0%, transparent 49%),
     radial-gradient(ellipse at 82% 25%, #182f56 0%, transparent 58%),
     linear-gradient(165deg, #120f25, #16152d 60%, #0d1327);
-  z-index: 2147483647;
 }
 :global(html[data-refresh-intro]) .screen {
   display: block;
@@ -31,8 +38,15 @@
 .screen::backdrop {
   background: transparent;
 }
-.screen[data-playing] {
-  animation: finish var(--intro-duration) both;
+/* Reveal the real Today canvas beneath the modal. The enamel catches the
+   light a moment longer than the backdrop, while the last discs settle. */
+.screen[data-playing] .atmosphere {
+  animation: finish 350ms cubic-bezier(.68, .01, .22, 1)
+    calc(var(--intro-duration) - 350ms) both;
+}
+.screen[data-playing] :is(.stage, .signature) {
+  animation: finish 265ms cubic-bezier(.52, 0, .35, 1)
+    calc(var(--intro-duration) - 265ms) both;
 }
 .nebula {
   position: absolute;
@@ -124,8 +138,7 @@
   visibility: hidden;
 }
 @keyframes finish {
-  0%,
-  94% {
+  from {
     opacity: 1;
   }
   100% {
@@ -152,7 +165,11 @@
   50% { transform: perspective(600px) rotateZ(-26deg) rotateY(28deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .skip { animation: skipGlow 2.8s ease-in-out infinite alternate; }
+  .screen[data-playing] .skip {
+    animation:
+      finish 350ms ease-out calc(var(--intro-duration) - 350ms) both,
+      skipGlow 2.8s ease-in-out infinite alternate;
+  }
   @keyframes skipGlow { from { box-shadow: 0 2px 14px #9a88ff33; } to { box-shadow: 0 2px 22px #9a88ff78; } }
 }
 @media (prefers-reduced-motion: reduce) {

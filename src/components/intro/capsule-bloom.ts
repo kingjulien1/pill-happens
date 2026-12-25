@@ -1,9 +1,8 @@
 import * as T from "three";
+import { foilCanvas } from "./foil-canvas";
 import { INTRO_DURATION_MS } from "./refresh-intro-boot";
 
-const count = 72;
-const turn = Math.PI * 2;
-const ease = T.MathUtils.smootherstep;
+import { capsuleFrame, COMPANIONS, FOILS, poseFoil } from "./capsule-motion";
 
 /** Cross section of a single enamel lamella. Revolving this profile gives the
  * foil a rolled outer edge, a shallow dish and a polished eye through its center. */
@@ -24,7 +23,7 @@ function cutFoil() {
   ];
   return new T.LatheGeometry(
     section.map(([x, y]) => new T.Vector2(x, y)),
-    80,
+    56,
   );
 }
 
@@ -66,34 +65,29 @@ function enamel() {
 }
 
 export function playCapsuleBloom(host: HTMLElement, start: number) {
-  const renderer = new T.WebGLRenderer({
-    alpha: true,
-    antialias: true,
-    powerPreference: "low-power",
-  });
-  renderer.setClearColor(0, 0);
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(29, 1, 0.1, 60);
-  const foils = new T.InstancedMesh(cutFoil(), enamel(), count);
+  const foils = new T.InstancedMesh(cutFoil(), enamel(), FOILS + COMPANIONS);
+  let gpu: T.WebGLRenderer | undefined;
+  try {
+    gpu = new T.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power",
+    });
+    gpu.setClearColor(0, 0);
+  } catch {
+    // The projected version uses the same choreography and clock.
+  }
+  let renderer = gpu ?? foilCanvas(foils);
   foils.frustumCulled = false;
   foils.instanceMatrix.setUsage(T.DynamicDrawUsage);
   scene.add(foils);
   const pose = new T.Object3D();
-  const violet = new T.Color("#bd8cff"), periwinkle = new T.Color("#8595ff");
-  const sky = new T.Color("#85dbff"), pearl = new T.Color("#e5e6ff");
-  const slices = Array.from({ length: count }, (_, i) => {
-    const u = (i + 0.5) / count;
-    const y = (u - 0.5) * 3.65;
-    const cap = Math.max(0, Math.abs(y) - 0.99) / 0.835;
-    const width = 0.835 * Math.sqrt(Math.max(0, 1 - cap * cap));
-    const a = u * turn;
-    const colour = u < 0.54
-      ? violet.clone().lerp(periwinkle, u / 0.54)
-      : periwinkle.clone().lerp(sky, (u - 0.54) / 0.46);
-    colour.lerp(pearl, 1 - ease(Math.abs(u - 0.5), 0.006, 0.07));
-    foils.setColorAt(i, colour);
-    return { u, y, width, a };
-  });
+  const color = new T.Color();
+  // Allocate the color attribute for the full cast before hiding the outer rings.
+  foils.setColorAt(0, color);
+  foils.instanceColor!.setUsage(T.DynamicDrawUsage);
   let frame = 0;
   let stopped = false;
   const observer = new ResizeObserver(resize);
@@ -114,68 +108,55 @@ export function playCapsuleBloom(host: HTMLElement, start: number) {
     camera.updateProjectionMatrix();
   }
 
+  function switchToCanvas() {
+    renderer.domElement.removeEventListener("webglcontextlost", switchToCanvas);
+    renderer.domElement.remove();
+    gpu?.dispose();
+    gpu = undefined;
+    try {
+      renderer = foilCanvas(foils);
+      resize();
+      host.append(renderer.domElement);
+    } catch {
+      dispose();
+    }
+  }
+
   function dispose() {
     if (stopped) return;
     stopped = true;
     cancelAnimationFrame(frame);
     observer.disconnect();
-    renderer.domElement.removeEventListener("webglcontextlost", dispose);
+    renderer.domElement.removeEventListener("webglcontextlost", switchToCanvas);
     renderer.domElement.remove();
     host.removeAttribute("data-rendered");
     foils.dispose();
     foils.geometry.dispose();
     foils.material.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
+    gpu?.dispose();
+    gpu?.forceContextLoss();
   }
 
   function draw() {
     if (stopped) return;
     const t = Math.min(1, (performance.now() - start) / INTRO_DURATION_MS);
-    const open = ease(t, 0.09, 0.48);
-    const close = ease(t, 0.6, 0.91);
-    const bloom = open - close;
+    const motion = capsuleFrame(t);
+    const phase = 2 * Math.PI * t;
     foils.rotation.set(
-      0.19 + 0.3 * Math.sin(t * turn) + 0.12 * bloom,
-      -0.34 + 0.68 * ease(t, 0, 0.93),
-      0.57 - 0.94 * open - 0.20 * close,
+      0.19 + 0.48 * Math.sin(phase),
+      -0.34 + 0.68 * t + 0.37 * Math.sin(2 * phase),
+      0.57 - 1.14 * t + 0.11 * Math.sin(phase),
       "ZXY",
     );
-    for (let i = 0; i < count; i++) {
-      const { u, y, width, a } = slices[i];
-      // The seam unfurls first. Each foil banks into the next lobe, then the
-      // reverse wave brings both rounded ends back onto the capsule's axis.
-      const delay = 0.085 * Math.abs(2 * u - 1);
-      const bend =
-        ease(t, 0.08 + delay, 0.42 + delay) -
-        ease(t, 0.58 + delay, 0.86 + delay);
-      const angle = a + 0.32 * bloom;
-      const r = 1.52 + 0.43 * Math.cos(4 * a);
-      pose.position.set(
-        r * Math.sin(angle) * bend,
-        T.MathUtils.lerp(y, -r * Math.cos(angle), bend),
-        bend * (0.5 * Math.sin(2 * a) + 0.18 * Math.sin(4 * a)),
-      );
-      pose.rotation.set(
-        bend * (0.44 + 0.53 * Math.cos(2 * a)),
-        0,
-        bend * (angle - Math.PI / 2 + 0.72 * Math.sin(4 * a)),
-        "ZXY",
-      );
-      const breadth = T.MathUtils.lerp(
-        width,
-        0.42 + 0.12 * Math.cos(4 * a),
-        bend,
-      );
-      pose.scale.set(
-        breadth,
-        0.024 + 0.012 * bend,
-        breadth * (1 - 0.17 * bend),
-      );
+    foils.count = FOILS + (motion.companions > 0.001 ? COMPANIONS : 0);
+    for (let i = 0; i < foils.count; i++) {
+      poseFoil(motion, i, pose, color);
       pose.updateMatrix();
       foils.setMatrixAt(i, pose.matrix);
+      foils.setColorAt(i, color);
     }
     foils.instanceMatrix.needsUpdate = true;
+    foils.instanceColor!.needsUpdate = true;
     renderer.render(scene, camera);
     host.setAttribute("data-rendered", "");
     if (t < 1) frame = requestAnimationFrame(draw);
@@ -184,7 +165,7 @@ export function playCapsuleBloom(host: HTMLElement, start: number) {
   try {
     resize();
     observer.observe(host);
-    renderer.domElement.addEventListener("webglcontextlost", dispose);
+    renderer.domElement.addEventListener("webglcontextlost", switchToCanvas);
     host.append(renderer.domElement);
     draw();
     return dispose;
