@@ -81,3 +81,19 @@
     transform: scale(0.96);
   }
 }
+
+.cornerAction {
+  position: absolute;
+  inset: 0 0 auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-indigo-200);
+  cursor: pointer;
+}
+.cornerAction:disabled { opacity: .35; cursor: default; }
+.cornerAction:enabled:is(:hover, :focus-visible) { background: #b6b0ec18; }
+.cornerAction:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }

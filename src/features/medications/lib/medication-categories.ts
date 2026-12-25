@@ -8,8 +8,8 @@ export const MEDICATION_CATEGORIES = [
   },
   {
     value: "opioid",
-    label: "Opioid / Opiate",
-    shortLabel: "Opioid",
+    label: "Opiate",
+    shortLabel: "Opiate",
     aliases: ["opioids", "opiates", "opiate", "opioide"],
   },
   {

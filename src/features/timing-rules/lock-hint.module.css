@@ -18,9 +18,6 @@
   text-align: center;
 }
 /* Reserve space for the centered toggle on the top border. */
-.surfaces {
-  display: grid;
-}
 .surface {
   position: relative;
   padding: 21px 16px 13px;
@@ -30,13 +27,36 @@
   backdrop-filter: blur(16px);
   overflow-wrap: anywhere;
 }
+/* The open badge uses the same indigo, violet and blue glass as its tooltip. */
 .hint[data-unlocked="true"] .badge {
-  --tint: color-mix(in oklab, var(--color-emerald-300), var(--color-teal-300));
+  --lock-button-face: var(--goal-trigger-glass), var(--intake-lock-glass-base);
+  --lock-button-rim: var(--goal-trigger-edge);
+  --lock-button-rim-width: 1px;
+  --lock-glyph-stroke: 1.65;
+  --lock-glyph-size: 15px;
+  color: color-mix(in srgb, var(--color-indigo-200) 76%, var(--intake-lock-glass-base));
 }
-.liveLock {
-  margin: 3px auto 14px;
-  text-align: center;
+.hint[data-unlocked="true"] .badge [data-lock-trace] {
+  opacity: 0;
 }
+.headline {
+  margin: 0;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.dot {
+  margin-inline: .35em .875em;
+  color: color-mix(in srgb, var(--foreground) 52%, transparent);
+}
+.detail {
+  margin: 6px auto 0;
+  max-width: 55ch;
+  color: color-mix(in srgb, currentColor 74%, transparent);
+  font-size: .83em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.detail time { white-space: nowrap; }
 .surface::after {
   content: "";
   position: absolute;
@@ -51,36 +71,22 @@
   border-bottom: 1px solid var(--rim);
   pointer-events: none;
 }
-.subject,
 .interval {
   color: var(--color-fuchsia-300);
   font-weight: 650;
-}
-.interval {
   white-space: nowrap;
 }
 .subject {
-  display: inline-flex;
-  max-width: 100%;
-  gap: 4px;
-  align-items: center;
-  vertical-align: middle;
+  color: var(--foreground);
+  font-weight: 650;
 }
-.subject > :last-child {
-  min-width: 0;
-}
-.glyph {
-  display: inline-flex;
-  flex: none;
-  width: 1em;
-  height: 1em;
-}
-.glyph :is(span, svg) {
-  width: 100%;
-  height: 100%;
-}
-.glyph svg {
-  stroke-width: 2.35;
+.subject svg {
+  display: inline;
+  width: .867em;
+  height: .867em;
+  margin-inline-end: .36em;
+  vertical-align: -.05em;
+  stroke-width: 2.31;
 }
 .badge {
   position: absolute;

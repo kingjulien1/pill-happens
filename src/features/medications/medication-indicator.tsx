@@ -13,7 +13,7 @@ export const MEDICATION_INDICATORS = {
     label: "Benzo",
     accessibleLabel: "Benzodiazepine",
   },
-  opioid: { icon: Skull, label: "Opioid", accessibleLabel: "Opioid" },
+  opioid: { icon: Skull, label: "Opiate", accessibleLabel: "Opiate" },
   stimulant: {
     icon: Zap,
     label: "Stimulant",

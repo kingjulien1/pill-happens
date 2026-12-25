@@ -1,5 +1,4 @@
 .footer {
-  --save-status-parent-gap: 10px;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -16,6 +15,10 @@
   /* Include the footer grid's 10px gap in the clearance above its border. */
   margin-block-start: 37.6px;
   padding-block-start: 39.2px;
+  position: relative;
+  isolation: isolate;
+  gap: 36px;
+  padding-block-end: calc(8px + var(--intake-bottom-inset, 24px));
 }
 
 .medicationLabelRow {
@@ -308,3 +311,21 @@
 .reviewScope button[aria-pressed="true"] { color: #f0ebff; background: #514572ae; font-weight: 600; }
 
 .reviewScope svg { width: 13px; height: 13px; stroke-width: 1.64; flex: none; }
+
+.footer > [data-draft-reset-footer]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--dialog-scroll-gutter, 0px));
+  pointer-events: none;
+  background: var(--goal-trigger-glass), var(--intake-lock-glass-base);
+  --footer-fade: linear-gradient(to top, rgb(0 0 0 / 78%), transparent);
+  -webkit-mask-image: var(--footer-fade);
+  mask-image: var(--footer-fade);
+}
+.footer [data-dialog-footer-navigation] { margin-block-start: 0; }
+.footer [data-draft-reset-footer] > div > p {
+  color: var(--foreground);
+  opacity: .47;
+}

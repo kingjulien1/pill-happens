@@ -1,4 +1,5 @@
 import { formatDose, toLocalInput } from "@/lib/domain";
+import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
 import { INTAKE_ROUTES } from "@/features/intakes/lib/intake-routes";
 import type { IntakeSnapshot } from "@/features/intakes/lib/intake-update-preview";
 import type { NotificationChangePreview } from "./notification-change-preview";
@@ -17,6 +18,8 @@ export function receiptLineParts(record: ReceiptLineFields, now = Date.now()) {
     const route = INTAKE_ROUTES.find((item) => item.value === record.route);
     return {
       time: clock(record.takenAt),
+      // Older save receipts kept the display label, rather than a category ID.
+      lockLabel: record.lockLabel === "Opioid / Opiate" ? getMedicationCategory("opioid").label : record.lockLabel,
       quantity: formatDose(record.quantity),
       strength: formatDose(record.strengthMg) + "mg",
       route:

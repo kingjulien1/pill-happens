@@ -7,7 +7,7 @@ import { intervalText } from "@/features/timing-rules/timing-rules";
 import styles from "./receipt-day-preview.module.css";
 
 export function IntakeReceiptLine(record: ReceiptLineFields) {
-  const { lockedUntil, lockLabel } = record;
+  const { lockedUntil } = record;
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!lockedUntil || lockedUntil <= now) return;
@@ -23,7 +23,7 @@ export function IntakeReceiptLine(record: ReceiptLineFields) {
       {line.until && lockedUntil && (
         <>
           <span className={styles.receiptSeparator}> · </span>
-          locked {lockLabel && lockLabel + " "}
+          locked {line.lockLabel && line.lockLabel + " "}
           <span className={styles.lockClock}>{intervalText(Math.ceil((lockedUntil - now) / 60_000))} / {line.until}</span>
         </>
       )}

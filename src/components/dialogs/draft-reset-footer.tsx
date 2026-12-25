@@ -1,6 +1,12 @@
 "use client";
 
-import { useContext, useRef, useState, type ComponentProps } from "react";
+import {
+  useContext,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { DraftStatus } from "@/providers/journal-drafts";
 import type { Intake } from "@/lib/domain";
 import {
@@ -30,6 +36,7 @@ export type IntakeDeletionActions = {
 export function DraftResetFooter({
   saveLabel,
   initialReview,
+  renderDraftStatus,
   resetTitle,
   resetDescription,
   resetDetail,
@@ -45,6 +52,7 @@ export function DraftResetFooter({
 }: {
   initialReview?: "reset" | "delete";
   saveLabel: string;
+  renderDraftStatus?: (resetButton: ReactNode) => ReactNode;
   resetTitle: string;
   resetDescription: string;
   resetDetail: string;
@@ -167,22 +175,41 @@ export function DraftResetFooter({
   };
   return (
     <>
-      <DraftStatus {...draft} onShowReset={() => {
-        if (busy || !canReset) return;
-        resetGuide.button.current?.focus({ preventScroll: true });
-        resetGuide.button.current?.scrollIntoView({ block: "nearest" });
-        resetGuide.handle.open(resetGuide.id);
-      }} />
+      {renderDraftStatus ? (
+        renderDraftStatus(<FooterActionTile {...resetProps} compact />)
+      ) : (
+        <DraftStatus
+          {...draft}
+          onShowReset={() => {
+            if (busy || !canReset) return;
+            resetGuide.button.current?.focus({ preventScroll: true });
+            resetGuide.button.current?.scrollIntoView({ block: "nearest" });
+            resetGuide.handle.open(resetGuide.id);
+          }}
+        />
+      )}
       <div className={styles.footer} data-draft-reset-footer>
         <DialogFooterNavigation fadeUntilBottom={fadeActionsUntilBottom}>
-          <div className={tools.tools} role="group" aria-label="Draft actions">
-            <FooterActionTile {...resetProps} />
-            {deletion && <FooterActionTile {...deleteProps} />}
-          </div>
+          {(!renderDraftStatus || deletion) && (
+            <div
+              className={tools.tools}
+              role="group"
+              aria-label="Draft actions"
+            >
+              {!renderDraftStatus && <FooterActionTile {...resetProps} />}
+              {deletion && <FooterActionTile {...deleteProps} />}
+            </div>
+          )}
         </DialogFooterNavigation>
         <div className={styles.notes}>
           <p className={styles.help}>
-            {deletion ? (
+            {renderDraftStatus ? (
+              deletion ? (
+                "Save Edits updates the original entry in your daily log."
+              ) : (
+                "Only saved intakes count toward your daily totals."
+              )
+            ) : deletion ? (
               <>
                 Save Edits to keep changes, <FooterActionLink {...resetProps} />{" "}
                 to discard them, or <FooterActionLink {...deleteProps} /> to

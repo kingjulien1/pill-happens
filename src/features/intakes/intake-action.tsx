@@ -233,7 +233,7 @@ export function IntakeAction({
               <ActionCount
                 kind="opioid"
                 quantity={opioidCount}
-                name="Opioids and opiates"
+                name="Opiate"
               />
             </span>
             <span className="intake-action-category">

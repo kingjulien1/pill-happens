@@ -23,12 +23,12 @@ export const MEDICATION_CLASSIFICATIONS = [
   },
   {
     value: "opioid",
-    label: "Opioid",
-    description: "Marked as an opioid in your journal.",
+    label: "Opiate",
+    description: "Marked as an opiate in your journal.",
   },
   {
     value: "both",
-    label: "Benzo + Opioid",
+    label: "Benzo + Opiate",
     description: "Both labels are marked independently in your journal.",
   },
 ] as const satisfies readonly {

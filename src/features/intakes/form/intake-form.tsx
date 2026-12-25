@@ -33,6 +33,7 @@ import {
   timingConflictsAcknowledged,
 } from "@/features/timing-rules/timing-rules";
 import { useCurrentLock } from "@/features/timing-rules/current-lock";
+import { IntakeDraftStatus } from "./intake-draft-status";
 import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
@@ -423,6 +424,15 @@ export function IntakeForm({
         .join(" ")}
       keptDetail="Previously logged doses still count toward your daily totals. Your medication settings stay saved."
       draft={draftFeedback}
+      renderDraftStatus={resetButton => (
+        <IntakeDraftStatus
+          draftKey={draft.hasDraft ? key : undefined}
+          sharedPin={timing.pinned && !draft.value.clockMode}
+          storage={draftFeedback.status}
+          timezone={timezone}
+          resetButton={resetButton}
+        />
+      )}
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
       busy={busy}
       onReset={reset}
@@ -917,7 +927,6 @@ export function IntakeForm({
               {...currentLock}
               timezone={timezone}
               subjectName={intakeRuleLabel(preview.rule, data!.medications)}
-              medicationIcon={medication?.icon}
               unlocked={logging.unlocked}
               disabled={busy}
               onToggle={logging.unlocked ? logging.resetOverride : logging.unlock}

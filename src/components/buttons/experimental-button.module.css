@@ -104,7 +104,30 @@
   box-shadow: 0 0 0 1px var(--frame-edge);
   cursor: not-allowed;
 }
-.button:disabled .arrow { opacity: .48; }
+/* Diagonal etching at the ends and a broken inset rim distinguish a locked action. */
+.button[data-intake-submit]:disabled:not([aria-busy="true"]) {
+  --ink: #e0d8e7;
+  --old-ink: #c4b8cb;
+  --frame-edge: #887b96;
+  filter: none;
+  background:
+    linear-gradient(90deg, transparent, #373143 24% 76%, transparent),
+    repeating-linear-gradient(130deg, #c0adc413 0 1px, transparent 1px 5px),
+    linear-gradient(110deg, #494052, #322d42 55%, #463d50);
+  box-shadow: inset 0 1px 0 #ffffff17, 0 0 0 1px var(--frame-edge);
+}
+.button[data-intake-submit]:disabled:not([aria-busy="true"])::before {
+  border: 1px dashed #aa9cb278;
+  box-shadow: none;
+}
+.button[data-intake-submit]:disabled .arrow { color: var(--ink); }
+@media (forced-colors: active) {
+  .button[data-intake-submit]:disabled {
+    color: GrayText;
+    --ink: GrayText;
+    border: 2px dashed GrayText;
+  }
+}
 .button:enabled:active {
   filter: brightness(0.96);
 }

@@ -1,0 +1,71 @@
+.card {
+  --accent: var(--color-indigo-200);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  width: min(100%, 32rem);
+  margin: 8px auto 0;
+  padding: 14px 43px 14px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 23%, transparent);
+  border-radius: 14px;
+  color: var(--foreground);
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--accent) 8%, transparent),
+      transparent 70%
+    ),
+    var(--intake-lock-glass-base);
+  text-align: start;
+}
+.card[data-intake-draft-status="synced"] {
+  --accent: var(--color-teal-200);
+}
+.card:is(
+  [data-intake-draft-status="memory"],
+  [data-intake-draft-status="full"],
+  [data-intake-draft-status="conflict"],
+  [data-intake-draft-status="offline"]
+) {
+  --accent: var(--color-amber-200);
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.copy {
+  display: grid;
+  gap: 3px;
+}
+.copy strong {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.copy p {
+  margin: 0;
+  color: #d3cede;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.copy small {
+  margin-top: 3px;
+  color: #aba8bb;
+  font-size: 10px;
+}
+.copy time {
+  font-variant-numeric: tabular-nums;
+}
+.review {
+  justify-self: start;
+  color: var(--accent);
+  text-decoration: underline;
+  font-size: 12px;
+}

@@ -563,7 +563,7 @@ export function GuidePage() {
                 the form and counting unit; Categories can stay empty.
               </p>
               <p>
-                Earlier Benzo and Opioid markings carry over. Their symbols
+                Earlier Benzo and Opiate markings carry over. Their symbols
                 follow your labels across intake cards, history and goals.
                 Changing labels leaves quantities, times, notes and calculated
                 doses as recorded.

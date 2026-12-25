@@ -174,7 +174,7 @@ export function SurfaceReference() {
             removed; a screen-reader-only Daily Log heading preserves the page
             hierarchy. The action row above Log Intake keeps the recorded
             tablet/capsule quantities, including fractions, rather than doses or
-            distinct medication counts. Benzo, Opioid and Stimulant quantities
+            distinct medication counts. Benzo, Opiate and Stimulant quantities
             follow manual categories independently, so overlapping labels may
             count the same quantity in more than one category. Explicit
             categories override legacy flags; names never infer classification.
@@ -185,7 +185,7 @@ export function SurfaceReference() {
           </p>
           <p>
             Directly above Log Intake, one compact strip shows icons and exact
-            values only: the total stays at the far left, while Benzo, Opioid
+            values only: the total stays at the far left, while Benzo, Opiate
             and Stimulant quantities form a right-aligned group. The total uses
             the shared Tablets frame; categories use Brain, Skull and Zap. All
             four retain full names and quantities in accessible labels and
@@ -702,7 +702,7 @@ export function SurfaceReference() {
           </p>
           <p>
             Benzo retains the Categories selector’s #fda4af tile with a pink-700
-            Brain. Opioid uses rose-400 with rose-700 Skull; Antidepressant uses
+            Brain. Opiate uses rose-400 with rose-700 Skull; Antidepressant uses
             orange-300 with yellow-600 HeartHandshake; Antipsychotic keeps Brain
             in purple-700 on violet-300; Sleep Aid keeps MoonStars in indigo-700
             on indigo-300. Stimulant now uses Zap in cyan-700 on cyan-300. Mood
@@ -790,7 +790,7 @@ export function SurfaceReference() {
           <p>
             Time Lock sits at the center of the When Taken border. Date Taken
             and Time Taken share the row below in 40px-high fields. Log Intake
-            and Edit Intake share the same draft feedback and pin controls.
+            and Edit Intake show the sync status and last edit of the open draft.
             Reset Draft clears the form and releases pinned timing. Edit Intake
             also offers Delete Intake. Both actions have a review and an
             explicit confirmation. Manual date/time changes use the shared,
@@ -806,7 +806,7 @@ export function SurfaceReference() {
             closed value use the shared Brain, Skull and Zap indicators. The
             menus share 38px minimum rows with 11px text and softened 23px
             colored icon tiles: 28% tile backgrounds in light mode and 22% in
-            dark mode. Benzo, Opioid and Stimulant markers retain their
+            dark mode. Benzo, Opiate and Stimulant markers retain their
             canonical opaque pink, orange and cyan tiles in both themes,
             matching cards and summaries without a second tinted wrapper.
             Selected rows keep the “· selected” caption, stronger warm fill and
@@ -864,7 +864,7 @@ export function SurfaceReference() {
             title in 12px copy without a dot or slash, and visible descriptions
             align to the title’s text column. Reader and writing-help headers
             also begin with text; body artwork and action icons stay in place.
-            Morning and Evening share the intake draft footer. Its inline Reset
+            Morning and Evening share a draft footer. Its inline Reset
             Draft control locates the reset icon and opens a short guide. The
             confirmation identifies which local changes it will discard. A sweep
             marks the reset while the editor is locked.

@@ -37,9 +37,14 @@ export function FooterActionTile({
   action,
   guide: { button: buttonRef, handle, id },
   disabled,
+  compact = false,
   reviewing,
   onReview,
-}: ActionProps & { reviewing: boolean; onReview: () => void }) {
+}: ActionProps & {
+  compact?: boolean;
+  reviewing: boolean;
+  onReview: () => void;
+}) {
   const { label, Icon, hint } = actions[action];
   return (
     <Tooltip.Root handle={handle} disabled={disabled || reviewing}>
@@ -54,15 +59,26 @@ export function FooterActionTile({
             aria-describedby={state.open ? `${id}-hint` : undefined}
           />
         )}
-        className={`${navigation.actionControl} ${styles.action}`}
+        className={
+          compact
+            ? styles.cornerAction
+            : `${navigation.actionControl} ${styles.action}`
+        }
+        aria-label={compact ? label : undefined}
         data-reset-tool={action === "reset" ? "" : undefined}
         delay={240}
         aria-haspopup="dialog"
         aria-expanded={reviewing}
         onClick={onReview}
       >
-        <DialogFooterActionFace icon={Icon} />
-        <span className={styles.label}>{label}</span>
+        {compact ? (
+          <Icon size={15} aria-hidden />
+        ) : (
+          <>
+            <DialogFooterActionFace icon={Icon} />
+            <span className={styles.label}>{label}</span>
+          </>
+        )}
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Positioner
@@ -72,7 +88,11 @@ export function FooterActionTile({
           collisionPadding={8}
           className={styles.positioner}
         >
-          <Tooltip.Popup id={`${id}-hint`} role="tooltip" className={styles.hint}>
+          <Tooltip.Popup
+            id={`${id}-hint`}
+            role="tooltip"
+            className={styles.hint}
+          >
             {hint}
             <Tooltip.Arrow className={styles.pointer} />
           </Tooltip.Popup>

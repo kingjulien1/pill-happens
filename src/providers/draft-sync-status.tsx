@@ -20,21 +20,24 @@ const reviewEvent = "pill:review-draft-conflict";
 export const DraftSyncContext = createContext<ReturnType<
   typeof createDraftSync
 > | null>(null);
-function useSyncState() {
+export function useDraftSyncState() {
   const sync = useContext(DraftSyncContext)!;
   return {
     sync,
     state: useSyncExternalStore(sync.subscribe, sync.read, sync.server),
   };
 }
+export function reviewDraftVersions(key?: string) {
+  window.dispatchEvent(new CustomEvent(reviewEvent, { detail: key }));
+}
 export function SharedDraftStatus() {
-  const { state } = useSyncState();
+  const { state } = useDraftSyncState();
   if (state.conflicts.length)
     return (
       <button
         type="button"
         className="underline"
-        onClick={() => window.dispatchEvent(new Event(reviewEvent))}
+        onClick={() => reviewDraftVersions()}
       >
         Review draft versions
       </button>
@@ -68,12 +71,18 @@ function differences(
 }
 
 export function DraftConflictNotice() {
-  const { sync, state } = useSyncState();
+  const { sync, state } = useDraftSyncState();
   const { data } = useJournalState();
-  const conflict = state.conflicts[0];
+  const [preferredKey, setPreferredKey] = useState<string>();
+  const conflict =
+    state.conflicts.find((item) => item.key === preferredKey) ??
+    state.conflicts[0];
   const [deferred, setDeferred] = useState<string | null>(null);
   useEffect(() => {
-    const reopen = () => setDeferred(null);
+    const reopen = (event: Event) => {
+      setPreferredKey(event instanceof CustomEvent ? event.detail : undefined);
+      setDeferred(null);
+    };
     window.addEventListener(reviewEvent, reopen);
     return () => window.removeEventListener(reviewEvent, reopen);
   }, []);

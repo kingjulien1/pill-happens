@@ -22,7 +22,7 @@ export function IntakeSaveButton({
       aria-busy={pending}
       aria-describedby={describedBy}
       disabled={disabled || pending}
-      detail={pending ? undefined : edit ? "Update!" : "Log it!"}
+      detail={pending ? undefined : disabled ? "Locked" : edit ? "Update!" : "Log it!"}
     >
       {pending ? "Saving…" : edit ? "Save Edits" : "Save Intake"}
     </IntakeActionButton>
