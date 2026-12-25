@@ -3749,6 +3749,8 @@ input[type="time"] {
 
 /* The save hint, timestamp controls and projected lock share the override state. */
 [data-intake-form] {
+  --intake-lock-badge-size: calc(29.35px * (1 + 1 / 7.5));
+  --intake-lock-glyph-size: calc(17px * (1 + 1 / 7.5));
   --intake-field-glass: var(--goal-trigger-glass);
   --intake-field-rim: var(--goal-trigger-edge);
   --intake-locked-wash: color-mix(in srgb, var(--color-fuchsia-300) 12%, transparent);

@@ -88,6 +88,7 @@
   --other-day-ink: color-mix(in srgb, var(--color-pink-700) 60%, var(--color-rose-700));
 }
 .history [data-intake-card]:has(> .dayWash) { opacity: .47; }
+.review[data-confirmed] .history [data-expanded="true"] [data-intake-card]:has(> .dayWash) { opacity: 1; }
 .dayWash {
   position: absolute;
   /* The last stroke is a spread shadow just outside the card's border box. */

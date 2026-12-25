@@ -94,8 +94,8 @@
   left: 50%;
   top: 1px;
   translate: -50% -50%;
-  --lock-glyph-size: calc(17px * (1 + 1 / 7.5));
-  width: calc(29.35px * (1 + 1 / 7.5));
+  --lock-glyph-size: var(--intake-lock-glyph-size);
+  width: var(--intake-lock-badge-size);
   aspect-ratio: 1;
   display: grid;
   place-items: center;

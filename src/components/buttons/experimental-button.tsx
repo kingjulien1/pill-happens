@@ -91,11 +91,11 @@ export function IntakeActionButton({
   children,
   detail,
   disabled,
+  showLockBadge,
   "aria-describedby": describedBy,
   ...props
-}: Omit<ComponentProps<"button">, "className"> & { detail?: ReactNode }) {
+}: Omit<ComponentProps<"button">, "className"> & { detail?: ReactNode; showLockBadge?: boolean }) {
   const id = useId();
-  const TrailingIcon = disabled && !props["aria-busy"] ? LockKeyhole : ArrowRight;
   return (
     <button
       {...props}
@@ -104,6 +104,9 @@ export function IntakeActionButton({
       aria-labelledby={id}
       aria-describedby={[detail && id + "-detail", describedBy].filter(Boolean).join(" ") || undefined}
     >
+      {showLockBadge && (
+        <span className={styles.lockBadge} aria-hidden="true"><LockKeyhole /></span>
+      )}
       <span className={styles.copy}>
         <strong id={id} className={styles.title}>
           <BrandingOutlined size={intakeBrandSize} strokeWidth={intakeBrandStroke} />
@@ -116,7 +119,7 @@ export function IntakeActionButton({
           </>
         )}
       </span>
-      <TrailingIcon className={styles.arrow} aria-hidden="true" />
+      <ArrowRight className={styles.arrow} aria-hidden="true" />
     </button>
   );
 }

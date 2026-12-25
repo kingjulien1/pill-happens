@@ -104,24 +104,33 @@
   box-shadow: 0 0 0 1px var(--frame-edge);
   cursor: not-allowed;
 }
-/* Diagonal etching at the ends and a broken inset rim distinguish a locked action. */
 .button[data-intake-submit]:disabled:not([aria-busy="true"]) {
-  --ink: #e0d8e7;
-  --old-ink: #c4b8cb;
-  --frame-edge: #887b96;
-  filter: none;
-  background:
-    linear-gradient(90deg, transparent, #373143 24% 76%, transparent),
-    repeating-linear-gradient(130deg, #c0adc413 0 1px, transparent 1px 5px),
-    linear-gradient(110deg, #494052, #322d42 55%, #463d50);
-  box-shadow: inset 0 1px 0 #ffffff17, 0 0 0 1px var(--frame-edge);
+  filter: saturate(calc(.4 * (1 - 1 / 2.75)));
+  opacity: .8;
 }
-.button[data-intake-submit]:disabled:not([aria-busy="true"])::before {
-  border: 1px dashed #aa9cb278;
-  box-shadow: none;
+.lockBadge {
+  position: absolute;
+  inset-inline-start: 20%;
+  inset-block-start: calc(var(--action-frame-inset) + var(--action-frame-stroke) / 2);
+  translate: -50% -50%;
+  scale: calc(1 + 1 / 5.75);
+  display: grid;
+  place-items: center;
+  width: var(--intake-lock-badge-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--frame-ink);
+  background: var(--intake-launch-face);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  pointer-events: none;
 }
-.button[data-intake-submit]:disabled .arrow { color: var(--ink); }
+.lockBadge svg {
+  width: var(--intake-lock-glyph-size);
+  height: var(--intake-lock-glyph-size);
+  stroke-width: calc(2.3 * (1 + 1 / 5.75));
+}
 @media (forced-colors: active) {
+  .lockBadge { border: 1.5px solid GrayText; }
   .button[data-intake-submit]:disabled {
     color: GrayText;
     --ink: GrayText;

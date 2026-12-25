@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { formatDose, type Medication, type Intake } from "@/lib/domain";
 import { IntakeCardGroup } from "../timeline/intake-card-group";
+import { INTAKE_GROUP_SPACING_PX } from "../lib/intake-stack-layout";
 
 import { ReceiptToday } from "./receipt-day-overlay";
 import styles from "./receipt-day-preview.module.css";
@@ -101,7 +102,8 @@ export function ReceiptHistory({
           <IntakeCardGroup
             key={group.id}
             group={group}
-            expandedHeadGap={confirmed ? undefined : 18}
+            uniformWidth={confirmed}
+            expandedHeadGap={confirmed ? 2 * INTAKE_GROUP_SPACING_PX : 18}
             receiptHead={children}
             medications={medications}
             day={day}

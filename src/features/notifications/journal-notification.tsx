@@ -881,7 +881,7 @@ export function JournalNotification({
     details?.facts?.length || details?.footer || cancel || action);
   const success = kind === "success" && variant !== "unchanged";
   function primaryControl(footer = false) {
-    const className = footer ? "notice-footer-button" : "notice-icon";
+    const className = footer ? "notice-footer-button" : "notice-tile notice-icon";
     let label: string;
     let Icon;
     let onClick: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -995,17 +995,17 @@ export function JournalNotification({
       }}
     >
       <div className="notice-meta">
+        <span className="sr-only" id={headingId + "-status"}>{status.label}</span>
         <div className="notice-stamps">
           <time className="notice-stamp" dateTime={issued.toISOString()}>{clockLabel}</time>
           {intake?.lockedUntil ? <NotificationLockMeta record={intake} /> : null}
         </div>
         {Number.isFinite(seconds) && (
-          <span className="notice-time" role="timer" aria-live="off"><b>{seconds}</b> sec remaining</span>
+          <span className="notice-time" role="timer" aria-live="off">
+            <span aria-hidden="true">Seconds left</span>
+            <b>{seconds}</b><span className="sr-only"> seconds remaining</span>
+          </span>
         )}
-        <span className="notice-status" data-status={variant === "unchanged" ? "unchanged" : kind}>
-          <status.Icon aria-hidden="true" />
-          <span className={success ? "sr-only" : undefined}>{status.label}</span>
-        </span>
       </div>
       {Number.isFinite(seconds) && (
         <div className="notice-rail" aria-hidden="true">
@@ -1023,12 +1023,12 @@ export function JournalNotification({
             className="journal-notification-summary"
             aria-expanded={expanded}
             aria-controls={detailsId}
-            aria-labelledby={headingId}
+            aria-labelledby={headingId + "-status " + headingId}
             aria-describedby={messageId}
             onClick={toggle}
           >
             <span className="journal-notification-summary-content">
-              <span className="journal-notification-art" aria-hidden="true">
+              <span className="journal-notification-art notice-tile" aria-hidden="true">
                 {intake || variant === "intake-saved" ? <CloudCheck /> : icon ?? (
                   <ToastSymbol
                     kind={kind}
@@ -1036,6 +1036,9 @@ export function JournalNotification({
                     reversed={reversed}
                   />
                 )}
+                <span className="notice-status" data-status={variant === "unchanged" ? "unchanged" : kind}>
+                  <status.Icon />
+                </span>
               </span>
               <span className="journal-notification-copy">
                 <strong className="journal-toast-heading-text" id={headingId} title={typeof heading === "string" ? heading : undefined}>

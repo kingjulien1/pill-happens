@@ -939,7 +939,7 @@ export function IntakeForm({
           <IntakeSaveButton
             action={intake ? "edit" : "create"}
             describedBy={logging.blocked ? formId + "-lock" : previewHintId}
-            disabled={busy || locked}
+            locked={locked}
             pending={busy}
           />
           {footerActions}

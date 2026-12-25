@@ -72,6 +72,7 @@ function framesForView(
   heights: Readonly<Record<string, number>>,
   view: IntakeStackView,
   expandedHeadGap: number,
+  uniformWidth: boolean,
 ) {
   const current = normalizeIntakeStackView(entries, view);
   const headId = entries[0]?.id ?? "";
@@ -83,7 +84,7 @@ function framesForView(
     const height = Number.isFinite(measured) && measured > 0 ? measured : 80;
     const head = order === 0;
     const previewDepth = Math.min(order, INTAKE_STACK_PREVIEW_LIMIT);
-    const scale = shown ? 1 : 1 - previewDepth * 0.008;
+    const scale = shown || uniformWidth ? 1 : 1 - previewDepth * 0.008;
     const hidden = !shown && order > INTAKE_STACK_PREVIEW_LIMIT;
     let y = 0;
     if (head) lowerEdge = height;
@@ -120,6 +121,7 @@ export function layoutIntakeStacks({
   from = view,
   stage = "idle",
   expandedHeadGap = INTAKE_GROUP_SPACING_PX,
+  uniformWidth = false,
 }: {
   entries: readonly StackEntry[];
   heights: Readonly<Record<string, number>>;
@@ -127,9 +129,10 @@ export function layoutIntakeStacks({
   from?: IntakeStackView;
   stage?: IntakeStackStage;
   expandedHeadGap?: number;
+  uniformWidth?: boolean;
 }) {
-  const result = framesForView(entries, heights, view, expandedHeadGap);
-  const previousLayout = framesForView(entries, heights, from, expandedHeadGap);
+  const result = framesForView(entries, heights, view, expandedHeadGap, uniformWidth);
+  const previousLayout = framesForView(entries, heights, from, expandedHeadGap, uniformWidth);
   const previous = new Map(
     previousLayout.frames.map((face) => [face.id, face]),
   );

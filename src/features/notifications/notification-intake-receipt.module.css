@@ -6,10 +6,16 @@
 /* Keep the stack frame and its outer stroke inside the scrolling receipt. */
 .receipt [data-receipt-history] [data-intake-group][data-grouped="true"] {
   margin-inline: 0;
+  padding-inline: calc(var(--intake-group-space) + var(--intake-group-border-width));
   padding-block-start: 3px;
 }
 .receipt [data-receipt-history] :global(.intake-group-glass) {
-  mask-image: none;
+  --receipt-frame-fade: linear-gradient(to bottom, transparent 3px, black 33px);
+  -webkit-mask-image: var(--receipt-frame-fade);
+  mask-image: var(--receipt-frame-fade);
+}
+.receipt [data-expanded="true"] > :global(.intake-group-cards) > [data-stack-rear="true"] {
+  opacity: .75;
 }
 
 .receipt [data-receipt-history] :global(.intake-group-label) {

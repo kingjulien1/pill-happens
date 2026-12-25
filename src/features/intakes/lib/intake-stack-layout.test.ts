@@ -59,6 +59,17 @@ test("the expanded draft gap moves the following slots and disclosure together",
   assert.deepEqual(layoutIntakeStacks({ ...folded, expandedHeadGap: 18 }), layoutIntakeStacks(folded));
 });
 
+test("notification receipts keep their full size and reserve the larger gap after the current entry", () => {
+  const measured = { ...heights, "entry-0": 100, "entry-1": 125 };
+  const options = { entries, heights: measured, uniformWidth: true, expandedHeadGap: 2 * INTAKE_GROUP_SPACING_PX };
+  const folded = layoutIntakeStacks({ ...options, view: EMPTY_INTAKE_STACK_VIEW });
+  assert.ok(folded.frames.every(face => face.scale === 1));
+  assert.equal(folded.frames[1].y + folded.frames[1].height, 125);
+  const open = layoutIntakeStacks({ ...options, view: showIntakeStackChildren(entries, EMPTY_INTAKE_STACK_VIEW) });
+  assert.equal(open.frames[1].y, 100 + 2 * INTAKE_GROUP_SPACING_PX);
+  assert.equal(open.frames[2].y, open.frames[1].y + 125 + INTAKE_GROUP_SPACING_PX);
+});
+
 test("folded groups retain complete cards with six slightly smaller rear previews", () => {
   const layout = layoutIntakeStacks({
     entries,

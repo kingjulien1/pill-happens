@@ -1695,17 +1695,12 @@ body:has([data-recent-notifications]) .journal-toaster { visibility: hidden; }
     );
   }
   @media (prefers-reduced-motion: no-preference) {
-    .journal-notification[data-expanded="false"]
-      :is(.journal-notification-copy, .journal-notification-art) {
+    .journal-notification[data-expanded="false"] .journal-notification-copy {
       transition: transform 190ms ease-out;
     }
     .journal-notification[data-expanded="false"]:hover
       .journal-notification-copy {
       transform: translateX(2px);
-    }
-    .journal-notification[data-expanded="false"]:hover
-      .journal-notification-art {
-      transform: rotate(-2deg) scale(1.025);
     }
   }
 }

@@ -170,6 +170,7 @@ type GroupProps = {
   timeZone: string;
   receiptHead?: ReactNode;
   expandedHeadGap?: number;
+  uniformWidth?: boolean;
   onEdit?: (entry: Intake, review?: IntakeReview) => void;
 };
 
@@ -183,7 +184,7 @@ function JournalGroup(props: GroupProps) {
   return <Group {...props} remembered={remembered} />;
 }
 
-function Group({ group, medications, day, timeZone, receiptHead, expandedHeadGap, onEdit, remembered }: GroupProps & {
+function Group({ group, medications, day, timeZone, receiptHead, expandedHeadGap, uniformWidth, onEdit, remembered }: GroupProps & {
   remembered?: ReturnType<typeof usePersistentIntakeStackView>;
 }) {
   const [display, setDisplay] = useState(() => initialDisplay(remembered?.view));
@@ -202,6 +203,7 @@ function Group({ group, medications, day, timeZone, receiptHead, expandedHeadGap
     entries: group.entries,
     heights: naturalHeights,
     expandedHeadGap,
+    uniformWidth,
     view,
     from: display.from,
     stage: display.moving ? display.stage : "idle",
