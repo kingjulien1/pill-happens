@@ -1,0 +1,126 @@
+.card {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  border: 1px solid var(--notice-inner-rim);
+  border-radius: 15px;
+  padding: 13px;
+  background: var(--notice-panel-glass);
+  color: var(--toast-ink);
+}
+.card header,
+.clocks,
+.clocks span,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.sun {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #d5c7ff;
+  background: #b9a2ff1f;
+}
+.sun svg {
+  width: 20px;
+}
+.card header time,
+.total small,
+.feelings,
+.clocks {
+  font-size: 11px;
+  color: var(--toast-muted);
+}
+.total {
+  display: grid;
+  gap: 1px;
+  margin-inline-start: auto;
+  text-align: end;
+}
+.total strong {
+  font-size: 19px;
+  line-height: 1.15;
+  color: var(--notice-icon-ink);
+}
+.clocks {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: 6px;
+  border-block: 1px solid var(--notice-inner-rim);
+}
+.clocks svg {
+  width: 13px;
+  height: 13px;
+}
+.clocks b,
+.legend b {
+  color: var(--toast-ink);
+  font-variant-numeric: tabular-nums;
+}
+.chart {
+  height: 6px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #a7abca19;
+}
+.stages [data-stage="lightMinutes"] {
+  --stage: #96d6ec;
+}
+.stages [data-stage="dreamMinutes"] {
+  --stage: #c7a8ee;
+}
+.stages [data-stage="deepMinutes"] {
+  --stage: #879cdc;
+}
+.chart i {
+  background: var(--stage);
+}
+.legend {
+  margin-top: 5px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--stage);
+}
+.legend span {
+  color: var(--stage);
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+  gap: 5px;
+}
+.readings div {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #c2d6ff0b;
+}
+.readings dt,
+.feelings b {
+  font-weight: 550;
+  color: var(--toast-muted);
+  font-size: 10px;
+}
+.readings dd {
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.feelings {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.feelings b {
+  margin-inline-end: 4px;
+}

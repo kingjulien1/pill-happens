@@ -1,7 +1,8 @@
 "use client";
 
 import { MedicationSelect } from "@/features/medications/selection/medication-select";
-import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
+import { toast } from "@/features/notifications/journal-toast";
+import { activeSelectionLock, snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -95,7 +96,20 @@ function RuleEditor({
       const saved = result.data.timingRules?.find(
         (r) => r.scope === scope && r.target === target,
       );
-      if (saved) onSaved(saved.id);
+      if (saved) {
+        const series = snapshotTimingIndex(result.data).series.get(saved.scope + ":" + saved.target);
+        const lock = series && activeSelectionLock([series], Date.now());
+        if (lock && !result.unchanged) {
+          const label = ruleLabel(saved, result.data.medications);
+          toast.success(label + " · " + intervalText(saved.minutes), {
+            heading: rule ? "Timing rule updated" : "Timing rule added",
+            journalScope: result.notificationScope,
+            details: { lock: { lockedUntil: lock.deadline, timeZone: result.data.settings.timezone, label } },
+            undo: result.undo ? { onUndo: result.undo, receipt: result.receipt } : undefined,
+          });
+        }
+        onSaved(saved.id);
+      }
     } catch (reason) {
       setError(
         reason instanceof Error
@@ -140,7 +154,7 @@ function RuleEditor({
         {scope === "medication" ? <div className={styles.field}>
           <label htmlFor="rule-medication">Medication</label>
           <MedicationSelect id="rule-medication" medications={medications} value={target}
-            intakeRoutes={false} disabled={busy} onValueChange={setTarget}
+            disabled={busy} onValueChange={setTarget}
             fallbackLabel={target ? "Removed medication" : undefined} />
         </div> : <label className={styles.field}>
           {timingScopes[scope]}

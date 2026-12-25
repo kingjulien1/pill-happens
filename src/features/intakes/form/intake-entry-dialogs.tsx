@@ -20,8 +20,16 @@ import styles from "./intake-entry-dialogs.module.css";
 import deletionStyles from "./intake-deletion-exit.module.css";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import { IntakeDraftPicker } from "./intake-draft-picker";
+import { IntakeActiveLocks, useActiveIntakeLocks } from "./intake-active-locks";
+import shelf from "./intake-draft-picker.module.css";
 import { reminderDraftKey } from "../lib/intake-reminders";
-import { formatDay, formatDose, type AppData, type Intake } from "@/lib/domain";
+import {
+  dayIntakes,
+  formatDay,
+  formatDose,
+  type AppData,
+  type Intake,
+} from "@/lib/domain";
 
 // Form/catalog/editor code is loaded only when its dialog is opened.
 const IntakeForm = dynamic(() =>
@@ -201,6 +209,7 @@ export function EntryEditor({
       }
       description="Adjust the medication, route or amount to match what you took. The date and time determine which tracking day this entry belongs to."
     >
+      {data && <EditIntakeLocks data={data} />}
       <IntakeForm
         initialReview={initialReview}
         intake={intake}
@@ -227,44 +236,132 @@ export function LogIntakeDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { data } = useJournalState();
+  const [session, setSession] = useState<{
+    day: string;
+    historical: boolean;
+    reminderId?: string;
+  } | null>(null);
+  if (
+    open &&
+    (!session ||
+      session.day !== day ||
+      session.reminderId !== reminderId ||
+      session.historical !== historical)
+  )
+    setSession({ day, historical, reminderId });
+  if (!data || !session) return null;
   return (
-    <ThemedDialog
-      paletteClassName={styles.intakePalette}
+    <LogIntakeSheet
+      key={
+        session.reminderId
+          ? reminderDraftKey(session.reminderId, session.day)
+          : session.historical
+            ? session.day
+            : "today"
+      }
+      {...session}
+      data={data}
       open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-      scrollKey={
-        reminderId
-          ? reminderDraftKey(reminderId, day)
-          : `intake:new:${historical ? day : "today"}`
-      }
-      title={<span className="block truncate pe-2">Jot That Dose</span>}
-      headerVariant="intake"
-      showFooterNavigation={false}
-      context={
-        <time dateTime={day}>
-          {formatDay(day, {
-            weekday: "long",
-            month: undefined,
-            day: undefined,
-          })}
-        </time>
-      }
-      contextDetail={formatDay(day, { weekday: undefined, month: "long" })}
-      description={
-        historical
-          ? "Choose the medication, route and amount for the intake you missed. Enter the time you took it so it appears on the correct tracking day."
-          : "Choose your medication and how you took it, then enter the amount. If you’re logging later, adjust the date and time to match when you took it."
-      }
+      onClose={onClose}
+      onExited={() => setSession(null)}
+    />
+  );
+}
+
+function EditIntakeLocks({ data }: { data: AppData }) {
+  const schedule = useActiveIntakeLocks(data);
+  return <IntakeActiveLocks data={data} schedule={schedule} />;
+}
+
+function LogIntakeSheet({
+  day,
+  reminderId,
+  historical,
+  data,
+  open,
+  onClose,
+  onExited,
+}: {
+  day: string;
+  reminderId?: string;
+  historical: boolean;
+  data: AppData;
+  open: boolean;
+  onClose: () => void;
+  onExited: () => void;
+}) {
+  const schedule = useActiveIntakeLocks(data);
+  const reminderKey = reminderId
+    ? reminderDraftKey(reminderId, day)
+    : undefined;
+  const prior = dayIntakes(data, day).length;
+  return (
+    <IntakeDraftPicker
+      day={historical ? day : undefined}
+      reminderKey={reminderKey}
     >
-      {open && (reminderId ? (
-        <IntakeForm key={reminderDraftKey(reminderId, day)} reminder={{ medicationId: reminderId, day }} onSaved={onClose} />
-      ) : (
-        <IntakeDraftPicker key={historical ? day : "today"} day={historical ? day : undefined}>
-          {draftKey => <IntakeForm key={draftKey} draftKey={draftKey} initialDay={historical ? day : undefined} onSaved={onClose} />}
-        </IntakeDraftPicker>
-      ))}
-    </ThemedDialog>
+      {(draftKey, drafts, count) => (
+        <ThemedDialog
+          paletteClassName={styles.intakePalette + " " + shelf.logSheet}
+          open={open}
+          onOpenChangeComplete={(visible) => {
+            if (!visible) onExited();
+          }}
+          onOpenChange={(next) => {
+            if (!next) onClose();
+          }}
+          scrollKey={reminderKey ?? `intake:new:${historical ? day : "today"}`}
+          headerLead={
+            <div className={shelf.lead}>
+              {drafts}
+              <IntakeActiveLocks data={data} schedule={schedule} />
+            </div>
+          }
+          title={
+            <>
+              Log an Intake{" "}
+              <span className={shelf.stats}>
+                ·{" "}
+                <span>
+                  <b>{prior}</b> prior {prior === 1 ? "intake" : "intakes"},
+                </span>{" "}
+                <span>
+                  <b>{schedule.active.length}</b> active{" "}
+                  {schedule.active.length === 1 ? "lock" : "locks"},
+                </span>{" "}
+                <span>
+                  <b>{count}</b> saved {count === 1 ? "draft" : "drafts"}
+                </span>
+              </span>
+            </>
+          }
+          headerVariant="intake"
+          showFooterNavigation={false}
+          context={
+            <time className={shelf.day} dateTime={day}>
+              {formatDay(day, {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </time>
+          }
+        >
+          <IntakeForm
+            key={draftKey}
+            draftKey={draftKey === reminderKey ? undefined : draftKey}
+            reminder={
+              reminderId && draftKey === reminderKey
+                ? { medicationId: reminderId, day }
+                : undefined
+            }
+            initialDay={historical ? day : undefined}
+            onSaved={onClose}
+          />
+        </ThemedDialog>
+      )}
+    </IntakeDraftPicker>
   );
 }

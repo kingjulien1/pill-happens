@@ -39,7 +39,7 @@ import {
 import { NotificationPullIndicator } from "./notification-pull-indicator";
 import { useNotificationPull } from "./use-notification-pull";
 import { formatDose } from "@/lib/domain";
-import { NotificationLockMeta } from "./notification-lock-meta";
+import { NotificationLockMeta, type NoticeLock } from "./notification-lock-meta";
 import { receiptGoalHref, type ReceiptGoalScope } from "@/features/goals/lib/receipt-goal-check-in";
 import triggerStyles from "@/components/buttons/check-in-trigger.module.css";
 import { NotificationChangePreview } from "./notification-change-preview";
@@ -66,6 +66,7 @@ import {
 export type JournalNotificationDetails = {
   /** Display-only snapshots of the actual affected records, never live editors. */
   preview?: NotificationChangePreviewData;
+  lock?: NoticeLock;
   goalCheckIn?: ReceiptGoalScope & { day: string; label: string };
   paragraphs?: ReactNode[];
   facts?: { label: ReactNode; value: ReactNode }[];
@@ -869,9 +870,13 @@ export function JournalNotification({
         : (undo?.label ?? "Undo change");
   const after = details?.preview?.after;
   const intake = after?.kind === "intake" ? after : undefined;
+  const lock = intake?.lockedUntil ? {
+    lockedUntil: intake.lockedUntil, timeZone: intake.timeZone,
+    label: intake.lockLabel === "Opioid / Opiate" ? "Opiate" : intake.lockLabel || intake.name,
+  } : details?.lock;
   const issued = new Date(createdAt);
   const clockLabel = issued.toLocaleTimeString("en-GB", {
-    hour: "2-digit", minute: "2-digit", timeZone: intake?.timeZone,
+    hour: "2-digit", minute: "2-digit", timeZone: intake?.timeZone ?? lock?.timeZone,
   });
   const goal = details?.goalCheckIn;
   const primaryAction = isAction(action) ? action : undefined;
@@ -929,6 +934,7 @@ export function JournalNotification({
       data-notification-surface
       data-notification-id={id}
       data-notification-host-id={nativeHostId}
+      data-intake-created={intake && success && !details?.preview?.before || undefined}
       data-kind={kind}
       data-variant={variant}
       data-expanded={expanded}
@@ -998,7 +1004,7 @@ export function JournalNotification({
         <span className="sr-only" id={headingId + "-status"}>{status.label}</span>
         <div className="notice-stamps">
           <time className="notice-stamp" dateTime={issued.toISOString()}>{clockLabel}</time>
-          {intake?.lockedUntil ? <NotificationLockMeta record={intake} /> : null}
+          {lock && <NotificationLockMeta {...lock} />}
         </div>
         {Number.isFinite(seconds) && (
           <span className="notice-time" role="timer" aria-live="off">

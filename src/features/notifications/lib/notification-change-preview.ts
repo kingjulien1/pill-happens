@@ -33,6 +33,13 @@ export type SavedIntakeReview = {
   shared: boolean;
 };
 
+export type MorningReceiptSleep = {
+  lightsOut?: string; gotUp?: string;
+  lightMinutes?: number; dreamMinutes?: number; deepMinutes?: number;
+  awakeMinutes?: number; awakenings?: number; reportScore?: number;
+  partial?: boolean;
+};
+
 export type NotificationPreviewRecord =
   | {
       kind: "intake";
@@ -61,6 +68,7 @@ export type NotificationPreviewRecord =
       stress: number | null;
       stressScale: number;
       sleepHours: number | null;
+      sleep?: MorningReceiptSleep;
       bedtime?: string | null;
     })
   | (GoalMaximum & {
@@ -250,6 +258,15 @@ export function intakeNotificationSnapshot(
 export function checkInNotificationSnapshot(
   checkIn: DailyCheckIn,
 ): NotificationPreviewRecord {
+  const night = checkIn.period === "morning" && checkIn.morningSleep;
+  const sleep: MorningReceiptSleep = {};
+  if (night) {
+    for (const key of ["lightsOut", "gotUp"] as const)
+      if (night[key]) sleep[key] = night[key];
+    for (const key of ["lightMinutes", "dreamMinutes", "deepMinutes", "awakeMinutes", "awakenings", "reportScore"] as const)
+      if (night[key] != null) sleep[key] = night[key];
+    if (night.importOrigins?.sleepHours === "partial") sleep.partial = true;
+  }
   return {
     kind: "check-in",
     day: checkIn.day,
@@ -263,6 +280,7 @@ export function checkInNotificationSnapshot(
     mentalEffort: checkIn.mentalEffort,
     physicalEffort: checkIn.physicalEffort,
     sleepHours: checkIn.sleepHours,
+    ...(Object.keys(sleep).length ? { sleep } : {}),
     bedtime: checkIn.bedtime,
   };
 }

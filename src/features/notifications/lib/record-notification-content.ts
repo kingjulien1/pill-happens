@@ -149,6 +149,14 @@ export function recordNoticeChanges(
       a.sleepHours === null ? "Not recorded" : `${formatDose(a.sleepHours)}h`,
       b.sleepHours === null ? "Not recorded" : `${formatDose(b.sleepHours)}h`,
     );
+    if (a.period === "morning" && b.period === "morning") {
+      const reading = (value: string | number | undefined, unit = "") => value == null ? "Not recorded" : value + unit;
+      for (const [key,label,unit] of [
+        ["lightsOut","Went to bed",""],["gotUp","Woke up",""],["awakeMinutes","Time awake"," min"],
+        ["lightMinutes","Light sleep"," min"],["dreamMinutes","REM sleep"," min"],["deepMinutes","Deep sleep"," min"],
+        ["reportScore","Sleep score","/100"],["awakenings","Awakenings",""],
+      ] as const) add(label,reading(a.sleep?.[key],unit),reading(b.sleep?.[key],unit));
+    }
     add("Bedtime", a.bedtime || "Not recorded", b.bedtime || "Not recorded");
   } else if (a?.kind === "goal" && b?.kind === "goal") {
     add("Tracking", goalName(a) ?? "Medication", goalName(b) ?? "Medication");

@@ -15,7 +15,6 @@ import {
   Footprints,
   CalendarDays,
   Clock3,
-  Coffee,
   Moon,
   Target,
   Waves,
@@ -32,6 +31,7 @@ import type {
   NotificationPreviewRecord,
 } from "./lib/notification-change-preview";
 import { recordNotificationContent } from "./lib/record-notification-content";
+import { MorningReceipt } from "./morning-receipt";
 import { MedicationPreview } from "./notification-medication-preview";
 import { NotificationIntakeReceipt } from "./notification-intake-receipt";
 export { MedicationPreview } from "./notification-medication-preview";
@@ -132,10 +132,11 @@ function RecordPreview({ record }: { record: NotificationPreviewRecord }) {
   if (record.kind === "intake" || record.kind === "medication")
     return <MedicationPreview record={record} />;
   if (record.kind === "check-in") {
+    if (record.period === "morning") return <MorningReceipt record={record} />;
     const moods = DAILY_MOOD_VALUES.filter((mood) =>
       record.moods.includes(mood),
     );
-    const Icon = record.period === "morning" ? Coffee : Moon;
+    const Icon = Moon;
     return (
       <Panel
         kind="check-in"
@@ -147,7 +148,7 @@ function RecordPreview({ record }: { record: NotificationPreviewRecord }) {
       >
         <div className={styles.heading}>
           <strong className={styles.name}>
-            {record.period === "morning" ? "Morning" : "Evening"} Check-In
+            Evening Check-In
           </strong>
           <DailyMoodIndicators moods={moods} className={styles.moods} />
         </div>

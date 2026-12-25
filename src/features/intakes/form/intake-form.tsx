@@ -11,7 +11,7 @@ import { Layers, Pill, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
 import { getMedicationFramePigment } from "@/features/medications/lib/medication-preview-colors";
 
-import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   DraftResetFooter,
   type IntakeDeletionActions,
@@ -33,8 +33,8 @@ import {
   timingConflictsAcknowledged,
 } from "@/features/timing-rules/timing-rules";
 import { useCurrentLock } from "@/features/timing-rules/current-lock";
+import { IntakeDraftResetContext } from "./intake-draft-picker";
 import { IntakeDraftStatus } from "./intake-draft-status";
-import { IntakeActiveLocks } from "./intake-active-locks";
 import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
@@ -126,6 +126,7 @@ export function IntakeForm({
 }) {
   const { data: liveData, mutate, busy, now, refresh } = useJournal();
   const derived = useDailyDerived();
+  const resetControl = useContext(IntakeDraftResetContext);
   const data = deletionSnapshot ?? liveData;
   const formId = useId();
   const submitPending = useRef(false);
@@ -234,21 +235,6 @@ export function IntakeForm({
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const [reviewScope, setReviewScope] = useState<"medication" | "group">("medication");
   const [error, setError] = useState<DialogIssue | null>(null);
-  const reset = () => {
-    logging.resetOverride();
-    timing.reset("form");
-    draft.resetDraft(
-      newIntakeFormDraft({
-        intake,
-        initialDay,
-        medications,
-        reminderMedication,
-        intakes: data!.intakes,
-        timezone,
-      }),
-    );
-    setError(null);
-  };
   const medication = medications.find((m) => m.id === medicationId);
   const fallbackIntake =
     intake?.medicationId === medicationId ? intake : undefined;
@@ -289,6 +275,22 @@ export function IntakeForm({
   const logging = useIntakeRule(
     data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1,
   );
+  const reset = () => {
+    logging.resetOverride();
+    timing.reset("form");
+    draft.resetDraft(
+      newIntakeFormDraft({
+        intake,
+        initialDay,
+        medications,
+        reminderMedication,
+        intakes: data!.intakes,
+        timezone,
+      }),
+    );
+    setError(null);
+  };
+  useImperativeHandle(resetControl, () => reset);
   const { applicable, preview } = logging;
   const locked = logging.blocked && !logging.unlocked;
   const rawDose = validQuantity ? strength * effectiveQuantity! : null;
@@ -432,9 +434,9 @@ export function IntakeForm({
             sharedPin={timing.pinned && !draft.value.clockMode}
             storage={draftFeedback.status}
             timezone={timezone}
-            resetButton={resetButton}
+            resetButton={intake ? resetButton : undefined}
           />
-          <IntakeActiveLocks data={data!} />
+
         </>
       )}
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
@@ -648,18 +650,16 @@ export function IntakeForm({
                 </div>
                 <MedicationSelect
                   medications={medications}
-                  route={route}
-                  excludeId={intake?.id}
                   value={medicationId}
                   fallbackIntake={fallbackIntake}
-                  onValueChange={(value, selectedRoute) => {
+                  onValueChange={(value) => {
                     if (error?.jump?.selector === "#intake-medication")
                       setError(null);
                     draft.setValue((current) => ({
                       ...current,
                       ...ownClock,
                       medicationId: value,
-                      route: selectedRoute ?? (
+                      route: (
                         !intake && value !== current.medicationId
                           ? ((!current.medicationId
                               ? current.route

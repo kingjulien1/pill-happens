@@ -64,6 +64,6 @@ test("saved review replays the edited day, shares rule history and preserves the
   assert.ok(!JSON.stringify(review).includes("private"));
   assert.equal(
     confirmedIntakeReview(data, entry, rule, lockedUntil!).lockedUntil,
-    undefined,
+    lockedUntil,
   );
 });

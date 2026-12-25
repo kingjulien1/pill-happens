@@ -52,6 +52,7 @@ export function ResponsiveModal({
   headerVariant,
   headerIcon,
   headerActions,
+  headerLead,
   context,
   contextDetail,
   headerSeparator,
@@ -84,10 +85,11 @@ export function ResponsiveModal({
   headerIcon?: ReactNode;
   /** Native header controls share the close button’s action rail. */
   headerActions?: ReactNode;
+  headerLead?: ReactNode;
   context?: ReactNode;
   contextDetail?: ReactNode;
   headerSeparator?: boolean;
-  description: string;
+  description?: string;
   scrollKey?: string;
   publicScrollKey?: PublicDialogScrollKey;
   /** Pane positions are local to this opening; new popups always start at the top. */
@@ -151,6 +153,7 @@ export function ResponsiveModal({
             className={styles.scrollBody}
           >
             <DialogResetSweep.Provider value={controls}>
+              {headerLead}
               <ResponsiveDialogHeader
                 title={title}
                 icon={headerIcon}

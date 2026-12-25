@@ -513,7 +513,7 @@ export function GoalForm({
             <div className="space-y-2">
               <Label htmlFor={`${id}-medication`}>Medication</Label>
               <MedicationSelect id={`${id}-medication`} medications={medications} value={medicationId}
-                intakeRoutes={false} disabled={busy || fixed} onValueChange={(value) => {
+                disabled={busy || fixed} onValueChange={(value) => {
                   setMedicationId(value);
                   if (error?.jump?.selector === `#${CSS.escape(id)}-medication`) setError(null);
                 }} />

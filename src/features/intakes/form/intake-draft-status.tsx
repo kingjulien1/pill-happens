@@ -3,6 +3,9 @@ import {
   CloudOff,
   CloudUpload,
   Files,
+  Link2,
+  Smartphone,
+  ArrowRight,
   NotebookPen,
   Pin,
   TriangleAlert,
@@ -140,27 +143,25 @@ export function IntakeDraftStatus({
       aria-label="Intake draft"
       data-intake-draft-status={phase}
     >
+      <Link2 aria-hidden className={styles.connector} />
       <span className={styles.mark} aria-hidden>
         <Icon size={20} />
       </span>
       <div className={styles.copy}>
         <strong role="status">{title}</strong>
-        <p>{detail}</p>
-        {stamp && (
-          <small>
-            Last edit{" "}
-            <time dateTime={stamp.toISOString()}>
-              {stamp.toLocaleString("en-GB", {
-                timeZone: timezone,
-                day: "numeric",
-                month: "short",
-                hour: "2-digit",
-                minute: "2-digit",
-                hourCycle: "h23",
-              })}
+        {stamp && draftKey && (
+          <span className={styles.stamp}>
+            Edited <time dateTime={stamp.toISOString()} title={stamp.toLocaleString("en-GB", {timeZone: timezone})}>
+              {stamp.toLocaleTimeString("en-GB", {timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}
             </time>
-          </small>
+          </span>
         )}
+        {draftKey && <div className={styles.path} aria-label="Draft storage">
+          <span><Smartphone />{storage === "saved" ? "On device" : "In memory"}</span>
+          <ArrowRight aria-hidden />
+          <span data-synced={synced}><Icon />{synced ? "In journal" : phase === "saving" ? "Uploading" : phase === "pending" ? "Queued" : "Sync paused"}</span>
+        </div>}
+        {(!draftKey || !["pending", "saving", "synced"].includes(phase)) && <p>{detail}</p>}
         {conflict && (
           <button
             type="button"

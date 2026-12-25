@@ -24,6 +24,8 @@
   --ring: #88cfff;
   --receipt-highlight: #afd8ff;
   --receipt-pigment: #899feb;
+  --notice-heading-size: 13.59px;
+  --notice-panel-glass: linear-gradient(135deg, color-mix(in srgb, var(--toast-soft) 8%, transparent), transparent), var(--toast-quiet-fill);
   --notice-icon-ink: #bae6fd;
   --notice-action-ink: var(--color-emerald-400, #34d399);
   --notice-tile-scale: calc(1 + 1 / 6.5);
@@ -80,7 +82,7 @@
   gap: 0;
 }
 .journal-notification .journal-toast-heading-text {
-  font-size: 13.59px;
+  font-size: var(--notice-heading-size);
   font-weight: 514;
   color: var(--toast-ink);
 }
@@ -91,6 +93,7 @@
   font-weight: 450;
   opacity: .83;
 }
+.journal-notification[data-intake-created] .journal-notification-description { font-size: var(--notice-heading-size); }
 .journal-notification :is(.journal-toast-heading-text, .journal-notification-description) {
   display: block;
   white-space: nowrap;
@@ -252,7 +255,7 @@
   padding: var(--action-gap);
   border: 1px solid #aebfe040;
   border-radius: 13px;
-  background: color-mix(in srgb, #18213b 76.5%, #586984);
+  background: var(--notice-panel-glass);
 }
 .notice-links > :is(a, button) {
   display: flex;
@@ -269,7 +272,7 @@
   overflow-wrap: anywhere;
   border: 0;
   border-radius: 9px;
-  background: #c3d6ff0d;
+  background: color-mix(in srgb, var(--toast-soft) 14%, transparent);
   color: var(--notice-icon-ink);
   font-size: 10px;
   font-weight: 570;

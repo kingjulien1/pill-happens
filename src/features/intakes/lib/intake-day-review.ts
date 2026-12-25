@@ -86,10 +86,30 @@ export function confirmedIntakeReview(
         id: keys.get(m.id)!,
       })),
   };
-  const lock = activeSelectionLock(
-    index.forMedication(entry.medicationId, entry.medicationForm),
-    now,
+  const applicable = index.forMedication(
+    entry.medicationId,
+    entry.medicationForm,
   );
+  // A backdated save still has a receipt for its own window, even if it has cleared.
+  // Never attribute another intake’s active lock to an unrelated historical dose.
+  const ownWindow = applicable
+    .flatMap(
+      (series) =>
+        series.entries.find((window) => window.entry.id === entry.id) ?? [],
+    )
+    .reduce<TimingWindow | undefined>(
+      (latest, window) =>
+        !latest || window.clears > latest.clears ? window : latest,
+      undefined,
+    );
+  const live = badges?.has(entry.id)
+    ? activeSelectionLock(applicable, now)
+    : undefined;
+  const lock =
+    live ??
+    (ownWindow && ownWindow.clears > ownWindow.at
+      ? { rule: ownWindow.rule, deadline: ownWindow.clears }
+      : undefined);
   return {
     review,
     lockedUntil: lock?.deadline,

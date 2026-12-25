@@ -1,5 +1,7 @@
-import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
-import { useEffect, useState } from "react";
+"use client";
+
+import { ChevronDown, LockKeyhole, LockKeyholeOpen } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { toLocalInput, type AppData } from "@/lib/domain";
 import {
   activeLockSchedule,
@@ -10,20 +12,23 @@ import {
   intervalText,
   timingScopes,
 } from "@/features/timing-rules/timing-rules";
-import styles from "./intake-draft-status.module.css";
+import styles from "./intake-draft-picker.module.css";
 
-export function IntakeActiveLocks({ data }: { data: AppData }) {
+export function useActiveIntakeLocks(data: AppData) {
   const [now, setNow] = useState(Date.now);
-  const { active, nextChange } = activeLockSchedule(
-    snapshotTimingIndex(data),
-    now,
+  const schedule = useMemo(
+    () => activeLockSchedule(snapshotTimingIndex(data), now),
+    [data, now],
   );
   useEffect(() => {
     const refresh = () => setNow(Date.now());
-    const timer = Number.isFinite(nextChange)
+    const timer = Number.isFinite(schedule.nextChange)
       ? setTimeout(
           refresh,
-          Math.max(0, Math.min(2_147_483_647, nextChange - Date.now())),
+          Math.max(
+            0,
+            Math.min(2_147_483_647, schedule.nextChange - Date.now()),
+          ),
         )
       : undefined;
     document.addEventListener("visibilitychange", refresh);
@@ -31,50 +36,55 @@ export function IntakeActiveLocks({ data }: { data: AppData }) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [nextChange, now]);
+  }, [schedule]);
+  return { active: schedule.active, now };
+}
+
+export function IntakeActiveLocks({
+  data,
+  schedule,
+}: {
+  data: AppData;
+  schedule: ReturnType<typeof useActiveIntakeLocks>;
+}) {
+  const { active, now } = schedule;
   const Icon = active.length ? LockKeyhole : LockKeyholeOpen;
   return (
-    <section
-      className={styles.card}
-      aria-label="Active locks"
-      data-intake-active-locks={active.length}
-    >
-      <span className={styles.mark} aria-hidden="true">
-        <Icon size={20} />
-      </span>
-      <div className={styles.copy}>
-        <strong>{active.length ? "Active locks" : "No active locks"}</strong>
+    <details className={styles.shelf} data-intake-active-locks={active.length}>
+      <summary className={styles.toggle}>
+        <Icon aria-hidden />
+        Active locks <b>{active.length}</b>
+        <ChevronDown aria-hidden />
+      </summary>
+      <div className={styles.panel}>
         {active.length ? (
-          <ul className={styles.locks}>
-            {active.map(({ rule, clears }) => (
-              <li key={rule.id}>
-                <span className={styles.lockName}>
-                  {intakeRuleLabel(rule, data.medications)}
-                  <small>{timingScopes[rule.scope]}</small>
-                </span>
-                <span className={styles.lockTime}>
-                  <span className="sr-only">Clears at </span>
-                  <time dateTime={new Date(clears).toISOString()}>
-                    {toLocalInput(
-                      new Date(clears),
-                      data.settings.timezone,
-                    ).slice(11)}
-                  </time>
-                  <span aria-hidden="true"> / </span>
-                  {intervalText(Math.ceil((clears - now) / 60_000))}
-                  <span className="sr-only"> remaining</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          active.map(({ rule, clears }) => (
+            <div className={styles.lockRow} key={rule.id}>
+              <span>
+                <strong>{intakeRuleLabel(rule, data.medications)}</strong>
+                <small>{timingScopes[rule.scope]}</small>
+              </span>
+              <span>
+                <time dateTime={new Date(clears).toISOString()}>
+                  Until{" "}
+                  {toLocalInput(new Date(clears), data.settings.timezone).slice(
+                    11,
+                  )}
+                </time>
+                <small>
+                  {intervalText(Math.ceil((clears - now) / 60000))} left
+                </small>
+              </span>
+            </div>
+          ))
         ) : (
           <p>
             {data.timingRules?.length
-              ? "No saved intake is inside a timing lock."
-              : "Your journal has no timing rules set."}
+              ? "No active locks right now."
+              : "No timing rules are set."}
           </p>
         )}
       </div>
-    </section>
+    </details>
   );
 }

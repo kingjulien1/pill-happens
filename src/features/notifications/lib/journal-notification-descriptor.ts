@@ -78,6 +78,13 @@ const previewRecord = z.union([
     mentalEffort: z.number().int().min(1).max(10).nullish(),
     physicalEffort: z.number().int().min(1).max(10).nullish(),
     sleepHours: positive.nullable(),
+    sleep: z.object({
+      lightsOut: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
+      gotUp: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
+      lightMinutes: positive.optional(), dreamMinutes: positive.optional(), deepMinutes: positive.optional(),
+      awakeMinutes: positive.optional(), awakenings: positive.optional(), reportScore: positive.optional(),
+      partial: z.boolean().optional(),
+    }).optional(),
     bedtime: z.string().nullable().optional(),
   }),
   z
@@ -136,6 +143,7 @@ export const journalNotificationDescriptor = z.object({
           goalNoteChanged: z.boolean().optional(),
         })
         .optional(),
+      lock: z.object({ lockedUntil: finite.min(0).max(8.64e15), timeZone: timezone, label: text }).optional(),
       goalCheckIn: z.object({ scope: z.enum(["medication", "category", "type"]), target: text, label: text, day }).optional(),
       paragraphs: z.array(text).optional(),
       facts: z.array(z.object({ label: text, value: text })).optional(),

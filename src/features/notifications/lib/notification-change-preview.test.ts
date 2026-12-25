@@ -7,6 +7,9 @@ import {
   savedNotificationRecord,
   notificationChangeSummary,
 } from "./notification-change-preview";
+import { emptyMorningSleep } from "@/features/check-ins/sleep/lib/morning-sleep";
+import { journalNotificationDescriptor } from "./journal-notification-descriptor";
+import { recordNotificationContent } from "./record-notification-content";
 import type { Medication, Intake } from "@/lib/domain";
 import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 
@@ -177,4 +180,50 @@ test("summary comparisons normalize equivalent instants and unordered categories
     }),
     "Name and rotation status updated.",
   );
+});
+
+test("morning receipts retain partial totals, zero readings and stage changes when recalled", () => {
+  const entry: DailyCheckIn = {
+    day: "2026-12-19",
+    period: "morning",
+    moods: [],
+    note: "",
+    helped: "",
+    energy: null,
+    stress: null,
+    sleepHours: 1.5,
+    createdAt: intake.createdAt,
+    updatedAt: intake.createdAt,
+    morningSleep: {
+      ...emptyMorningSleep(),
+      gotUp: "08:00",
+      awakenings: 0,
+      deepMinutes: 90,
+      importOrigins: { sleepHours: "partial" },
+    },
+  };
+  const after = checkInNotificationSnapshot(entry);
+  const before = checkInNotificationSnapshot({
+    ...entry,
+    morningSleep: { ...entry.morningSleep!, deepMinutes: 80 },
+  });
+  const receipt = journalNotificationDescriptor.parse({
+    version: 1,
+    kind: "success",
+    heading: "Morning check-in updated",
+    message: "",
+    dismissible: true,
+    details: { preview: { before, after } },
+  });
+  const recalled = receipt.details?.preview?.after;
+  assert.ok(recalled?.kind === "check-in");
+  assert.deepEqual(recalled.sleep, {
+    gotUp: "08:00",
+    awakenings: 0,
+    deepMinutes: 90,
+    partial: true,
+  });
+  assert.deepEqual(recordNotificationContent({ before, after })?.changes, [
+    { label: "Deep sleep", before: "80 min", after: "90 min" },
+  ]);
 });

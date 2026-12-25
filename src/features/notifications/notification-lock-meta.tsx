@@ -1,32 +1,60 @@
 import { useEffect, useState } from "react";
-import type { IntakeSnapshot } from "@/features/intakes/lib/intake-update-preview";
-import { receiptLineParts } from "./lib/intake-notification-text";
+import { LockKeyhole } from "lucide-react";
+import { toLocalInput } from "@/lib/domain";
 import { intervalText } from "@/features/timing-rules/timing-rules";
 
-export function NotificationLockMeta({ record }: { record: IntakeSnapshot }) {
-  const { lockedUntil } = record;
+export type NoticeLock = {
+  lockedUntil: number;
+  timeZone: string;
+  label: string;
+};
+export function NotificationLockMeta({
+  lockedUntil,
+  timeZone,
+  label,
+}: NoticeLock) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!lockedUntil || lockedUntil <= now) return;
     const refresh = () => setNow(Date.now());
     const remaining = lockedUntil - Date.now();
-    const timer = setTimeout(refresh, remaining > 0 ? remaining % 60_000 || 60_000 : 0);
+    const timer = setTimeout(
+      refresh,
+      remaining > 0 ? remaining % 60_000 || 60_000 : 0,
+    );
     document.addEventListener("visibilitychange", refresh);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [lockedUntil, now]);
-  const line = receiptLineParts(record, now);
-  if (!lockedUntil || !line?.until) return null;
-  const label = line.lockLabel || record.name;
+
+  const end = new Date(lockedUntil);
+  const cleared = now >= lockedUntil;
+
   return (
     <span className="notice-lock" title={label + " lock"}>
       <span aria-hidden="true">·</span>
-      <span className="sr-only">{label} lock clears at </span>
-      <time className="notice-lock-clock" dateTime={new Date(lockedUntil).toISOString()}>{line.until}</time>
-      <span className="notice-lock-clock" aria-hidden="true">/</span>
-      <span className="notice-lock-clock">{intervalText(Math.ceil((lockedUntil - now) / 60_000))}<span className="sr-only"> remaining</span></span>
+      <span className="sr-only">
+        {label} lock {cleared ? "cleared" : "clears"} at{" "}
+      </span>
+      <LockKeyhole size={11} className="notice-lock-clock" aria-hidden />
+      <time className="notice-lock-clock" dateTime={end.toISOString()}>
+        {toLocalInput(end, timeZone).slice(11)}
+      </time>
+      <span className="notice-lock-clock" aria-hidden="true">
+        /
+      </span>
+      <span className="notice-lock-clock">
+        {cleared ? (
+          "cleared"
+        ) : (
+          <>
+            {intervalText(Math.ceil((lockedUntil - now) / 60_000))}
+            <span className="sr-only"> remaining</span>
+          </>
+        )}
+      </span>
     </span>
   );
 }

@@ -233,6 +233,7 @@ function describe(
       })),
       links: details.links,
       goalCheckIn: details.goalCheckIn,
+      lock: details.lock,
       footer:
         details.footer === undefined ? undefined : plainText(details.footer),
     },

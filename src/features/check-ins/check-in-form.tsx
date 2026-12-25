@@ -286,10 +286,10 @@ export function CheckInForm({
                   },
                 }
               : {}),
-            paragraphs: [
+            paragraphs: morning ? undefined : [
               "Your writing and check-in details are saved for this tracking day. Reopen the check-in whenever you want to add or change something.",
             ],
-            facts: [
+            facts: morning ? undefined : [
               { label: "Tracking day", value: formatDay(day) },
               {
                 label: "Moods",
@@ -310,7 +310,7 @@ export function CheckInForm({
               },
               { label: "Browse Past Days", href: "/history" },
             ],
-            footer: "Check-ins are saved separately from intake entries.",
+            footer: morning ? undefined : "Check-ins are saved separately from intake entries.",
           },
         },
       );

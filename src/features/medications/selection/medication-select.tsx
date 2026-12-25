@@ -2,16 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { ChevronsUpDown } from "lucide-react";
-import { MedicationIcon } from "@/features/medications/medication-icon";
+import { ChevronsUpDown, Pill } from "lucide-react";
 import { formatDose, type Intake, type Medication } from "@/lib/domain";
 import { isMeteredMedicationType } from "@/features/medications/lib/medication-types";
-import type { IntakeRoute } from "@/features/intakes/lib/intake-routes";
 
 const Picker = dynamic(() => import("./medication-picker"), { ssr: false });
 
-/** The trigger only needs the selected record. History and route
- * ranking belong to the dialog and initialize on its first opening. */
+/** Load search, draft counts and lock details when the library opens. */
 export function MedicationSelect({
   medications,
   value,
@@ -20,9 +17,6 @@ export function MedicationSelect({
   onValueChange,
   id = "intake-medication",
   disabled = false,
-  intakeRoutes = true,
-  excludeId,
-  route,
 }: {
   medications: Medication[];
   value: string;
@@ -30,10 +24,7 @@ export function MedicationSelect({
   fallbackLabel?: string;
   id?: string;
   disabled?: boolean;
-  intakeRoutes?: boolean;
-  excludeId?: string;
-  route?: IntakeRoute;
-  onValueChange: (value: string, route?: IntakeRoute) => void;
+  onValueChange: (value: string) => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -56,15 +47,9 @@ export function MedicationSelect({
           setOpen(true);
         }}
       >
-        {selected && (
-          <MedicationIcon
-            icon={selected.icon}
-            color={selected.color}
-            rotation={selected.iconRotation}
-            small
-            className="size-6 shrink-0 rounded-md"
-          />
-        )}
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-indigo-200/10 text-indigo-200">
+          <Pill size={16} aria-hidden />
+        </span>
         <span className="min-w-0 truncate">
           {selected?.name ??
             fallbackIntake?.medicationName ??
@@ -89,14 +74,11 @@ export function MedicationSelect({
             value,
             open,
             trigger,
-            intakeRoutes,
-            excludeId,
-            route,
           }}
           onClose={() => setOpen(false)}
           onExited={() => setMounted(false)}
-          onChoose={(id, choice) => {
-            onValueChange(id, choice);
+          onChoose={(id) => {
+            onValueChange(id);
             setOpen(false);
           }}
         />
