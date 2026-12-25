@@ -129,9 +129,7 @@
   border-radius: 14px;
   background: var(--intake-launch-face);
   color: var(--intake-launch-ink);
-  --action-glow-radius: 6.75px;
-  --action-halo-radius: 18px;
-  box-shadow: var(--action-glow);
+  box-shadow: none;
   cursor: pointer;
 }
 

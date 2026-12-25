@@ -3393,21 +3393,13 @@ input[type="time"] {
 [data-intake-entry-root] {
   padding-block-start: 6px;
 }
-/* The timeline adds another 8px above these two actions. */
-.day-check-in-actions {
-  display: grid;
-  gap: 14px;
-  margin-block: 24px 12px;
+/* The timeline supplies 8px of each trigger's 23.35px clearance. */
+[data-check-in-timeline] > [data-check-in-trigger] {
+  margin-block: 15.35px;
 }
-.day-check-in-actions:empty { display: none; }
-.day-check-in-actions > [data-check-in-trigger] { margin: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .day-check-in-actions > button { transition: transform 280ms ease-out; }
-  .day-check-in-actions > button:focus-visible { transform: translateY(-2px); }
-  @media (hover: hover) {
-    .day-check-in-actions > button:hover { transform: translateY(-2px); }
-    .day-check-in-actions > button:hover + button { transform: translateY(1px); }
-  }
+[data-check-in-trigger] + [data-check-in-slot-period="morning"],
+[data-check-in-slot-period="evening"]:has(+ [data-check-in-trigger]) {
+  --check-in-marker-inset: 0px;
 }
 
 /* The fixed dock stays still; only its already measured contents arrive. */

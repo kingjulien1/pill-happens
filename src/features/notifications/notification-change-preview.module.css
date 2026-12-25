@@ -840,7 +840,12 @@
 }
 
 :global([data-intake-group][data-expanded="true"]) .draftWash {
-  background: linear-gradient(112deg, #ddc5ff30, #bba8ff09 48%, #9acaff18);
-  outline: 2px solid #d5c3ff;
-  box-shadow: inset 3px 0 #e4d7ff, 0 0 14px #b69afc65;
+  --draft-edge: #d5c3ff;
+  border: 2px solid var(--draft-edge);
+  background: linear-gradient(112deg,
+    color-mix(in srgb, var(--draft-edge) 23%, transparent),
+    color-mix(in srgb, var(--draft-edge) 10%, transparent) 55%,
+    color-mix(in srgb, var(--draft-edge) 18%, transparent));
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--draft-edge) 38%, transparent),
+    inset 0 0 9px color-mix(in srgb, var(--draft-edge) 22%, transparent);
 }

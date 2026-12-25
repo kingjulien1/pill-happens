@@ -71,6 +71,7 @@ function framesForView(
   entries: readonly StackEntry[],
   heights: Readonly<Record<string, number>>,
   view: IntakeStackView,
+  expandedHeadGap: number,
 ) {
   const current = normalizeIntakeStackView(entries, view);
   const headId = entries[0]?.id ?? "";
@@ -87,7 +88,7 @@ function framesForView(
     let y = 0;
     if (head) lowerEdge = height;
     else if (shown) {
-      y = lowerEdge + INTAKE_GROUP_SPACING_PX;
+      y = lowerEdge + (order === 1 ? expandedHeadGap : INTAKE_GROUP_SPACING_PX);
       lowerEdge = y + height;
     } else {
       if (!hidden) lowerEdge = Math.max(lowerEdge + 20, height * scale);
@@ -118,15 +119,17 @@ export function layoutIntakeStacks({
   view,
   from = view,
   stage = "idle",
+  expandedHeadGap = INTAKE_GROUP_SPACING_PX,
 }: {
   entries: readonly StackEntry[];
   heights: Readonly<Record<string, number>>;
   view: IntakeStackView;
   from?: IntakeStackView;
   stage?: IntakeStackStage;
+  expandedHeadGap?: number;
 }) {
-  const result = framesForView(entries, heights, view);
-  const previousLayout = framesForView(entries, heights, from);
+  const result = framesForView(entries, heights, view, expandedHeadGap);
+  const previousLayout = framesForView(entries, heights, from, expandedHeadGap);
   const previous = new Map(
     previousLayout.frames.map((face) => [face.id, face]),
   );

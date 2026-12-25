@@ -1,11 +1,12 @@
 "use client";
 
+import { HeartHandshake } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import {
   BrandingOutlined,
   headerBrandIconProps,
 } from "@/components/icons/branding-outlined";
-import { INTRO_DURATION_MS } from "./refresh-intro-boot";
+import { INTRO_DURATION_MS, INTRO_ENTRY_MS, INTRO_EXIT_MS, INTRO_EXIT_START_MS, INTRO_WEAVE_MS } from "./refresh-intro-boot";
 import styles from "./refresh-intro.module.css";
 
 /** The poster is available with the first document paint. Three.js is fetched
@@ -24,6 +25,7 @@ export function RefreshIntro() {
     const options = { signal: listeners.signal };
     let stopped = false;
     let disposeScene: (() => void) | undefined;
+    const start = performance.now();
     const timer = setTimeout(finish, INTRO_DURATION_MS);
     function cleanup() {
       if (stopped) return;
@@ -48,7 +50,6 @@ export function RefreshIntro() {
     dialog.showModal();
     dialog.focus({ preventScroll: true });
     dialog.setAttribute("data-playing", "");
-    const start = performance.now();
     window.dispatchEvent(new Event("pill:intro-mounted"));
     const onVisibility = () => {
       if (document.hidden) finish();
@@ -73,7 +74,13 @@ export function RefreshIntro() {
       tabIndex={-1}
       className={styles.screen}
       aria-label="Pill Happens introduction"
-      style={{ "--intro-duration": `${INTRO_DURATION_MS}ms` } as CSSProperties}
+      style={{
+        "--intro-duration": `${INTRO_DURATION_MS}ms`,
+        "--intro-entry": `${INTRO_ENTRY_MS}ms`,
+        "--intro-weave": `${INTRO_WEAVE_MS}ms`,
+        "--intro-exit-start": `${INTRO_EXIT_START_MS}ms`,
+        "--intro-exit": `${INTRO_EXIT_MS}ms`,
+      } as CSSProperties}
       onCancel={(event) => {
         event.preventDefault();
         dismiss.current();
@@ -97,6 +104,10 @@ export function RefreshIntro() {
       <button className={styles.skip} onClick={() => dismiss.current()}>
         Skip intro <span aria-hidden="true">→</span>
       </button>
+      <p className={styles.welcome}>
+        <HeartHandshake aria-hidden="true" strokeWidth={2.4} />
+        So glad you’re here.
+      </p>
     </dialog>
   );
 }

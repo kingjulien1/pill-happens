@@ -23,10 +23,10 @@ export function foilCanvas(foils: InstancedMesh) {
   ring.moveTo(0.2, 0);
   ring.arc(0, 0, 0.2, 0, 2 * Math.PI, true);
   const glaze = ctx.createLinearGradient(-1, -0.5, 1, 0.5);
-  glaze.addColorStop(0, "#27245899");
-  glaze.addColorStop(0.32, "#eaefff78");
+  glaze.addColorStop(0, "#27245866");
+  glaze.addColorStop(0.32, "#eaefff40");
   glaze.addColorStop(0.55, "#8092c900");
-  glaze.addColorStop(1, "#22214c80");
+  glaze.addColorStop(1, "#22214c59");
 
   const discs = Array.from({ length: foils.instanceMatrix.count }, () => ({
     x: 0,

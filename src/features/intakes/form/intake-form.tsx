@@ -850,7 +850,7 @@ export function IntakeForm({
               {sharedRule && hasPreview && <div className={styles.reviewScope} role="group" aria-label="Intake review scope">
                 {(["medication", "group"] as const).map(scope => <button type="button" key={scope} aria-pressed={reviewScope === scope} onClick={() => setReviewScope(scope)}>
                   {scope === "medication" ? <Pill aria-hidden /> : <Layers aria-hidden />}
-                  {scope === "medication" ? draftMedicationName : intakeRuleLabel(sharedRule, data!.medications)}
+                  <span>{scope === "medication" ? draftMedicationName : intakeRuleLabel(sharedRule, data!.medications)}</span>
                 </button>)}
               </div>}
               <FinalLookHeading

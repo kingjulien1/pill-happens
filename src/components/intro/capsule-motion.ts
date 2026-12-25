@@ -5,10 +5,11 @@ export const COMPANIONS = 7;
 
 const turn = Math.PI * 2;
 const { lerp, smootherstep } = MathUtils;
-const violet = new Color("#bd8cff");
-const periwinkle = new Color("#8595ff");
-const sky = new Color("#85dbff");
-const pearl = new Color("#e5e6ff");
+// Adjacent dyes share a hue, including the warm-to-cool turn at the waist.
+const enamelStops = [
+  "#ff9726", "#ff4a53", "#fd217e", "#eb27c8", "#ae36ff",
+  "#7445ff", "#416aff", "#129fff", "#0dd5ed", "#30efd0",
+].map((hex) => new Color(hex));
 
 export function capsuleFrame(t: number) {
   const phase = turn * t;
@@ -80,10 +81,9 @@ export function poseFoil(
   if (companion)
     pose.scale.set(0.105, 0.039, 0.089).multiplyScalar(frame.companions);
 
-  // The open loop has no color seam. The middle pearl and end colors
-  // resolve back to the original slice indices as the rack closes.
+  // The cosine traverses the dyes in both directions around the closed loop.
   const dye = lerp(u, 0.5 - 0.5 * Math.cos(theta - 0.55 * frame.twist), unfold);
-  if (dye < 0.54) color.copy(violet).lerp(periwinkle, dye / 0.54);
-  else color.copy(periwinkle).lerp(sky, (dye - 0.54) / 0.46);
-  color.lerp(pearl, 1 - smootherstep(Math.abs(dye - 0.5), 0.006, 0.075));
+  const position = dye * (enamelStops.length - 1);
+  const stop = Math.min(Math.floor(position), enamelStops.length - 2);
+  color.copy(enamelStops[stop]).lerp(enamelStops[stop + 1], smootherstep(position - stop, 0, 1));
 }

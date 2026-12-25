@@ -126,7 +126,7 @@
 .heading h3 { gap: .28em; }
 .heading h3 span, .priorWordToken { overflow: hidden; text-overflow: ellipsis; }
 .heading h3 span:first-child { flex: 0 0 auto; max-width: 100%; }
-.prior { position: relative; flex: none; gap: .25em; color: var(--color-fuchsia-300); }
+.prior { position: relative; overflow: clip; flex: none; gap: .25em; color: var(--color-fuchsia-300); }
 .priorWordToken > :last-child, .heading[data-short="true"] .priorWordToken > :first-child { display: none; }
 .heading[data-short="true"] .priorWordToken > :last-child { display: inline; }
 .heading[data-short="true"] .prior { max-width: 55%; }

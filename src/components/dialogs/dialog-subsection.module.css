@@ -11,6 +11,8 @@
 }
 .frame {
   --subsection-rim-strength: .85075;
+  /* The painted rim extends beyond the frame. Measure the gutter to its outer edge. */
+  margin-inline: calc(10.375px - var(--dialog-scroll-gutter, 20.75px) / 2);
   background: var(--subsection-background, var(--recap-background, transparent));
   -webkit-backdrop-filter: var(--subsection-backdrop, none);
   backdrop-filter: var(--subsection-backdrop, none);
@@ -165,7 +167,7 @@
 }
 
 .frame > fieldset {
-  padding: 10px 12px 12px;
+  padding: 10px 6px 12px;
 }
 
 /* The shared outer frame supplies the section edge. */
@@ -223,15 +225,19 @@
   }
 }
 
+@media (min-width: 768px) {
+  .section .frame > :first-child { padding-inline: var(--receipt-gutter, 8px); }
+  .section .frame > fieldset:first-child { padding-inline: 6px; }
+}
 @media (max-width: 767px) {
   .section {
-    --section-content-inset: 18px;
+    --section-content-inset: 9px;
   }
   .section .frame > :first-child {
     padding-inline: var(--section-content-inset);
   }
   .section .frame > [data-journal-card] {
-    padding-inline: 22px;
+    padding-inline: 11px;
   }
 }
 

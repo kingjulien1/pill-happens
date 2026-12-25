@@ -48,6 +48,17 @@ test("a saved root disclosure opens the entire group and ignores extra head IDs"
   for (const face of layout.frames) assert.equal(face.y, face.order * 88);
 });
 
+test("the expanded draft gap moves the following slots and disclosure together", () => {
+  const view = showIntakeStackChildren(entries, EMPTY_INTAKE_STACK_VIEW);
+  const normal = layoutIntakeStacks({ entries, heights, view });
+  const draft = layoutIntakeStacks({ entries, heights, view, expandedHeadGap: 18 });
+  assert.equal(draft.frames[0].y, 0);
+  for (const face of draft.frames.slice(1)) assert.equal(face.y, normal.frames[face.order].y + 10);
+  assert.equal(draft.height, normal.height + 10);
+  const folded = { entries, heights, view: EMPTY_INTAKE_STACK_VIEW };
+  assert.deepEqual(layoutIntakeStacks({ ...folded, expandedHeadGap: 18 }), layoutIntakeStacks(folded));
+});
+
 test("folded groups retain complete cards with six slightly smaller rear previews", () => {
   const layout = layoutIntakeStacks({
     entries,

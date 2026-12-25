@@ -69,6 +69,7 @@ export function ReceiptHeading({
 
 /** The draft anchors a local-only stack, including backdated and edited drafts. */
 export function ReceiptHistory({
+  confirmed,
   draft,
   saved,
   day,
@@ -77,6 +78,7 @@ export function ReceiptHistory({
   today,
   children,
 }: {
+  confirmed: boolean;
   draft: Intake;
   saved: readonly Intake[];
   day: string;
@@ -99,6 +101,7 @@ export function ReceiptHistory({
           <IntakeCardGroup
             key={group.id}
             group={group}
+            expandedHeadGap={confirmed ? undefined : 18}
             receiptHead={children}
             medications={medications}
             day={day}

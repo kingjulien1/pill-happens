@@ -1,4 +1,5 @@
 .screen {
+  --skip-bottom: max(7%, calc(env(safe-area-inset-bottom) + 18px));
   display: none;
   position: fixed;
   inset: 0;
@@ -35,18 +36,29 @@
 :global(html[data-refresh-intro]) .screen {
   display: block;
 }
+.screen:not([data-playing]) :is(.stage, .signature, .skip, .welcome) {
+  opacity: 0;
+}
+.screen:not([data-playing]) .atmosphere {
+  filter: brightness(.52);
+}
 .screen::backdrop {
   background: transparent;
 }
-/* Reveal the real Today canvas beneath the modal. The enamel catches the
-   light a moment longer than the backdrop, while the last discs settle. */
+/* The room opens first. Its exit starts only after the finished capsule has rested. */
 .screen[data-playing] .atmosphere {
-  animation: finish 350ms cubic-bezier(.68, .01, .22, 1)
-    calc(var(--intro-duration) - 350ms) both;
+  animation: room-arrives var(--intro-entry) ease-out,
+    finish var(--intro-exit) cubic-bezier(.72, .01, .2, 1) var(--intro-exit-start) forwards;
 }
-.screen[data-playing] :is(.stage, .signature) {
-  animation: finish 265ms cubic-bezier(.52, 0, .35, 1)
-    calc(var(--intro-duration) - 265ms) both;
+.screen[data-playing] .stage {
+  animation: stack-emerges 420ms ease-out,
+    finish 400ms ease-in calc(var(--intro-duration) - 400ms) forwards;
+}
+.screen[data-playing] .signature,
+.screen[data-playing] .skip,
+.screen[data-playing] .welcome {
+  animation: caption-arrives 460ms ease-out var(--arrival-delay, 80ms) backwards,
+    finish 360ms ease-in var(--intro-exit-start) forwards;
 }
 .nebula {
   position: absolute;
@@ -58,7 +70,7 @@
     radial-gradient(ellipse at 51% 49%, #b5a7ff21, transparent 18%);
 }
 .screen[data-playing] .nebula {
-  animation: nebula var(--intro-duration) both;
+  animation: nebula var(--intro-weave) ease-in-out var(--intro-entry) both;
 }
 .stage,
 .stage canvas,
@@ -68,6 +80,9 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+.stage canvas {
+  filter: drop-shadow(0 0 5px rgb(171 86 255 / 28%));
 }
 .poster {
   display: grid;
@@ -83,13 +98,17 @@
   border-radius: 999px;
   transform: rotate(-32deg);
   background:
-    repeating-linear-gradient(0deg, transparent 0 3%, #31285670 3.2% 3.8%, #fff8 4%, transparent 4.5%),
-    linear-gradient(90deg, #423681, transparent 22%, #fffc 36%, transparent 48%, #56448e40 85%, #f9f4ffc0),
-    linear-gradient(0deg, #bd8cff, #8595ff 43%, #e5e6ff 50%, #909fff 57%, #85dbff);
-  box-shadow: inset 0 0 12px #29225180;
+    repeating-linear-gradient(0deg, transparent 0 3%, #31285670 3.2% 3.8%, #ffffff59 4%, transparent 4.5%),
+    linear-gradient(90deg, #423681, transparent 22%, #ffffff50 36%, transparent 48%, #56448e40 85%, #f9f4ff58),
+    linear-gradient(0deg, #ff9726, #fd217e 24%, #ae36ff 43%, #416aff 65%, #30efd0);
+  box-shadow: inset 0 0 12px #29225180, 0 0 16px #ab56ff52;
 }
 .screen[data-playing] .capsule {
-  animation: roll var(--intro-duration) ease-in-out both;
+  animation: roll var(--intro-weave) ease-in-out var(--intro-entry) both;
+}
+.screen[data-playing] .poster {
+  animation: poster-arrives var(--intro-entry) cubic-bezier(.2,.6,.25,1),
+    poster-leaves var(--intro-exit) cubic-bezier(.65,.02,.28,1) var(--intro-exit-start) forwards;
 }
 .signature {
   position: absolute;
@@ -112,7 +131,8 @@
 }
 .skip {
   position: absolute;
-  bottom: max(7%, calc(env(safe-area-inset-bottom) + 18px));
+  --arrival-delay: 160ms;
+  bottom: var(--skip-bottom);
   left: 50%;
   translate: -50% 0;
   cursor: pointer;
@@ -126,6 +146,23 @@
     550 13px system-ui,
     sans-serif;
 }
+.welcome {
+  --arrival-delay: 220ms;
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--skip-bottom) * .4);
+  translate: -50% 50%;
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  margin: 0;
+  white-space: nowrap;
+  font: 550 clamp(10px, 2.5vw, 11px)/1.2 system-ui, sans-serif;
+  color: color-mix(in srgb, #e3ddfe 75%, var(--color-rose-500, #f43f5e));
+  opacity: .47;
+  pointer-events: none;
+}
+.welcome svg { width: .818em; height: .818em; }
 .skip span {
   margin-left: 7px;
   color: #bae6fd;
@@ -137,10 +174,20 @@
 .screen:not([open]) .skip {
   visibility: hidden;
 }
+@keyframes room-arrives {
+  from { filter: brightness(.52); transform: scale(1.05); }
+}
+@keyframes stack-emerges { from { opacity: 0; } }
+@keyframes caption-arrives {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@keyframes poster-arrives {
+  from { transform: translate(-3%, 14%) scale(.18) rotateX(-62deg); }
+}
+@keyframes poster-leaves {
+  to { transform: translate(3%, -14%) scale(.06) rotateX(74deg); }
+}
 @keyframes finish {
-  from {
-    opacity: 1;
-  }
   100% {
     opacity: 0;
   }
@@ -163,14 +210,6 @@
   0% { transform: perspective(600px) rotateZ(-32deg) rotateY(-12deg); }
   100% { transform: perspective(600px) rotateZ(32deg) rotateY(12deg); }
   50% { transform: perspective(600px) rotateZ(-26deg) rotateY(28deg); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .screen[data-playing] .skip {
-    animation:
-      finish 350ms ease-out calc(var(--intro-duration) - 350ms) both,
-      skipGlow 2.8s ease-in-out infinite alternate;
-  }
-  @keyframes skipGlow { from { box-shadow: 0 2px 14px #9a88ff33; } to { box-shadow: 0 2px 22px #9a88ff78; } }
 }
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-refresh-intro]) .screen {

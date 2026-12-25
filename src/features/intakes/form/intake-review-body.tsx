@@ -79,6 +79,7 @@ export function IntakeReviewBody({
         />
       )}
       <ReceiptHistory
+        confirmed={confirmed}
         draft={entry}
         saved={saved}
         medications={medications}
