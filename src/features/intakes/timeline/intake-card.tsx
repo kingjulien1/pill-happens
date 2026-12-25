@@ -81,7 +81,6 @@ export function IntakeCard({
 
   return (
     <MedicationCard
-      className={styles.card}
       medication={medication}
       name={entry.medicationName}
       form={type}

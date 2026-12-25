@@ -18,6 +18,7 @@ export { MedicationCardIcon } from "./medication-card-icon";
 
 type MedicationCardBaseProps = Omit<ComponentProps<"button">, "color"> & {
   "data-intake-card"?: string;
+  "data-intake-reminder"?: boolean;
   "data-check-in-card"?: boolean;
   "data-medication-library-card"?: string;
   /** Render the identical presentation as a noninteractive snapshot group. */
@@ -71,7 +72,7 @@ export function MedicationCardBase({
   const color = getMedicationColor(value);
   const hasContent = children !== null && children !== undefined;
   const hasDetailRim =
-    props["data-intake-card"] !== undefined ||
+    props["data-intake-reminder"] ||
     props["data-check-in-card"] !== undefined ||
     props["data-medication-library-card"] !== undefined;
 

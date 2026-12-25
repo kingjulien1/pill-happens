@@ -570,6 +570,7 @@
 .cardTitle { font-size: 15px; font-weight: 650; line-height: 1.05; }
 .morningReadings {
   --reading-size: clamp(11.5px, 3.65cqi, 15px);
+  --clock-ink: color-mix(in srgb, var(--card-foreground) 75%, var(--intake-launch-end));
   display: grid;
   flex: 1;
   min-width: 0;
@@ -597,6 +598,16 @@
 }
 [data-check-in-period] .periodIcon:global(.intake-card-mark) {
   background: var(--intake-launch-end);
+}
+[data-check-in-period="morning"] .periodIcon:global(.intake-card-mark) {
+  --mark-rim: var(--frame-ink);
+  background: color-mix(in srgb, var(--color-indigo-400) 23%, transparent);
+  -webkit-backdrop-filter: blur(96px);
+  backdrop-filter: blur(96px);
+}
+[data-check-in-period="morning"] .sleepConnector {
+  color: var(--clock-ink);
+  overflow: visible;
 }
 .morningClock, .morningTitle, .morningDuration {
   font-size: calc(var(--reading-size) * 8 / 7);
@@ -626,7 +637,6 @@
 @container (max-width: 350px) {
   .morningScore { flex-direction: column-reverse; align-items: flex-end; gap: 0; }
 }
-.morningDuration[data-estimated] > span { opacity: .67; }
 .bedtime {
   grid-area: bedtime;
   display: inline-flex;
@@ -685,10 +695,11 @@
 .saveDetail { font-size: 13px; font-weight: 550; opacity: .8; white-space: nowrap; }
 .saveArrow { width: 20px; height: 20px; flex-shrink: 0; margin-left: auto; }
 
-.morningClock, .morningDuration > span:not(:global(.sr-only)) {
+.morningClock {
   font: var(--log-clock-weight) var(--log-clock-size) / 20px var(--log-clock-font);
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--card-foreground) 75%, var(--intake-launch-end));
+  color: var(--clock-ink);
 }
+.morningDuration { color: var(--clock-ink); }
 .eveningDetail { display: flex; gap: .4em; flex-wrap: wrap; align-items: baseline; }
 .eveningDetail small { white-space: normal; }

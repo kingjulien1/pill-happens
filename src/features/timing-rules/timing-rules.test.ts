@@ -1,4 +1,5 @@
 import { advanceLockTime, cardCountdown } from "./calculation/lock-time";
+import { activeLockSchedule } from "./calculation/selection-locks";
 import { carriedContributions, clearedHistory, untimedHistory, lockContribution } from "./calculation/readout-history";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -77,6 +78,20 @@ test("each scope uses its latest matching taken time and the last expiry wins ac
   data.intakes = [intake("a2", "a", 120), ...data.intakes];
   const after = timingBadges(timingIndex(data), start + 181 * 60_000);
   assert.equal(after.size, 0);
+});
+test("the lock list shows every active saved rule and refreshes at starts, minute changes and expiry", () => {
+  const data = fixture();
+  // A fractional dose expires between clock minutes, before the next saved entry.
+  data.intakes = [{ ...intake("a1", "a", 0), quantity: 0.125 }, intake("b1", "b", 50)];
+  const index = timingIndex(data);
+  const at = (minutes: number) => activeLockSchedule(index, start + minutes * 60_000);
+  assert.deepEqual(at(-1), { active: [], nextChange: start });
+  assert.deepEqual(at(0).active.map(w => w.rule.id), ["two", "three", "one"]);
+  assert.equal(at(0).nextChange, start + 30_000);
+  assert.deepEqual(at(2.5).active.map(w => w.rule.id), ["three", "one"]);
+  assert.deepEqual(at(7.5), { active: [], nextChange: start + 50 * 60_000 });
+  assert.deepEqual(at(50).active.map(w => w.rule.id), ["three"]);
+  assert.deepEqual(at(80), { active: [], nextChange: Infinity });
 });
 test("the tooltip projects the selected rule from its own prior intake", () => {
   const index = timingIndex(fixture());

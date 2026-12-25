@@ -4,7 +4,7 @@
  * still use timingIndex directly, since a transaction may mutate its input.
  */
 import type { AppData } from "@/lib/domain";
-import { afterInstant, timingIndex } from "../timing-rules";
+import { afterInstant, timingIndex, type TimingWindow } from "../timing-rules";
 
 type Index = ReturnType<typeof timingIndex>;
 type Cache = { full?: Index; edit?: { id: string; index: Index } };
@@ -51,4 +51,21 @@ export function activeSelectionLock(
       active = { rule, deadline: latest.clears };
   }
   return active;
+}
+
+/** One saved lock per rule, with the next change to a minute-resolution readout. */
+export function activeLockSchedule(index: Index, now: number) {
+  const active: TimingWindow[] = [];
+  let nextChange = Infinity;
+  for (const { entries } of index.series.values()) {
+    const end = afterInstant(entries, now);
+    nextChange = Math.min(nextChange, entries[end]?.at ?? Infinity);
+    const latest = entries[end - 1];
+    if (!latest || latest.clears <= now) continue;
+    active.push(latest);
+    const untilTick = (latest.clears - now) % 60_000 || 60_000;
+    nextChange = Math.min(nextChange, now + untilTick);
+  }
+  active.sort((a, b) => a.clears - b.clears || a.rule.id.localeCompare(b.rule.id));
+  return { active, nextChange };
 }

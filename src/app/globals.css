@@ -35,6 +35,8 @@
    lightness and chroma. Check-ins and notifications still set their own hue. */
 :root {
   --intake-launch-hue: 354;
+  --action-frame-inset: 4.77px;
+  --action-frame-stroke: 3.8px;
   --log-clock-size: calc(13.5px * (1 + 1 / 7.75) * 5 / 6);
   --log-clock-weight: calc(822 * (1 - 1 / 8.5));
   --log-clock-font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
@@ -1341,26 +1343,34 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   --entry-dose-gap: 4px;
   align-items: center;
 }
-[data-intake-card] { --intake-badge-scale: calc(1 + 1 / 7.75); --total-type-scale: calc(1 - 1 / 5.75); }
+[data-intake-card] {
+  --intake-badge-scale: calc(1 + 1 / 7.75);
+  --total-size-scale: calc(1 - 1 / 5.75);
+  --total-weight-scale: var(--total-size-scale);
+}
+[data-intake-card]:not([data-intake-reminder]) {
+  --total-size-scale: calc((1 - 1 / 5.75) * (1 + 1 / 6.75));
+  --total-weight-scale: calc((1 - 1 / 5.75) * (1 + 1 / 4.75));
+}
 
 /* Grow the previously reduced total by exactly 5/12 (41 2/3%), the midpoint
    of one third and one half. Keep recorded-dose arithmetic unchanged. */
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-value {
-  font-weight: calc(650 * var(--total-type-scale, 1));
-  font-size: calc(15px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-type-scale, 1));
+  font-weight: calc(650 * var(--total-weight-scale, 1));
+  font-size: calc(15px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-size-scale, 1));
   line-height: 20px;
 }
 :is([data-intake-card], [data-medication-library-card])
   .intake-card-total[data-total-long="true"]
   .intake-card-total-value {
-  font-weight: calc(650 * var(--total-type-scale, 1));
-  font-size: calc(13.5px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-type-scale, 1));
+  font-weight: calc(650 * var(--total-weight-scale, 1));
+  font-size: calc(13.5px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-size-scale, 1));
 }
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-unit {
-  font-weight: calc(650 * var(--total-type-scale, 1));
-  font-size: calc(9px * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-type-scale, 1));
+  font-weight: calc(650 * var(--total-weight-scale, 1));
+  font-size: calc(9px * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-size-scale, 1));
 }
 @media (min-width: 768px) {
   :is([data-intake-card], [data-medication-library-card])

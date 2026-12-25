@@ -124,19 +124,11 @@
 }
 .notice-stamp, .notice-lock { font-weight: 710; }
 .notice-stamp { flex: none; white-space: nowrap; }
-.notice-lock-countdown { display: inline-flex; gap: .22em; align-items: baseline; white-space: nowrap; }
 .notice-lock {
   display: inline-flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 .22em;
-  min-width: 0;
-}
-.notice-lock-name {
-  overflow: hidden;
+  gap: .26em;
   white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 100%;
 }
 .notice-lock-clock { color: var(--color-fuchsia-300); white-space: nowrap; }
 .notice-time, .notice-status { flex: none; }

@@ -1,24 +1,29 @@
 /* Anchor the count across the launcher's upper rim. */
 .badge {
+  --badge-scale: calc(1 - 1 / 8.25);
+  --content-scale: calc(var(--badge-scale) * 7 / 8);
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: calc(var(--action-frame-inset) + var(--action-frame-stroke) / 2);
   inset-inline-end: 1.45rem;
-  transform: translateY(-46%);
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 0.22rem;
-  padding: 0.26rem 0.64rem;
-  border: 1px solid var(--color-pink-300);
+  gap: calc(.22rem * var(--badge-scale));
+  padding: calc(.26rem * var(--badge-scale)) calc(.64rem * var(--badge-scale));
+  border: 1px solid currentColor;
   border-radius: 999px;
-  background: linear-gradient(110deg, #43283c, #292135);
-  color: var(--color-pink-100);
-  box-shadow: 0 1px 3px #24142433;
+  background: var(--intake-launch-start);
+  color: var(--intake-launch-ink);
   font-family: inherit;
-  font-weight: 600;
-  font-size: .74rem;
+  font-weight: calc(600 * 8 / 9);
+  font-size: calc(.74rem * var(--content-scale));
   line-height: 1.1;
   white-space: nowrap;
   pointer-events: none;
+}
+.badge svg {
+  width: calc(15px * var(--content-scale));
+  height: calc(15px * var(--content-scale));
 }
 .badge b {
   font-variant-numeric: tabular-nums;
@@ -27,10 +32,6 @@
 }
 .badge[data-empty] {
   border-style: dashed;
-  border-color: var(--color-mauve-500);
-  background: var(--color-pink-100);
-  color: var(--color-mauve-700);
-  box-shadow: none;
 }
 @media (forced-colors: active) {
   .badge,

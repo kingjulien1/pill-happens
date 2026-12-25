@@ -21,15 +21,12 @@ export function NotificationLockMeta({ record }: { record: IntakeSnapshot }) {
   if (!lockedUntil || !line?.until) return null;
   const label = line.lockLabel || record.name;
   return (
-    <span className="notice-lock">
+    <span className="notice-lock" title={label + " lock"}>
       <span aria-hidden="true">·</span>
+      <span className="sr-only">{label} lock clears at </span>
       <time className="notice-lock-clock" dateTime={new Date(lockedUntil).toISOString()}>{line.until}</time>
-      <span className="notice-lock-name" title={label}>{label}</span>
-      <span>lock</span>
-      <span className="notice-lock-countdown">
-        <span aria-hidden="true">·</span> clears
-        <span className="notice-lock-clock">{intervalText(Math.ceil((lockedUntil - now) / 60_000))}</span>
-      </span>
+      <span className="notice-lock-clock" aria-hidden="true">/</span>
+      <span className="notice-lock-clock">{intervalText(Math.ceil((lockedUntil - now) / 60_000))}<span className="sr-only"> remaining</span></span>
     </span>
   );
 }

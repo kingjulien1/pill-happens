@@ -51,12 +51,6 @@
   pointer-events: none;
 }
 
-.card:has([data-intake-cooldown]) :global([data-card-rim-detail]) {
-  box-shadow:
-    inset 0 0 0 var(--entry-detail-rim-width) var(--entry-detail-rim-color),
-    inset 0 -2px color-mix(in srgb, var(--color-sky-400) 45%, transparent);
-}
-
 :global([data-intake-group][data-expanded="true"]) .draftTab {
   z-index: 8;
   --compact-badge-background: #45366c;

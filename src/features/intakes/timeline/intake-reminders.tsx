@@ -31,6 +31,7 @@ function ReminderCard({
   return (
     <MedicationCardBase
       data-intake-card=""
+      data-intake-reminder
       className={styles.reminder}
       color={medication.color}
       icon={medication.icon}

@@ -10,13 +10,15 @@ function Percentage({ label, value }: { label: string; value?: number | null }) 
   );
 }
 
-export function TimeConnector() {
+export function TimeConnector({ morning = false }: { morning?: boolean }) {
+  const dotWidth = morning ? 6.08 : 4.56;
   return (
       <svg className={styles.sleepConnector} viewBox="0 0 36 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
         <g stroke="currentColor" strokeWidth="2.03" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 12 C14 12 19 36 31 36 M3 36 H33 M29 32.5 33 36 29 39.5" vectorEffect="non-scaling-stroke" />
-          <path d="M3 12h.01" strokeWidth="4.56" vectorEffect="non-scaling-stroke" />
-          <path d="M3 36h.01" strokeWidth="4.56" vectorEffect="non-scaling-stroke" />
+          <path d={morning ? "M3 12 C12 12 13 36 23 36" : "M3 12 C14 12 19 36 31 36"} vectorEffect="non-scaling-stroke" />
+          <path d="M3 36 H33 M29 32.5 33 36 29 39.5" vectorEffect="non-scaling-stroke" />
+          <path d="M3 12h.01" strokeWidth={dotWidth} vectorEffect="non-scaling-stroke" />
+          <path d="M3 36h.01" strokeWidth={dotWidth} vectorEffect="non-scaling-stroke" />
         </g>
       </svg>
   );
@@ -38,16 +40,16 @@ export function MorningCardReadings({
   return (
     <span id={id} className={styles.morningReadings}>
       <time className={styles.morningClock} dateTime={wake} title="Wake up"><span className="sr-only">Wake up </span>{wake}</time>
-      <TimeConnector />
+      <TimeConnector morning />
       <span className={styles.morningRow}>
         <strong className={styles.morningTitle} data-check-in-title>Morning Check-In</strong>
         <Percentage label="Sleep" value={score} />
       </span>
       <span className={styles.morningClock} title={bedtimeLabel}><span className="sr-only">{bedtimeLabel} </span>{bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}</span>
       <span className={styles.morningRow}>
-        <span className={styles.morningDuration} data-estimated={estimated || undefined} title={durationLabel}>
+        <span className={styles.morningDuration} title={durationLabel}>
           <span className="sr-only">{durationLabel} </span>
-          <span>{duration === null ? "—" : `${Math.floor(duration / 60)}h ${duration % 60}m`}</span>
+          <span className={styles.morningClock}>{duration === null ? "—" : `${Math.floor(duration / 60)}h ${duration % 60}m`}</span>
           {duration !== null && <small className={styles.readingLabel}><span aria-hidden="true">· </span>{estimated ? "avg sleep" : "time slept"}</small>}
         </span>
         <Percentage label="Efficiency" value={efficiency} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { File, Files } from "lucide-react";
+import { Layers } from "lucide-react";
 import type { WorkspaceSnapshot } from "@/lib/journal-drafts";
 import {
   useJournalWorkspace,
@@ -19,14 +19,13 @@ export function IntakeDraftBadge({ id }: { id: string }) {
   const drafts = useWorkspaceSnapshot(store, savedDrafts);
   const count = useMemo(() => drafts && newIntakeDrafts(drafts).length, [drafts]);
   if (count === null) return <span id={id} hidden />;
-  const Icon = count ? Files : File;
   return (
     <span
       id={id}
       className={styles.badge}
       data-empty={count === 0 || undefined}
     >
-      <Icon aria-hidden="true" size={15} strokeWidth={2} />
+      <Layers aria-hidden="true" strokeWidth={2 * 8 / 9} />
       <b>{count}</b>
       <span>
         <span className="sr-only">saved intake </span>

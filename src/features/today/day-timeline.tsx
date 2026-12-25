@@ -241,7 +241,9 @@ export function CheckInTimeline({
         relatedLabel={validClock(reportedBedtime) ? "Lights out" : "Previous evening’s planned bedtime"}
         sleepMinutes={sleepMinutes}
       />
-      {current && <JournalCheckIn data={data} day={day} />}
+      {day <= trackingDay && (
+        <GoalCheckIn data={data} day={day} hideWhenEmpty={!current} />
+      )}
       {morningCard}
       <section
         key="intakes"
@@ -252,9 +254,7 @@ export function CheckInTimeline({
       </section>
       <IntakeReminders reminders={reminders} day={day} />
       {eveningCard}
-      {day <= trackingDay && (
-        <GoalCheckIn data={data} day={day} hideWhenEmpty={!current} />
-      )}
+      {current && <JournalCheckIn data={data} day={day} />}
       <DayTimeMarker
         key="day-end-marker"
         position="end"

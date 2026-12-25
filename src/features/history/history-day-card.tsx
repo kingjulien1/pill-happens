@@ -85,11 +85,6 @@ export function HistoryDayCard({
         data-history-day-link
       >
         <MedicationCardBackground />
-        <span
-          className={frameStyles.detailRim}
-          data-card-rim-detail
-          aria-hidden="true"
-        />
         <div
           className={cn(
             "medication-card-content intake-card-content",

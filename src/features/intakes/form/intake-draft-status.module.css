@@ -7,22 +7,25 @@
   gap: 12px;
   width: min(100%, 32rem);
   margin: 8px auto 0;
-  padding: 14px 43px 14px 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 23%, transparent);
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: 14px;
   color: var(--foreground);
   background:
     linear-gradient(
       110deg,
-      color-mix(in srgb, var(--accent) 8%, transparent),
+      color-mix(in srgb, var(--accent) 16%, transparent),
       transparent 70%
     ),
-    var(--intake-lock-glass-base);
+    var(--goal-trigger-glass), var(--intake-lock-glass-base);
   text-align: start;
 }
-.card[data-intake-draft-status="synced"] {
+.card[data-intake-draft-status] { padding-inline-end: 43px; }
+.card:is([data-intake-draft-status="synced"], [data-intake-draft-status="syncedMemory"]) {
   --accent: var(--color-teal-200);
 }
+.card[data-intake-active-locks] { --accent: var(--color-fuchsia-300); margin-block-start: 0; }
+.card[data-intake-active-locks="0"] { --accent: var(--color-sky-200); }
 .card:is(
   [data-intake-draft-status="memory"],
   [data-intake-draft-status="full"],
@@ -38,7 +41,8 @@
   height: 34px;
   border-radius: 10px;
   color: var(--accent);
-  background: color-mix(in srgb, currentColor 11%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  background: linear-gradient(150deg, color-mix(in srgb, currentColor 20%, transparent), color-mix(in srgb, currentColor 6%, transparent));
 }
 .copy {
   display: grid;
@@ -63,6 +67,28 @@
 .copy time {
   font-variant-numeric: tabular-nums;
 }
+.locks {
+  display: grid;
+  margin: 3px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.locks li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding-block: 7px;
+  border-block-start: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  font-size: 12px;
+  color: #eee8f5;
+}
+.locks li:last-child { padding-block-end: 0; }
+.lockName { min-width: 0; overflow-wrap: anywhere; }
+.lockName small { display: block; margin: 1px 0 0; }
+.lockTime { white-space: nowrap; color: var(--accent); font-variant-numeric: tabular-nums; }
+.lockTime time { font-weight: 680; }
 .review {
   justify-self: start;
   color: var(--accent);
