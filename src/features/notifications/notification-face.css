@@ -5,7 +5,9 @@
   --toast-muted: #bdcbe5;
   --toast-detail-muted: #d3ddf2;
   --toast-soft: #bac3ff;
-  --toast-rim: #849edd75;
+  --notice-rim-rgb: 132 158 221;
+  --toast-rim: rgb(var(--notice-rim-rgb) / 46%);
+  --notice-inner-rim: rgb(var(--notice-rim-rgb) / 21.62%);
   --toast-quiet-fill: #a4bcff14;
   --toast-accent: #9cddff;
   --toast-bright: #edf5ff;
@@ -92,7 +94,7 @@
   min-width: 0;
   min-height: 0;
   margin: 3px 7px 7px;
-  border: 1px solid color-mix(in srgb, var(--toast-rim) 47%, transparent);
+  border: 1px solid var(--notice-inner-rim);
   border-radius: 14px;
 }
 .journal-notification[data-expanded="true"] .notice-content {

@@ -11,3 +11,7 @@
 .receipt [data-receipt-history] :global(.intake-group-glass) {
   mask-image: none;
 }
+
+.receipt [data-receipt-history] :global(.intake-group-label) {
+  background: #232943;
+}
