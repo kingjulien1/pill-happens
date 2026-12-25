@@ -35,6 +35,7 @@ import {
 import { useCurrentLock } from "@/features/timing-rules/current-lock";
 import { IntakeDraftResetContext } from "./intake-draft-picker";
 import { IntakeDraftStatus } from "./intake-draft-status";
+import { IntakeActiveLocks, type useActiveIntakeLocks } from "./intake-active-locks";
 import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
@@ -114,7 +115,9 @@ export function IntakeForm({
   onSaved,
   onDelete,
   deletionSnapshot,
+  lockSchedule,
 }: {
+  lockSchedule: ReturnType<typeof useActiveIntakeLocks>;
   draftKey?: string;
   initialReview?: "reset" | "delete";
   intake?: Intake;
@@ -436,7 +439,7 @@ export function IntakeForm({
             timezone={timezone}
             resetButton={intake ? resetButton : undefined}
           />
-
+          <IntakeActiveLocks data={data!} schedule={lockSchedule} variant="card" />
         </>
       )}
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}

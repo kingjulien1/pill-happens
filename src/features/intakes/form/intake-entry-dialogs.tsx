@@ -57,6 +57,8 @@ export function EntryEditor({
   } | null>(null);
   const [editorOpen, setEditorOpen] = useState(true);
   const intake = deletion?.intake ?? entry;
+  const editorData = deletion?.data ?? data;
+  const schedule = useActiveIntakeLocks(intake ? editorData : null);
   const mounted = useRef(false);
   const receipt = useRef<(() => void) | null>(null);
   const publish = useCallback(() => {
@@ -172,7 +174,7 @@ export function EntryEditor({
     if (mounted.current) setDeletion({ intake, data, phase: "returning" });
     else publish();
   }
-  if (!intake) return null;
+  if (!intake || !editorData) return null;
   return (
     <ThemedDialog
       paletteClassName={styles.intakePalette}
@@ -209,8 +211,9 @@ export function EntryEditor({
       }
       description="Adjust the medication, route or amount to match what you took. The date and time determine which tracking day this entry belongs to."
     >
-      {data && <EditIntakeLocks data={data} />}
+      <IntakeActiveLocks data={editorData} schedule={schedule} />
       <IntakeForm
+        lockSchedule={schedule}
         initialReview={initialReview}
         intake={intake}
         deletionSnapshot={deletion?.data}
@@ -267,11 +270,6 @@ export function LogIntakeDialog({
       onExited={() => setSession(null)}
     />
   );
-}
-
-function EditIntakeLocks({ data }: { data: AppData }) {
-  const schedule = useActiveIntakeLocks(data);
-  return <IntakeActiveLocks data={data} schedule={schedule} />;
 }
 
 function LogIntakeSheet({
@@ -351,6 +349,7 @@ function LogIntakeSheet({
         >
           <IntakeForm
             key={draftKey}
+            lockSchedule={schedule}
             draftKey={draftKey === reminderKey ? undefined : draftKey}
             reminder={
               reminderId && draftKey === reminderKey

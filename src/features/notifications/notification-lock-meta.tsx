@@ -33,27 +33,34 @@ export function NotificationLockMeta({
   const cleared = now >= lockedUntil;
 
   return (
-    <span className="notice-lock" title={label + " lock"}>
-      <span aria-hidden="true">·</span>
-      <span className="sr-only">
-        {label} lock {cleared ? "cleared" : "clears"} at{" "}
+    <span className="notice-lock">
+      <span className="notice-lock-reading">
+        <span className="notice-lock-dot" aria-hidden="true">
+          ·
+        </span>
+        <span className="sr-only">
+          {cleared ? "Cleared at " : "Clears at "}
+        </span>
+        <LockKeyhole size={11} className="notice-lock-clock" aria-hidden />
+        <time className="notice-lock-clock" dateTime={end.toISOString()}>
+          {toLocalInput(end, timeZone).slice(11)}
+        </time>
+        <span className="notice-lock-clock" aria-hidden="true">
+          /
+        </span>
+        <span className="notice-lock-clock">
+          {cleared ? (
+            "cleared"
+          ) : (
+            <>
+              {intervalText(Math.ceil((lockedUntil - now) / 60_000))}
+              <span className="sr-only"> remaining</span>
+            </>
+          )}
+        </span>
       </span>
-      <LockKeyhole size={11} className="notice-lock-clock" aria-hidden />
-      <time className="notice-lock-clock" dateTime={end.toISOString()}>
-        {toLocalInput(end, timeZone).slice(11)}
-      </time>
-      <span className="notice-lock-clock" aria-hidden="true">
-        /
-      </span>
-      <span className="notice-lock-clock">
-        {cleared ? (
-          "cleared"
-        ) : (
-          <>
-            {intervalText(Math.ceil((lockedUntil - now) / 60_000))}
-            <span className="sr-only"> remaining</span>
-          </>
-        )}
+      <span className="notice-meta-label">
+        {cleared ? "lock for" : "active lock for"} {label}
       </span>
     </span>
   );

@@ -32,7 +32,7 @@ const states = {
   empty: {
     Icon: NotebookPen,
     title: "No draft yet",
-    detail: "Your changes are saved as you edit.",
+    detail: "Edits save automatically.",
   },
   pinned: {
     Icon: Pin,
@@ -142,6 +142,7 @@ export function IntakeDraftStatus({
       className={styles.card}
       aria-label="Intake draft"
       data-intake-draft-status={phase}
+      data-empty={phase === "empty" || undefined}
     >
       <Link2 aria-hidden className={styles.connector} />
       <span className={styles.mark} aria-hidden>

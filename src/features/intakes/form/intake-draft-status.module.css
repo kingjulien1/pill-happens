@@ -144,3 +144,58 @@
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
+
+.card[data-intake-lock-card] {
+  --accent: var(--color-fuchsia-300);
+  margin-block-start: 0;
+  align-items: start;
+}
+.card[data-intake-lock-card="0"] {
+  --accent: var(--color-sky-200);
+}
+.card[data-empty] {
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-block: 5px;
+  padding-inline-start: 8px;
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background:
+    linear-gradient(105deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+    color-mix(in srgb, var(--intake-lock-glass-base) 78%, transparent);
+}
+.card[data-empty] .mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+.card[data-empty] .mark svg { width: 15px; height: 15px; }
+.card[data-empty] .copy { gap: 0 8px; line-height: 1.3; }
+.card[data-empty] .copy p { font-size: 11px; }
+.locks {
+  flex-basis: 100%;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lockRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  padding-block: 5px;
+  font-size: 12px;
+}
+.lockRow:last-child { padding-bottom: 0; }
+.lockRow > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.lockRow strong { font-size: inherit; color: var(--foreground); }
+.lockRow small { display: block; margin: 0; }
+.lockRow > span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.lockRow time { font-weight: 680; }

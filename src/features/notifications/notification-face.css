@@ -137,14 +137,24 @@
 .notice-stamp, .notice-lock { font-weight: 710; }
 .notice-stamp { flex: none; white-space: nowrap; }
 .notice-lock {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .4em;
+  overflow-wrap: anywhere;
+}
+.notice-lock-reading {
+  --lock-gap: .26em;
   display: inline-flex;
   align-items: baseline;
-  gap: .26em;
+  gap: var(--lock-gap);
   white-space: nowrap;
 }
+.notice-lock-dot { margin-inline-end: calc(1.5 * var(--lock-gap)); }
 .notice-lock-clock { color: var(--color-fuchsia-300); white-space: nowrap; }
-.notice-time { display: inline-flex; align-items: baseline; flex: none; }
-.notice-time > [aria-hidden] { opacity: .75; font-size: .9em; }
+.notice-time { display: inline-flex; align-self: flex-end; align-items: baseline; flex: none; }
+.notice-meta-label { opacity: .75; font-size: .9em; font-weight: 400; }
 .notice-time b {
   position: relative;
   width: var(--notice-counter-width);

@@ -1008,7 +1008,7 @@ export function JournalNotification({
         </div>
         {Number.isFinite(seconds) && (
           <span className="notice-time" role="timer" aria-live="off">
-            <span aria-hidden="true">Seconds left</span>
+            <span className="notice-meta-label" aria-hidden="true">Seconds left</span>
             <b>{seconds}</b><span className="sr-only"> seconds remaining</span>
           </span>
         )}
