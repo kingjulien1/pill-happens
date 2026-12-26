@@ -67,7 +67,7 @@ export function ContributionReference() {
         <div className={styles.detailGroup}>
           <Detail
             title="Daily Editing Configuration"
-            context="One Explicit Journal, Server Only"
+            context="Daily review settings"
           >
             <p>
               Vercel invokes <code>/api/cron/journal-editing</code> once a day
@@ -77,25 +77,15 @@ export function ContributionReference() {
               deadline; remaining eligible notes can be caught by a later run.
             </p>
             <p>
-              Set <code>JOURNAL_EDITING_JOURNAL_ID</code> to the exact one
-              journal eligible for scheduled review. The endpoint requires a server-side{" "}
-              <code>OPENAI_API_KEY</code>, <code>DATABASE_URL</code> and an
-              independent <code>CRON_SECRET</code> of at least 32 characters.
-              Vercel supplies that secret as bearer authorization. Scope is
-              never inferred from a browser session or password. Missing or
-              invalid configuration fails closed. The optional{" "}
-              <code>JOURNAL_EDITING_MODEL</code> defaults to{" "}
-              <code>gpt-5.4-mini</code> and is separate from the retained
-              insights endpoint’s <code>OPENAI_MODEL</code>. Redeploy after
-              changing environment values; none belongs in a browser-prefixed
-              variable, committed file or example export.
+              The built-in editor selects a heading from the journal’s own words and tidies paragraph spacing and punctuation.
+              Daily processing uses <code>DATABASE_URL</code> and a server-side <code>CRON_SECRET</code> of at least 32 characters.
+              Each journal owner enrolls through Writing review in Journal Check-In.
             </p>
             <p>
-              Enable Writing review and daily reviews in Journal Check-In to
-              queue suggestions for completed days. The provider receives eligible
-              writing, relevant references and, when selected, same-day check-in
-              context. Each new writing version can receive a suggestion. The
-              journal owner can read it and choose Apply suggestion or Keep original.
+              Setting <code>JOURNAL_EDITING_JOURNAL_ID</code> limits the daily job to that journal.
+              With <code>OPENAI_API_KEY</code> configured, that journal can use the external editor.
+              The optional <code>JOURNAL_EDITING_MODEL</code> defaults to <code>gpt-5.4-mini</code>.
+              The daily action can prepare suggestions or apply the heading, writing edits, or both to eligible pages.
             </p>
             <DeveloperCode
               label="Daily Editing Cron Entry"

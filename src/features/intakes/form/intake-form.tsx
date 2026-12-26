@@ -7,7 +7,8 @@ import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selecti
  * The dialog shells own navigation and deletion; this form owns save receipts.
  */
 
-import { Layers, Pill, PillBottle } from "lucide-react";
+import { DialogFooterButton } from "@/components/dialogs/dialog-footer-navigation";
+import { Eye, Layers, Pill, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
 import { getMedicationFramePigment } from "@/features/medications/lib/medication-preview-colors";
 
@@ -35,7 +36,6 @@ import {
 import { useCurrentLock } from "@/features/timing-rules/current-lock";
 import { IntakeDraftResetContext } from "./intake-draft-picker";
 import { IntakeDraftStatus } from "./intake-draft-status";
-import { IntakeActiveLocks, type useActiveIntakeLocks } from "./intake-active-locks";
 import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
@@ -49,7 +49,6 @@ import { FinalLookHeading } from "./final-look-heading";
 import { ReceiptHeading } from "./receipt-day-preview";
 import {
   IntakeSectionContext,
-  MedicationSectionDescription,
 } from "./intake-section-context";
 import { priorMedicationIntake } from "../lib/intake-context";
 import { IntakeQuantityShortcuts } from "./intake-quantity-shortcuts";
@@ -115,9 +114,7 @@ export function IntakeForm({
   onSaved,
   onDelete,
   deletionSnapshot,
-  lockSchedule,
 }: {
-  lockSchedule: ReturnType<typeof useActiveIntakeLocks>;
   draftKey?: string;
   initialReview?: "reset" | "delete";
   intake?: Intake;
@@ -430,18 +427,20 @@ export function IntakeForm({
         .join(" ")}
       keptDetail="Previously logged doses still count toward your daily totals. Your medication settings stay saved."
       draft={draftFeedback}
-      renderDraftStatus={resetButton => (
-        <>
+      renderDraftStatus={() => (
           <IntakeDraftStatus
             draftKey={draft.hasDraft ? key : undefined}
             sharedPin={timing.pinned && !draft.value.clockMode}
             storage={draftFeedback.status}
             timezone={timezone}
-            resetButton={intake ? resetButton : undefined}
+            name={draftMedicationName}
           />
-          <IntakeActiveLocks data={data!} schedule={lockSchedule} variant="card" />
-        </>
       )}
+      additionalAction={<DialogFooterButton icon={Eye} label="Review" onClick={() => {
+        const heading = document.getElementById(formId + "-receipt");
+        heading?.focus({preventScroll:true});
+        heading?.scrollIntoView({block:"start",behavior:"instant"});
+      }} />}
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
       busy={busy}
       onReset={reset}
@@ -624,14 +623,6 @@ export function IntakeForm({
           abbreviate={false}
           caption="Medication"
           headingId={`${formId}-medication-heading`}
-          context="Dose & route"
-          description={
-            <MedicationSectionDescription
-              previous={previousIntake}
-              takenAt={contextTime}
-              timeZone={timezone}
-            />
-          }
           detail={
             <IntakeSectionContext
               kind="medication"
@@ -797,7 +788,6 @@ export function IntakeForm({
               <TimingReadout
                 name={intakeRuleLabel(timingRule, data!.medications)}
                 projectionHistory={timingSeries.entries}
-                historyRule={timingRule}
                 projection={validQuantity ? draftProjection : undefined}
                 now={logging.clock}
                 zone={timezone}
@@ -834,6 +824,9 @@ export function IntakeForm({
         <DialogSubsection
           abbreviate={false}
           recap
+          footer={hasPreview && <p className={styles.sectionNote} id={previewHintId}>
+            {intake ? "Saving replaces the original entry. The total includes your edit once." : "The total includes this draft. Earlier doses keep their recorded strengths."}
+          </p>}
           customHeader={
             <ReceiptHeading
               id={formId + "-receipt"}
@@ -885,7 +878,7 @@ export function IntakeForm({
                     groupReview={groupReview} medications={data!.medications} saved={receiptEntries}
                     today={now ? dayKey(now, timezone) : undefined}
                     priorCount={otherIntakes.savedCount} priorMg={otherIntakes.savedMg}
-                    count={includingDraftCount} mg={includingDraftMg} hintId={previewHint ? undefined : previewHintId}
+                    count={includingDraftCount} mg={includingDraftMg}
                     editing={Boolean(intake)}
                   />
                 </TimelineTimingRules>

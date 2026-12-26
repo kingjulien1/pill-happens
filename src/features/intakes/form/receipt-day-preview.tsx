@@ -44,7 +44,7 @@ export function ReceiptHeading({
   const amount = group ? "" : ` at ${formatDose(mg)} mg`;
   return (
     <div ref={row} className={styles.heading}>
-      <h3 id={id} title={[name, "Intake Review"].filter(Boolean).join(" ")}>
+      <h3 id={id} tabIndex={-1} title={[name, "Intake Review"].filter(Boolean).join(" ")}>
         {name && <span ref={subject}>{name}</span>}
         <span>Intake Review</span>
       </h3>
@@ -115,7 +115,7 @@ export function ReceiptHistory({
   );
 }
 
-/** Keep the arithmetic medication-specific even when the stack shows a shared timing rule. */
+/** Group the displayed entries by their recorded strength before summing the dose. */
 export function ReceiptTotal({
   saved,
   medicationId,
@@ -123,24 +123,18 @@ export function ReceiptTotal({
   strength,
   mg,
   count,
-  hintId,
-  editing,
-  confirmed,
 }: {
   saved: readonly Intake[];
-  medicationId: string;
+  medicationId?: string;
   quantity: number;
   strength: number;
   mg: number;
   count: number;
-  hintId?: string;
-  confirmed?: boolean;
-  editing: boolean;
 }) {
   const amounts = useMemo(() => {
     const byStrength = new Map<number, number>();
     for (const entry of saved) {
-      if (entry.medicationId === medicationId) {
+      if (!medicationId || entry.medicationId === medicationId) {
         byStrength.set(
           entry.strengthMg,
           (byStrength.get(entry.strengthMg) ?? 0) + entry.quantity,
@@ -168,11 +162,7 @@ export function ReceiptTotal({
         ))}{" "}
         = <b>{formatDose(mg)}mg</b>
       </p>
-      {!confirmed && <p id={hintId}>
-        {editing
-          ? "Saving replaces the original entry. The total includes your edit once."
-          : "The total includes this draft. Earlier doses keep their recorded strengths."}
-      </p>}
+
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { AnimatedLockButton } from "@/components/buttons/animated-lock-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toLocalInput } from "@/lib/domain";
+import formStyles from "./intake-form.module.css";
 import styles from "./intake-date-time-fields.module.css";
 
 type IntakeTimingSectionProps = {
@@ -110,7 +111,7 @@ export function IntakeTimingSection({
       detail={context}
       beforeHeader={ruleStatus}
       footer={
-        <p className={styles.pinGuide} id={`${id}-timing-help`}>
+        <p className={formStyles.sectionNote} id={`${id}-timing-help`}>
           Tap the lock to reuse this time across logs. Tap again to follow the
           current time.
         </p>

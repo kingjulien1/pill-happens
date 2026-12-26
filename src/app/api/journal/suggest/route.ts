@@ -1,4 +1,5 @@
 import { authenticatedJournal } from "@/lib/server/auth";
+import { builtInJournalReview } from "@/features/journal/lib/journal-enhancement";
 import { z } from "zod";
 import { api, ApiError, jsonBody } from "@/lib/server/api";
 import { defaultReviewPreferences } from "@/features/journal/lib/journal-editing";
@@ -29,11 +30,6 @@ export function POST(request: Request) {
         await jsonBody(request, { maxBytes: JSON_BODY_LIMITS.dailyCheckIn }),
       );
       const apiKey = process.env.OPENAI_API_KEY?.trim();
-      if (!apiKey)
-        throw new ApiError(
-          503,
-          "Writing suggestions are not configured. Your original is safe.",
-        );
       const state = await readState();
       const page = dailyJournalForDay(state.dailyCheckIns, day);
       if (
@@ -46,13 +42,15 @@ export function POST(request: Request) {
         ? journalEditingContext(state, { ...record, note })
         : { day, note, timezone: state.settings.timezone };
       try {
-        const result = await generateOpenAIJournalEnhancement({
-          ...context,
-          apiKey,
-          ...(process.env.JOURNAL_EDITING_MODEL?.trim()
-            ? { model: process.env.JOURNAL_EDITING_MODEL.trim() }
-            : {}),
-        });
+        const result = apiKey
+          ? await generateOpenAIJournalEnhancement({
+              ...context,
+              apiKey,
+              ...(process.env.JOURNAL_EDITING_MODEL?.trim()
+                ? { model: process.env.JOURNAL_EDITING_MODEL.trim() }
+                : {}),
+            })
+          : builtInJournalReview(context);
         const sourceHash = journalNoteHash(note);
         if (page?.note === note)
           await mutateState((current) => {
@@ -93,6 +91,10 @@ const changeSchema = z.discriminatedUnion("action", [
     value: z.boolean(),
   }),
   z.object({
+    action: z.literal("daily-action"),
+    value: z.enum(["suggest", "summary", "writing", "both"]),
+  }),
+  z.object({
     action: z.literal("dismiss"),
     day: daySchema,
     sourceHash: z.string().length(64),
@@ -118,11 +120,16 @@ export function GET(request: Request) {
     const scheduled = Boolean(
       (process.env.CRON_SECRET?.length ?? 0) >= 32 &&
       process.env.DATABASE_URL &&
-      process.env.OPENAI_API_KEY?.trim() &&
-      (await authenticatedJournal()) ===
-        process.env.JOURNAL_EDITING_JOURNAL_ID?.trim(),
+      (!process.env.JOURNAL_EDITING_JOURNAL_ID?.trim() ||
+        (await authenticatedJournal()) ===
+          process.env.JOURNAL_EDITING_JOURNAL_ID.trim()),
     );
-    return { preferences, suggestion, scheduled };
+    return {
+      preferences,
+      suggestion,
+      scheduled,
+      builtIn: !process.env.OPENAI_API_KEY?.trim(),
+    };
   });
 }
 
@@ -133,7 +140,14 @@ export function PATCH(request: Request) {
       const change = changeSchema.parse(await jsonBody(request));
       const state = await mutateState((data) => {
         const review = (data.journalEditing ??= { revisions: [] });
-        if (change.action === "preference") {
+        if (change.action === "daily-action") {
+          review.preferences = {
+            ...defaultReviewPreferences,
+            ...review.preferences,
+            dailyAction: change.value,
+            applyFrom: new Date().toISOString(),
+          };
+        } else if (change.action === "preference") {
           if (
             change.key === "includeCheckIns" &&
             change.value !== Boolean(review.preferences?.includeCheckIns)
@@ -143,6 +157,10 @@ export function PATCH(request: Request) {
             ...defaultReviewPreferences,
             ...review.preferences,
             [change.key]: change.value,
+            ...(change.value &&
+            (change.key === "automatic" || change.key === "enabled")
+              ? { applyFrom: new Date().toISOString() }
+              : {}),
           };
         } else {
           const candidate = review.suggestions?.[change.day];

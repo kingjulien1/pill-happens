@@ -34,3 +34,6 @@
     --intake-bottom-inset: var(--dialog-scroll-gutter);
   }
 }
+
+.intakePalette [data-dialog-scroll]:has([data-intake-form]) { padding-block-end: 0; }
+.intakePalette [data-intake-form] [data-form-footer]:has([data-dialog-footer-navigation]) { padding-block-end: 0; }

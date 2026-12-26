@@ -274,7 +274,9 @@
     var(--color-violet-100) var(--lock-cue-violet));
   --lock-pulse-period: 3.6s;
 }
-.frame > [data-timing-phase] {
+.section .frame > [data-timing-phase] {
+  padding-inline: var(--timing-gutter);
+  padding-bottom: var(--timing-gutter);
   --wash-strength: calc(11% * var(--intake-time-lock-progress));
   --section-content-bg: linear-gradient(118deg,
     color-mix(in oklab, var(--lock-glow) var(--wash-strength), transparent),

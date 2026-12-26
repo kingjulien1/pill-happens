@@ -37,6 +37,7 @@ export function DraftResetFooter({
   saveLabel,
   initialReview,
   renderDraftStatus,
+  additionalAction,
   resetTitle,
   resetDescription,
   resetDetail,
@@ -52,7 +53,8 @@ export function DraftResetFooter({
 }: {
   initialReview?: "reset" | "delete";
   saveLabel: string;
-  renderDraftStatus?: (resetButton: ReactNode) => ReactNode;
+  renderDraftStatus?: () => ReactNode;
+  additionalAction?: ReactNode;
   resetTitle: string;
   resetDescription: string;
   resetDetail: string;
@@ -176,7 +178,7 @@ export function DraftResetFooter({
   return (
     <>
       {renderDraftStatus ? (
-        renderDraftStatus(<FooterActionTile {...resetProps} compact />)
+        renderDraftStatus()
       ) : (
         <DraftStatus
           {...draft}
@@ -190,16 +192,11 @@ export function DraftResetFooter({
       )}
       <div className={styles.footer} data-draft-reset-footer>
         <DialogFooterNavigation fadeUntilBottom={fadeActionsUntilBottom}>
-          {(!renderDraftStatus || deletion) && (
-            <div
-              className={tools.tools}
-              role="group"
-              aria-label="Draft actions"
-            >
-              {!renderDraftStatus && <FooterActionTile {...resetProps} />}
-              {deletion && <FooterActionTile {...deleteProps} />}
-            </div>
-          )}
+          <div className={tools.tools} role="group" aria-label="Draft actions">
+            {additionalAction}
+            <FooterActionTile {...resetProps} />
+            {deletion && <FooterActionTile {...deleteProps} />}
+          </div>
         </DialogFooterNavigation>
         <div className={styles.notes}>
           <p className={styles.help}>

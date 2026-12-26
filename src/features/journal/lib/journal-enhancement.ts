@@ -1,3 +1,5 @@
+import { journalHighlights } from "./journal-highlights";
+import type { ReviewPart } from "./journal-editing";
 import type { Root, RootContent } from "mdast";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
@@ -159,7 +161,7 @@ function sourceParts(note: string, day: string) {
   const tree = parse(note),
     first = tree.children[0];
   if (first?.type !== "heading" || first.depth !== 1)
-    return { body: note, summary: "" };
+    return { body: note, summary: "", heading: "" };
   const title = plain(first);
   const date =
     /^(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?),?\s+([a-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?(?=\s+(?:--|—|–)(?:\s|$)|$)/iu.exec(
@@ -179,7 +181,7 @@ function sourceParts(note: string, day: string) {
     title.startsWith(`${day} -- `) ||
     title.startsWith(`${day} — `) ||
     title.startsWith(`${day} – `);
-  if (!dated) return { body: note, summary: "" };
+  if (!dated) return { body: note, summary: "", heading: "" };
   const summary = title
     .split(/\s+(?:--|—|–)\s*/u)
     .slice(1)
@@ -189,10 +191,70 @@ function sourceParts(note: string, day: string) {
   return typeof end === "number"
     ? {
         body: trimBlankLines(note.slice(end)),
+        heading: note.slice(0, end),
         summary,
       }
-    : { body: note, summary: "" };
+    : { body: note, summary: "", heading: "" };
 }
+
+/** Offline-capable editorial rules only touch ordinary paragraph text. Links, code,
+ * numbers and deliberate Markdown line breaks keep their original spelling. */
+export function builtInJournalReview(input: JournalEnhancementInput): JournalEnhancementContent {
+  validateJournalEnhancementInput(input);
+  const {body} = sourceParts(input.note, input.day);
+  const tree = parse(body);
+  const changes: {start: number; end: number; text: string}[] = [];
+  for (const block of tree.children) {
+    const start = block.position?.start.offset;
+    const end = block.position?.end.offset;
+    if (start === undefined || end === undefined) continue;
+    if (block.type === "heading" && block.depth === 1) {
+      const raw = body.slice(start, end);
+      changes.push({start, end, text: /^ {0,3}#\s/u.test(raw) ? raw.replace("#", "##") : "## " + raw.replace(/\n[^\n]*$/u, "")});
+    }
+    if (block.type !== "paragraph") continue;
+    for (const child of block.children) {
+      if (child.type !== "text") continue;
+      const from = child.position?.start.offset, to = child.position?.end.offset;
+      if (from === undefined || to === undefined || body.slice(from, to) !== child.value) continue;
+      const tidy = child.value.replace(/(\S)[ \t]{2,}(?=\S)/gu, "$1 ")
+        .replace(/(\p{L})[ \t]+([,.])(?=\s|$)/gu, "$1$2");
+      if (tidy !== child.value) changes.push({start: from, end: to, text: tidy});
+    }
+  }
+  let edited = "", cursor = 0;
+  for (const change of changes) {
+    edited += body.slice(cursor, change.start) + change.text;
+    cursor = change.end;
+  }
+  edited += body.slice(cursor);
+  const excerpts = journalHighlights(edited, input.day);
+  const context = new Set((input.checkIns ?? []).flatMap(check => [...check.moods, check.helped]).flatMap(words));
+  const relevance = (line: string) => words(line).filter(word => context.has(word)).length;
+  const line = excerpts.sort((a,b) => relevance(b) - relevance(a))[0] ?? "";
+  const clean = line.replace(/[<>#`\[\]*_]/gu, "").trim();
+  let summary = "";
+  for (const token of clean.split(/\s+/u)) {
+    const next = summary ? summary + " " + token : token;
+    if (next.length > 106 || words(next).length > 12) break;
+    summary = next;
+  }
+  if (summary && summary !== clean) summary += "…";
+  return validateJournalEnhancement(input, {body: edited, summary: summary || "Journal entry"});
+}
+
+/** Apply one part of a validated review without rewriting the other. */
+export function applyJournalReview(day: string, original: string, review: JournalEnhancementContent, part: ReviewPart) {
+  if (part === "both") return review.markdown;
+  const source = sourceParts(original, day);
+  const edited = sourceParts(review.markdown, day);
+  const note = part === "summary"
+    ? [edited.heading, source.body].filter(Boolean).join("\n\n")
+    : [source.heading, edited.body].filter(Boolean).join("\n\n");
+  if (note.length > DAILY_REFLECTION_MAX_LENGTH) throw new Error("This change exceeds the page length limit.");
+  return note;
+}
+
 
 /** A finite catalogue, restricted to exact internal destinations and names already written. */
 export function journalEnhancementReferences(input: JournalEnhancementInput) {

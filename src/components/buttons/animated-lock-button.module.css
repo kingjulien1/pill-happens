@@ -1,47 +1,80 @@
-.stage {
-  position: absolute;
-  inset: 0;
+.button {
+  --open-ink: #c1d1fb;
+  --closed-ink: var(--color-fuchsia-300);
   display: grid;
   place-items: center;
-  pointer-events: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: var(--lock-button-face);
-  box-shadow: inset 0 0 0 var(--lock-button-rim-width, 1.5px)
-    var(--lock-button-rim);
+  color: var(--closed-ink);
+  background: #422844;
+  cursor: pointer;
 }
-.stage > svg:not(.trace) {
-  grid-area: 1 / 1;
-  width: var(--lock-glyph-size, 17px);
-  height: var(--lock-glyph-size, 17px);
-  stroke-width: calc(var(--lock-glyph-stroke, 2.3) * (1 + 1 / 5.75));
-  overflow: visible;
+.button[data-unlocked="true"] {
+  color: var(--open-ink);
+  background: #28273e;
 }
-.trace {
+.button::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+}
+.button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.button:disabled {
+  cursor: default;
+}
+.rim {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
-  opacity: 0;
 }
-.stage[data-traced] .trace {
-  opacity: 1;
+.rim circle {
+  stroke-width: 1.8;
 }
-.stage [data-lock-prop],
-.stage[data-moving] > :first-child {
-  visibility: hidden;
+.track {
+  stroke: var(--open-ink);
 }
-.stage[data-moving] [data-lock-prop] {
-  visibility: visible;
+.sweep {
+  stroke: var(--closed-ink);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
 }
-.stage [data-lock-prop] path {
-  transform-origin: 7px 10px;
+.button[data-unlocked="true"] .sweep {
+  stroke-dashoffset: 1;
 }
-@media (prefers-reduced-motion: reduce) {
-  .stage[data-moving] > :first-child {
-    visibility: visible;
+.lock {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.shackle {
+  transform-origin: 7.5px 11px;
+  stroke-dasharray: 1;
+}
+.button[data-unlocked="true"] .shackle {
+  transform: rotate(-18deg);
+  stroke-dashoffset: 0.2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      color 0.38s,
+      background-color 0.46s;
   }
-  .stage[data-moving] [data-lock-prop] {
-    visibility: hidden;
+  .sweep {
+    transition: stroke-dashoffset 0.58s cubic-bezier(0.36, 0.02, 0.2, 1);
+  }
+  .shackle {
+    transition:
+      transform 0.46s cubic-bezier(0.24, 0.8, 0.24, 1.15),
+      stroke-dashoffset 0.35s ease;
   }
 }

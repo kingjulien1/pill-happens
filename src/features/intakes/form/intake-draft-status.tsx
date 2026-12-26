@@ -3,14 +3,15 @@ import {
   CloudOff,
   CloudUpload,
   Files,
-  Link2,
+  ArrowUpRight,
+  Sparkles,
   Smartphone,
   ArrowRight,
   NotebookPen,
   Pin,
   TriangleAlert,
 } from "lucide-react";
-import { useCallback, type ReactNode } from "react";
+import { useCallback } from "react";
 import { shallowEqual } from "@/lib/external-store-selector";
 import {
   type DraftStorageStatus,
@@ -26,6 +27,7 @@ import {
   useWorkspaceSnapshot,
 } from "@/providers/journal-drafts";
 import { INTAKE_TIMING_KEY } from "../lib/intake-timing";
+import { isIntakeFormDraft } from "../lib/intake-form-draft";
 import styles from "./intake-draft-status.module.css";
 
 const states = {
@@ -86,13 +88,13 @@ export function IntakeDraftStatus({
   sharedPin,
   storage,
   timezone,
-  resetButton,
+  name,
 }: {
   draftKey?: string;
   sharedPin: boolean;
   storage: DraftStorageStatus;
   timezone: string;
-  resetButton: ReactNode;
+  name?: string;
 }) {
   const { store } = useJournalWorkspace();
   const { state } = useDraftSyncState();
@@ -101,7 +103,17 @@ export function IntakeDraftStatus({
       const keys = [draftKey, sharedPin ? INTAKE_TIMING_KEY : undefined].filter(
         (key): key is string => !!key,
       );
+      const others = Object.entries(workspace.drafts).filter(
+        ([key, record]) =>
+          key !== draftKey &&
+          key.startsWith("intake:") &&
+          isIntakeFormDraft(record.value),
+      );
       return {
+        otherCount: others.length,
+        otherSynced: others.filter(
+          ([key, record]) => revision(record) === workspace.draftBases[key],
+        ).length,
         synced:
           keys.length > 0 &&
           keys.every((key) => {
@@ -116,7 +128,7 @@ export function IntakeDraftStatus({
     },
     [draftKey, sharedPin],
   );
-  const { synced, updatedAt } = useWorkspaceSnapshot(
+  const { synced, updatedAt, otherCount, otherSynced } = useWorkspaceSnapshot(
     store,
     select,
     shallowEqual,
@@ -144,25 +156,65 @@ export function IntakeDraftStatus({
       data-intake-draft-status={phase}
       data-empty={phase === "empty" || undefined}
     >
-      <Link2 aria-hidden className={styles.connector} />
+      <svg
+        aria-hidden="true"
+        className={styles.connector}
+        data-icon="link-interlocked"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m13.3 7 2-2a4 4 0 0 1 5.7 5.6l-4.1 4.1a4 4 0 0 1-5.7 0l-.9-.9" />
+        <path d="m10.7 17-2 2A4 4 0 1 1 3 13.4l4.1-4.1a4 4 0 0 1 5.7 0l.9.9" />
+      </svg>
       <span className={styles.mark} aria-hidden>
         <Icon size={20} />
       </span>
       <div className={styles.copy}>
-        <strong role="status">{title}</strong>
+        <strong role="status">
+          {phase === "synced" ? name || "Current intake draft" : title}
+        </strong>
         {stamp && draftKey && (
           <span className={styles.stamp}>
-            Edited <time dateTime={stamp.toISOString()} title={stamp.toLocaleString("en-GB", {timeZone: timezone})}>
-              {stamp.toLocaleTimeString("en-GB", {timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}
+            Edited{" "}
+            <time
+              dateTime={stamp.toISOString()}
+              title={stamp.toLocaleString("en-GB", { timeZone: timezone })}
+            >
+              {stamp.toLocaleTimeString("en-GB", {
+                timeZone: timezone,
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23",
+              })}
             </time>
           </span>
         )}
-        {draftKey && <div className={styles.path} aria-label="Draft storage">
-          <span><Smartphone />{storage === "saved" ? "On device" : "In memory"}</span>
-          <ArrowRight aria-hidden />
-          <span data-synced={synced}><Icon />{synced ? "In journal" : phase === "saving" ? "Uploading" : phase === "pending" ? "Queued" : "Sync paused"}</span>
-        </div>}
-        {(!draftKey || !["pending", "saving", "synced"].includes(phase)) && <p>{detail}</p>}
+        {draftKey && (
+          <div className={styles.path} aria-label="Draft storage">
+            <span>
+              <Smartphone />
+              {storage === "saved" ? "Saved on device" : "In memory"}
+            </span>
+            <ArrowRight aria-hidden />
+            <span data-synced={synced}>
+              {synced ? <Sparkles /> : <Icon />}
+              {synced
+                ? "Synced"
+                : phase === "saving"
+                  ? "Uploading"
+                  : phase === "pending"
+                    ? "Queued"
+                    : "Sync paused"}
+            </span>
+          </div>
+        )}
+        {(!draftKey || !["pending", "saving", "synced"].includes(phase)) && (
+          <p>{detail}</p>
+        )}
         {conflict && (
           <button
             type="button"
@@ -173,7 +225,31 @@ export function IntakeDraftStatus({
           </button>
         )}
       </div>
-      {resetButton}
+      <button
+        type="button"
+        className={styles.library}
+        onClick={(event) => {
+          const trigger = event.currentTarget
+            .closest("[data-dialog-scroll]")
+            ?.querySelector<HTMLElement>("[data-draft-picker-trigger]");
+          if (!trigger) return;
+          const open =
+            trigger.getAttribute("aria-expanded") === "true" ||
+            trigger.closest("details")?.open;
+          if (!open) trigger.click();
+          trigger.focus({ preventScroll: true });
+          trigger.scrollIntoView({ block: "center", behavior: "instant" });
+        }}
+      >
+        <span>
+          {otherCount
+            ? `${otherCount} other ${otherCount === 1 ? "draft" : "drafts"} · ${otherSynced} synced`
+            : draftKey
+              ? "Drafts · 0 others"
+              : "Draft selection"}
+        </span>
+        <ArrowUpRight aria-hidden size={13} />
+      </button>
     </section>
   );
 }

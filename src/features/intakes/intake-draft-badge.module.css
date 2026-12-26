@@ -10,12 +10,12 @@
   align-items: center;
   gap: calc(.22rem * var(--badge-scale));
   padding: calc(.26rem * var(--badge-scale)) calc(.64rem * var(--badge-scale));
-  border: 1px solid currentColor;
+  border: 2px solid currentColor;
   border-radius: 999px;
   background: var(--intake-launch-start);
   color: var(--intake-launch-ink);
   font-family: inherit;
-  font-weight: calc(600 * 8 / 9);
+  font-weight: 600;
   font-size: calc(.74rem * var(--content-scale));
   line-height: 1.1;
   white-space: nowrap;

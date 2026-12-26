@@ -48,7 +48,7 @@
   background: var(--amount-surface);
 }
 [data-intake-form] .medicationSection [data-medication-locked="true"] [data-compact-choice-trigger],
-[data-intake-form][data-log-locked="true"] .medicationSection [data-intake-amount-field]:not([data-invalid]) {
+[data-intake-form][data-log-locked="true"] .medicationSection :is([data-intake-amount-field], [data-intake-presets-field]):not([data-invalid]) {
   transition: none;
   --amount-text: var(--intake-locked-text);
   --intake-input-font-weight: 500;
@@ -356,4 +356,16 @@
 .footer [data-draft-reset-footer] > div > p {
   color: var(--foreground);
   opacity: .47;
+}
+
+.sectionNote {
+  margin: 18px auto 0;
+  padding-inline: 8px;
+  max-width: 62ch;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-sky-200);
+  opacity: .82;
 }

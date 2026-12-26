@@ -72,17 +72,7 @@
   height: 1em;
   stroke-width: 4.825;
 }
-.total p + p {
-  margin-top: 10px;
-  font-size: 9px;
-  font-weight: 447;
-  color: color-mix(in srgb, var(--foreground) 63.636%, var(--receipt-highlight));
-  opacity: .67;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
+
 
 .history {
   --other-day-ink: color-mix(in srgb, var(--color-pink-700) 60%, var(--color-rose-700));
@@ -171,9 +161,8 @@
 .review .comparison { margin-block-end: 20px; }
 .review[data-confirmed] .comparison { margin-block-end: 3.2px; }
 .review .total { margin-block-start: 10px; }
-.review .total p + p { color: var(--muted-foreground); opacity: 1; }
 
-.groupCount { text-align: center; font-size: 13px; }
-.groupTotals { display: grid; gap: 5px; margin: 8px 0 0; }
-.groupTotals div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-bottom: 1px solid #ffffff20; font-size: 12px; }
-.groupTotals dd { font-weight: 700; }
+.review:not([data-confirmed]) { gap: 6.22px; }
+.review:not([data-confirmed]) :is(.comparison, .total) { font-size: clamp(11.48px, 3.215vw, 13.78px); }
+.review:not([data-confirmed]) .comparison { margin-block-end: 15.55px; }
+.review:not([data-confirmed]) .total { margin-block-start: 7.78px; }

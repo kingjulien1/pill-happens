@@ -27,32 +27,20 @@
   backdrop-filter: blur(16px);
   overflow-wrap: anywhere;
 }
-/* The open badge uses the same indigo, violet and blue glass as its tooltip. */
-.hint[data-unlocked="true"] .badge {
-  --lock-button-face: var(--goal-trigger-glass), var(--intake-lock-glass-base);
-  --lock-button-rim: var(--goal-trigger-edge);
-  --lock-button-rim-width: 1px;
-  --lock-glyph-stroke: 1.65;
-  --lock-glyph-size: 15px;
-  color: color-mix(in srgb, var(--color-indigo-200) 76%, var(--intake-lock-glass-base));
-}
-.hint[data-unlocked="true"] .badge [data-lock-trace] {
-  opacity: 0;
-}
 .headline {
   margin: 0;
   line-height: 1.6;
   text-wrap: balance;
 }
 .dot {
-  margin-inline: .35em .875em;
+  display: inline-block; font-size: 3em; line-height: 0; vertical-align: -.07em; margin-inline: .13em;
   color: color-mix(in srgb, var(--foreground) 52%, transparent);
 }
 .detail {
   margin: 6px auto 0;
   max-width: 55ch;
-  color: color-mix(in srgb, currentColor 74%, transparent);
-  font-size: .83em;
+  color: color-mix(in srgb, var(--foreground) 81%, transparent);
+  font-size: calc(1em * (1 - 1 / 6.5)); font-weight: 374;
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -77,7 +65,7 @@
   white-space: nowrap;
 }
 .subject {
-  color: var(--foreground);
+  color: var(--color-fuchsia-300);
   font-weight: 650;
 }
 .subject svg {
@@ -88,33 +76,4 @@
   vertical-align: -.05em;
   stroke-width: 2.31;
 }
-.badge {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 1px;
-  translate: -50% -50%;
-  --lock-glyph-size: var(--intake-lock-glyph-size);
-  width: var(--intake-lock-badge-size);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  --lock-button-rim: oklch(from var(--tint) 0.76 0.075 h);
-  backdrop-filter: blur(16px);
-  color: var(--tint);
-  cursor: pointer;
-}
-.badge::after {
-  content: "";
-  position: absolute;
-  inset: -8px;
-  border-radius: inherit;
-}
-.badge:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
+.badge { position: absolute; z-index: 1; left: 50%; top: 0; translate: -50% -50%; }

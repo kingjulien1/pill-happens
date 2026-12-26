@@ -26,7 +26,11 @@ export type JournalEditingReport = {
 };
 
 export const defaultReviewPreferences = { enabled: true, automatic: false, includeCheckIns: false };
-export type ReviewPreferences = typeof defaultReviewPreferences;
+export type ReviewPart = "summary" | "writing" | "both";
+export type ReviewPreferences = typeof defaultReviewPreferences & {
+  dailyAction?: ReviewPart | "suggest";
+  applyFrom?: string;
+};
 export type JournalSuggestion = {
   sourceHash: string;
   outputHash: string;

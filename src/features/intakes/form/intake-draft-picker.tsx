@@ -238,6 +238,7 @@ export function IntakeDraftPicker({
     <section className={styles.shelf} aria-label="Intake drafts">
       <button
         ref={trigger}
+        data-draft-picker-trigger
         className={styles.toggle}
         type="button"
         aria-expanded={open}
@@ -249,7 +250,14 @@ export function IntakeDraftPicker({
         }}
       >
         <Layers aria-hidden />
-        Saved drafts <b>{rows.length}</b>
+        <span className={styles.toggleText}>
+          <strong>Saved drafts</strong>
+          <small>
+            {rows.find((row) => row.key === active)?.name ??
+              "Start or resume an intake"}
+          </small>
+        </span>
+        <b>{rows.length}</b>
         <ChevronDown aria-hidden />
       </button>
       {open && (
@@ -351,5 +359,69 @@ export function IntakeDraftPicker({
     <IntakeDraftResetContext.Provider value={reset}>
       {children(active, controls, rows.length)}
     </IntakeDraftResetContext.Provider>
+  );
+}
+
+/** Edit drafts belong to saved entries. Selecting one opens its own editor. */
+export function EditDraftPicker({ currentId }: { currentId: string }) {
+  const { store, openDialog } = useJournalWorkspace();
+  const { data } = useJournalState();
+  const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
+  const rows = (data?.intakes ?? [])
+    .filter((entry) =>
+      isIntakeFormDraft(drafts["intake:edit:" + entry.id]?.value),
+    )
+    .sort(
+      (a, b) =>
+        drafts["intake:edit:" + b.id].updatedAt -
+        drafts["intake:edit:" + a.id].updatedAt,
+    );
+  return (
+    <details className={styles.shelf}>
+      <summary className={styles.toggle} data-draft-picker-trigger>
+        <Layers aria-hidden />
+        <span className={styles.toggleText}>
+          <strong>Saved edits</strong>
+          <small>Changes to logged intakes</small>
+        </span>
+        <b>{rows.length}</b>
+        <ChevronDown aria-hidden />
+      </summary>
+      <div className={styles.panel}>
+        {rows.length ? (
+          rows.map((entry) => (
+            <button
+              key={entry.id}
+              className={styles.editItem}
+              type="button"
+              aria-current={entry.id === currentId || undefined}
+              onClick={(event) => {
+                if (entry.id !== currentId)
+                  openDialog({ kind: "intake-edit", id: entry.id });
+                else
+                  event.currentTarget
+                    .closest("details")
+                    ?.removeAttribute("open");
+              }}
+            >
+              <strong>{entry.medicationName}</strong>
+              <span>
+                {entry.id === currentId
+                  ? "Current edit"
+                  : new Date(entry.takenAt).toLocaleString("en-GB", {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      timeZone: data?.settings.timezone,
+                    })}
+              </span>
+            </button>
+          ))
+        ) : (
+          <p>Changes you make to an intake will appear here.</p>
+        )}
+      </div>
+    </details>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import {
   defaultReviewPreferences,
   type ReviewPreferences,
+  type ReviewPart,
 } from "./lib/journal-editing";
 import styles from "./journal-check-in.module.css";
 
@@ -46,12 +47,17 @@ export function JournalReviewPanel({
   onApply: (next: string) => void;
   disabled: boolean;
 }) {
+  const latestNote = useRef(note);
+  useEffect(() => {
+    latestNote.current = note;
+  }, [note]);
   const [preferences, setPreferences] = useState<ReviewPreferences>(
     defaultReviewPreferences,
   );
   const [ready, setReady] = useState(false);
   const [working, setWorking] = useState(false);
   const [status, setStatus] = useState("");
+  const [builtIn, setBuiltIn] = useState(false);
   const [scheduled, setScheduled] = useState(false);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -66,6 +72,7 @@ export function JournalReviewPanel({
       .then((result) => {
         setPreferences(result.preferences);
         setScheduled(result.scheduled);
+        setBuiltIn(result.builtIn);
         setSuggestion(result.suggestion);
         setReady(true);
         setStatus("");
@@ -92,7 +99,7 @@ export function JournalReviewPanel({
       setWorking(false);
     }
   }
-  function toggle(key: keyof ReviewPreferences, label: string) {
+  function toggle(key: keyof typeof defaultReviewPreferences, label: string) {
     return (
       <label className={styles.reviewSwitch}>
         <span>{label}</span>
@@ -133,25 +140,41 @@ export function JournalReviewPanel({
       {ready && preferences.enabled && (
         <>
           <p>
-            Prepare a suggested edit and a short heading. Choose whether to
-            apply it to your page.
+            {builtIn
+              ? "Choose a heading from your own words, tidy spacing and punctuation, or apply both."
+              : "Review the wording, choose a short summary heading, or apply both to this page."}
           </p>
-          {toggle("automatic", "Review new and edited pages daily")}
+          {toggle("automatic", "Review after the journal day ends")}
+          {preferences.automatic && (
+            <label className={styles.mode}>
+              Daily action
+              <select
+                value={preferences.dailyAction ?? "suggest"}
+                disabled={working || !ready}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  void perform(async () => {
+                    const result = await reviewRequest(endpoint, "PATCH", {
+                      action: "daily-action",
+                      value,
+                    });
+                    setPreferences(result.preferences);
+                  });
+                }}
+              >
+                <option value="suggest">Prepare suggestions</option>
+                <option value="summary">Apply summary heading</option>
+                <option value="writing">Apply writing edits</option>
+                <option value="both">Apply heading and edits</option>
+              </select>
+            </label>
+          )}
           <small>
             {scheduled
               ? "Runs after the journal day ends. You can review today’s writing manually at any time."
               : "Daily reviews require the journal’s scheduled editing service."}
           </small>
           {toggle("includeCheckIns", "Include morning and evening check-ins")}
-          <details>
-            <summary>See an example</summary>
-            <p>
-              “i went for a walk it helped” could become “i went for a walk. it
-              helped.” If you include check-ins, the editor can use that day’s
-              mood, sleep and reflections to understand a reference in your
-              writing.
-            </p>
-          </details>
           <div className={styles.actions}>
             <button
               type="button"
@@ -178,17 +201,49 @@ export function JournalReviewPanel({
                 <pre className={styles.suggestion}>{suggestion.markdown}</pre>
               </details>
               <div className={styles.actions}>
-                <button
-                  type="button"
-                  disabled={working || disabled || note !== suggestion.source}
-                  onClick={() => {
-                    onApply(suggestion.markdown);
-                    setSuggestion(null);
-                    setStatus("Suggestion applied.");
-                  }}
-                >
-                  Apply suggestion
-                </button>
+                {(["summary", "writing", "both"] as const).map(
+                  (part: ReviewPart) => (
+                    <button
+                      type="button"
+                      key={part}
+                      disabled={
+                        working || disabled || note !== suggestion.source
+                      }
+                      onClick={() =>
+                        void perform(async () => {
+                          const { applyJournalReview } =
+                            await import("./lib/journal-enhancement");
+                          if (latestNote.current !== suggestion.source)
+                            throw new Error(
+                              "The page changed. Review it again.",
+                            );
+                          onApply(
+                            applyJournalReview(
+                              day,
+                              suggestion.source,
+                              suggestion,
+                              part,
+                            ),
+                          );
+                          setSuggestion(null);
+                          setStatus(
+                            part === "summary"
+                              ? "Summary heading applied."
+                              : part === "writing"
+                                ? "Writing edits applied."
+                                : "Heading and writing edits applied.",
+                          );
+                        })
+                      }
+                    >
+                      {part === "summary"
+                        ? "Apply heading"
+                        : part === "writing"
+                          ? "Apply edits"
+                          : "Apply both"}
+                    </button>
+                  ),
+                )}
                 <button
                   type="button"
                   disabled={working}

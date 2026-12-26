@@ -1345,10 +1345,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 }
 [data-intake-card] {
   --intake-badge-scale: calc(1 + 1 / 7.75);
-  --total-size-scale: calc(1 - 1 / 5.75);
-  --total-weight-scale: var(--total-size-scale);
-}
-[data-intake-card]:not([data-intake-reminder]) {
   --total-size-scale: calc((1 - 1 / 5.75) * (1 + 1 / 6.75));
   --total-weight-scale: calc((1 - 1 / 5.75) * (1 + 1 / 4.75));
 }
@@ -3773,14 +3769,15 @@ input[type="time"] {
   --field-edge: #a5b4fc73;
   --field-glass: var(--goal-trigger-glass);
 }
-:where([data-timing-pinned="true"], [data-medication-locked="true"], [data-log-locked="true"] [data-intake-amount-field]) {
+:where([data-timing-pinned="true"], [data-medication-locked="true"], [data-log-locked="true"] :is([data-intake-amount-field], [data-intake-presets-field])) {
   --field-edge: var(--intake-locked-rim);
   --field-glass: linear-gradient(var(--intake-locked-wash) 0 0), var(--intake-field-glass);
 }
 body :is(
   input:not([type]), input:is([type="text"], [type="search"], [type="password"], [type="email"],
     [type="number"], [type="tel"], [type="url"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]),
-  textarea, select, [role="combobox"], [data-compact-choice-trigger], [data-intake-amount-field]
+  textarea, select, [role="combobox"], [data-compact-choice-trigger], [data-intake-amount-field],
+  [data-intake-presets-field], [data-intake-amount-page]
 ):not(:where([data-intake-amount-field] input, [hidden], .sr-only)) {
   box-sizing: border-box;
   background: var(--field-glass) !important;

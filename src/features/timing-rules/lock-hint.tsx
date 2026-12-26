@@ -51,11 +51,11 @@ export function LockHint({
           </span>
           {remaining > 0 && currentDeadline !== undefined ? (
             <>
-              clears at{" "}
+              clears{" "}
               <strong className={styles.interval}>
                 {local(currentDeadline).slice(11)}
               </strong>
-              {" with "}
+              {" / "}
               <strong className={styles.interval} data-current-lock>
                 {remaining < 60_000
                   ? "<1m"
@@ -81,7 +81,7 @@ export function LockHint({
           ) : (
             <>The selected time falls inside this logging rule.</>
           )}
-          {unlocked && <> Override applies to this entry only.</>}
+          {" "}Override applies to this entry only.
         </p>
       </div>
       <AnimatedLockButton

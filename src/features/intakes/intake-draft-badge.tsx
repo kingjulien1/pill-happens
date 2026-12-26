@@ -25,7 +25,7 @@ export function IntakeDraftBadge({ id }: { id: string }) {
       className={styles.badge}
       data-empty={count === 0 || undefined}
     >
-      <Layers aria-hidden="true" strokeWidth={2 * 8 / 9} />
+      <Layers aria-hidden="true" strokeWidth={2 * 8 / 9 * (1 + 1 / 4.25)} />
       <b>{count}</b>
       <span>
         <span className="sr-only">saved intake </span>

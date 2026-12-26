@@ -2,27 +2,24 @@
 
 import { History } from "lucide-react";
 import { DraftLockEquation } from "./draft-lock-equation";
-import { ClockTime, fixedDuration } from "./timing-values";
+import { ClockTime } from "./timing-values";
 import { useRuleClock } from "./use-rule-clock";
 import {
   intervalText,
   afterInstant,
   type LockPreview,
-  type TimingRule,
   type TimingWindow,
 } from "./timing-rules";
 import styles from "./timing-status.module.css";
 
 export function TimingReadout({
   projectionHistory,
-  historyRule,
   name,
   projection,
   now,
   zone,
 }: {
   projectionHistory: readonly TimingWindow[];
-  historyRule: TimingRule;
   name: string;
   projection?: LockPreview;
   now: number;
@@ -60,11 +57,7 @@ export function TimingReadout({
           Set an amount and time to preview the lock.
         </p>
       )}
-      <p className={styles.ruleNote}>
-        <span>{name}</span> locks for up to{" "}
-        <strong>{fixedDuration(historyRule.minutes * 60_000)}</strong> per
-        entry.
-      </p>
+
     </div>
   );
 }

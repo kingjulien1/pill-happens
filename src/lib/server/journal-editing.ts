@@ -24,10 +24,11 @@ import type {
 import {
   JournalEnhancementValidationError,
   validateJournalEnhancement,
+  applyJournalReview,
   type JournalEnhancementCandidate,
 } from "@/features/journal/lib/journal-enhancement";
 import { formatJournalEntryHeading } from "@/features/journal/lib/journal-entry-template";
-import type { JournalRepository } from "./journal-repository";
+import type { JournalRepository, Query } from "./journal-repository";
 import { isJournalId } from "./security";
 
 export const JOURNAL_EDITING_POLICY = "journal-polish-v1";
@@ -54,6 +55,15 @@ export function journalEditingAuthorized(
   return (
     supplied.length === expected.length && timingSafeEqual(supplied, expected)
   );
+}
+
+/** Return only IDs with explicit owner enrollment, oldest run first. */
+export async function builtInReviewTargets(query: Query): Promise<string[]> {
+  const rows = await query(`SELECT id FROM pill_happens_state
+    WHERE data->'journalEditing'->'preferences' @> '{"enabled":true,"automatic":true}'::jsonb
+      AND data->'journalEditing'->'preferences'->>'applyFrom' IS NOT NULL
+    ORDER BY data->'journalEditing'->'lastRun'->>'finishedAt' NULLS FIRST, id`);
+  return rows.map(row => row.id).filter(isJournalId);
 }
 
 const escapePattern = (value: string) =>
@@ -166,11 +176,18 @@ function automaticReviewEnabled(state: AppData) {
   return prefs.enabled && prefs.automatic;
 }
 
+function dailyAction(state: AppData, entry: DailyCheckIn) {
+  const prefs = state.journalEditing?.preferences;
+  // Opting in covers this tracking day and later edits, not an untouched archive.
+  if (!prefs?.applyFrom || (entry.day < dayKey(prefs.applyFrom, state.settings.timezone) && entry.updatedAt < prefs.applyFrom)) return "suggest";
+  return prefs.dailyAction ?? "suggest";
+}
+
 function hasCurrentSuggestion(state: AppData, entry: DailyCheckIn) {
   const suggestion = state.journalEditing?.suggestions?.[entry.day];
   if (!suggestion) return false;
   const hash = journalNoteHash(entry.note);
-  return suggestion.sourceHash === hash || suggestion.outputHash === hash;
+  return suggestion.outputHash === hash || (suggestion.sourceHash === hash && (suggestion.dismissed || dailyAction(state, entry) === "suggest"));
 }
 
 function candidates(state: AppData, now: Date, includeDeferred = false, suggestionsOnly = false) {
@@ -180,6 +197,9 @@ function candidates(state: AppData, now: Date, includeDeferred = false, suggesti
       (entry) =>
         isValidDayKey(entry.day) &&
         entry.day < today &&
+        (!suggestionsOnly || !state.journalEditing?.preferences?.applyFrom ||
+          entry.day >= dayKey(state.journalEditing.preferences.applyFrom, state.settings.timezone) ||
+          entry.updatedAt >= state.journalEditing.preferences.applyFrom) &&
         entry.note.length <= DAILY_REFLECTION_MAX_LENGTH &&
         entry.note.replace(/^# [^\n]*--[^\n]*\n?/u, "").trim().length > 0 &&
         !alreadyReviewed(state, entry) &&
@@ -195,7 +215,7 @@ function candidates(state: AppData, now: Date, includeDeferred = false, suggesti
     )
     .sort(
       (a, b) =>
-        a.day.localeCompare(b.day) ||
+        (suggestionsOnly ? Number(dailyAction(state, b) !== "suggest") - Number(dailyAction(state, a) !== "suggest") : 0) || a.day.localeCompare(b.day) ||
         getCheckInPeriod(a).localeCompare(getCheckInPeriod(b)),
     );
 }
@@ -283,6 +303,7 @@ export async function runJournalEditing({
         const timestamp = new Date(
           Math.max(now().getTime(), Date.parse(latest.updatedAt) + 1),
         ).toISOString();
+        let applied = false;
         await repository.mutateState(journalId, (state) => {
           if (state.journalEditing?.lease?.id !== leaseId)
             throw new EntryChanged();
@@ -299,22 +320,29 @@ export async function runJournalEditing({
           )
             throw new EntryChanged();
           validateResult(state, target, result);
+          let output = result.markdown;
           if (suggestionsOnly) {
             if (!automaticReviewEnabled(state) || hasCurrentSuggestion(state, target)) throw new EntryChanged();
-            const suggestions = (state.journalEditing!.suggestions ??= {});
-            suggestions[target.day] = { ...result, sourceHash: journalNoteHash(target.note), outputHash: journalNoteHash(result.markdown) };
-            return;
+            const part = dailyAction(state, target);
+            if (part !== dailyAction(current, latest)) throw new EntryChanged();
+            if (part === "suggest") {
+              const suggestions = (state.journalEditing!.suggestions ??= {});
+              suggestions[target.day] = { ...result, sourceHash: journalNoteHash(target.note), outputHash: journalNoteHash(result.markdown) };
+              return;
+            }
+            output = applyJournalReview(target.day, target.note, result, part);
           }
-          const changed = target.note !== result.markdown;
+          const changed = target.note !== output;
+          applied = changed;
           const revision: JournalEditingRevision = {
             id: revisionId,
             day: target.day,
             period: getCheckInPeriod(target),
             policy: JOURNAL_EDITING_POLICY,
             sourceHash: journalNoteHash(target.note),
-            outputHash: journalNoteHash(result.markdown),
+            outputHash: journalNoteHash(output),
             originalNote: target.note,
-            editedNote: result.markdown,
+            editedNote: output,
             sourceUpdatedAt: target.updatedAt,
             appliedUpdatedAt: changed ? timestamp : target.updatedAt,
             reviewedAt,
@@ -327,11 +355,11 @@ export async function runJournalEditing({
                 failure.period !== getCheckInPeriod(target),
             );
           if (changed) {
-            saveDayWriting(state, { day: target.day, period: getCheckInPeriod(target), sharedJournal: true, note: result.markdown, expectedUpdatedAt: target.updatedAt }, new Date(timestamp));
+            saveDayWriting(state, { day: target.day, period: getCheckInPeriod(target), sharedJournal: true, note: output, expectedUpdatedAt: target.updatedAt }, new Date(timestamp));
           }
         });
         report.reviewed++;
-        if (!suggestionsOnly && result.markdown !== latest.note) report.changed++;
+        if (applied) report.changed++;
       } catch (error) {
         if (error instanceof EntryChanged) report.skipped++;
         else {

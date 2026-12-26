@@ -57,7 +57,7 @@ export function IntakeQuantityShortcuts({
         <span id={headingId} className={labelTypography}>Dose presets</span>
         <span className={labelTypography}>One-tap amounts</span>
       </div>
-      <div className={amountStyles.field} data-disabled={disabled || undefined}>
+      <div className={amountStyles.field} data-intake-presets-field data-disabled={disabled || undefined}>
         <Button
           type="button"
           variant="ghost"

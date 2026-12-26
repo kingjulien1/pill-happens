@@ -31,7 +31,7 @@ function textWithoutHtml(value: string) {
 }
 
 /** Lightweight reading statistics; Markdown rendering is deferred to the preview. */
-export function reflectionStats(value: string) {
+function reflectionContent(value: string) {
   let inFence = false;
   let fenceCharacter = "";
   let fenceLength = 0;
@@ -75,6 +75,13 @@ export function reflectionStats(value: string) {
     .replace(/\\([\\`*_[\]{}()#+.!>|~-])/g, "$1")
     .replace(/[*_`~|]/g, "")
     .trim();
+  return { plain, headings };
+}
+
+export function reflectionPlainText(value: string) { return reflectionContent(value).plain; }
+
+export function reflectionStats(value: string) {
+  const {plain, headings} = reflectionContent(value);
   const words =
     plain.match(/[\p{L}\p{N}]+(?:['’_-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
   const collapsed = plain.replace(/\s+/g, " ");

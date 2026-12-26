@@ -60,8 +60,8 @@
 }
 
 .projectedStatus {
-  color: var(--color-fuchsia-300);
-  font-size: 11px;
+  color: var(--foreground);
+  font-size: 14px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }

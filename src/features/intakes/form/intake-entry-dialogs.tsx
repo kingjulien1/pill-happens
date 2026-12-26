@@ -19,7 +19,7 @@ import { IntakeDeletionExit } from "./intake-deletion-exit";
 import styles from "./intake-entry-dialogs.module.css";
 import deletionStyles from "./intake-deletion-exit.module.css";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
-import { IntakeDraftPicker } from "./intake-draft-picker";
+import { EditDraftPicker, IntakeDraftPicker } from "./intake-draft-picker";
 import { IntakeActiveLocks, useActiveIntakeLocks } from "./intake-active-locks";
 import shelf from "./intake-draft-picker.module.css";
 import { reminderDraftKey } from "../lib/intake-reminders";
@@ -193,6 +193,7 @@ export function EntryEditor({
         if (!open) close();
       }}
       scrollKey={`intake:edit:${intake.id}`}
+      headerLead={<div className={shelf.lead}><EditDraftPicker currentId={intake.id} /><IntakeActiveLocks data={editorData} schedule={schedule} /></div>}
       title="Edit Intake"
       headerVariant="intake"
       showFooterNavigation={false}
@@ -211,9 +212,8 @@ export function EntryEditor({
       }
       description="Adjust the medication, route or amount to match what you took. The date and time determine which tracking day this entry belongs to."
     >
-      <IntakeActiveLocks data={editorData} schedule={schedule} />
       <IntakeForm
-        lockSchedule={schedule}
+        key={intake.id}
         initialReview={initialReview}
         intake={intake}
         deletionSnapshot={deletion?.data}
@@ -299,7 +299,7 @@ function LogIntakeSheet({
       day={historical ? day : undefined}
       reminderKey={reminderKey}
     >
-      {(draftKey, drafts, count) => (
+      {(draftKey, drafts) => (
         <ThemedDialog
           paletteClassName={styles.intakePalette + " " + shelf.logSheet}
           open={open}
@@ -316,40 +316,15 @@ function LogIntakeSheet({
               <IntakeActiveLocks data={data} schedule={schedule} />
             </div>
           }
-          title={
-            <>
-              Log an Intake{" "}
-              <span className={shelf.stats}>
-                ·{" "}
-                <span>
-                  <b>{prior}</b> prior {prior === 1 ? "intake" : "intakes"},
-                </span>{" "}
-                <span>
-                  <b>{schedule.active.length}</b> active{" "}
-                  {schedule.active.length === 1 ? "lock" : "locks"},
-                </span>{" "}
-                <span>
-                  <b>{count}</b> saved {count === 1 ? "draft" : "drafts"}
-                </span>
-              </span>
-            </>
-          }
+          title={<span className={shelf.headline}>
+            <span>Log an Intake <i aria-hidden>·</i> <time className={shelf.day} dateTime={day}>{formatDay(day, {weekday:"long", month:"long", day:"numeric"})}</time></span>
+            <span className={shelf.prior}><b>{prior}</b> prior {prior === 1 ? "log" : "logs"} {historical ? "that day" : "today"}</span>
+          </span>}
           headerVariant="intake"
           showFooterNavigation={false}
-          context={
-            <time className={shelf.day} dateTime={day}>
-              {formatDay(day, {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </time>
-          }
         >
           <IntakeForm
             key={draftKey}
-            lockSchedule={schedule}
             draftKey={draftKey === reminderKey ? undefined : draftKey}
             reminder={
               reminderId && draftKey === reminderKey

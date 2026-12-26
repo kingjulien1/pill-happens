@@ -20,7 +20,7 @@
   min-height: var(--button-height);
   padding: var(--button-padding-y) clamp(1rem, 3.8vw, 1.25rem);
   background: var(--intake-launch-face);
-  box-shadow: 0 0 0 1px var(--frame-edge), var(--action-glow);
+  box-shadow: 0 0 0 1px var(--frame-edge);
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;

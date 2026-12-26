@@ -7,7 +7,8 @@
   --timing-border: var(--intake-field-rim);
   --intake-time-lock-progress: 0;
   display: grid;
-  padding: 1.65rem 1rem 1rem;
+  --timing-gutter: clamp(14px, 4vw, 22px);
+  padding: 1.65rem var(--timing-gutter) var(--timing-gutter);
 }
 .timingBody[data-pinned="true"] {
   --intake-time-lock-progress: 1;
@@ -92,7 +93,7 @@
 }
 
 .labelStatus[data-locked="true"] {
-  color: var(--lock-ink);
+  color: var(--color-fuchsia-300);
 }
 .fields[data-timing-pinned="true"] .field input.input {
   --ring: var(--lock-cue);
@@ -149,14 +150,6 @@
   line-height: 1.2;
 }
 
-.pinGuide {
-  display: block;
-  margin: 7px 0 0;
-  padding-inline: 6px;
-  color: var(--muted-foreground);
-  font-size: 10px;
-  line-height: 1.6;
-}
 .pinAnchor {
   --time-lock-size: calc(26px * (1 + 1 / 3.75) * (1 + 1 / 7.5));
   position: absolute;
@@ -167,40 +160,7 @@
   place-items: center;
   translate: -50% -50%;
 }
-.lockControl[data-slot="button"] {
-  --lock-radius: 50%;
-  --rim-width: 1.9px;
-  --lock-glyph-size: calc(1.07rem * (1 + 1 / 7.5));
-  --lock-glyph-stroke: 2.15;
-  display: grid;
-  place-items: center;
-  min-width: var(--time-lock-size);
-  min-height: var(--time-lock-size);
-  padding: 0;
-  position: relative;
-  box-sizing: border-box;
-  overflow: visible;
-  border: 0;
-  border-radius: var(--lock-radius);
-  background: transparent;
-  --lock-button-face: var(--intake-field-glass);
-  --lock-button-rim: var(--timing-border);
-  --lock-button-rim-width: var(--rim-width);
-  color: var(--color-fuchsia-300);
-  cursor: pointer;
-}
-@media (pointer: coarse) {
-  .lockControl::after {
-    content: "";
-    position: absolute;
-    inset: min(0px, calc((var(--time-lock-size) - 44px) / 2));
-    border-radius: inherit;
-  }
-}
-.lockControl:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
+.lockControl { position: relative; }
 @media (min-width: 768px) {
   .field .input {
     font-size: var(--intake-input-font-size, 14px);

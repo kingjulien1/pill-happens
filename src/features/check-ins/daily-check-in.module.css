@@ -607,6 +607,7 @@
 }
 [data-check-in-period="morning"] .sleepConnector {
   color: var(--clock-ink);
+  opacity: .76;
   overflow: visible;
 }
 .morningClock, .morningTitle, .morningDuration {
@@ -703,3 +704,5 @@
 .morningDuration { color: var(--clock-ink); }
 .eveningDetail { display: flex; gap: .4em; flex-wrap: wrap; align-items: baseline; }
 .eveningDetail small { white-space: normal; }
+
+.timelineCard .morningTitle { font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 650; color: var(--frame-ink); }

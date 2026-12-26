@@ -16,6 +16,7 @@ import {
   JOURNAL_EDITING_LEASE_MS,
   JOURNAL_EDITING_POLICY,
   JournalEditingConflict,
+  builtInReviewTargets,
   journalEditingAuthorized,
   journalEditingContext,
   journalNoteHash,
@@ -1282,4 +1283,44 @@ test("scheduled reviews require opt-in and retain one suggestion per writing ver
   });
   assert.equal((await run()).reviewed, 1);
   assert.equal(calls[1].checkIns, undefined);
+});
+
+test("daily application preserves the unselected part and records the actual revision once", async () => {
+  for (const part of ["summary", "writing", "both"] as const) {
+    const { repository } = memory();
+    const source = entry();
+    await repository.mutateState(OWNER, current => {
+      current.journalEditing = {revisions: [], preferences: {
+        enabled: true, automatic: true, includeCheckIns: false, dailyAction: part,
+        applyFrom: source.createdAt,
+      }};
+    });
+    const run = () => runJournalEditing({repository, journalId: OWNER, now, suggestionsOnly: true, generate: polished});
+    const result = await run();
+    const stored = await repository.readState(OWNER);
+    const revision = stored.journalEditing!.revisions[0];
+    const output = stored.dailyCheckIns![0].note;
+    const complete = await polished(journalEditingContext(stored, source));
+    const [heading, ...paragraphs] = complete.markdown.split("\n\n");
+    assert.equal(output, part === "both" ? complete.markdown : part === "summary" ? heading + "\n\n" + source.note : paragraphs.join("\n\n"));
+    assert.equal(result.changed, Number(output !== source.note));
+    assert.equal(revision.originalNote, source.note);
+    assert.equal(revision.outputHash, journalNoteHash(output));
+    assert.equal((await run()).reviewed, 0);
+  }
+});
+
+test("the built-in daily queue selects only explicitly enrolled journals", async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec("CREATE TABLE pill_happens_state (id text, data jsonb)");
+  const query = async (text: string, values: unknown[] = []) => (await db.query<Record<string,unknown>>(text, values)).rows;
+  for (const [id, preferences] of [
+    [OWNER, {enabled:true, automatic:true, applyFrom:NOW}],
+    [OTHER, {enabled:true, automatic:false, applyFrom:NOW}],
+    ["personal", {enabled:true, automatic:true}],
+  ]) {
+    await query("INSERT INTO pill_happens_state VALUES ($1, $2::jsonb)", [id, JSON.stringify({journalEditing:{preferences}})]);
+  }
+  assert.deepEqual(await builtInReviewTargets(query), [OWNER]);
 });

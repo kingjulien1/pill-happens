@@ -73,3 +73,6 @@
   font-size: inherit;
   font-weight: inherit;
 }
+
+.priorLog { font-size: 14px; font-weight: 650; color: var(--foreground); }
+.priorLog b { color: var(--color-sky-200); }

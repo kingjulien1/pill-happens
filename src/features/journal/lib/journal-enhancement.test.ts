@@ -326,3 +326,27 @@ test("number-dense long entries retain all facts without a quadratic context sca
   const note = "2 mg, a little context. ".repeat(3000).trim();
   assert.ok(validate(note, note).markdown.endsWith(note));
 });
+
+test("the built-in review preserves markdown, measurements and the writer's language", async () => {
+  const {builtInJournalReview, applyJournalReview} = await import("./journal-enhancement");
+  const input = {day:"2026-12-26", timezone:"Europe/Vienna", note:"# Sat, Dec 26 --\n\nHeute  war es schön .\n\nUm 09:00 liefen wir 2.5 km.\n\n`original  spacing`"};
+  const review = builtInJournalReview(input);
+  assert.equal(review.summary, "Heute war es schön.");
+  assert.match(review.markdown,/Heute war es schön\./);
+  assert.match(review.markdown,/09:00 liefen wir 2\.5 km/);
+  assert.match(review.markdown,/`original  spacing`/);
+  assert.ok(applyJournalReview(input.day,input.note,review,"summary").includes("Heute  war es schön ."));
+  assert.ok(applyJournalReview(input.day,input.note,review,"writing").startsWith("# Sat, Dec 26 --\n\nHeute war"));
+});
+
+test("the day brief skips the generated date and retains authored headings and bounded excerpts", async () => {
+  const {journalHighlights} = await import("./journal-highlights");
+  const day = "2026-12-26";
+  assert.deepEqual(journalHighlights("# Sat, Dec 26 --\n",day), []);
+  assert.deepEqual(journalHighlights("# Garten -- Ideen\n\nWir pflanzen Rosen.",day), ["Garten -- Ideen","Wir pflanzen Rosen."]);
+  const long = ["Morning blossoms ".repeat(35), "Afternoon light ".repeat(35), "Evening petals ".repeat(35)].join("\n");
+  const summary = journalHighlights(long,day);
+  assert.equal(summary.length,3);
+  assert.ok(summary.every(line => line.length <= 280));
+  assert.ok(summary[0].includes("blossoms") && summary[2].includes("petals"));
+});

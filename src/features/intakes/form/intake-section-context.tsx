@@ -1,51 +1,7 @@
-import { History } from "lucide-react";
-import type { ReactNode } from "react";
-import {
-  doseMg,
-  formatDay,
-  formatDose,
-  toLocalInput,
-  type Intake,
-} from "@/lib/domain";
+import type { Intake } from "@/lib/domain";
+import { intervalText } from "@/features/timing-rules/timing-rules";
 import { formatIntakeGap } from "../lib/intake-context";
 import styles from "./intake-section-context.module.css";
-
-export function MedicationSectionDescription({
-  previous,
-  takenAt,
-  timeZone,
-}: {
-  previous?: Intake;
-  takenAt: string;
-  timeZone: string;
-}) {
-  if (!previous) {
-    return (
-      <>
-        Choose how you took it, then enter the quantity in the units shown. The
-        dose in milligrams updates as you type.
-      </>
-    );
-  }
-  const local = toLocalInput(previous.takenAt, timeZone);
-  const date = formatDay(local.slice(0, 10), {
-    weekday: undefined,
-    month: "short",
-    year:
-      local.slice(0, 4) === toLocalInput(takenAt, timeZone).slice(0, 4)
-        ? undefined
-        : "numeric",
-  });
-  return (
-    <>
-      Your previous log for this medication was{" "}
-      <time dateTime={previous.takenAt}>
-        {date} at {local.slice(11, 16)}
-      </time>
-      . Enter the quantity you took this time to see the dose in milligrams.
-    </>
-  );
-}
 
 /** Compact, read-only checks beside the controls they help explain. */
 export function IntakeSectionContext({
@@ -83,35 +39,24 @@ export function IntakeSectionContext({
       </span>
     );
   }
-  let label: ReactNode;
-  let value: ReactNode;
-  if (!hasMedication) label = "No selection";
-  else if (!takenAt) label = "Time needed";
-  else if (!previous) label = "No earlier logs";
-  else {
-    label = "Prior log";
-    const dose = doseMg(previous);
-    value = Number.isFinite(dose) ? (
-      <strong>{formatDose(dose)} mg</strong>
-    ) : (
-      "Amount not set"
-    );
-  }
-  const caption = (
-    <span className={styles.label}>
-      <History strokeWidth={2.25} aria-hidden="true" />
-      <span>{label}</span>
-    </span>
-  );
-  const reading = <span className={styles.value}>{value}</span>;
+  const sincePrior = previous
+    ? Date.parse(takenAt) - Date.parse(previous.takenAt)
+    : NaN;
+  if (!hasMedication) return null;
   return (
-    <span className={styles.context} data-intake-section-context={kind}>
-      {caption}
-      {value != null && (
+    <span className={styles.priorLog} data-intake-section-context="medication">
+      {sincePrior >= 0 ? (
         <>
-          <span className={styles.divider} aria-hidden="true" />
-          {reading}
+          Prior log{" "}
+          <b>
+            {sincePrior < 60_000
+              ? "<1m"
+              : intervalText(Math.floor(sincePrior / 60_000))}
+          </b>{" "}
+          ago
         </>
+      ) : (
+        "No prior log"
       )}
     </span>
   );
