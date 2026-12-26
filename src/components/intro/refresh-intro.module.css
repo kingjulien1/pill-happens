@@ -18,7 +18,7 @@
   background: transparent;
   z-index: 2147483647;
 }
-.atmosphere {
+.atmosphere, .todayAtmosphere {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -215,4 +215,8 @@
   :global(html[data-refresh-intro]) .screen {
     display: none;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .todayAtmosphere .nebula { animation: nebula 24s ease-in-out infinite alternate; }
 }

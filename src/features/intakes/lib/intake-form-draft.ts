@@ -5,7 +5,7 @@ import {
   type Intake,
   type Medication,
 } from "@/lib/domain";
-import { isIntakeRoute, type IntakeRoute } from "./intake-routes";
+import { preferredIntakeRoute, isIntakeRoute, type IntakeRoute } from "./intake-routes";
 
 /** Raw controls stay strings; the original instant keeps seconds and DST offset. */
 export type IntakeFormDraft = {
@@ -26,6 +26,7 @@ export function newIntakeFormDraft({
   intake,
   initialDay,
   reminderMedication,
+  intakes = [],
   timezone,
   now = new Date(),
 }: {
@@ -51,7 +52,8 @@ export function newIntakeFormDraft({
       : reminderMedication
         ? String(reminderMedication.defaultQuantity ?? 1)
         : "",
-    route: intake ? (intake.route ?? "unspecified") : undefined,
+    route: intake ? (intake.route ?? "unspecified") : reminderMedication ? preferredIntakeRoute(reminderMedication.id, intakes) : undefined,
+    ...(!intake && reminderMedication && { clockMode: "automatic" as const }),
     initialTimestamp,
     takenAt: toLocalInput(initialTimestamp, timezone),
     timezone,

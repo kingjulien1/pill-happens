@@ -188,3 +188,4 @@
   -webkit-text-fill-color: currentColor;
   font-weight: calc(var(--intake-input-font-weight, 400) * 1.25);
 }
+.labelStatus[data-locked="false"] .indicator { scale: .818; }

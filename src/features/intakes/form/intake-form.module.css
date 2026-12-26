@@ -36,8 +36,8 @@
 .medicationSection {
   --amount-surface: transparent;
   display: grid;
-  gap: 16px;
-  padding: 1rem;
+  gap: calc(16px * 6 / 7);
+  padding: 1rem 1rem calc(1rem * 8 / 7);
 }
 @media (prefers-color-scheme: dark) {
   .medicationSection {
@@ -71,7 +71,7 @@
   --amount-icon: var(--color-violet-200, #ddd6fe);
   display: grid;
   min-width: 0;
-  gap: 1.5rem;
+  gap: calc(1.5rem * 8 / 7);
 }
 .amountControls :is([data-intake-amount-step], [data-intake-amount-page]),
 .amountControls button[aria-pressed="true"],

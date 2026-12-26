@@ -45,6 +45,7 @@ export function TodayPage() {
       <LogIntakeDialog
         open={open}
         reminderId={open ? dialog.id : undefined}
+        draftSlot={open ? dialog.draftSlot : undefined}
         day={open && dialog.id && dialog.day ? dialog.day : today}
         onClose={() => {
           if (dialog?.kind === "intake-new") closeDialog(dialog);

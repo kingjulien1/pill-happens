@@ -82,6 +82,7 @@ export function DayPage({ day }: { day: string }) {
         open={open}
         day={day}
         reminderId={open ? dialog.id : undefined}
+        draftSlot={open ? dialog.draftSlot : undefined}
         historical
         onClose={() => {
           if (open) closeDialog(dialog ?? undefined);

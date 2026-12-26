@@ -21,6 +21,7 @@ export type RememberedDialog = {
   id?: string;
   day?: string;
   period?: DailyCheckInPeriod;
+  draftSlot?: string;
 };
 
 export type DraftStorageStatus = "saved" | "memory" | "error";
@@ -268,6 +269,10 @@ export function safeRememberedDialog(
   switch (item.kind) {
     case "intake-new":
       if (!daily || (path !== "/" && day !== path.slice(9))) return null;
+      if (item.draftSlot !== undefined) {
+        if (typeof item.draftSlot !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item.draftSlot)) return null;
+        return { kind: item.kind, draftSlot: item.draftSlot, ...(day && { day }) };
+      }
       if (id && day) return { kind: item.kind, id, day };
       return day ? { kind: item.kind, day } : { kind: item.kind };
     case "intake-edit":
@@ -308,6 +313,7 @@ export function sameRememberedDialog(
     a?.kind === b?.kind &&
     a?.id === b?.id &&
     a?.day === b?.day &&
+    a?.draftSlot === b?.draftSlot &&
     (a?.kind !== "check-in" ||
       (a.period ?? "evening") === (b?.period ?? "evening"))
   );

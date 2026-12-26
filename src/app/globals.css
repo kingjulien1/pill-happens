@@ -250,6 +250,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   backdrop-filter: none;
   opacity: var(--app-canvas-accent-opacity);
 }
+.ambient[data-background="intro"]::after { content: none; }
 .ambient-mauve-overlay {
   position: absolute;
   inset: 0;

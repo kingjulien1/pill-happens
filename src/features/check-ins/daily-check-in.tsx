@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo } from "react";
-import { Moon } from "lucide-react";
+import { Activity, BatteryMedium, Moon, Smile } from "lucide-react";
 import {
   getCheckInCardProgress,
   getCheckInCardHint,
@@ -40,7 +40,7 @@ import {
   getCheckInUpdatedTime,
 } from "./lib/check-in-logged-time";
 import { validClock } from "@/features/today/lib/day-clock-averages";
-import { MorningAlarm, MorningCardReadings, TimeConnector } from "./morning-card-readings";
+import { MorningAlarm, MorningCardReadings } from "./morning-card-readings";
 import { getMorningSleepSummary, recordedSleepOnset } from "./sleep/lib/morning-sleep";
 import { cardSleepReadings } from "./lib/check-in-card-metric";
 import styles from "./daily-check-in.module.css";
@@ -170,7 +170,6 @@ export function DailyCheckInSection({
   const bedtime = snapshot.status === "saved" && (draftBedtime === "" || validClock(draftBedtime))
     ? draftBedtime
     : savedBedtime;
-  const bedtimeLabel = "Planned bedtime";
   // A note-only Morning draft must not hide sleep stored in a legacy Evening record.
   const nightMinutes = draftReadings
     ? (draftReadings.minutes ??
@@ -187,9 +186,8 @@ export function DailyCheckInSection({
           ? "Sleep in saved morning draft"
           : "Recorded sleep";
   const moods = formDraft?.moods ?? currentCheckIn?.moods ?? [];
-  const secondary = hasChanges
-    ? `Resume draft · ${progress.completion.completedCount}/${progress.completion.totalCount} sections`
-    : moods.length ? moods.slice(0, 2).map((mood) => dailyMoodById(mood)?.label ?? mood).join(" · ") : hint;
+  const reflection = formDraft ?? currentCheckIn;
+  const moodLabel = moods.map((mood) => dailyMoodById(mood)?.label ?? mood).join(", ");
   const openCheckIn = () =>
     workspace.openDialog({ kind: "check-in", day, period });
   const closeCheckIn = () =>
@@ -260,20 +258,15 @@ export function DailyCheckInSection({
               durationLabel={durationLabel}
             />
           ) : (
-            <span className={styles.morningReadings} id={previewId}>
-              <span className={styles.morningClock} title={stamp?.label ?? "No check-in logged"}>
-                <span className="sr-only">{savedDraft ? "Draft saved " : "Last logged "}</span>
-                {stamp ? <time dateTime={stamp.dateTime}>{stamp.time}</time> : "—"}
+            <span className={styles.eveningReadings} id={previewId}>
+              <span className={styles.eveningHeadline}>
+                <strong className={styles.morningTitle} data-check-in-title>{title}</strong>
+                <span className={styles.eveningState}>{hasChanges ? "Draft" : saved ? "Saved" : "Open"}{stamp && <> · <time dateTime={stamp.dateTime}>{stamp.time}</time></>}</span>
               </span>
-              <TimeConnector />
-              <strong className={styles.morningTitle} data-check-in-title>{title}</strong>
-              <span className={styles.morningClock} title={bedtimeLabel}>
-                <span className="sr-only">{bedtimeLabel} </span>
-                {bedtime ? <time dateTime={bedtime}>{bedtime}</time> : "—"}
-              </span>
-              <span className={styles.eveningDetail}>
-                <strong>{bedtime ? "Bedtime" : "Plan bedtime"}</strong>
-                <small className={styles.readingLabel}>{secondary}</small>
+              <span className={styles.eveningReflection}>
+                <span className={styles.mood} title={moodLabel || hint}><Smile aria-hidden /><span>{moodLabel || (reflection?.energy || reflection?.stress ? "Add mood" : hint)}</span></span>
+                {reflection?.energy != null && <span><BatteryMedium aria-hidden />Energy <b>{reflection.energy}/{reflection.energyScale ?? 5}</b></span>}
+                {reflection?.stress != null && <span><Activity aria-hidden />Stress <b>{reflection.stress}/{reflection.stressScale ?? 5}</b></span>}
               </span>
             </span>
           )}

@@ -1,7 +1,18 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { IntroAtmosphere } from "@/components/intro/intro-atmosphere";
 import { Iridescence } from "./iridescence";
 
-/** The accent mesh and mauve glaze sit above the moving violet field. */
+/** Today continues the launch atmosphere behind the journal controls. */
 export function JournalBackground() {
+  if (usePathname() === "/") {
+    return (
+      <div className="ambient" data-background="intro" aria-hidden="true">
+        <IntroAtmosphere ambient />
+      </div>
+    );
+  }
   return (
     <div
       className="ambient"

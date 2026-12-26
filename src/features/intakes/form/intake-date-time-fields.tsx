@@ -107,6 +107,8 @@ export function IntakeTimingSection({
     <DialogSubsection
       abbreviate={false}
       caption="When Taken"
+      contextSeparator="·"
+      context={!pinned && <IntakeFieldLockStatus locked={false} />}
       headingId={headingId}
       detail={context}
       beforeHeader={ruleStatus}

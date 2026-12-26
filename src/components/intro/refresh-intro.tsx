@@ -1,5 +1,6 @@
 "use client";
 
+import { IntroAtmosphere } from "./intro-atmosphere";
 import { HeartHandshake } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import {
@@ -86,9 +87,7 @@ export function RefreshIntro() {
         dismiss.current();
       }}
     >
-      <div className={styles.atmosphere} aria-hidden="true">
-        <div className={styles.nebula} />
-      </div>
+      <IntroAtmosphere />
       <div ref={stage} className={styles.stage} aria-hidden="true">
         <div className={styles.poster}>
           <div className={styles.capsule} />

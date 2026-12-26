@@ -229,6 +229,7 @@ export function EntryEditor({
 export function LogIntakeDialog({
   day,
   reminderId,
+  draftSlot,
   historical = false,
   open,
   onClose,
@@ -236,6 +237,7 @@ export function LogIntakeDialog({
   day: string;
   historical?: boolean;
   reminderId?: string;
+  draftSlot?: string;
   open: boolean;
   onClose: () => void;
 }) {
@@ -244,24 +246,26 @@ export function LogIntakeDialog({
     day: string;
     historical: boolean;
     reminderId?: string;
+    draftSlot?: string;
   } | null>(null);
   if (
     open &&
     (!session ||
       session.day !== day ||
+      session.draftSlot !== draftSlot ||
       session.reminderId !== reminderId ||
       session.historical !== historical)
   )
-    setSession({ day, historical, reminderId });
+    setSession({ day, historical, reminderId, draftSlot });
   if (!data || !session) return null;
   return (
     <LogIntakeSheet
       key={
-        session.reminderId
+        session.draftSlot ?? (session.reminderId
           ? reminderDraftKey(session.reminderId, session.day)
           : session.historical
             ? session.day
-            : "today"
+            : "today")
       }
       {...session}
       data={data}
@@ -275,6 +279,7 @@ export function LogIntakeDialog({
 function LogIntakeSheet({
   day,
   reminderId,
+  draftSlot,
   historical,
   data,
   open,
@@ -283,6 +288,7 @@ function LogIntakeSheet({
 }: {
   day: string;
   reminderId?: string;
+  draftSlot?: string;
   historical: boolean;
   data: AppData;
   open: boolean;
@@ -298,6 +304,7 @@ function LogIntakeSheet({
     <IntakeDraftPicker
       day={historical ? day : undefined}
       reminderKey={reminderKey}
+      initialSlot={draftSlot}
     >
       {(draftKey, drafts) => (
         <ThemedDialog

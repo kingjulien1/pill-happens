@@ -15,6 +15,7 @@ export function SelectionDialog({
   trigger,
   title,
   description,
+  descriptionClassName,
   controls,
   children,
 }: {
@@ -24,6 +25,7 @@ export function SelectionDialog({
   trigger: RefObject<HTMLButtonElement | null>;
   title: string;
   description: string;
+  descriptionClassName?: string;
   controls?: ReactNode;
   children: ReactNode;
 }) {
@@ -46,7 +48,7 @@ export function SelectionDialog({
       >
         <header className={styles.heading}>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription className={descriptionClassName}>{description}</DialogDescription>
         </header>
         {controls}
         <div className={styles.list} data-dialog-scroll>

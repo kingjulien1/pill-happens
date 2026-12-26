@@ -1,6 +1,9 @@
 "use client";
 
-import { FilePenLine } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useJournalState } from "@/providers/journal-provider";
+import { newIntakeFormDraft } from "../lib/intake-form-draft";
+import { Bell, FilePenLine } from "lucide-react";
 import { MedicationCard } from "@/features/medications/cards/medication-card";
 import { MedicationCardDose } from "@/features/medications/cards/medication-card-dose";
 import { IntakeBorderTabs } from "./intake-border-tabs";
@@ -23,6 +26,8 @@ function ReminderCard({
   day: string;
 }) {
   const { store, openDialog } = useJournalWorkspace();
+  const { data } = useJournalState();
+  const historical = usePathname() !== "/";
   const key = reminderDraftKey(medication.id, day);
   const hasEdits = useWorkspaceSnapshot(store, (snapshot) =>
     Boolean(snapshot.drafts[key]),
@@ -35,6 +40,7 @@ function ReminderCard({
   return (
     <MedicationCard
       data-intake-card=""
+      className={styles.reminder}
       data-intake-reminder
       medication={medication}
       name={medication.name}
@@ -73,11 +79,34 @@ function ReminderCard({
           </button>
         ) : undefined
       }
-      decoration={<IntakeBorderTabs quantity={quantity} />}
+      decoration={
+        <>
+          <IntakeBorderTabs quantity={quantity} />
+          <span className={styles.reminderLabel}>
+            <Bell size={10} aria-hidden /> Reminder
+          </span>
+        </>
+      }
       aria-label={`${medication.name}, reminder after ${medication.reminderTime}. ${hasEdits ? "Start a fresh draft" : "Open intake draft"} with ${amount} mg`}
       onClick={() => {
-        if (hasEdits) store.clearDraft(key);
-        open();
+        if (!data) return;
+        const draft = newIntakeFormDraft({
+          medications: data.medications,
+          intakes: data.intakes,
+          reminderMedication: medication,
+          initialDay: day,
+          timezone: data.settings.timezone,
+        });
+        const draftSlot = draft.submissionId!;
+        store.setDraft(
+          `intake:new:${historical ? day : "today"}:${draftSlot}`,
+          draft,
+        );
+        openDialog({
+          kind: "intake-new",
+          draftSlot,
+          ...(historical && { day }),
+        });
       }}
     />
   );

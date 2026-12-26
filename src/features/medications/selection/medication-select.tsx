@@ -8,7 +8,7 @@ import { isMeteredMedicationType } from "@/features/medications/lib/medication-t
 
 const Picker = dynamic(() => import("./medication-picker"), { ssr: false });
 
-/** Load search, draft counts and lock details when the library opens. */
+/** Load library groups, draft counts and lock details when the library opens. */
 export function MedicationSelect({
   medications,
   value,

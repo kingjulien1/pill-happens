@@ -101,6 +101,7 @@ import { DEFAULT_INTAKE_DECIMALS, intakePrecision } from "@/features/medications
 import { DialogSubsection, DialogSubsectionHeader } from "@/components/dialogs/dialog-subsection";
 import checkStyles from "@/features/check-ins/daily-check-in.module.css";
 import styles from "./intake-form.module.css";
+import contextStyles from "./intake-section-context.module.css";
 
 /** An intake ID selects edit mode. Historical and reminder entry points keep
  * independent draft keys, while all entry points can use the shared time pin.
@@ -460,7 +461,7 @@ export function IntakeForm({
       >
         <DialogSubsectionHeader
           abbreviate={false}
-          caption="Medication"
+          caption={<span className={contextStyles.priorLog}>Medication</span>}
           context="Set up"
           headingId={`${formId}-medication-heading`}
           detail={
@@ -621,7 +622,9 @@ export function IntakeForm({
       >
         <DialogSubsection
           abbreviate={false}
-          caption="Medication"
+          caption={<span className={contextStyles.priorLog}>Medication</span>}
+          contextSeparator="·"
+          context={(medication?.name || fallbackIntake?.medicationName) && <span className={contextStyles.priorLog}><b>{medication?.name || fallbackIntake?.medicationName}</b></span>}
           headingId={`${formId}-medication-heading`}
           detail={
             <IntakeSectionContext

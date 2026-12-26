@@ -99,3 +99,36 @@ test("a reminder has a separate restorable draft and starts with the exact defau
   assert.deepEqual(safeRememberedDialog(dialog, "/"), dialog);
   assert.equal(safeRememberedDialog(dialog, "/history/2026-11-27"), null);
 });
+
+test("each reminder tap has its own resumable draft, follows the clock and uses the most logged route", () => {
+  const prior = {
+    createdAt: "2026-11-25T10:00:00Z",
+    id: "a",
+    medicationId: med.id,
+    medicationName: med.name,
+    quantity: 1,
+    strengthMg: 2,
+    note: "",
+    takenAt: "2026-11-25T10:00:00Z",
+    route: "nasal" as const,
+  };
+  const makeDraft = () =>
+    newIntakeFormDraft({
+      medications: [med],
+      reminderMedication: med,
+      timezone: zone,
+      intakes: [
+        prior,
+        { ...prior, id: "b" },
+        { ...prior, id: "c", takenAt: "2026-11-26T10:00:00Z", route: "oral" },
+      ],
+    });
+  const a = makeDraft(),
+    b = makeDraft();
+  assert.equal(a.clockMode, "automatic");
+  assert.equal(a.route, "nasal");
+  assert.equal(a.quantity, "0.125");
+  assert.notEqual(a.submissionId, b.submissionId);
+  const dialog = { kind: "intake-new", draftSlot: a.submissionId };
+  assert.deepEqual(safeRememberedDialog(dialog, "/"), dialog);
+});

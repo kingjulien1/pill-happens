@@ -140,10 +140,12 @@ function DraftItem({
 export function IntakeDraftPicker({
   day,
   reminderKey,
+  initialSlot,
   children,
 }: {
   day?: string;
   reminderKey?: string;
+  initialSlot?: string;
   children: (key: string, controls: ReactNode, count: number) => ReactNode;
 }) {
   const { store } = useJournalWorkspace();
@@ -181,7 +183,7 @@ export function IntakeDraftPicker({
         .join(" · "),
     }));
   const [blank] = useState(() => base + ":" + crypto.randomUUID());
-  const [selected, setSelected] = useState<string | null>(reminderKey ?? null);
+  const [selected, setSelected] = useState<string | null>(initialSlot && drafts[base + ":" + initialSlot] ? base + ":" + initialSlot : reminderKey ?? null);
   const active = selected ?? rows[0]?.key ?? blank;
   if (!selected && rows.length) setSelected(active);
   const [open, setOpen] = useState(false);
