@@ -15,12 +15,11 @@
 :root,
 .journal-notification,
 [data-check-in-card],
-[data-check-in-save],
-:is([data-intake-launch], [data-brand-refresh], [data-navigation-trigger]) {
-  --intake-launch-start: oklch(calc(0.852039 * var(--intake-launch-lightness, 1)) 0.084442 calc(var(--intake-launch-hue, 61.1305) + 8.0666));
-  --intake-launch-peach: oklch(calc(0.809081 * var(--intake-launch-lightness, 1)) 0.075447 var(--intake-launch-hue, 61.1305));
-  --intake-launch-end: oklch(calc(0.751174 * var(--intake-launch-lightness, 1)) 0.075186 calc(var(--intake-launch-hue, 61.1305) - 14.7386));
-  --intake-launch-edge: oklch(calc(0.825307 * var(--intake-launch-lightness, 1)) 0.084443 calc(var(--intake-launch-hue, 61.1305) + 9.7691));
+[data-check-in-save] {
+  --intake-launch-start: oklch(0.852039 0.084442 calc(var(--intake-launch-hue, 61.1305) + 8.0666));
+  --intake-launch-peach: oklch(0.809081 0.075447 var(--intake-launch-hue, 61.1305));
+  --intake-launch-end: oklch(0.751174 0.075186 calc(var(--intake-launch-hue, 61.1305) - 14.7386));
+  --intake-launch-edge: oklch(0.825307 0.084443 calc(var(--intake-launch-hue, 61.1305) + 9.7691));
   --intake-launch-face: linear-gradient(
     110deg,
     var(--intake-launch-start),
@@ -32,11 +31,6 @@
   --intake-launch-halo: color-mix(in srgb, var(--intake-launch-glow) 52%, transparent);
 }
 
-/* Keep the satin chroma at each stop as the three primary controls darken. */
-:is([data-intake-launch], [data-brand-refresh], [data-navigation-trigger]) {
-  --intake-launch-hue: 296;
-  --intake-launch-lightness: .75;
-}
 /* Rotate the launch gradient to pink while retaining each stop’s OKLCH
    lightness and chroma. Check-ins and notifications still set their own hue. */
 :root {
@@ -243,7 +237,12 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.ambient::after {
+.ambient-iridescence {
+  position: absolute;
+  inset: 0;
+}
+.ambient[data-background="intro"] > .ambient-iridescence { opacity: .85; }
+.ambient-iridescence::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -256,7 +255,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   backdrop-filter: none;
   opacity: var(--app-canvas-accent-opacity);
 }
-.ambient[data-background="intro"]::after { content: none; }
 .ambient-mauve-overlay {
   position: absolute;
   inset: 0;
