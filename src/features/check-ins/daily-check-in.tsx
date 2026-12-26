@@ -265,8 +265,8 @@ export function DailyCheckInSection({
               </span>
               <span className={styles.eveningReflection}>
                 <span className={styles.mood} title={moodLabel || hint}><Smile aria-hidden /><span>{moodLabel || (reflection?.energy || reflection?.stress ? "Add mood" : hint)}</span></span>
-                {reflection?.energy != null && <span><BatteryMedium aria-hidden />Energy <b>{reflection.energy}/{reflection.energyScale ?? 5}</b></span>}
-                {reflection?.stress != null && <span><Activity aria-hidden />Stress <b>{reflection.stress}/{reflection.stressScale ?? 5}</b></span>}
+                {reflection?.energy != null && <span><BatteryMedium aria-hidden /><span className={styles.ratingLabel}>Energy</span> <b>{reflection.energy}/{reflection.energyScale ?? 5}</b></span>}
+                {reflection?.stress != null && <span><Activity aria-hidden /><span className={styles.ratingLabel}>Stress</span> <b>{reflection.stress}/{reflection.stressScale ?? 5}</b></span>}
               </span>
             </span>
           )}
