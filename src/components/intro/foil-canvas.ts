@@ -20,8 +20,6 @@ export function foilCanvas(foils: InstancedMesh) {
   const color = new Color();
   const ring = new Path2D();
   ring.arc(0, 0, 1, 0, 2 * Math.PI);
-  ring.moveTo(0.2, 0);
-  ring.arc(0, 0, 0.2, 0, 2 * Math.PI, true);
   const glaze = ctx.createLinearGradient(-1, -0.5, 1, 0.5);
   glaze.addColorStop(0, "#27245866");
   glaze.addColorStop(0.32, "#eaefff40");

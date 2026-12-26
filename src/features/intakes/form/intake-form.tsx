@@ -8,7 +8,7 @@ import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selecti
  */
 
 import { DialogFooterButton } from "@/components/dialogs/dialog-footer-navigation";
-import { Eye, Layers, Pill, PillBottle } from "lucide-react";
+import { Eye, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
 import { getMedicationFramePigment } from "@/features/medications/lib/medication-preview-colors";
 
@@ -39,6 +39,7 @@ import { IntakeDraftStatus } from "./intake-draft-status";
 import { LockHint } from "@/features/timing-rules/lock-hint";
 import { TimingReadout } from "@/features/timing-rules/timing-readout";
 import { useIntakeRule } from "@/features/timing-rules/use-intake-rule";
+import { intakeReviewScope } from "../lib/intake-review-scope";
 import { reviewEntries } from "../lib/intake-day-review";
 import { IntakeReviewBody } from "./intake-review-body";
 import { TimelineTimingRules } from "@/features/timing-rules/timing-status";
@@ -233,8 +234,6 @@ export function IntakeForm({
   } : undefined;
   const setQuantity = (value: string) =>
     draft.setValue((current) => ({ ...current, ...ownClock, quantity: value }));
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
-  const [reviewScope, setReviewScope] = useState<"medication" | "group">("medication");
   const [error, setError] = useState<DialogIssue | null>(null);
   const medication = medications.find((m) => m.id === medicationId);
   const fallbackIntake =
@@ -399,13 +398,9 @@ export function IntakeForm({
   );
   const savedSeries = timingRule && savedIndex?.series.get(timingRule.scope + ":" + timingRule.target);
   const savedWindows = (savedSeries ?? timingSeries)?.entries;
-  const sharedSeries = timingSeries && timingRule?.scope !== "medication"
-    ? timingSeries
-    : applicable.find(series => series.rule.scope !== "medication");
-  const sharedRule = sharedSeries?.rule;
-  const groupReview = Boolean(sharedRule && reviewScope === "group");
-  const receiptEntries = reviewEntries(dayEntries, medicationId, intake?.id,
-    groupReview ? sharedSeries?.entries : undefined);
+  const review = useMemo(() => data ? intakeReviewScope(data, medicationId) : undefined, [data, medicationId]);
+  const groupReview = Boolean(review);
+  const receiptEntries = reviewEntries(dayEntries, medicationId, intake?.id, undefined, review?.members);
   const currentLock = useCurrentLock(savedWindows, logging.clock);
   const footerActions = (
     <DraftResetFooter
@@ -585,7 +580,7 @@ export function IntakeForm({
         },
         intake ? "PATCH" : "POST",
       );
-      notifyIntakeSaved({ saved, data: data!, intake, timestamp, medicationId, timingRule: groupReview ? sharedRule : undefined });
+      notifyIntakeSaved({ saved, data: data!, intake, timestamp, medicationId, timingRule: groupReview && timingRule?.scope === "category" ? timingRule : undefined });
       store.synchronize();
       if (sameDraftRevision(submittedDraft, store.getSnapshot().drafts[key])) store.clearDraft(key);
       onSaved();
@@ -805,25 +800,6 @@ export function IntakeForm({
           className={`${checkStyles.sectionDivider} ${styles.previewDivider}`}
           role="separator"
         />
-        <div
-          className={styles.reviewSwipe}
-          onTouchStart={(event) => {
-            const touch = event.touches[0];
-            swipeStart.current = sharedRule && hasPreview && event.touches.length === 1
-              ? { x: touch.clientX, y: touch.clientY } : null;
-          }}
-          onTouchCancel={() => { swipeStart.current = null; }}
-          onTouchEnd={(event) => {
-            const start = swipeStart.current;
-            swipeStart.current = null;
-            if (!start || event.touches.length || !sharedRule || !hasPreview) return;
-            const touch = event.changedTouches[0];
-            const dx = touch.clientX - start.x;
-            if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.5 * Math.abs(touch.clientY - start.y)) {
-              setReviewScope(dx < 0 ? "group" : "medication");
-            }
-          }}
-        >
         <DialogSubsection
           abbreviate={false}
           recap
@@ -833,10 +809,10 @@ export function IntakeForm({
           customHeader={
             <ReceiptHeading
               id={formId + "-receipt"}
-              name={groupReview && sharedRule ? intakeRuleLabel(sharedRule, data!.medications) : draftMedicationName}
+              name={review?.label ?? draftMedicationName}
               group={groupReview}
               count={belongsTo && medicationId ? (groupReview ? receiptEntries.length : otherIntakes.savedCount) : undefined}
-              mg={otherIntakes.savedMg}
+              mg={groupReview ? receiptEntries.reduce((sum, item) => sum + doseMg(item), 0) : otherIntakes.savedMg}
             />
           }
         >
@@ -850,12 +826,6 @@ export function IntakeForm({
               data-preview-empty={!hasPreview || undefined}
               aria-labelledby="intake-preview-title"
             >
-              {sharedRule && hasPreview && <div className={styles.reviewScope} role="group" aria-label="Intake review scope">
-                {(["medication", "group"] as const).map(scope => <button type="button" key={scope} aria-pressed={reviewScope === scope} onClick={() => setReviewScope(scope)}>
-                  {scope === "medication" ? <Pill aria-hidden /> : <Layers aria-hidden />}
-                  <span>{scope === "medication" ? draftMedicationName : intakeRuleLabel(sharedRule, data!.medications)}</span>
-                </button>)}
-              </div>}
               <FinalLookHeading
                 id="intake-preview-title"
                 showIcon
@@ -893,7 +863,6 @@ export function IntakeForm({
             </section>
           </div>
         </DialogSubsection>
-        </div>
         {data && previewGoals.length > 0 && (
           <div className={styles.goalsSection}>
             <IntakeGoalProjection

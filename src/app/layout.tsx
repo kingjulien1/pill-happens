@@ -1,3 +1,4 @@
+import { ViewportEffects } from "@/components/layout/viewport-effects";
 import { RefreshIntro } from "@/components/intro/refresh-intro";
 import { REFRESH_INTRO_BOOT } from "@/components/intro/refresh-intro-boot";
 import type { Metadata, Viewport } from "next";
@@ -72,6 +73,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: REFRESH_INTRO_BOOT }} />
       </head>
       <body>
+        <ViewportEffects />
         <RefreshIntro />
         <AppearanceProvider>
           <PwaProvider>

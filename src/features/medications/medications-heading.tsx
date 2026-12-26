@@ -1,10 +1,11 @@
 "use client";
 
+import { Archive, Repeat2 } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { LibrarySummary } from "@/components/layout/library-summary";
 import styles from "./medications-heading.module.css";
 
-export type RotationFilter = "rotation" | "bench" | null;
+export type RotationFilter = "rotation" | "bench";
 
 export function MedicationListHeading({
   logged,
@@ -33,18 +34,12 @@ export function MedicationListHeading({
             role="group"
             aria-label="Filter medications by rotation"
           >
-            {(["rotation", "bench"] as const).map((key) => (
-              <Toggle
-                key={key}
-                size="sm"
-                pressed={filter === key}
-                onPressedChange={(pressed) => onFilter(pressed ? key : null)}
-                aria-controls="medication-library-list"
-                data-rotation-filter={key}
-              >
-                {key === "rotation" ? "In rotation" : "Benched"}
-              </Toggle>
-            ))}
+            <Toggle size="sm" variant="outline" aria-label="Show benched medications"
+              pressed={filter === "bench"} onPressedChange={pressed => onFilter(pressed ? "bench" : "rotation")}
+              aria-controls="medication-library-list" data-rotation-filter={filter}>
+              {filter === "bench" ? <Archive aria-hidden /> : <Repeat2 aria-hidden />}
+              {filter === "bench" ? "Benched" : "In rotation"}
+            </Toggle>
           </div>
         )
       }

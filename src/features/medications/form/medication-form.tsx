@@ -18,6 +18,7 @@ import {
   type DialogIssue,
 } from "@/components/dialogs/dialog-error-panel";
 import dialogButtonStyles from "@/components/buttons/dialog-primary-button.module.css";
+import { ActiveSubstanceField } from "./active-substance-field";
 import { MedicationAppearanceFields } from "./medication-appearance-fields";
 import type { SymbolSourceFilter } from "../lib/medication-symbol-browser";
 import { MedicationActionButton } from "../medication-action-button";
@@ -443,21 +444,8 @@ export function MedicationForm({
                 optional
               </span>
             </Label>
-            <Input
-              id={`${id}-ingredient`}
-              list={`${id}-substance-names`}
-              name="activeIngredient"
-              value={activeIngredient}
-              onChange={(event) => setActiveIngredient(event.target.value)}
-              placeholder="e.g. Diazepam"
-              maxLength={160}
-              autoComplete="off"
-              spellCheck={false}
-              className={inputClass}
-            />
-            <datalist id={`${id}-substance-names`}>
-              {data?.activeSubstances?.map(s => <option key={s.id} value={s.name} />)}
-            </datalist>
+            <ActiveSubstanceField id={`${id}-ingredient`} className={inputClass} value={activeIngredient}
+              onChange={setActiveIngredient} records={data?.activeSubstances} medications={data?.medications} disabled={busy} />
           </div>
           <MedicationClassificationField
             id={`${id}-classification`}
@@ -592,6 +580,7 @@ export function MedicationForm({
         </div>
 
         <MedicationAppearanceFields
+          timeZone={data?.settings.timezone ?? "Europe/Vienna"}
           key={resetRevision}
           previewMotion={previewMotion ?? true}
           onPreviewMotionChange={(value) => setField("previewMotion", value)}

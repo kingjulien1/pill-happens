@@ -45,14 +45,14 @@
 .screen::backdrop {
   background: transparent;
 }
-/* The room opens first. Its exit starts only after the finished capsule has rested. */
+/* Reveal Today through the face of the last passing disc. */
 .screen[data-playing] .atmosphere {
   animation: room-arrives var(--intro-entry) ease-out,
-    finish var(--intro-exit) cubic-bezier(.72, .01, .2, 1) var(--intro-exit-start) forwards;
+    finish 180ms ease-out calc(var(--intro-duration) - 320ms) forwards;
 }
 .screen[data-playing] .stage {
   animation: stack-emerges 420ms ease-out,
-    finish 400ms ease-in calc(var(--intro-duration) - 400ms) forwards;
+    finish 140ms cubic-bezier(.55,.02,.28,1) calc(var(--intro-duration) - 140ms) forwards;
 }
 .screen[data-playing] .signature,
 .screen[data-playing] .skip,
@@ -185,7 +185,7 @@
   from { transform: translate(-3%, 14%) scale(.18) rotateX(-62deg); }
 }
 @keyframes poster-leaves {
-  to { transform: translate(3%, -14%) scale(.06) rotateX(74deg); }
+  to { width: 150vmax; aspect-ratio: 1; transform: rotate(12deg); border-radius: 50%; }
 }
 @keyframes finish {
   100% {

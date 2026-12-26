@@ -53,14 +53,9 @@ test("an unhydrated introduction times out and a cached document cannot replay i
   assert.equal(mounted.active(), false);
 });
 
-test("the reassembled capsule holds for 350 ms before the outro and handoff", () => {
-  const assembledAt = INTRO_ENTRY_MS + INTRO_WEAVE_MS;
-  const assembled = { entry: 1, weave: 1, exit: 0 };
-  assert.deepEqual(introPlayback(0), { entry: 0, weave: 0, exit: 0 });
-  assert.deepEqual(introPlayback(INTRO_ENTRY_MS), { entry: 1, weave: 0, exit: 0 });
-  for (const delay of [0, 175, 349, 350]) {
-    assert.deepEqual(introPlayback(assembledAt + delay), assembled);
-  }
-  assert.ok(introPlayback(assembledAt + 351).exit > 0);
-  assert.deepEqual(introPlayback(INTRO_DURATION_MS), { ...assembled, exit: 1 });
+test("the weave flows straight into the flythrough and hands off on time", () => {
+  const departure = INTRO_ENTRY_MS + INTRO_WEAVE_MS;
+  assert.equal(introPlayback(departure).exit, 0);
+  assert.ok(introPlayback(departure + 1).exit > 0);
+  assert.deepEqual(introPlayback(INTRO_DURATION_MS), { entry: 1, weave: 1, exit: 1 });
 });

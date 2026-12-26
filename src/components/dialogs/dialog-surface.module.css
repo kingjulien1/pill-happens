@@ -21,8 +21,8 @@
   );
   isolation: isolate;
   background: transparent;
-  -webkit-backdrop-filter: blur(var(--dialog-glass-blur, 80px));
-  backdrop-filter: blur(var(--dialog-glass-blur, 80px));
+  -webkit-backdrop-filter: blur(min(var(--surface-blur-limit, 96px), var(--dialog-glass-blur, 80px)));
+  backdrop-filter: blur(min(var(--surface-blur-limit, 96px), var(--dialog-glass-blur, 80px)));
 }
 
 /* One stationary glass sample under all themed paints. Only the popup transform

@@ -10,15 +10,12 @@ import {
   normalizeJournalMentionText,
   parseJournalMentionHref,
 } from "@/features/journal/lib/journal-mentions";
-import {
-  MedicationLibraryOverview,
-} from "./medication-activity";
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import dashboardStyles from "@/features/goals/goals-page.module.css";
 import mentionStyles from "./medication-mention-filter.module.css";
 import { CollectionHeading } from "@/components/layout/library-summary";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -60,7 +57,7 @@ export function MedicationsPage() {
   const { data, mutate, busy, notificationScope, now } = useJournal();
   const derived = useDailyDerived();
   const search = useSearchParams();
-  const [rotationFilter, setRotationFilter] = useState<RotationFilter>(null);
+  const [rotationFilter, setRotationFilter] = useState<RotationFilter>("rotation");
   const referenceQuery = new URLSearchParams();
   const clearQuery = new URLSearchParams(search.toString());
   for (const key of ["medication", "ingredient", "type"]) {
@@ -167,7 +164,7 @@ export function MedicationsPage() {
   if (!data) return null;
   const usage = intakeSummary(data.intakes);
   const activeCount = data.medications.filter(item => !item.archived).length;
-  const rankedMedications = sortMedicationsByUsage(
+  const medications = sortMedicationsByUsage(
     data.medications.filter((item) =>
       hasReference
         ? reference?.kind === "medication"
@@ -182,18 +179,9 @@ export function MedicationsPage() {
     data.intakes,
     derived?.medicationUsage,
   );
-  const medications = hasReference
-    ? rankedMedications
-    : [
-        ...rankedMedications.filter((item) => !item.archived),
-        ...rankedMedications.filter((item) => item.archived),
-      ];
-  const visibleMedications =
-    !hasReference && rotationFilter
-      ? medications.filter(
-          (item) => item.archived === (rotationFilter === "bench"),
-        )
-      : medications;
+  const visibleMedications = hasReference ? medications : medications.filter(
+    (item) => item.archived === (rotationFilter === "bench"),
+  );
   const referenceAvailable = medications.length > 0;
   const ReferenceIcon = reference?.kind === "ingredient" ? FlaskConical : Pill;
   const referenceTitle =
@@ -271,7 +259,7 @@ export function MedicationsPage() {
         medicationDialog.id === medication.id
       ) {
         closeDialog(medicationDialog);
-      } else if (!hasReference && rotationFilter) {
+      } else if (!hasReference) {
         document
           .querySelector<HTMLButtonElement>(
             `[data-rotation-filter="${rotationFilter}"]`,
@@ -336,8 +324,8 @@ export function MedicationsPage() {
           </Button>
         </section>
       ) : (
-        <CollectionHeading title={rotationFilter === "bench" ? "On the bench" : rotationFilter === "rotation" ? "In rotation" : "Medication library"}
-          detail={rotationFilter ? `${visibleMedications.length} shown` : `${usage.distinct} logged medications`} />
+        <CollectionHeading title={rotationFilter === "bench" ? "On the bench" : "In rotation"}
+          detail={`${visibleMedications.length} shown`} />
 
       )}
       <div id="medication-library-list">
@@ -360,30 +348,10 @@ export function MedicationsPage() {
           </p>
         ) : (
           <div className="space-y-3">
-            {visibleMedications.map((medication, index) => (
-              <Fragment key={medication.id}>
-                {!hasReference &&
-                  !rotationFilter &&
-                  medication.archived &&
-                  !medications[index - 1]?.archived && (
-                    <div
-                      className="flex items-center gap-3 pt-3 text-muted-foreground"
-                      data-medications-bench-heading
-                    >
-                      <h3 className="shrink-0 text-[11px] font-medium">
-                        On the bench
-                      </h3>
-                      <span
-                        className="h-px flex-1 bg-border/60"
-                        aria-hidden="true"
-                      />
-                      <span className="text-[11px] font-medium text-violet-600">{data.medications.length - activeCount} benched</span>
-                    </div>
-                  )}
-                <MedicationLibraryCard
+            {visibleMedications.map((medication) => (
+                <MedicationLibraryCard key={medication.id}
                   medication={medication}
                   disabled={busy}
-                  onChangeRotation={() => changeRotation(medication)}
                   onEdit={() => {
                     medicationOpener.current =
                       document.querySelector<HTMLElement>(
@@ -392,12 +360,10 @@ export function MedicationsPage() {
                     openDialog({ kind: "medication-edit", id: medication.id });
                   }}
                 />
-              </Fragment>
             ))}
           </div>
         )}
       </div>
-      {!hasReference && <footer className="mt-8 border-t border-border pt-7 pb-5"><MedicationLibraryOverview data={data} /></footer>}
       <LibraryCreateAction label="Add Medication" note="Your medications, your defaults, your way."
         onClick={(event) => {
           medicationOpener.current = event.currentTarget;

@@ -303,55 +303,6 @@
   white-space: nowrap;
 }
 
-.journalCard :global(.intake-card-content) {
-  gap: 8px;
-  padding: 10px;
-}
-
-.journalCard :global(.intake-card-details) {
-  padding-block: 0;
-}
-
-.previewDose .doseCalculation {
-  display: block;
-  overflow: hidden;
-  font-size: 11px;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.doseCalculation strong {
-  color: var(--foreground);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.doseCalculation :global([data-preview-quantity]) {
-  font-size: 12.5px;
-}
-
-.doseCalculation > span,
-.doseCalculation > strong {
-  white-space: nowrap;
-}
-
-.doseSlash {
-  margin-inline: 3px;
-  opacity: 0.8;
-}
-
-.doseTotal :global(.intake-card-total-value) {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 20px;
-}
-
-.doseTotal :global(.intake-card-total-unit) {
-  font-size: 11px;
-  font-weight: 650;
-}
-
 .defaultDose {
   display: flex;
   min-width: 0;

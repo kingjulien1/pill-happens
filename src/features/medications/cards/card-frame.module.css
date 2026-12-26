@@ -398,8 +398,8 @@
         linear-gradient(var(--entry-surface-base) 0 0)
       ),
       linear-gradient(var(--entry-glass-pink) 0 0), transparent;
-    -webkit-backdrop-filter: blur(96px);
-    backdrop-filter: blur(96px);
+    -webkit-backdrop-filter: blur(var(--surface-blur-limit, 96px));
+    backdrop-filter: blur(var(--surface-blur-limit, 96px));
   }
 }
 

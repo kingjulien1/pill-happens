@@ -33,6 +33,7 @@ export function useIntakeDock(
       if (changed || viewportChanged) notify();
     };
     const onViewportChange = () => {
+      if ((window.visualViewport?.scale ?? 1) > 1.01) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         frame = 0;

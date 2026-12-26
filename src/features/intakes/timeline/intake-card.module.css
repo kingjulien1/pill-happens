@@ -56,3 +56,12 @@
   --compact-badge-background: #45366c;
   color: #f4edff;
 }
+
+.draftWash {
+  position: absolute;
+  inset: calc(-1 * var(--entry-fine-rim-width, 0px));
+  z-index: 6;
+  border-radius: calc(var(--entry-card-radius) + var(--entry-fine-rim-width, 0px));
+  background: color-mix(in srgb, var(--color-violet-100) 12%, transparent);
+  pointer-events: none;
+}

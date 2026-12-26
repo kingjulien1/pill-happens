@@ -1,8 +1,7 @@
 export const INTRO_ENTRY_MS = 840;
 export const INTRO_WEAVE_MS = 8200;
-export const INTRO_HOLD_MS = 350;
-export const INTRO_EXIT_MS = 940;
-export const INTRO_EXIT_START_MS = INTRO_ENTRY_MS + INTRO_WEAVE_MS + INTRO_HOLD_MS;
+export const INTRO_EXIT_MS = 1240;
+export const INTRO_EXIT_START_MS = INTRO_ENTRY_MS + INTRO_WEAVE_MS;
 export const INTRO_DURATION_MS = INTRO_EXIT_START_MS + INTRO_EXIT_MS;
 
 const unit = (value: number) => Math.min(1, Math.max(0, value));

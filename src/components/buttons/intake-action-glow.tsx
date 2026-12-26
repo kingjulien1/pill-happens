@@ -138,6 +138,7 @@ export function IntakeActionGlow({
     const canAnimate = () =>
       !disposed &&
       !lost &&
+      !document.documentElement.hasAttribute("data-zoomed") &&
       intersecting &&
       !document.hidden &&
       !motion.matches &&
@@ -148,6 +149,7 @@ export function IntakeActionGlow({
       if (
         disposed ||
         lost ||
+        document.documentElement.hasAttribute("data-zoomed") ||
         document.hidden ||
         !intersecting ||
         !button.isConnected
@@ -356,7 +358,8 @@ export function IntakeActionGlow({
       attributes: true,
       attributeFilter: ["disabled", "hidden", "style", "class"],
     });
-    for (let node = button.parentElement; node; node = node.parentElement)
+    disabled.observe(document.documentElement, { attributes: true, attributeFilter: ["data-zoomed", "hidden", "style", "class"] });
+    for (let node = button.parentElement; node && node !== document.documentElement; node = node.parentElement)
       disabled.observe(node, {
         attributes: true,
         attributeFilter: ["hidden", "style", "class"],

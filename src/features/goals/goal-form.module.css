@@ -62,3 +62,20 @@
   outline: 2px solid #bca4eb;
   outline-offset: 2px;
 }
+
+.targetSummary {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(14px, 4vw, 22px);
+  border: 1px solid #aaabee59;
+  border-radius: 18px;
+  color: #eeeaff;
+  background: radial-gradient(ellipse at 10% 110%, #6460a558, transparent 70%), linear-gradient(110deg, #302441, #192738);
+}
+.targetSummary > div { display: grid; gap: .3rem; overflow-wrap: anywhere; }
+.targetSummary > div + div { border-inline-start: 1px solid #c5bfff32; padding-inline-start: 1rem; }
+.targetSummary span { color: #d3cae5; font-size: .75rem; }
+.targetSummary > div:first-child strong { font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1; font-variant-numeric: tabular-nums; color: #c1e6ff; }
+.targetSummary small { font-size: .8rem; }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Color, Object3D, Vector3 } from "three";
-import { capsuleFrame, FOILS, poseFoil } from "./capsule-motion";
+import { capsuleFrame, FOILS, flyFoil, poseFoil } from "./capsule-motion";
 
 function sample(t: number, index: number) {
   const foil = new Object3D();
@@ -11,17 +11,22 @@ function sample(t: number, index: number) {
   return { foil, color };
 }
 
-test("every disc regains its original local pose, dimensions and enamel", () => {
-  for (let i = 0; i < FOILS; i++) {
-    const start = sample(0, i);
-    const end = sample(1, i);
-    assert.ok(start.color.equals(end.color));
-    start.foil.matrix.elements.forEach((v, k) =>
-      assert.ok(Math.abs(v - end.foil.matrix.elements[k]) < 1e-10),
-    );
-    assert.ok(
-      Math.abs(sample(0.5, i).foil.scale.y - start.foil.scale.y) > 0.001,
-    );
+test("the open knot fans out and the lead disc covers all viewport corners", () => {
+  for (const aspect of [0.45, 1, 2.3]) {
+    const cameraZ = 10.4 * Math.max(1.15, 1 / aspect);
+    const lead = sample(1, 0).foil;
+    flyFoil(lead, 0, 1, cameraZ, aspect, 29);
+    const gap = cameraZ - lead.position.z;
+    assert.ok(gap > 0.1);
+    assert.ok(lead.position.x === 0 && Math.abs(lead.position.y) < 1e-8);
+    assert.ok(lead.scale.x > gap * Math.tan(29 * Math.PI / 360) * Math.hypot(1, aspect));
+    const directions = new Set<number>();
+    for (let index = 8; index < FOILS; index++) {
+      const foil = sample(1, index).foil;
+      flyFoil(foil, index, 1, cameraZ, aspect, 29);
+      directions.add(Math.floor(Math.atan2(foil.position.y, foil.position.x) * 3 / Math.PI));
+    }
+    assert.ok(directions.size >= 6);
   }
 });
 

@@ -1,3 +1,4 @@
+import { intakeReviewScope } from "./intake-review-scope";
 import { dayIntakes, dayKey, type Intake, type AppData } from "@/lib/domain";
 import {
   medicationNotificationSnapshot,
@@ -20,13 +21,14 @@ export function reviewEntries(
   medicationId: string,
   excludeId?: string,
   related?: readonly TimingWindow[],
+  medicationIds?: ReadonlySet<string>,
 ) {
   const members = new Set(related?.map((window) => window.entry.id));
   return dayEntries
     .filter(
       (item) =>
         item.id !== excludeId &&
-        (item.medicationId === medicationId || members.has(item.id)),
+        (item.medicationId === medicationId || medicationIds?.has(item.medicationId) || members.has(item.id)),
     )
     .sort((a, b) => Date.parse(b.takenAt) - Date.parse(a.takenAt));
 }
@@ -39,6 +41,7 @@ export function confirmedIntakeReview(
   now = Date.now(),
 ) {
   const index = snapshotTimingIndex(data);
+  const scope = intakeReviewScope(data, entry.medicationId);
   const related =
     rule && rule.scope !== "medication"
       ? index.series.get(rule.scope + ":" + rule.target)
@@ -51,7 +54,8 @@ export function confirmedIntakeReview(
     dayIntakes(data, day),
     entry.medicationId,
     entry.id,
-    related?.entries,
+    scope ? undefined : related?.entries,
+    scope?.members,
   ).map(
     ({
       id,
@@ -78,7 +82,7 @@ export function confirmedIntakeReview(
   );
   const review: SavedIntakeReview = {
     entries,
-    shared: !!related,
+    shared: !!scope || !!related,
     medications: data.medications
       .filter((m) => keys.has(m.id))
       .map((m) => ({

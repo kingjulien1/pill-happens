@@ -305,41 +305,6 @@
   }
 }
 
-.reviewSwipe { min-width: 0; touch-action: pan-y pinch-zoom; }
-.reviewScope {
-  display: flex;
-  padding: 2px;
-  margin-bottom: 8px;
-  border: 1px solid color-mix(in srgb, var(--themed-dialog-highlight) 26%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--themed-dialog-base) 38%, transparent);
-}
-.reviewScope button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  gap: 5px;
-  min-width: 0;
-  min-height: 30px;
-  padding: 3px 6px;
-  border-radius: 9px;
-  color: var(--muted-foreground);
-  font-size: 11.5px;
-}
-.reviewScope button span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.reviewScope button[aria-pressed="true"] {
-  color: var(--foreground);
-  background: color-mix(in srgb, var(--themed-dialog-highlight) 21%, transparent);
-  font-weight: 600;
-}
-
-.reviewScope svg { width: 13px; height: 13px; stroke-width: 1.64; flex: none; }
-
 .footer > [data-draft-reset-footer]::before {
   content: "";
   position: absolute;

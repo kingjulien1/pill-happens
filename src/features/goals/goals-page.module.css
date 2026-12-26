@@ -1163,3 +1163,22 @@
 .hero[data-plan-detail] .heroNumbers { align-items:end; border-top:0; margin-top:14px; padding:12px 14px; border-radius:12px; background:#15112070; }
 .hero[data-plan-detail] .planLimit dd { color:#bfe6ff; }
 .hero[data-plan-detail] .planLimit + div dd { font-size:clamp(22px,4vw,31px); }
+
+.directory {
+  padding: clamp(15px, 4vw, 24px);
+  border: 1px solid #b4b1e63d;
+  border-radius: 20px;
+  background: linear-gradient(118deg, #312642ee, #1d283cee);
+  color: var(--panel-ink);
+  margin-bottom: 20px;
+}
+.directory h2 { font-size: 1rem; font-weight: 650; margin: 0 0 .75rem; }
+.phaseFilters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.phaseFilters button {
+  display: grid; text-align: start; gap: 3px; padding: 9px clamp(8px,2.4vw,14px);
+  border-radius: 12px; border: 1px solid #bdc5ef32; background: #e7deff09;
+}
+.phaseFilters strong { font-size: 1.4rem; line-height: 1.1; color: #bde8ff; font-variant-numeric: tabular-nums; }
+.phaseFilters span { font-size: .76rem; }
+.phaseFilters button:disabled { opacity: .65; }
+.phaseFilters button[aria-pressed="true"] { border-color: #b8c2f0; background: #a4b1f024; }

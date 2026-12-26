@@ -23,3 +23,16 @@
      Reserve only the remaining space; preserve its touch area and border notch. */
   margin-block-start: calc(var(--intake-group-space) - 6px);
 }
+
+.timeRange {
+  pointer-events: none;
+  position: absolute;
+  inset: -4px clamp(8px, 3%, 20px) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: calc(var(--log-clock-weight) * .81) calc(var(--log-clock-size) * .81)/1 var(--log-clock-font);
+  color: var(--foreground);
+  opacity: .5;
+  font-variant-numeric: tabular-nums;
+}

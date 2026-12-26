@@ -42,7 +42,6 @@ import {
 } from "@/features/notifications/lib/notification-change-preview";
 import { useJournalState } from "@/providers/journal-provider";
 import {
-  DraftStatus,
   useJournalWorkspace,
   usePersistentDraft,
 } from "@/providers/journal-drafts";
@@ -56,7 +55,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { dayKey, formatDose, isValidDayKey, type Goal } from "@/lib/domain";
+import { dayKey, formatDay, formatDose, isValidDayKey, type Goal } from "@/lib/domain";
 
 const inputClass = "h-11 rounded-xl px-3 text-base md:text-sm";
 
@@ -110,24 +109,19 @@ const goalOptionClass =
 
 /** In the editor, keep each selector and its dependent fields on one surface. */
 function GoalFields({
-  editing,
   caption,
   choices,
   children,
 }: {
-  editing: boolean;
   caption: string;
   choices: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <>
-      <DialogSubsection caption={caption}>
-        {choices}
-        {editing && children}
-      </DialogSubsection>
-      {!editing && children}
-    </>
+    <DialogSubsection caption={caption}>
+      {choices}
+      {children}
+    </DialogSubsection>
   );
 }
 
@@ -145,13 +139,12 @@ export function GoalForm({
   const { data, mutate, busy } = useJournalState();
   const { store } = useJournalWorkspace();
   const id = useId();
-  const medications =
-    data?.medications.filter(
-      (medication) =>
-        !medication.archived || medication.id === editingGoal?.medicationId,
-    ) ?? [];
   const checkpoint = data?.goals.find((g) => g.id === checkpointId);
   const source = editingGoal ?? checkpoint;
+  const sourceMedicationId = source?.medicationId ?? checkpointId;
+  const medications = data?.medications.filter(
+    (medication) => !medication.archived || medication.id === sourceMedicationId,
+  ) ?? [];
   const fixed = !!checkpoint || medications.some((m) => m.id === checkpointId);
   const today = dayKey(new Date(), data?.settings.timezone ?? "Europe/Vienna");
   const freshGoal = (): GoalDraft => ({
@@ -408,32 +401,26 @@ export function GoalForm({
       onChange={(event) => {
         if (correctedIssueField(error, event.target)) setError(null);
       }}
-      className={
-        editingGoal
-          ? `flex flex-col gap-4 ${styles.editor}`
-          : "flex flex-col gap-4"
-      }
+      className={`flex flex-col gap-4 ${styles.editor}`}
     >
-      <div
-        data-dialog-panel
-        className="rounded-xl border border-primary/10 bg-primary/5 p-3.5 text-xs leading-relaxed text-muted-foreground"
-      >
-        {editingGoal
-          ? "Changes apply to this checkpoint and its dates in your chart and check-ins. To set a new target going forward, use Add a checkpoint."
-          : "Preview your daily total below Final Look and review it in your evening check-in. When you choose another checkpoint, your earlier goal stays in the chart."}
+      <div className={styles.targetSummary}>
+        <div>
+          <span>Daily maximum</span>
+          <strong>{limit.trim() && Number.isFinite(Number(limit)) ? formatDose(Number(limit)) : "—"} <small>{unitLabel(unit, Number(limit))}</small></strong>
+        </div>
+        <div>
+          <strong>{name ?? "Choose a target"}</strong>
+          {isValidDayKey(startsOn) && <span>From {formatDay(startsOn, { weekday: undefined, year: "numeric" })}</span>}
+        </div>
       </div>
-
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
         <GoalFields
-          editing={Boolean(editingGoal)}
           caption="What are you tracking?"
           choices={
             <fieldset disabled={fixed} className="space-y-2">
               <legend className="sr-only">What are you tracking?</legend>
               <div
-                className={
-                  editingGoal ? styles.scopeChoices : "grid grid-cols-2 gap-2"
-                }
+                className={styles.scopeChoices}
               >
                 {goalScopes.map(({ value: option, label, icon: Icon }) => (
                   <button
@@ -454,7 +441,7 @@ export function GoalForm({
                       }
                     }}
                   >
-                    {editingGoal && <Icon aria-hidden="true" />} {label}
+                    <Icon aria-hidden="true" /> {label}
                   </button>
                 ))}
               </div>
@@ -521,7 +508,6 @@ export function GoalForm({
           )}
         </GoalFields>
         <GoalFields
-          editing={Boolean(editingGoal)}
           caption="Measure progress in"
           choices={
             <fieldset disabled={fixed} className="space-y-2">
@@ -542,7 +528,7 @@ export function GoalForm({
                         }));
                     }}
                   >
-                    {editingGoal && unit === option && (
+                    {unit === option && (
                       <Check aria-hidden="true" />
                     )}
                     {option === "intakes" ? "Intake count" : "Logged mg"}
@@ -570,7 +556,7 @@ export function GoalForm({
               onChange={(event) => setLimit(event.target.value)}
               min="0"
               max="100000"
-              step={unit === "intakes" ? 1 : editingGoal ? "any" : "0.0001"}
+              step={unit === "intakes" ? 1 : "any"}
               required
               placeholder="Your agreed daily target"
               className={inputClass}
@@ -578,7 +564,6 @@ export function GoalForm({
           </div>
         </GoalFields>
         <GoalFields
-          editing={Boolean(editingGoal)}
           caption="Choose your pace"
           choices={
             <fieldset className="space-y-2">
@@ -594,7 +579,7 @@ export function GoalForm({
                     }
                     className={goalOptionClass}
                   >
-                    {editingGoal && dated === (mode === "dated") && (
+                    {dated === (mode === "dated") && (
                       <Check aria-hidden="true" />
                     )}
                     {mode === "open" ? "At my pace" : "Set an end date"}
@@ -691,21 +676,17 @@ export function GoalForm({
         >
           {busy ? "Saving…" : editingGoal ? "Save Changes" : "Save Goal"}
         </SecondaryIntakeButton>
-        {editingGoal ? (
-          <DraftResetFooter
+        <DraftResetFooter
             draft={draft}
-            saveLabel="Save Changes"
+            saveLabel={editingGoal ? "Save Changes" : "Save Goal"}
             resetTitle="Reset this goal draft?"
-            resetDescription="Discard the edits made since this checkpoint was saved."
-            resetDetail="Restore the saved target, daily maximum, dates and note."
-            keptDetail="The saved checkpoint and its intake history stay in your journal."
+            resetDescription={editingGoal ? "Restore the last saved checkpoint." : "Clear the entries in this goal draft."}
+            resetDetail={editingGoal ? "Restore the saved target, daily maximum, dates and note." : "Start again with the original target and date."}
+            keptDetail="Your saved goals and intake history stay in your journal."
             canReset={draft.hasDraft}
             busy={busy}
             onReset={reset}
-          />
-        ) : (
-          <DraftStatus {...draft} onReset={busy ? undefined : reset} />
-        )}
+        />
       </div>
     </form>
   );

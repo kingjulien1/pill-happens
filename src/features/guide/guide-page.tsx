@@ -607,10 +607,9 @@ export function GuidePage() {
             </GuideDetail>
             <GuideDetail title="Your Medication Rotation" icon="archive">
               <p>
-                Hold a medication for one second and release, or tap its three dots.
-                Choose Bench to pause it in the intake picker. Your past logs
-                stay in place. Choose Return to rotation on a benched card to
-                use its saved defaults again.
+                Tap a medication to edit it. Use Bench in the editor to pause
+                it in the intake picker. To bring it back, switch the library
+                to Benched, open the medication and choose Return to rotation.
               </p>
             </GuideDetail>
           </div>

@@ -197,9 +197,9 @@ export function GoalsPage({ planKey }: { planKey?: string }) {
         onOpenChange={(next) => {
           if (!next && goalDialog) closeDialog(goalDialog);
         }}
-        showFooterNavigation={!editingGoal}
-        headerVariant={editingGoal ? "check-in" : undefined}
-        surfaceClassName={editingGoal ? `${themed.themed} ${recap.dialog} ${recap.allGoals} ${themed.goalPalette} ${recap.editSurface}` : undefined}
+        showFooterNavigation={false}
+        headerVariant="check-in"
+        surfaceClassName={`${themed.themed} ${recap.dialog} ${recap.allGoals} ${themed.goalPalette} ${recap.editSurface}`}
         scrollKey={formKey}
         title={
           editingGoal

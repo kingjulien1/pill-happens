@@ -7,6 +7,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -208,6 +209,15 @@ function Group({ group, medications, day, timeZone, receiptHead, expandedHeadGap
     from: display.from,
     stage: display.moving ? display.stage : "idle",
   });
+  const range = useMemo(() => {
+    if (group.entries.length < 2) return;
+    let first = group.entries[0], last = first;
+    for (const entry of group.entries) {
+      if (Date.parse(entry.takenAt) < Date.parse(first.takenAt)) first = entry;
+      if (Date.parse(entry.takenAt) > Date.parse(last.takenAt)) last = entry;
+    }
+    return [first.takenAt, last.takenAt];
+  }, [group.entries]);
   const count = group.entries.length;
   const grouped = count > 1;
   const open = view.expanded.length > 0;
@@ -413,6 +423,9 @@ function Group({ group, medications, day, timeZone, receiptHead, expandedHeadGap
             className={`intake-group-footer ${entranceStyles.control}`}
             data-intake-group-entrance-part="control"
           >
+            {range && <div className={spacingStyles.timeRange} aria-label="Time range">
+              {range.map((stamp, i) => <time key={i} dateTime={stamp}><span className="sr-only">{i ? "Latest" : "Earliest"} intake </span>{toLocalInput(stamp, timeZone).slice(11)}</time>)}
+            </div>}
             <button
               type="button"
               className="intake-group-toggle"

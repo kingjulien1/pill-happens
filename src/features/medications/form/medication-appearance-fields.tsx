@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { MedicationGlyph } from "../medication-icon";
 import { MedicationCardBase } from "../cards/medication-card-base";
-import { MedicationCard } from "../cards/medication-card";
+import { IntakeCard } from "@/features/intakes/timeline/intake-card";
 import type { MedicationCategory } from "../lib/medication-categories";
 import { SymbolSearchState } from "./symbol-search-state";
 import { Input } from "@/components/ui/input";
@@ -36,7 +36,7 @@ import {
   type SymbolOption,
   type SymbolSourceFilter,
 } from "../lib/medication-symbol-browser";
-import { formatDose, type Medication } from "@/lib/domain";
+import { dayKey, formatDose, type Medication } from "@/lib/domain";
 import {
   getMedicationType,
   isMeteredMedicationType,
@@ -96,6 +96,7 @@ const surpriseIcons = [
 
 export function MedicationAppearanceFields({
   color,
+  timeZone,
   icon,
   iconRotation = 0,
   name = "",
@@ -116,6 +117,7 @@ export function MedicationAppearanceFields({
   onPreviewMotionChange,
 }: {
   color: MedicationColor;
+  timeZone: string;
   icon: string;
   searchQuery?: string;
   onSearchQueryChange?: (value: string) => void;
@@ -212,8 +214,7 @@ export function MedicationAppearanceFields({
   const strengthLabel = hasStrength
     ? `${formatDose(amount)} ${isMeteredMedicationType(medicationType) ? "mg/pump" : "mg"}`
     : "Strength not set";
-  const doseLabel =
-    hasStrength && hasQuantity ? `${formatDose(amount * quantity)} mg` : "— mg";
+  const [previewTime] = useState(() => new Date().toISOString());
   const quantityLabel = hasQuantity
     ? `${formatDose(quantity)} ${quantity === 1 ? type.unit : type.units}`
     : "Set amount";
@@ -806,74 +807,21 @@ export function MedicationAppearanceFields({
                   <span>Journal view</span>
                 </span>
               </div>
-              <MedicationCard
-                medication={previewMedication}
-                name={previewName}
-                form={medicationType}
-                ingredient={activeIngredient}
-                quantity={hasQuantity ? quantity : 1}
-                disabled
-                aria-label={`Preview of ${previewName}, ${strengthLabel}, ${type.label}${activeIngredient.trim() ? `, active substance ${activeIngredient.trim()}` : ""}`}
-                className={`medication-library-card final-look-journal ${styles.journalCard}`}
-                trailing={
-                  hasStrength && hasQuantity ? (
-                    <div
-                      className={`intake-card-dose-group ${styles.previewDose}`}
-                      data-dose-source="default"
-                    >
-                      <span
-                        className={`intake-card-amount ${styles.doseCalculation}`}
-                        data-medication-strength
-                        title={`${formatDose(quantity)} × ${strengthLabel}`}
-                      >
-                        <span>
-                          <strong data-preview-quantity>
-                            {formatDose(quantity)}
-                          </strong>{" "}
-                          {quantity === 1 ? type.unit : type.units}
-                        </span>
-                        <span className={styles.doseSlash} aria-hidden="true">
-                          /
-                        </span>
-                        <strong
-                          data-preview-unit-strength
-                          data-medication-strength-value
-                        >
-                          {strengthLabel}
-                        </strong>
-                      </span>
-                      <span
-                        className={`intake-card-total ${styles.doseTotal}`}
-                        data-medication-default-dose
-                        title={`Default intake: ${doseLabel}`}
-                        data-preview-total
-                      >
-                        <span
-                          className="intake-card-total-value"
-                          data-medication-default-dose-value
-                        >
-                          {formatDose(amount * quantity)}
-                        </span>
-                        <span className="intake-card-total-unit">mg</span>
-                      </span>
-                    </div>
-                  ) : (
-                    <span
-                      className="intake-card-dose-group"
-                      data-preview-strength
-                    >
-                      <span className="intake-card-amount">Set amount</span>
-                      <span
-                        className="intake-card-total"
-                        title="Default dose not set"
-                      >
-                        <span className="intake-card-total-value">—</span>
-                        <span className="intake-card-total-unit">mg</span>
-                      </span>
-                    </span>
-                  )
-                }
-              />
+              {hasStrength && hasQuantity ? (
+                <IntakeCard
+                  showcase
+                  entry={{
+                    medicationName: previewName, medicationForm: medicationType,
+                    quantity, strengthMg: amount, takenAt: previewTime,
+                  }}
+                  medication={previewMedication}
+                  day={dayKey(previewTime, timeZone)}
+                  timeZone={timeZone}
+                  actionLabel={`Preview of ${previewName}, ${strengthLabel}, ${type.label}`}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">Enter a strength and default amount to preview an intake.</p>
+              )}
               <div className={styles.defaultDose} data-preview-default-dose>
                 <span>Default intake</span>
                 <span className={styles.defaultSummary}>

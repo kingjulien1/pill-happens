@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   CalendarClock,
   ChevronRight,
   History,
   Route,
 } from "lucide-react";
-import { CollectionHeading, LibrarySummary } from "@/components/layout/library-summary";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
 
 
@@ -42,7 +41,8 @@ export function GoalDashboard({
   today: string;
   onAdd: () => void;
 }) {
-  const rows = goalDayReadings(data, today);
+  const [phaseFilter, setPhaseFilter] = useState<"active" | "upcoming" | "ended" | null>(null);
+  const rows = useMemo(() => goalDayReadings(data, today), [data, today]);
   const inactive = useMemo(() => {
     const current = new Set(rows.map((row) => row.key));
     const histories = new Map<string, Goal[]>();
@@ -70,16 +70,28 @@ export function GoalDashboard({
       className={styles.page}
       style={journalDashboardPaint(data.medications)}
     >
-      <LibrarySummary title="Goal plans" value={`${rows.length} active`} detail={`${count} total`}
-        detailValue={`${inactive.filter(plan => plan.phase === "upcoming").length} upcoming`} />
+      <section className={styles.directory} aria-label="Goal plans">
+        <h2>Goal plans</h2>
+        <div className={styles.phaseFilters} aria-label="Filter plans by date">
+          {([
+            ["active", "Active", rows.length],
+            ["upcoming", "Upcoming", inactive.filter(plan => plan.phase === "upcoming").length],
+            ["ended", "Past", inactive.filter(plan => plan.phase === "ended").length],
+          ] as const).map(([key, label, amount]) => (
+            <button type="button" key={key} aria-pressed={phaseFilter === key} disabled={!amount && phaseFilter !== key}
+              onClick={() => setPhaseFilter(phaseFilter === key ? null : key)}>
+              <strong>{amount}</strong><span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
       <GoalCheckIn data={data} day={today} />
-      <CollectionHeading title="Goal timeline" detail={`${inactive.filter(plan => plan.phase === "ended").length} past plans`} />
-      {rows.length > 0 && (
+      {(!phaseFilter || phaseFilter === "active") && rows.length > 0 && (
         <GoalRecap data={data} day={today} rows={rows} directory />
       )}
       {(["upcoming", "ended"] as const).map((phase) => {
         const plans = inactive.filter((plan) => plan.phase === phase);
-        if (!plans.length) return null;
+        if (!plans.length || (phaseFilter && phaseFilter !== phase)) return null;
         const upcoming = phase === "upcoming";
         const Icon = upcoming ? CalendarClock : History;
         return (

@@ -3,7 +3,7 @@
 import { ReceiptDayOverlay } from "../form/receipt-day-overlay";
 import { IntakeBorderTabs } from "./intake-border-tabs";
 import Link from "next/link";
-import { useId } from "react";
+import { useId, type HTMLAttributes } from "react";
 import { usePathname } from "next/navigation";
 import { IntakeCardShine } from "./intake-card-shine";
 import { MedicationCard } from "@/features/medications/cards/medication-card";
@@ -26,6 +26,12 @@ import {
 } from "@/features/medications/lib/medication-types";
 import menuStyles from "./intake-card-menu.module.css";
 import styles from "./intake-card.module.css";
+import type { IntakeReceiptField } from "../lib/intake-receipt-changes";
+import { cn } from "@/lib/utils";
+
+export type IntakeDetailDecoration = HTMLAttributes<HTMLElement> & {
+  "data-intake-change"?: IntakeReceiptField;
+};
 import {
   IntakeTimingBadge,
   useIntakeLockDeadline,
@@ -39,6 +45,8 @@ export function IntakeCard({
   timeZone,
   onEdit,
   showcase = false,
+  snapshot,
+  decorate,
   disabled = false,
   shineEligible = true,
   showBorderLabels = true,
@@ -46,12 +54,14 @@ export function IntakeCard({
   controls,
   expanded,
 }: {
-  entry: Intake;
-  medication?: Medication;
+  entry: Pick<Intake, "medicationName" | "medicationForm" | "route" | "takenAt" | "strengthMg" | "quantity"> & { id?: string };
+  medication?: Omit<Medication, "createdAt" | "id"> & { id?: string };
   day: string;
   timeZone: string;
   onEdit?: () => void;
   showcase?: boolean;
+  snapshot?: "draft" | "saved";
+  decorate?: (field: IntakeReceiptField) => IntakeDetailDecoration | undefined;
   disabled?: boolean;
   shineEligible?: boolean;
   showBorderLabels?: boolean;
@@ -60,9 +70,9 @@ export function IntakeCard({
   expanded?: boolean;
 }) {
   const pathname = usePathname();
-  const interval = useIntakeLockDeadline(entry.id);
+  const interval = useIntakeLockDeadline(entry.id ?? "");
   const intervalId = useId();
-  const linkMedication = !showcase && pathname === "/" && medication !== undefined;
+  const linkedMedicationId = !showcase && pathname === "/" ? medication?.id : undefined;
   const type = entry.medicationForm ?? medication?.form;
   const hasType = type !== undefined && MEDICATION_TYPE_VALUES.includes(type);
   const units = getMedicationType(type) ?? getMedicationType();
@@ -79,9 +89,13 @@ export function IntakeCard({
       : ""
   } × ${formatDose(entry.strengthMg)} mg`;
 
+  const timeDecoration = decorate?.("time");
   return (
     <MedicationCard
       medication={medication}
+      detailDecoration={decorate}
+      data-notification-record={snapshot ? "intake" : undefined}
+      data-notification-snapshot-card={snapshot ? "" : undefined}
       name={entry.medicationName}
       form={type}
       formPresentation="icon"
@@ -106,19 +120,20 @@ export function IntakeCard({
       decoration={
         <>
           {showcase && <ReceiptDayOverlay takenAt={entry.takenAt} timeZone={timeZone} />}
+          {snapshot === "draft" && <span aria-hidden className={styles.draftWash} />}
           {showBorderLabels && (
-            <IntakeBorderTabs quantity={entry.quantity}>
+            <IntakeBorderTabs draft={snapshot === "draft"} quantity={entry.quantity}>
               {interval && <IntakeTimingBadge id={intervalId} clears={interval} />}
             </IntakeBorderTabs>
           )}
-          <IntakeCardShine seed={entry.id} eligible={shineEligible} />
+          {entry.id && <IntakeCardShine seed={entry.id} eligible={shineEligible} />}
           <span aria-hidden="true" className={menuStyles.frost} data-receipt-stack-wash={showcase || undefined} />
         </>
       }
       artworkControls={
-        linkMedication ? (
+        linkedMedicationId && medication ? (
           <Link
-            href={`/medications/${encodeURIComponent(medication.id)}`}
+            href={`/medications/${encodeURIComponent(linkedMedicationId)}`}
             prefetch={false}
             className={styles.medicationLink}
             aria-label={
@@ -154,7 +169,8 @@ export function IntakeCard({
       }
       leading={
         <time
-          className="intake-card-time"
+          {...timeDecoration}
+          className={cn("intake-card-time", timeDecoration?.className)}
           dateTime={entry.takenAt}
           title={`${time}${nextMorning ? " · next morning" : ""}`}
           data-intake-time
@@ -168,6 +184,7 @@ export function IntakeCard({
           quantity={entry.quantity}
           strengthMg={entry.strengthMg}
           form={type}
+          decoration={decorate?.("amount")}
         />
       }
     />
