@@ -1,8 +1,16 @@
 "use client";
 
-import { ChevronDown, LockKeyhole, LockKeyholeOpen } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Clock3,
+  LockKeyhole,
+  LockKeyholeOpen,
+  ShieldCheck,
+} from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { toLocalInput, type AppData } from "@/lib/domain";
+import { formatDose, type AppData } from "@/lib/domain";
 import {
   activeLockSchedule,
   snapshotTimingIndex,
@@ -12,6 +20,9 @@ import {
   intervalText,
   timingScopes,
 } from "@/features/timing-rules/timing-rules";
+import { useJournalWorkspace } from "@/providers/journal-drafts";
+import { getMedicationType } from "@/features/medications/lib/medication-types";
+import { IntakeShelfFace, shelfTimestamp } from "./intake-shelf-face";
 import styles from "./intake-draft-picker.module.css";
 
 export function useActiveIntakeLocks(data: AppData | null) {
@@ -53,36 +64,71 @@ export function IntakeActiveLocks({
   const { active, now } = schedule;
   const details = useRef<HTMLDetailsElement>(null);
   const panelId = useId();
+  const { openDialog } = useJournalWorkspace();
   const matching = entryId && active.find(({ entry }) => entry.id === entryId);
-  const Icon = active.length ? LockKeyhole : LockKeyholeOpen;
+  const next = active[0];
+  const stamp = (value: number) =>
+    shelfTimestamp(value, data.settings.timezone, now);
+  const ruleLabel = (rule: typeof next.rule) =>
+    intakeRuleLabel(rule, data.medications);
   const rows = active.map(({ rule, entry, at, clears }) => {
-    const end = new Date(clears);
-    const remaining = intervalText(Math.ceil((clears - now) / 60_000));
+    const current = entry.id === entryId;
+    const unit = getMedicationType(entry.medicationForm);
     return (
       <li
         key={rule.id}
         className={styles.lockRow}
-        data-current-lock={entry.id === entryId || undefined}
+        data-current-lock={current || undefined}
         tabIndex={-1}
       >
-        <span>
-          <strong>{intakeRuleLabel(rule, data.medications)}</strong>
-          <small>
-            {timingScopes[rule.scope]} · {entry.medicationName} at{" "}
-            {toLocalInput(new Date(at), data.settings.timezone).slice(11)}
-          </small>
-        </span>
-        <span>
-          <time dateTime={end.toISOString()}>
-            Until {toLocalInput(end, data.settings.timezone).slice(11)}
-          </time>
-          <small>{remaining} left</small>
-        </span>
-        <progress
-          aria-label={intakeRuleLabel(rule, data.medications) + " lock elapsed"}
-          max={clears - at}
-          value={Math.max(0, now - at)}
-        />
+        <div className={styles.lockScope}>
+          <span>{timingScopes[rule.scope]}</span>
+          {current && <b>This intake</b>}
+        </div>
+        <div className={styles.lockHeadline}>
+          <strong>{ruleLabel(rule)}</strong>
+          <span>
+            {intervalText(Math.ceil((clears - now) / 60_000))}{" "}
+            <small>left</small>
+          </span>
+        </div>
+        <div className={styles.timeline}>
+          <progress
+            aria-label={ruleLabel(rule) + " lock elapsed"}
+            max={clears - at}
+            value={Math.max(0, now - at)}
+          />
+          <span>
+            Logged{" "}
+            <time dateTime={new Date(at).toISOString()}>{stamp(at)}</time>
+          </span>
+          <span>
+            Clears{" "}
+            <time dateTime={new Date(clears).toISOString()}>
+              {stamp(clears)}
+            </time>
+          </span>
+        </div>
+        <div className={styles.source}>
+          <span>
+            {entry.medicationName} · {formatDose(entry.quantity)}{" "}
+            {entry.quantity === 1 ? unit.unit : unit.units}
+          </span>
+          {!current && (
+            <button
+              type="button"
+              aria-label={
+                "Open logged intake for " +
+                entry.medicationName +
+                " at " +
+                stamp(at)
+              }
+              onClick={() => openDialog({ kind: "intake-edit", id: entry.id })}
+            >
+              Open intake <ArrowUpRight aria-hidden />
+            </button>
+          )}
+        </div>
       </li>
     );
   });
@@ -95,31 +141,38 @@ export function IntakeActiveLocks({
         data-matching-lock={matching ? "" : undefined}
       >
         <summary className={styles.toggle}>
-          <Icon aria-hidden />
-          <span className={styles.toggleText}>
-            <strong>Active locks</strong>
-            <small>
-              {active.length
-                ? "Next clears at " +
-                  toLocalInput(
-                    new Date(active[0].clears),
-                    data.settings.timezone,
-                  ).slice(11)
-                : "No running timers"}
-            </small>
-          </span>
-          <b>{active.length}</b>
-          <ChevronDown aria-hidden />
+          <IntakeShelfFace
+            Icon={next ? LockKeyhole : LockKeyholeOpen}
+            label="Active locks"
+            count={active.length}
+            title={next ? ruleLabel(next.rule) : "No active locks"}
+            detail={
+              next && (
+                <>
+                  <Clock3 aria-hidden />
+                  Next clears <b>{stamp(next.clears)}</b>
+                  <span>·</span>
+                  {intervalText(Math.ceil((next.clears - now) / 60_000))} left
+                </>
+              )
+            }
+          />
         </summary>
         <div id={panelId} className={styles.panel}>
           {active.length ? (
             <ul>{rows}</ul>
           ) : (
-            <p>
-              {data.timingRules?.length
-                ? "No active locks right now."
-                : "No timing rules are set."}
-            </p>
+            <div className={styles.empty}>
+              <ShieldCheck aria-hidden />
+              <span>
+                {data.timingRules?.length
+                  ? `${data.timingRules.length} timing ${data.timingRules.length === 1 ? "rule is" : "rules are"} configured. A matching logged intake starts its timer.`
+                  : "No timing rules are set."}
+              </span>
+              <Link href="/timing-rules" className={styles.emptyAction}>
+                Timing rules <ArrowUpRight aria-hidden />
+              </Link>
+            </div>
           )}
         </div>
       </details>

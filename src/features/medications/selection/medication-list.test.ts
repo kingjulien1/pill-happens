@@ -26,8 +26,22 @@ test("flat medication orders preserve independent cards, category membership and
     ["a", 1],
     ["c", 2],
   ]);
-  assert.deepEqual(orderMedicationList(meds, "sleep-aid", lastUse), [b, c]);
-  assert.deepEqual(orderMedicationList(meds, "benzodiazepine", lastUse), [b]);
+  assert.deepEqual(orderMedicationList(meds, "usage", lastUse, "sleep-aid"), [
+    b,
+    c,
+  ]);
+  assert.deepEqual(
+    orderMedicationList(meds, "usage", lastUse, "benzodiazepine"),
+    [b],
+  );
+  assert.deepEqual(orderMedicationList(meds, "recent", lastUse, "sleep-aid"), [
+    c,
+    b,
+  ]);
+  assert.deepEqual(orderMedicationList(meds, "name", lastUse, "sleep-aid"), [
+    b,
+    c,
+  ]);
   assert.deepEqual(orderMedicationList(meds, "name", lastUse), [b, base, c]);
   assert.deepEqual(orderMedicationList(meds, "recent", lastUse), [c, base, b]);
   assert.deepEqual(orderMedicationList(meds, "usage", lastUse), [base, b, c]);

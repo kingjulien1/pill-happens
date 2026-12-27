@@ -8,21 +8,32 @@ export const categoryFilters = [
   { value: "antipsychotic", label: "Antipsychotics" },
 ];
 
-/** The input already follows usage order. A category narrows that flat list
- * without repeating cards for medications with more than one category. */
+export const medicationOrders = [
+  { value: "usage", label: "Most used" },
+  { value: "recent", label: "Last logged" },
+  { value: "name", label: "Name A–Z" },
+] as const;
+
+export type MedicationOrder = (typeof medicationOrders)[number]["value"];
+
+/** Keep usage order as a stable tiebreaker and include a multi-category medication once. */
 export function orderMedicationList(
   ranked: Medication[],
-  order: string,
+  order: MedicationOrder,
   lastUse: ReadonlyMap<string, number>,
+  category = "all",
 ) {
-  if (order === "usage") return ranked;
+  const matches =
+    category === "all"
+      ? ranked
+      : ranked.filter((medication) =>
+          getMedicationCategories(medication).some((id) => id === category),
+        );
   if (order === "name")
-    return [...ranked].sort((a, b) => a.name.localeCompare(b.name));
+    return [...matches].sort((a, b) => a.name.localeCompare(b.name));
   if (order === "recent")
-    return [...ranked].sort(
+    return [...matches].sort(
       (a, b) => (lastUse.get(b.id) ?? 0) - (lastUse.get(a.id) ?? 0),
     );
-  return ranked.filter((m) =>
-    getMedicationCategories(m).some((id) => id === order),
-  );
+  return matches;
 }

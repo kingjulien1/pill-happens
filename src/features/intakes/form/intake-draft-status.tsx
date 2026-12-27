@@ -4,7 +4,7 @@ import {
   CloudUpload,
   Files,
   ArrowUpRight,
-  Sparkles,
+  Layers,
   Smartphone,
   ArrowRight,
   NotebookPen,
@@ -174,6 +174,7 @@ export function IntakeDraftStatus({
         <Icon size={20} />
       </span>
       <div className={styles.copy}>
+        {draftKey && <small className={styles.kicker}>Current draft</small>}
         <strong role="status">
           {phase === "synced" ? name || "Current intake draft" : title}
         </strong>
@@ -201,7 +202,7 @@ export function IntakeDraftStatus({
             </span>
             <ArrowRight aria-hidden />
             <span data-synced={synced}>
-              {synced ? <Sparkles /> : <Icon />}
+              {synced ? <CloudCheck /> : <Icon />}
               {synced
                 ? "Synced"
                 : phase === "saving"
@@ -241,12 +242,13 @@ export function IntakeDraftStatus({
           trigger.scrollIntoView({ block: "center", behavior: "instant" });
         }}
       >
+        <Layers aria-hidden size={14} />
         <span>
           {otherCount
             ? `${otherCount} other ${otherCount === 1 ? "draft" : "drafts"} · ${otherSynced} synced`
             : draftKey
-              ? "Drafts · 0 others"
-              : "Draft selection"}
+              ? "Open saved drafts"
+              : "Open drafts"}
         </span>
         <ArrowUpRight aria-hidden size={13} />
       </button>

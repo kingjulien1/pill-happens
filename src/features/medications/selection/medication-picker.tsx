@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useRef, useState, type RefObject } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -8,11 +8,22 @@ import {
   Clock3,
   LayoutGrid,
   ArrowDownWideNarrow,
+  ListFilter,
+  RotateCcw,
   Layers,
   Library,
   LockKeyhole,
   Pill,
 } from "lucide-react";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { Toggle } from "@/components/ui/toggle";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { SelectionDialog } from "@/components/dialogs/selection-dialog";
 import { InlineMedicationMark } from "../cards/medication-card-icon";
 import {
@@ -39,7 +50,12 @@ import {
   type AppData,
   type Medication,
 } from "@/lib/domain";
-import { categoryFilters, orderMedicationList } from "./medication-list";
+import {
+  categoryFilters,
+  medicationOrders,
+  orderMedicationList,
+  type MedicationOrder,
+} from "./medication-list";
 import styles from "./medication-picker.module.css";
 
 type PickerProps = {
@@ -53,6 +69,53 @@ type PickerProps = {
 };
 const filters = ["Entire Library", "Locked", "Drafts"] as const;
 const filterIcons = [LayoutGrid, LockKeyhole, Layers];
+
+function PickerSelect<T extends string>({
+  label,
+  Icon,
+  choices,
+  value,
+  onChange,
+}: {
+  label: string;
+  Icon: typeof ListFilter;
+  choices: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <Select
+      items={choices}
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next);
+      }}
+    >
+      <SelectTrigger
+        aria-label={label}
+        size="sm"
+        className={styles.selectField}
+      >
+        <Icon aria-hidden />
+        <span className={styles.fieldLabel}>
+          <small>{label}</small>
+          <SelectValue />
+        </span>
+      </SelectTrigger>
+      <SelectContent
+        alignItemWithTrigger={false}
+        align="start"
+        className={styles.menu}
+      >
+        {choices.map((item) => (
+          <SelectItem key={item.value} value={item.value} label={item.label}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 export default function MedicationPicker(props: PickerProps) {
   const { data } = useJournalState();
@@ -68,7 +131,8 @@ function LibraryPicker({
   onChoose,
   data,
 }: PickerProps & { data: AppData }) {
-  const [order, setOrder] = useState("usage");
+  const [order, setOrder] = useState<MedicationOrder>("usage");
+  const [category, setCategory] = useState("all");
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const [filter, setFilter] =
     useState<(typeof filters)[number]>("Entire Library");
@@ -118,7 +182,25 @@ function LibraryPicker({
       filter === "Entire Library" ||
       (filter === "Locked" ? locks.get(m.id) : draftCounts.has(m.id)),
   );
-  const options = orderMedicationList(visible, order, lastUse);
+  const categoryChoices = useMemo(() => {
+    const choices = new Map(
+      categoryFilters.map((item) => [item.value, item.label]),
+    );
+    for (const medication of ranked) {
+      for (const id of getMedicationCategories(medication))
+        if (!choices.has(id)) choices.set(id, getMedicationCategory(id).label);
+    }
+    return [
+      { value: "all", label: "All categories" },
+      ...Array.from(choices, ([value, label]) => ({ value, label })),
+    ];
+  }, [ranked]);
+  const options = orderMedicationList(visible, order, lastUse, category);
+  function resetView() {
+    setOrder("usage");
+    setFilter("Entire Library");
+    setCategory("all");
+  }
   const latest = useMemo(
     () =>
       medications.reduce<Medication | undefined>((last, medication) => {
@@ -223,47 +305,53 @@ function LibraryPicker({
       descriptionClassName={styles.introduction}
       controls={
         <div className={styles.controls}>
-          <div
+          <ToggleGroup<(typeof filters)[number]>
             className={styles.filters}
-            role="group"
             aria-label="Filter medications"
+            value={[filter]}
+            onValueChange={([next]) => {
+              if (next) setFilter(next);
+            }}
           >
             {filters.map((name, i) => {
               const Icon = filterIcons[i];
               return (
-                <Fragment key={name}>
-                  {i > 0 && <i aria-hidden>·</i>}
-                  <button
-                    type="button"
-                    aria-pressed={name === filter}
-                    onClick={() => setFilter(name)}
-                  >
-                    <Icon aria-hidden />
-                    {name}
-                    <span aria-hidden>·</span>
-                    <b>{counts[i]}</b>
-                  </button>
-                </Fragment>
+                <Toggle key={name} value={name}>
+                  <Icon aria-hidden />
+                  {name}
+                  <b>{counts[i]}</b>
+                </Toggle>
               );
             })}
+          </ToggleGroup>
+          <div className={styles.sort}>
+            <PickerSelect
+              label="Sort by"
+              Icon={ArrowDownWideNarrow}
+              choices={medicationOrders}
+              value={order}
+              onChange={setOrder}
+            />
+            <PickerSelect
+              label="Category"
+              Icon={ListFilter}
+              choices={categoryChoices}
+              value={category}
+              onChange={setCategory}
+            />
           </div>
-          <label className={styles.sort}>
-            <ArrowDownWideNarrow aria-hidden /> Sort &amp; filter
-            <select value={order} onChange={(e) => setOrder(e.target.value)}>
-              <optgroup label="Sort medications">
-                <option value="usage">Most used</option>
-                <option value="recent">Last logged</option>
-                <option value="name">Name A–Z</option>
-              </optgroup>
-              <optgroup label="Only show">
-                {categoryFilters.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </label>
+          <div className={styles.result}>
+            <span role="status">
+              {options.length} of {ranked.length} medications
+            </span>
+            {(category !== "all" ||
+              order !== "usage" ||
+              filter !== "Entire Library") && (
+              <button type="button" onClick={resetView}>
+                <RotateCcw aria-hidden /> Reset view
+              </button>
+            )}
+          </div>
         </div>
       }
     >
@@ -277,13 +365,7 @@ function LibraryPicker({
               : "Your library is empty"}
           </strong>
           {ranked.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setOrder("usage");
-                setFilter("Entire Library");
-              }}
-            >
+            <button type="button" onClick={resetView}>
               Show entire library
             </button>
           )}
@@ -299,8 +381,7 @@ function LibraryPicker({
             <button
               type="button"
               onClick={() => {
-                setFilter("Entire Library");
-                setOrder("usage");
+                resetView();
                 requestAnimationFrame(() =>
                   buttons.current.get(latest.id)?.focus(),
                 );

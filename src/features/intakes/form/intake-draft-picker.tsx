@@ -11,7 +11,10 @@ import {
 import {
   BrushCleaning,
   Check,
-  ChevronDown,
+  ArrowUpRight,
+  CloudCheck,
+  Files,
+  NotebookPen,
   Layers,
   Plus,
   Shredder,
@@ -21,7 +24,12 @@ import {
   useJournalWorkspace,
   useWorkspaceSnapshot,
 } from "@/providers/journal-drafts";
-import { formatDose, toLocalInput } from "@/lib/domain";
+import {
+  formatDose,
+  toLocalInput,
+  type Intake,
+  type Medication,
+} from "@/lib/domain";
 import { SharedDraftStatus } from "@/providers/draft-sync-status";
 import {
   sameDraftRevision,
@@ -31,10 +39,113 @@ import {
   INTAKE_TIMING_KEY,
   isIntakeTimingPreference,
 } from "../lib/intake-timing";
-import { isIntakeFormDraft, newIntakeDrafts } from "../lib/intake-form-draft";
+import {
+  intakeDraftDisplayTime,
+  isIntakeFormDraft,
+  newIntakeDrafts,
+  type IntakeFormDraft,
+} from "../lib/intake-form-draft";
+import { revision } from "@/lib/shared-drafts";
+import { getMedicationType } from "@/features/medications/lib/medication-types";
+import { INTAKE_ROUTES } from "../lib/intake-routes";
+import {
+  parseIntakeQuantity,
+  resolveIntakeQuantity,
+} from "../lib/intake-quantity";
+import { IntakeShelfFace, shelfTimestamp } from "./intake-shelf-face";
 import styles from "./intake-draft-picker.module.css";
 
-type DraftRow = { key: string; name: string; detail: string };
+type DraftRow = {
+  key: string;
+  name: string;
+  stamp: string;
+  amount: string;
+  note: string;
+  synced: boolean;
+};
+
+function describeDraft(
+  key: string,
+  value: IntakeFormDraft,
+  updatedAt: number,
+  medication: Medication | undefined,
+  timezone: string,
+  synced: boolean,
+  original?: Intake,
+  reminder = false,
+): DraftRow {
+  const prior =
+    original?.medicationId === value.medicationId ? original : undefined;
+  const { effectiveQuantity, validQuantity } = resolveIntakeQuantity(
+    value.quantity,
+    prior?.quantity,
+    reminder ? (medication?.defaultQuantity ?? 1) : undefined,
+    medication?.decimalPrecision,
+  );
+  const unit = getMedicationType(medication?.form ?? prior?.medicationForm);
+  const amount =
+    validQuantity && effectiveQuantity !== null
+      ? formatDose(effectiveQuantity) +
+        " " +
+        (effectiveQuantity === 1 ? unit.unit : unit.units)
+      : value.quantity
+        ? "Review amount"
+        : "Amount not set";
+  const name =
+    medication?.name ??
+    prior?.medicationName ??
+    (value.medicationId ? "Unavailable medication" : "Medication not selected");
+  const route = INTAKE_ROUTES.find((r) => r.value === value.route)?.label;
+  const now = Date.now();
+  const stamp = shelfTimestamp(updatedAt, timezone, now);
+  let note = route && value.route !== "unspecified" ? route : "";
+  if (original) {
+    const changes: string[] = [];
+    if (!prior) changes.push("medication");
+    if (parseIntakeQuantity(value.quantity) !== original.quantity)
+      changes.push("amount");
+    if (
+      value.route !== undefined &&
+      value.route !== (original.route ?? "unspecified")
+    )
+      changes.push("route");
+    if (
+      intakeDraftDisplayTime(value, timezone) !==
+      toLocalInput(original.takenAt, timezone)
+    )
+      changes.push("time");
+    note = changes.length
+      ? "Changed " + changes.join(", ")
+      : "Logged " + shelfTimestamp(Date.parse(original.takenAt), timezone, now);
+  }
+  return { key, name, stamp, amount, note, synced };
+}
+
+function DraftContents({ row, current }: { row: DraftRow; current: boolean }) {
+  return (
+    <>
+      <span className={styles.rowCopy}>
+        <strong>{row.name}</strong>
+        <span className={styles.draftFacts}>
+          {row.amount}
+          {row.note && <> · {row.note}</>}
+        </span>
+        <small className={styles.savedAt}>
+          Edited {row.stamp}
+          {row.synced && (
+            <span>
+              <CloudCheck aria-hidden /> Synced
+            </span>
+          )}
+        </small>
+      </span>
+      <span className={styles.rowAction} data-current={current || undefined}>
+        {current ? <Check aria-hidden /> : <ArrowUpRight aria-hidden />}
+        {current ? "Editing" : "Resume"}
+      </span>
+    </>
+  );
+}
 type DraftRecord = WorkspaceSnapshot["drafts"][string];
 export const IntakeDraftResetContext = createContext<RefObject<
   (() => void) | null
@@ -117,11 +228,7 @@ function DraftItem({
           aria-pressed={current}
           onClick={onSelect}
         >
-          <span>
-            <strong>{row.name}</strong>
-            <small>{row.detail}</small>
-          </span>
-          {current && <Check size={15} aria-hidden />}
+          <DraftContents row={row} current={current} />
         </button>
         <button
           className={styles.icon}
@@ -152,6 +259,7 @@ export function IntakeDraftPicker({
   const { store } = useJournalWorkspace();
   const { data, busy } = useJournalState();
   const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
+  const bases = useWorkspaceSnapshot(store, (s) => s.draftBases);
   const clockValue = drafts[INTAKE_TIMING_KEY]?.value;
   const hasPin =
     isIntakeTimingPreference(clockValue) && clockValue.mode === "pinned";
@@ -166,23 +274,18 @@ export function IntakeDraftPicker({
     });
   const rows = matches
     .sort((a, b) => b.updated - a.updated || a.key.localeCompare(b.key))
-    .map(({ key, value, updated }) => ({
-      key,
-      name:
-        data?.medications.find((m) => m.id === value.medicationId)?.name ??
-        "Unfinished intake",
-      detail: [
-        value.quantity && "× " + value.quantity,
-        "Edited " +
-          new Date(updated).toLocaleTimeString("en-GB", {
-            timeZone: data?.settings.timezone,
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    }));
+    .map(({ key, value, updated }) =>
+      describeDraft(
+        key,
+        value,
+        updated,
+        data?.medications.find((m) => m.id === value.medicationId),
+        data?.settings.timezone ?? "UTC",
+        revision(drafts[key]) === bases[key],
+        undefined,
+        key === reminderKey,
+      ),
+    );
   const [blank] = useState(() => base + ":" + crypto.randomUUID());
   const [selected, setSelected] = useState<string | null>(
     initialSlot && drafts[base + ":" + initialSlot]
@@ -208,7 +311,15 @@ export function IntakeDraftPicker({
     setOpen(false);
     setPending(null);
     setFeedback("");
-    trigger.current?.focus();
+    requestAnimationFrame(() => {
+      const field = trigger.current
+        ?.closest("[data-dialog-surface]")
+        ?.querySelector<HTMLButtonElement>("#intake-medication");
+      if (field && !field.disabled) {
+        field.focus({ preventScroll: true });
+        field.scrollIntoView({ block: "nearest", behavior: "instant" });
+      } else trigger.current?.focus();
+    });
   }
   function confirm() {
     if (!pending || busy) return;
@@ -241,6 +352,7 @@ export function IntakeDraftPicker({
     setPending(null);
     trigger.current?.focus();
   }
+  const current = rows.find((row) => row.key === active);
   const controls = (
     <section className={styles.shelf} aria-label="Intake drafts">
       <button
@@ -256,49 +368,58 @@ export function IntakeDraftPicker({
           setFeedback("");
         }}
       >
-        <Layers aria-hidden />
-        <span className={styles.toggleText}>
-          <strong>Saved drafts</strong>
-          <small>
-            {rows.find((row) => row.key === active)?.name ??
-              "Start or resume an intake"}
-          </small>
-        </span>
-        <b>{rows.length}</b>
-        <ChevronDown aria-hidden />
+        <IntakeShelfFace
+          Icon={Files}
+          label="Saved drafts"
+          count={rows.length}
+          title={
+            current?.name ??
+            (rows.length ? "New intake in progress" : "Start an intake")
+          }
+          detail={
+            current ? (
+              <>
+                {current.amount}
+                <span>·</span>Edited {current.stamp}
+              </>
+            ) : undefined
+          }
+        />
       </button>
       {open && (
         <div id={panel} className={styles.panel}>
-          <div className={styles.toolbar}>
-            <SharedDraftStatus />
-            <button
-              type="button"
-              disabled={busy || !drafts[active]}
-              onClick={() => choose(base + ":" + crypto.randomUUID())}
-            >
-              <Plus /> New draft
-            </button>
-            <button
-              type="button"
-              className={styles.icon}
-              disabled={busy || (!drafts[active] && !hasPin)}
-              title="Reset current draft"
-              aria-label="Reset current draft"
-              onClick={() =>
-                setPending({
-                  key: active,
-                  name:
-                    rows.find((row) => row.key === active)?.name ??
-                    "Current intake",
-                  record: drafts[active],
-                  clock: drafts[INTAKE_TIMING_KEY],
-                  action: "reset",
-                })
-              }
-            >
-              <BrushCleaning />
-            </button>
-          </div>
+          {(rows.length > 0 || hasPin) && (
+            <div className={styles.toolbar}>
+              {rows.length > 0 && <SharedDraftStatus />}
+              <button
+                type="button"
+                disabled={busy || !drafts[active]}
+                onClick={() => choose(base + ":" + crypto.randomUUID())}
+              >
+                <Plus /> New draft
+              </button>
+              <button
+                type="button"
+                className={styles.icon}
+                disabled={busy || (!drafts[active] && !hasPin)}
+                title="Reset current draft"
+                aria-label="Reset current draft"
+                onClick={() =>
+                  setPending({
+                    key: active,
+                    name:
+                      rows.find((row) => row.key === active)?.name ??
+                      "Current intake",
+                    record: drafts[active],
+                    clock: drafts[INTAKE_TIMING_KEY],
+                    action: "reset",
+                  })
+                }
+              >
+                <BrushCleaning />
+              </button>
+            </div>
+          )}
           {rows.map((row) => (
             <DraftItem
               key={row.key}
@@ -316,7 +437,29 @@ export function IntakeDraftPicker({
               }
             />
           ))}
-          {!rows.length && <p>Choose a medication to start a draft.</p>}
+          {!rows.length && (
+            <div className={styles.empty}>
+              <NotebookPen aria-hidden />
+              <span>Your unfinished intake saves here as you go.</span>
+              {data?.medications.some((m) => !m.archived) && (
+                <button
+                  type="button"
+                  className={styles.emptyAction}
+                  onClick={(event) => {
+                    const input = event.currentTarget
+                      .closest("[data-dialog-surface]")
+                      ?.querySelector<HTMLButtonElement>("#intake-medication");
+                    if (input && !input.disabled) {
+                      setOpen(false);
+                      input.click();
+                    }
+                  }}
+                >
+                  Choose medication <ArrowUpRight aria-hidden />
+                </button>
+              )}
+            </div>
+          )}
           {pending && (
             <div
               className={styles.confirm}
@@ -372,93 +515,88 @@ export function IntakeDraftPicker({
 /** Edit drafts belong to saved entries. Selecting one opens its own editor. */
 export function EditDraftPicker({ currentId }: { currentId: string }) {
   const { store, openDialog } = useJournalWorkspace();
-  const { data } = useJournalState();
+  const { data, busy } = useJournalState();
+  const bases = useWorkspaceSnapshot(store, (s) => s.draftBases);
   const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
   const rows = (data?.intakes ?? [])
-    .filter((entry) =>
-      isIntakeFormDraft(drafts["intake:edit:" + entry.id]?.value),
-    )
-    .sort(
-      (a, b) =>
-        drafts["intake:edit:" + b.id].updatedAt -
-        drafts["intake:edit:" + a.id].updatedAt,
-    );
+    .flatMap((entry) => {
+      const key = "intake:edit:" + entry.id;
+      const saved = drafts[key];
+      if (!saved || !isIntakeFormDraft(saved.value)) return [];
+      const value = saved.value;
+      const medication = data?.medications.find(
+        (m) => m.id === value.medicationId,
+      );
+      return [
+        {
+          entry,
+          updated: saved.updatedAt,
+          row: describeDraft(
+            key,
+            saved.value,
+            saved.updatedAt,
+            medication,
+            data!.settings.timezone,
+            revision(saved) === bases[key],
+            entry,
+          ),
+        },
+      ];
+    })
+    .sort((a, b) => b.updated - a.updated);
+  const featured = rows.find(({ entry }) => entry.id === currentId) ?? rows[0];
   return (
     <details className={styles.shelf}>
       <summary className={styles.toggle} data-draft-picker-trigger>
-        <Layers aria-hidden />
-        <span className={styles.toggleText}>
-          <strong>Saved edits</strong>
-          <small>
-            {rows.length
-              ? "Last edited " +
-                toLocalInput(
-                  new Date(drafts["intake:edit:" + rows[0].id].updatedAt),
-                  data!.settings.timezone,
-                ).slice(11)
-              : "No unfinished changes"}
-          </small>
-        </span>
-        <b>{rows.length}</b>
-        <ChevronDown aria-hidden />
+        <IntakeShelfFace
+          Icon={Layers}
+          label="Saved edits"
+          count={rows.length}
+          title={featured?.row.name ?? "No unfinished edits"}
+          detail={
+            featured && (
+              <>
+                {featured.row.note}
+                <span>·</span>Edited {featured.row.stamp}
+              </>
+            )
+          }
+        />
       </summary>
       <div className={styles.panel}>
-        {rows.length > 0 && (
-          <div className={styles.toolbar}>
-            <SharedDraftStatus />
-          </div>
-        )}
         {rows.length ? (
-          rows.map((entry) => {
-            const saved = drafts["intake:edit:" + entry.id];
-            const draft = isIntakeFormDraft(saved.value)
-              ? saved.value
-              : undefined;
-            const name =
-              data?.medications.find((m) => m.id === draft?.medicationId)
-                ?.name ?? entry.medicationName;
-            return (
+          <>
+            <div className={styles.toolbar}>
+              <SharedDraftStatus />
+            </div>
+            {rows.map(({ entry, row }) => (
               <button
                 key={entry.id}
                 className={styles.editItem}
                 type="button"
+                disabled={busy}
                 aria-current={entry.id === currentId || undefined}
                 onClick={(event) => {
                   if (entry.id !== currentId)
                     openDialog({ kind: "intake-edit", id: entry.id });
-                  else
-                    event.currentTarget
-                      .closest("details")
-                      ?.removeAttribute("open");
+                  else {
+                    const shelf = event.currentTarget.closest("details");
+                    if (shelf) {
+                      shelf.open = false;
+                      shelf.querySelector("summary")?.focus();
+                    }
+                  }
                 }}
               >
-                <span className={styles.editCopy}>
-                  <strong>{name}</strong>
-                  <small>
-                    {draft?.quantity || formatDose(entry.quantity)} {Number(draft?.quantity || entry.quantity) === 1 ? "unit" : "units"} ·
-                    Edited{" "}
-                    {toLocalInput(
-                      new Date(saved.updatedAt),
-                      data!.settings.timezone,
-                    ).slice(11)}
-                  </small>
-                </span>
-                <span>
-                  {entry.id === currentId
-                    ? "Current edit"
-                    : new Date(entry.takenAt).toLocaleString("en-GB", {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        timeZone: data?.settings.timezone,
-                      })}
-                </span>
+                <DraftContents row={row} current={entry.id === currentId} />
               </button>
-            );
-          })
+            ))}
+          </>
         ) : (
-          <p>Changes you make to an intake will appear here.</p>
+          <p className={styles.empty}>
+            <NotebookPen aria-hidden />
+            Edits to a logged intake appear here until you save them.
+          </p>
         )}
       </div>
     </details>
