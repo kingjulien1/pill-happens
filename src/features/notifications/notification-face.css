@@ -225,7 +225,7 @@
   border-radius: inherit;
   transform-origin: left;
   transition: transform 200ms linear;
-  background: linear-gradient(90deg, #bd8cff, #8595ff 54%, #85dbff);
+  background: var(--countdown-spectrum);
 }
 .notice-tools,
 .notice-links {

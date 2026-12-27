@@ -11,7 +11,7 @@ import {
 import styles from "./journal-review-panel.module.css";
 
 const Preview = dynamic(() => import("./journal-review-preview"), {
-  loading: () => <p role="status">Opening comparison…</p>,
+  loading: () => <p role="status">Preparing the edit list…</p>,
 });
 const endpoint = "/api/journal/suggest";
 
@@ -151,7 +151,7 @@ export function JournalReviewPanel({
         <span className={styles.nib}>
           <Feather aria-hidden />
         </span>
-        {toggle("enabled", "Page review")}
+        {toggle("enabled", "Writing suggestions")}
       </header>
       {ready && preferences.enabled && (
         <>
@@ -160,21 +160,21 @@ export function JournalReviewPanel({
               {stale
                 ? "Your page has changed"
                 : suggestion
-                  ? "Review your changes"
+                  ? "Choose your edits"
                   : note.trim()
-                    ? "Give this page a second read"
-                    : "Start with your own words"}
+                    ? "A second read"
+                    : "Your first lines"}
             </h4>
             <p>
               {stale
-                ? "Prepare a fresh comparison for this version."
+                ? "Run the review again to compare edits against your latest writing."
                 : suggestion
-                  ? "Choose a heading, writing edits, or both. Compare the wording before applying it."
+                  ? "Open an edit to compare the wording. Only checked edits go into your page."
                   : !note.trim()
-                    ? "Write a few lines to preview a heading and edits for this page."
+                    ? "Once you write a few lines, you can review a heading and edits here."
                     : builtIn
-                      ? "Preview a heading drawn from your writing and a light edit of its spacing and punctuation."
-                      : "Preview a short heading and suggested wording alongside your original."}
+                      ? "Find spacing and punctuation changes, and try a heading drawn from your own words."
+                      : "Review a suggested heading and compare changes with the words you wrote."}
             </p>
           </div>
           {(!suggestion || stale) && (
@@ -189,7 +189,7 @@ export function JournalReviewPanel({
                 {note.trim()
                   ? stale
                     ? "Refresh comparison"
-                    : "Review this page"
+                    : "Find edits"
                   : "Open editor"}
               </button>
             </div>
@@ -237,7 +237,7 @@ export function JournalReviewPanel({
           )}
           <details className={styles.settings}>
             <summary>
-              <Settings2 aria-hidden /> Review settings{" "}
+              <Settings2 aria-hidden /> Review preferences{" "}
               <small>
                 {preferences.automatic && scheduled ? "Daily" : "Manual"}
               </small>

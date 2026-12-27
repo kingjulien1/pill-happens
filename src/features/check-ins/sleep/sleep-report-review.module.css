@@ -73,3 +73,46 @@
     transition-duration: 0s;
   }
 }
+
+.sheet [data-slot="dialog-header"] { padding-bottom: 5px; }
+.reveal[data-sleep-report-review] { padding-top: 0; }
+.reveal[data-sleep-report-review]::before { content: none; }
+.counts {
+  display: flex;
+  justify-content: space-around;
+  align-items: start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+}
+.counts > div { display: grid; min-width: 0; text-align: center; gap: 2px; }
+.counts dt { font-size: 11px; font-weight: 525; color: var(--muted-foreground); }
+.counts dd { grid-row: 1; margin: 0; font-size: 21px; line-height: 1.15; font-weight: 740; font-variant-numeric: tabular-nums; }
+.counts [data-count="filled"] dd { color: var(--color-purple-400); }
+.counts [data-count="derived"] dd { color: var(--color-emerald-400); }
+.counts [data-count="manual"] dd { color: var(--color-indigo-400); }
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-mauve-950, #0c090c) 10%, transparent), transparent);
+}
+.footer [data-draft-status] { margin-block-start: 16.8px; }
+.footer [data-restored] {
+  flex-flow: row wrap;
+  gap: 3px 12px;
+  color: var(--muted-foreground);
+  font-size: calc(12px * (1 + 1 / 5.75));
+  font-weight: 550;
+}
+.footer [data-restored] button { font: inherit; }
+.footer [data-restored] svg, .sync svg { width: calc(14px * (1 + 1 / 5.75)); height: calc(14px * (1 + 1 / 5.75)); flex: none; }
+.sync, .sync > [role="status"] { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sync { font-size: 12px; }
+.footer [data-restored] .sync { font: inherit; gap: 12px; }
+.sync > [aria-hidden] { display: none; }
+.footer [data-restored] .sync > [aria-hidden] { display: inline; }
+.sync[data-confirmed="true"] > [role="status"] { color: color-mix(in srgb, var(--color-emerald-400) 65%, var(--color-emerald-500)); }
+.footer > [data-dialog-footer-navigation] { margin-block-start: var(--form-row-gap); }

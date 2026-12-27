@@ -1,5 +1,6 @@
 /* Three related inline clearances; component padding and touch targets stay separate. */
 :root {
+  --countdown-spectrum: linear-gradient(90deg, #bd8cff, #8595ff 54%, #85dbff);
   --base-neutral-bright: color-mix(in srgb, color-mix(in srgb, var(--color-violet-50, #f5f3ff), var(--color-violet-100, #ede9fe)) 90%, var(--color-violet-300, #c4b5fd));
   --intake-face-size: 165% 100%;
   --intake-face-start: 16% 50%;
@@ -38,10 +39,10 @@
   --draft-action-shadow: drop-shadow(0 2px 6px color-mix(in srgb, var(--draft-halo) 30%, transparent))
                          drop-shadow(0 0 15px color-mix(in srgb, var(--draft-halo) 16%, transparent));
 }
-:is([data-draft-action-footer], [data-sleep-report-review]):has(> [data-restored]) {
+:is([data-draft-action-footer], [data-sleep-report-footer]):has(> [data-restored]) {
   --draft-action-shadow: drop-shadow(0 0 4px color-mix(in srgb, var(--restored-draft-glow) 33%, transparent));
 }
-:is([data-draft-action-footer], [data-sleep-report-review]) > :is([data-dialog-primary-button], :has(> :is([data-intake-submit], [data-check-in-launch]))):has(+ [data-active-draft]) {
+:is([data-draft-action-footer], [data-sleep-report-footer]) > :is([data-dialog-primary-button], :has(> :is([data-intake-submit], [data-check-in-launch]))):has(+ [data-active-draft]) {
   filter: var(--draft-action-shadow, none);
 }
 

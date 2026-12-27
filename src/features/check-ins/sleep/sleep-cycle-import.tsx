@@ -362,7 +362,6 @@ export function SleepCycleImport({
           headerVariant="check-in"
           context="Morning check-in"
           contextDetail="Sleep Cycle"
-          description="Check the times and readings. Your edits also update the morning draft."
           returnFocus={returnFocus}
           restoreScroll={false}
           showFooterNavigation={false}
@@ -371,6 +370,7 @@ export function SleepCycleImport({
             <SleepReportReview
               key={attempt}
               source={source}
+              draftKey={sleepReportDraftKey(day)}
               initial={value}
               draft={review}
               storageStatus={report.status}

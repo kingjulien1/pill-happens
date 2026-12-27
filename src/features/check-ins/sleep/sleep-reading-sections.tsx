@@ -1,6 +1,11 @@
 "use client";
 
-import { reviseSleepReading, type FieldOrigin } from "./lib/sleep-report-calculations";
+import { reviseSleepReading } from "./lib/sleep-report-calculations";
+import {
+  sleepReviewOrigin,
+  type ReviewOrigin,
+} from "./lib/sleep-review-fields";
+import { ReadingIcon, ReadingNote, readingHighlight } from "./reading-origin";
 import type { ReactNode } from "react";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { Input } from "@/components/ui/input";
@@ -48,20 +53,6 @@ type MinuteField =
   | "dreamMinutes"
   | "deepMinutes";
 
-const originLabels = {
-  read: "", calculated: "Calculated", partial: "Partial total", missing: "Not read",
-  kept: "Kept from your draft", entered: "Edited", personal: "Your entry",
-} satisfies Record<FieldOrigin, string>;
-
-function highlight(origin?: FieldOrigin) {
-  return origin === "missing" || origin === "partial" || origin === "calculated" ? origin : undefined;
-}
-
-function ReadingOrigin({ origin }: { origin?: FieldOrigin }) {
-  if (!origin || origin === "read") return null;
-  return <span className={styles.origin} data-origin={origin}>{originLabels[origin]}</span>;
-}
-
 function DurationField({
   id,
   label,
@@ -75,7 +66,7 @@ function DurationField({
 }: {
   id: string;
   label: string;
-  origin?: FieldOrigin;
+  origin?: ReviewOrigin;
   hours: string;
   minutes: string;
   disabled: boolean;
@@ -85,7 +76,7 @@ function DurationField({
 }) {
   return (
     <fieldset className={styles.durationField} disabled={disabled}>
-      <legend className={styles.durationLegend}>{label}<ReadingOrigin origin={origin} /></legend>
+      <legend className={styles.durationLegend}>{label}</legend>
       <div className={styles.durationInputs}>
         {(
           [
@@ -97,11 +88,17 @@ function DurationField({
             <Label htmlFor={`${id}-${unit}`}>
               {label}, {unit}
             </Label>
+            <span className={styles.durationOrigin}>
+              <ReadingIcon origin={origin} />
+            </span>
             <div className={styles.inputWithUnit}>
               <Input
-                highlight={highlight(origin)}
+                highlight={readingHighlight(origin)}
                 id={`${id}-${unit}`}
                 name={`${id}-${unit}`}
+                aria-describedby={
+                  origin && origin !== "read" ? `${id}-${unit}-note` : undefined
+                }
                 className={`${styles.input} ${styles.unitInput}`}
                 type="number"
                 inputMode="numeric"
@@ -121,6 +118,7 @@ function DurationField({
                 {suffix}
               </span>
             </div>
+            <ReadingNote id={`${id}-${unit}-note`} origin={origin} />
           </div>
         ))}
       </div>
@@ -138,7 +136,7 @@ function MinuteDuration({
 }: {
   id: string;
   label: string;
-  origin?: FieldOrigin;
+  origin?: ReviewOrigin;
   value: string;
   disabled: boolean;
   onChange: (value: string) => void;
@@ -192,13 +190,16 @@ export function SleepReadingSections({
   reportTools?: ReactNode;
 }) {
   const originFor = (key: Exclude<keyof MorningSleepDraft, "importOrigins">) =>
-    value.importOrigins?.[key] === "entered" && !value[key] && value[key] !== 0 ? "missing" : value.importOrigins?.[key];
-  const setField = <K extends Exclude<keyof MorningSleepDraft, "importOrigins">>(
+    sleepReviewOrigin(value, key, !reportTools);
+  const setField = <
+    K extends Exclude<keyof MorningSleepDraft, "importOrigins">,
+  >(
     key: K,
     next: MorningSleepDraft[K],
   ) => {
     const updated = { ...value, [key]: next };
-    if ((key === "fellAsleep" || key === "outOfBed") && next === "") delete updated[key];
+    if ((key === "fellAsleep" || key === "outOfBed") && next === "")
+      delete updated[key];
     if (
       sleepStageKeys.some((stage) => stage === key) &&
       !sleepStageKeys.some((stage) => updated[stage]?.trim())
@@ -231,10 +232,10 @@ export function SleepReadingSections({
         detail="Hours & minutes"
         description={
           value.importOrigins
-            ? "Not read marks a missing reading. Calculated values use other readings from this night. A partial total includes only the stages available."
+            ? "Check the durations against the report. Partial totals use the stages available."
             : reportTools
-            ? "Import a Sleep Cycle image or fill in the hours and minutes below. Light, Dream and Deep add up to time asleep. Leave missing stages blank and enter 0 for a recorded zero."
-            : "Check the stage durations against your report. Light, Dream and Deep add up to time asleep. Leave missing stages blank and enter 0 for a recorded zero."
+              ? "Import a Sleep Cycle image or fill in the hours and minutes below. Light, Dream and Deep add up to time asleep. Leave missing stages blank and enter 0 for a recorded zero."
+              : "Check the stage durations against your report. Light, Dream and Deep add up to time asleep. Leave missing stages blank and enter 0 for a recorded zero."
         }
         headingId={`${id}-duration-heading`}
       >
@@ -267,19 +268,17 @@ export function SleepReadingSections({
               readOnly
             />
           </div>
-          <p className={styles.hint}>
-            More Sleep You Wanted is the gap between your stage total and your
-            10 h 30 min target. It stops at zero if you’ve already reached it.
-          </p>
         </section>
       </DialogSubsection>
       <DialogSubsection
         caption="Bed to Daylight"
         context="Tracker readings"
         detail="Local · 24h"
-        description={value.importOrigins
-          ? "Calculated clock times use the local clock. Check them against the report if the clocks changed overnight."
-          : "Enter when sleep began and when you woke. If you leave Fell Asleep blank, your card uses Went to Bed plus Asleep After."}
+        description={
+          value.importOrigins
+            ? "Calculated clock times use the local clock. Check them against the report if the clocks changed overnight."
+            : "Enter when sleep began and when you woke. If you leave Fell Asleep blank, your card uses Went to Bed plus Asleep After."
+        }
         headingId={`${id}-timeline-heading`}
       >
         <section
@@ -300,9 +299,20 @@ export function SleepReadingSections({
                 ] as const
               ).map(([key, label]) => (
                 <div className={styles.field} key={key}>
-                  <Label htmlFor={`${id}-${key}`}>{label}<ReadingOrigin origin={originFor(key)} /></Label>
+                  <Label
+                    className={styles.fieldHeading}
+                    htmlFor={`${id}-${key}`}
+                  >
+                    {label}
+                    <ReadingIcon origin={originFor(key)} />
+                  </Label>
                   <Input
-                    highlight={highlight(originFor(key))}
+                    highlight={readingHighlight(originFor(key))}
+                    aria-describedby={
+                      originFor(key) && originFor(key) !== "read"
+                        ? `${id}-${key}-note`
+                        : undefined
+                    }
                     id={`${id}-${key}`}
                     name={key}
                     data-sleep-field={key}
@@ -312,6 +322,10 @@ export function SleepReadingSections({
                     value={value[key] ?? ""}
                     disabled={disabled}
                     onChange={(event) => setField(key, event.target.value)}
+                  />
+                  <ReadingNote
+                    id={`${id}-${key}-note`}
+                    origin={originFor(key)}
                   />
                 </div>
               ))}
@@ -326,10 +340,21 @@ export function SleepReadingSections({
                 ] as const
               ).map(([key, label, unit, max]) => (
                 <div className={styles.field} key={key}>
-                  <Label htmlFor={`${id}-${key}`}>{label}<ReadingOrigin origin={originFor(key)} /></Label>
+                  <Label
+                    className={styles.fieldHeading}
+                    htmlFor={`${id}-${key}`}
+                  >
+                    {label}
+                    <ReadingIcon origin={originFor(key)} />
+                  </Label>
                   <div className={styles.inputWithUnit}>
                     <Input
-                      highlight={highlight(originFor(key))}
+                      highlight={readingHighlight(originFor(key))}
+                      aria-describedby={
+                        originFor(key) && originFor(key) !== "read"
+                          ? `${id}-${key}-note`
+                          : undefined
+                      }
                       id={`${id}-${key}`}
                       type="number"
                       min={0}
@@ -345,6 +370,10 @@ export function SleepReadingSections({
                       {unit}
                     </span>
                   </div>
+                  <ReadingNote
+                    id={`${id}-${key}-note`}
+                    origin={originFor(key)}
+                  />
                 </div>
               ))}
             </div>
@@ -359,7 +388,12 @@ export function SleepReadingSections({
         description="Rate what you remember and how rested you feel now. Follow each slider’s end labels: a higher sleepiness score means sleepier, not better rested."
         headingId={`${id}-ratings-heading`}
       >
-        {value.importOrigins && <p className={styles.hint}>These optional ratings come from you. The report measures sleep stages and cannot tell how rested you feel.</p>}
+        {value.importOrigins && (
+          <p className={styles.hint}>
+            These optional ratings come from you. The report measures sleep
+            stages and cannot tell how rested you feel.
+          </p>
+        )}
         {sleepRatings.map((rating) => (
           <CheckInRating
             key={rating.key}
@@ -369,6 +403,18 @@ export function SleepReadingSections({
             low={rating.low}
             high={rating.high}
             morning
+            labelEnd={<ReadingIcon origin={originFor(rating.key)} />}
+            fieldNote={
+              <ReadingNote
+                id={`${id}-${rating.key}-note`}
+                origin={originFor(rating.key)}
+              />
+            }
+            noteId={
+              originFor(rating.key) && originFor(rating.key) !== "read"
+                ? `${id}-${rating.key}-note`
+                : undefined
+            }
             value={value[rating.key]}
             disabled={disabled}
             onChange={(next) => setField(rating.key, next)}

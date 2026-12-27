@@ -3775,7 +3775,8 @@ input[type="time"] {
 /* A compound input paints its glass once, on its enclosing control. Native
    fields and picker triggers share the same face without changing dimensions. */
 :root {
-  --field-edge: #a5b4fc73;
+  --field-edge-default: #a5b4fc73;
+  --field-edge: var(--field-edge-default);
   --field-glass: var(--goal-trigger-glass);
 }
 :where([data-timing-pinned="true"], [data-medication-locked="true"], [data-log-locked="true"] [data-intake-amount-field]) {

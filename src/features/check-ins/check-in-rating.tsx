@@ -56,6 +56,9 @@ export function CheckInRating({
   onChange,
   description,
   morning = false,
+  labelEnd,
+  fieldNote,
+  noteId,
 }: {
   id: string;
   name: string;
@@ -67,6 +70,9 @@ export function CheckInRating({
   onChange: (next: number | null) => void;
   description?: string;
   morning?: boolean;
+  labelEnd?: ReactNode;
+  fieldNote?: ReactNode;
+  noteId?: string;
 }) {
   const rated = value !== null;
   const range = useRef<HTMLInputElement>(null);
@@ -90,6 +96,7 @@ export function CheckInRating({
     >
       <div className={styles.ratingHeading}>
         <Label htmlFor={id}>{label}</Label>
+        {labelEnd}
         {rated && (
           <div className={styles.ratingValue}>
             {morning ? (
@@ -132,7 +139,7 @@ export function CheckInRating({
         step={1}
         value={value ?? 1}
         disabled={disabled}
-        aria-describedby={[`${id}-scale`, descriptionId]
+        aria-describedby={[`${id}-scale`, descriptionId, noteId]
           .filter(Boolean)
           .join(" ")}
         aria-valuetext={rated ? `${value} of 10` : "Not rated"}
@@ -166,6 +173,7 @@ export function CheckInRating({
           <strong>10</strong> · {high}
         </span>
       </div>
+      {fieldNote}
       {description && (
         <p id={descriptionId} className={styles.description}>
           {description}

@@ -4,49 +4,10 @@ import { brandPockets } from "@/lib/design/brand-artwork";
 import { useVisibleMotion } from "@/hooks/use-visible-motion";
 import type { AppThemeHex } from "@/lib/app-theme";
 import { LaunchButtonSurface } from "./launch-button-surface";
-import { SecondaryIntakeButton } from "./secondary-intake-button";
 import { IntakeEncouragement } from "./intake-encouragement";
 import styles from "./intake-launch-button.module.css";
 
-type IntakeButtonProps =
-  | {
-      action?: never;
-      face: AppThemeHex;
-      onClick: () => void;
-    }
-  | {
-      action: "report";
-      face: AppThemeHex;
-      onClick: () => void;
-      disabled: boolean;
-    };
-
-const buttonCopy = {
-  log: ["Log Intake", "Pill me in"],
-  report: ["Apply Readings", "Night filed"],
-} as const;
-
-export function IntakeLaunchButton(props: IntakeButtonProps) {
-  if (!props.action) return <PrimaryIntakeButton {...props} />;
-
-  const [label, detail] = buttonCopy.report;
-
-  return (
-    <SecondaryIntakeButton
-      type="button"
-      face={props.face}
-      detail={detail}
-      disabled={props.disabled}
-      onClick={props.onClick}
-      data-check-in-launch
-      data-sleep-apply
-    >
-      {label}
-    </SecondaryIntakeButton>
-  );
-}
-
-function PrimaryIntakeButton({ onClick }: { onClick: () => void }) {
+export function IntakeLaunchButton({ onClick }: { face: AppThemeHex; onClick: () => void }) {
   const frame = useVisibleMotion<HTMLDivElement>(true);
   return (
     <>
@@ -55,8 +16,8 @@ function PrimaryIntakeButton({ onClick }: { onClick: () => void }) {
         appearance="brand"
         opensDialog
         onClick={onClick}
-        label={buttonCopy.log[0]}
-        detail={buttonCopy.log[1]}
+        label="Log Intake"
+        detail="Pill me in"
         icon={
           <svg
             className={styles.brandOutline}

@@ -256,6 +256,113 @@ export function applyJournalReview(day: string, original: string, review: Journa
 }
 
 
+type ReviewChange = {
+  label: string;
+  from: number;
+  to: number;
+  before: string;
+  after: string;
+};
+
+/** Split only independent paragraph edits. Keep structural changes and rewordings together
+ * so a partial selection cannot disconnect a reference or move words between passages. */
+export function journalReviewChanges(
+  day: string,
+  original: string,
+  markdown: string,
+): ReviewChange[] {
+  function headingEnd(text: string) {
+    const { heading } = sourceParts(text, day);
+    if (!heading) return 0;
+    return (
+      heading.length +
+      (/^(?:[ \t]*\r?\n)+/u.exec(text.slice(heading.length))?.[0].length ?? 0)
+    );
+  }
+  const start = headingEnd(original),
+    editedStart = headingEnd(markdown);
+  const changes: ReviewChange[] = [];
+  function add(label: string, from: number, to: number, after: string) {
+    const before = original.slice(from, to);
+    if (before !== after) changes.push({ label, from, to, before, after });
+  }
+  add("Page heading", 0, start, markdown.slice(0, editedStart));
+  const before = original.slice(start),
+    after = markdown.slice(editedStart);
+  if (before === after) return changes;
+  const left = parse(before).children,
+    right = parse(after).children;
+  const passages: ReviewChange[] = [];
+  let leftEnd = 0,
+    rightEnd = 0;
+  const independent =
+    left.length === right.length &&
+    left.every((node, i) => {
+      const next = right[i];
+      const a = node.position?.start.offset,
+        b = node.position?.end.offset;
+      const c = next.position?.start.offset,
+        d = next.position?.end.offset;
+      if (
+        a == null ||
+        b == null ||
+        c == null ||
+        d == null ||
+        node.type !== next.type ||
+        before.slice(leftEnd, a) !== after.slice(rightEnd, c)
+      )
+        return false;
+      leftEnd = b;
+      rightEnd = d;
+      const previous = before.slice(a, b),
+        proposed = after.slice(c, d);
+      if (previous === proposed) return true;
+      if (
+        node.type !== "paragraph" ||
+        next.type !== "paragraph" ||
+        ![...node.children, ...next.children].every(
+          (child) => child.type === "text",
+        )
+      )
+        return false;
+      const tokens = (s: string) =>
+        s
+          .toLowerCase()
+          .match(/[\p{L}\p{M}\p{N}]+/gu)
+          ?.join(" ");
+      if (tokens(previous) !== tokens(proposed)) return false;
+      passages.push({
+        label: "Passage " + (i + 1),
+        from: start + a,
+        to: start + b,
+        before: previous,
+        after: proposed,
+      });
+      return true;
+    });
+  if (independent && before.slice(leftEnd) === after.slice(rightEnd))
+    return [...changes, ...passages];
+  add("Writing edits", start, original.length, after);
+  return changes;
+}
+
+/** Apply selected source ranges in document order, retaining every untouched character. */
+export function composeJournalReview(
+  original: string,
+  changes: readonly ReviewChange[],
+  selected: ReadonlySet<number>,
+) {
+  let result = "",
+    cursor = 0;
+  changes.forEach((change, index) => {
+    if (!selected.has(index)) return;
+    result += original.slice(cursor, change.from) + change.after;
+    cursor = change.to;
+  });
+  result += original.slice(cursor);
+  return result.length <= DAILY_REFLECTION_MAX_LENGTH ? result : undefined;
+}
+
 /** A finite catalogue, restricted to exact internal destinations and names already written. */
 export function journalEnhancementReferences(input: JournalEnhancementInput) {
   const text = plain(parse(input.note));

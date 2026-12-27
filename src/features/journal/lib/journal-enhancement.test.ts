@@ -350,3 +350,44 @@ test("the day brief skips the generated date and retains authored headings and b
   assert.ok(summary.every(line => line.length <= 280));
   assert.ok(summary[0].includes("blossoms") && summary[2].includes("petals"));
 });
+
+test("choosing a journal passage preserves unselected text and exact Markdown spacing", async () => {
+  const { journalReviewChanges, composeJournalReview } =
+    await import("./journal-enhancement");
+  const original = "A  walk.\r\n\r\nA  walk.\r\n\r\n`unchanged`\r\n";
+  const updated =
+    "# Sun, Dec 27 -- River\r\n\r\n" + original.replaceAll("A  walk", "A walk");
+  const changes = journalReviewChanges("2026-12-27", original, updated);
+  assert.deepEqual(
+    changes.map((item) => item.label),
+    ["Page heading", "Passage 1", "Passage 2"],
+  );
+  assert.equal(composeJournalReview(original, changes, new Set()), original);
+  assert.equal(
+    composeJournalReview(original, changes, new Set([2])),
+    "A  walk.\r\n\r\nA walk.\r\n\r\n`unchanged`\r\n",
+  );
+  assert.equal(
+    composeJournalReview(original, changes, new Set([2, 0, 1])),
+    updated,
+  );
+});
+
+test("dependent writing changes stay together and can be applied without the heading", async () => {
+  const { journalReviewChanges, composeJournalReview } =
+    await import("./journal-enhancement");
+  const original =
+    "# Sun, Dec 27 -- Outside\n\nWe saw a river.\n\nThen a bridge.";
+  const next =
+    "# Sun, Dec 27 -- Crossings\n\nWe saw a bridge.\n\nThen a river.";
+  const changes = journalReviewChanges("2026-12-27", original, next);
+  assert.deepEqual(
+    changes.map((item) => item.label),
+    ["Page heading", "Writing edits"],
+  );
+  assert.equal(
+    composeJournalReview(original, changes, new Set([1])),
+    next.replace("Crossings", "Outside"),
+  );
+  assert.deepEqual(journalReviewChanges("2026-12-27", original, original), []);
+});

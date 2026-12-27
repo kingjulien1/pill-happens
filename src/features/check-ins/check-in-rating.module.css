@@ -65,6 +65,8 @@
 
 /* The input retains its full touch area around the compact visible track. */
 .range {
+  --track-size: 4px;
+  --thumb-size: 7.5px;
   --slider-fill: color-mix(
     in srgb,
     var(--color-purple-400, #c084fc) 50%,
@@ -91,7 +93,7 @@
   appearance: none;
 }
 .range::-webkit-slider-runnable-track {
-  height: 4px;
+  height: var(--track-size);
   border-radius: 10px;
   background: linear-gradient(
     to right,
@@ -101,12 +103,12 @@
   );
 }
 .range::-moz-range-track {
-  height: 4px;
+  height: var(--track-size);
   border-radius: 10px;
   background: var(--slider-rest);
 }
 .range::-moz-range-progress {
-  height: 4px;
+  height: var(--track-size);
   border-radius: 10px;
   background: linear-gradient(
     to right,
@@ -115,9 +117,9 @@
   );
 }
 .range::-webkit-slider-thumb {
-  width: 7.5px;
-  height: 7.5px;
-  margin-top: -1.75px;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  margin-top: calc((var(--track-size) - var(--thumb-size)) / 2);
   border: 0;
   border-radius: 50%;
   background: var(--slider-dot);
@@ -125,8 +127,8 @@
   appearance: none;
 }
 .range::-moz-range-thumb {
-  width: 7.5px;
-  height: 7.5px;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
   border: 0;
   border-radius: 50%;
   background: var(--slider-dot);
@@ -178,3 +180,18 @@
   font-size: 9px;
   line-height: 1.5;
 }
+
+
+.rating[data-morning-sleep-rating] .range {
+  --track-size: calc(4px * (1 + 1 / 4.75));
+  --thumb-size: calc(7.5px * (1 + 1 / 3.5));
+  --slider-rest: rgb(255 255 255 / 35%);
+  --slider-dot: var(--color-purple-700);
+}
+.rating[data-morning-sleep-rating] .range::-webkit-slider-runnable-track {
+  background: var(--countdown-spectrum) left center / var(--rating-progress) 100% no-repeat, var(--slider-rest);
+}
+.rating[data-morning-sleep-rating] .range::-moz-range-progress { background: var(--countdown-spectrum); }
+.rating[data-morning-sleep-rating] .ratingValue { color: var(--color-purple-400); }
+.rating[data-morning-sleep-rating] .ratingValue strong { font-weight: 846; }
+.rating[data-morning-sleep-rating] .ratingValue span { font-weight: 700; }

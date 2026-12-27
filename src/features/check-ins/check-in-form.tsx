@@ -4,7 +4,8 @@ import { useId, useRef, useState } from "react";
 import { toast } from "@/features/notifications/journal-toast";
 import { checkInNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
 import { ActionIcon } from "@/components/icons/action-icon";
-import { ArrowRight, LoaderCircle, Stamp, Sunrise, MoonStar } from "lucide-react";
+import { Sunrise, MoonStar } from "lucide-react";
+import { CheckInSubmitButton } from "./check-in-submit-button";
 import { DialogErrorPanel } from "@/components/dialogs/dialog-error-panel";
 import { DialogDivider } from "@/components/dialogs/dialog-divider";
 import { useJournalState } from "@/providers/journal-provider";
@@ -431,29 +432,14 @@ export function CheckInForm({
           {data && (
             <GoalCheckIn data={data} day={day} onNavigateAway={onSaved} />
           )}
-          <button
+          <CheckInSubmitButton
             type="submit"
-            className={styles.timelineCard}
-            data-check-in-save
-            data-check-in-launch
-            data-dialog-primary-button
+            label={locked ? "Saving…" : "Save Check-In"}
+            detail="Seal it"
             disabled={locked}
-            aria-busy={locked}
+            saving={locked}
             aria-label={locked ? "Saving…" : "Save Check-In"}
-          >
-            <span className={styles.saveRow}>
-              {locked ? (
-                <LoaderCircle aria-hidden="true" className={`${styles.saveMark} motion-safe:animate-spin`} />
-              ) : (
-                <Stamp aria-hidden="true" className={styles.saveMark} strokeWidth={2.25} />
-              )}
-              <strong className={styles.saveTitle}>{locked ? "Saving…" : "Save Check-In"}</strong>
-              <span className={styles.saveAside}>
-                {!locked && <span className={styles.saveDetail}>· Seal it</span>}
-                <ArrowRight className={styles.saveArrow} aria-hidden="true" />
-              </span>
-            </span>
-          </button>
+          />
           <DraftResetFooter
             draft={{
               ...draft,

@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
-import { Check, Columns2, FileText } from "lucide-react";
-import { applyJournalReview } from "./lib/journal-enhancement";
-import type { ReviewPart } from "./lib/journal-editing";
+import { useMemo, useState } from "react";
+import { BookOpen, Check, ChevronDown, Heading, Pilcrow } from "lucide-react";
+import {
+  composeJournalReview,
+  journalReviewChanges,
+} from "./lib/journal-enhancement";
 import styles from "./journal-review-panel.module.css";
 
 export type ReviewSuggestion = {
@@ -12,41 +14,6 @@ export type ReviewSuggestion = {
   source: string;
   sourceHash: string;
 };
-
-// Trim only matching boundary lines. Repeated lines inside the edit keep their order.
-function changedPassage(original: string, proposed: string) {
-  const before = original.split("\n");
-  const after = proposed.split("\n");
-  const shorter = Math.min(before.length, after.length);
-  let start = 0;
-  let end = 0;
-  while (start < shorter && before[start] === after[start]) start++;
-  while (
-    end < shorter - start &&
-    before[before.length - 1 - end] === after[after.length - 1 - end]
-  )
-    end++;
-  function excerpt(lines: string[], empty: string) {
-    const changed = lines.slice(start, lines.length - end);
-    if (!changed.length) return empty;
-    const text = changed.join("\n");
-    return text.trim()
-      ? text
-      : changed.length === 1
-        ? "Blank line"
-        : changed.length + " blank lines";
-  }
-  return {
-    before: excerpt(before, "No previous text"),
-    after: excerpt(after, "Passage removed"),
-  };
-}
-
-const parts = [
-  ["summary", "Heading"],
-  ["writing", "Writing"],
-  ["both", "Both"],
-] as const;
 
 export default function JournalReviewPreview({
   day,
@@ -61,99 +28,130 @@ export default function JournalReviewPreview({
   onApply: (next: string) => void;
   onKeep: () => void;
 }) {
-  const id = useId();
-  const [part, setPart] = useState<ReviewPart>("both");
-  const [showFull, setShowFull] = useState(false);
-  const proposed = useMemo(() => {
-    try {
-      return applyJournalReview(day, suggestion.source, suggestion, part);
-    } catch {
-      // Combining parts can exceed the length limit even when each complete page fits.
-      return undefined;
-    }
-  }, [day, suggestion, part]);
-  const passage = useMemo(
-    () =>
-      proposed !== undefined && proposed !== suggestion.source
-        ? changedPassage(suggestion.source, proposed)
-        : null,
-    [proposed, suggestion.source],
+  const changes = useMemo(
+    () => journalReviewChanges(day, suggestion.source, suggestion.markdown),
+    [day, suggestion],
   );
+  const all = () => new Set(changes.map((_, index) => index));
+  const [selected, setSelected] = useState(all);
+  const proposed = useMemo(
+    () => composeJournalReview(suggestion.source, changes, selected),
+    [suggestion.source, changes, selected],
+  );
+  function toggle(index: number) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
   return (
     <div className={styles.preview}>
-      <fieldset className={styles.parts}>
-        <legend>What to apply</legend>
-        {parts.map(([value, name]) => (
-          <label key={value}>
-            <input
-              type="radio"
-              name={id}
-              value={value}
-              checked={value === part}
-              onChange={() => setPart(value)}
-            />
-            <span>{name}</span>
-          </label>
-        ))}
-      </fieldset>
-      {proposed === undefined ? (
-        <p>
-          This selection exceeds the page length limit. Choose another option.
-        </p>
-      ) : !passage ? (
-        <p>Your current page already matches this selection.</p>
-      ) : (
+      {changes.length ? (
         <>
-          <div className={styles.previewHeading}>
-            <strong>{showFull ? "Proposed page" : "Changed passage"}</strong>
+          <div className={styles.selection}>
+            <span aria-live="polite">
+              <strong>{selected.size}</strong> of {changes.length} selected
+            </span>
             <button
               type="button"
-              aria-pressed={showFull}
-              onClick={() => setShowFull(!showFull)}
+              disabled={disabled}
+              onClick={() =>
+                setSelected(
+                  selected.size === changes.length ? new Set() : all(),
+                )
+              }
             >
-              {showFull ? <Columns2 /> : <FileText />}
-              {showFull ? "See changes" : "Read full page"}
+              {selected.size === changes.length
+                ? "Clear selection"
+                : "Select all"}
             </button>
           </div>
-          <div
-            className={styles.paper}
-            tabIndex={0}
-            role="region"
-            aria-label="Review comparison"
-          >
-            {showFull ? (
-              <p>{proposed}</p>
-            ) : (
-              <>
-                <div>
-                  <small>Original</small>
-                  <p>{passage.before}</p>
+          <div className={styles.changes}>
+            {changes.map((change, index) => {
+              const Icon = change.label === "Page heading" ? Heading : Pilcrow;
+              return (
+                <div
+                  key={index}
+                  className={styles.change}
+                  data-selected={selected.has(index)}
+                >
+                  <label className={styles.pick}>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(index)}
+                      disabled={disabled}
+                      aria-label={"Include " + change.label}
+                      onChange={() => toggle(index)}
+                    />
+                  </label>
+                  <details className={styles.comparison}>
+                    <summary>
+                      <span>
+                        <Icon aria-hidden />
+                        {change.label}
+                      </span>
+                      <ChevronDown aria-hidden />
+                      <small>
+                        {(change.after || change.before)
+                          .trim()
+                          .replace(/^#+\s+/u, "")}
+                      </small>
+                    </summary>
+                    <div className={styles.versions}>
+                      <div>
+                        <small>Original</small>
+                        <p>{change.before.trim() || "No previous wording"}</p>
+                      </div>
+                      <div>
+                        <small>Suggested</small>
+                        <p>{change.after.trim() || "Remove this text"}</p>
+                      </div>
+                    </div>
+                  </details>
                 </div>
-                <div data-proposed>
-                  <small>Suggested</small>
-                  <p>{passage.after}</p>
-                </div>
-              </>
-            )}
+              );
+            })}
           </div>
+          {proposed === undefined ? (
+            <p role="alert">
+              This selection exceeds the page length limit. Choose fewer edits.
+            </p>
+          ) : (
+            <details className={styles.pagePreview}>
+              <summary>
+                <BookOpen aria-hidden /> Preview selected edits{" "}
+                <ChevronDown aria-hidden />
+              </summary>
+              <div
+                className={styles.paper}
+                role="region"
+                aria-label="Page preview"
+                tabIndex={0}
+              >
+                <p>{proposed}</p>
+              </div>
+            </details>
+          )}
         </>
+      ) : (
+        <p>Your page already matches the suggestion.</p>
       )}
       <div className={styles.actions}>
-        <button
-          className={styles.primary}
-          type="button"
-          disabled={disabled || !passage}
-          onClick={() => {
-            if (proposed !== undefined) onApply(proposed);
-          }}
-        >
-          <Check />
-          {part === "summary"
-            ? "Apply heading"
-            : part === "writing"
-              ? "Apply writing edits"
-              : "Apply both"}
-        </button>
+        {changes.length > 0 && (
+          <button
+            className={styles.primary}
+            type="button"
+            disabled={disabled || !selected.size || proposed === undefined}
+            onClick={() => {
+              if (proposed !== undefined) onApply(proposed);
+            }}
+          >
+            <Check aria-hidden />
+            Apply {selected.size} {selected.size === 1 ? "edit" : "edits"}
+          </button>
+        )}
         <button type="button" disabled={disabled} onClick={onKeep}>
           Keep original
         </button>

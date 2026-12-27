@@ -478,6 +478,7 @@ export function DraftStatus({
   restored = false,
   onReset,
   onShowReset,
+  syncNotice,
   copy,
 }: {
   hasDraft: boolean;
@@ -485,6 +486,7 @@ export function DraftStatus({
   restored?: boolean;
   onReset?: () => void;
   onShowReset?: () => void;
+  syncNotice?: ReactNode;
   copy?: { idle?: string; saved?: string; restored?: string };
 }) {
   const sweep = useContext(DialogResetSweep);
@@ -521,7 +523,7 @@ export function DraftStatus({
           <History size={14} aria-hidden="true" />{text}
         </button>
       ) : <SaveStatusLine text={text} tone={durable ? draftTone : "warning"} />}
-      {hasDraft && <small className="block text-center text-xs opacity-75"><SharedDraftStatus /></small>}
+      {hasDraft && (syncNotice ?? <small className="block text-center text-xs opacity-75"><SharedDraftStatus /></small>)}
       {hasDraft && onReset && (
         <DraftResetTarget><Button
           variant="ghost"
