@@ -862,8 +862,9 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         scroller. Every card opens its own details on the first activation;
         several cards can remain open together. Native item height and pull
         displacement move the following cards, preserving the same 7px gap
-        throughout recoil and expansion. Horizontal swipe dismissal and the
-        keyboard order follow the visible, newest-first list.
+        throughout recoil and expansion. Swipe left, right or up on a summary
+        to dismiss its notification. In a scrolling stack, swipe from the icon
+        or clock to dismiss a card and drag its text to scroll.
       </p>
       <p>
         Admission is limited to 20 mounted cards, including outgoing native
@@ -918,8 +919,8 @@ export function GuideNotifications({ children }: { children?: ReactNode }) {
         labelled region. The shared stack scroller owns vertical overflow and
         is capped at 82.875% of the current visual viewport height when details
         are open. The screen keyboard, zoom and orientation changes update
-        that viewport without per-card polling. Sonner retains horizontal
-        dismissal and its Alt+T focus shortcut. Escape first collapses an open
+        that viewport without per-card polling. Sonner handles swipe dismissal
+        and its Alt+T focus shortcut. Escape first collapses an open
         notification and returns focus to its summary; the next press dismisses
         that notice if eligible. Holding Escape does not advance both steps.
         Pending Undo blocks pointer swipe starts and dismissal; it does not

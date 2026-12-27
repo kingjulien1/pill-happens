@@ -178,7 +178,8 @@ body:has([data-recent-notifications]) .journal-toaster { visibility: hidden; }
   width: 100%;
   height: auto;
   touch-action: pan-y;
-  transform: translateX(var(--swipe-amount-x, 0px));
+  /* Downward travel belongs to the pull-to-expand gesture. */
+  transform: translate(var(--swipe-amount-x, 0px), min(0px, var(--swipe-amount-y, 0px)));
 }
 .journal-toaster.journal-toaster-scroll[data-sonner-toaster][data-x-position="center"] {
   left: calc(
@@ -538,7 +539,12 @@ body:has([data-recent-notifications]) .journal-toaster { visibility: hidden; }
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
 }
-.journal-toaster-scroll
+.journal-toaster-scroll .notice-meta,
+.journal-toaster-scroll .notice-rail {
+  touch-action: none;
+}
+/* In a long list, the text scrolls the stack. Its icon and clock stay swipe handles. */
+.journal-toaster-scroll[data-can-scroll]
   .journal-notification[data-expanded="false"]
   .journal-notification-summary {
   touch-action: pan-y;
@@ -546,11 +552,6 @@ body:has([data-recent-notifications]) .journal-toaster { visibility: hidden; }
 .journal-toaster-scroll
   .journal-notification[data-expanded="false"]
   .journal-notification-art {
-  touch-action: none;
-}
-[data-notification-stack-count="1"]
-  .journal-notification[data-expanded="false"]
-  .journal-notification-summary {
   touch-action: none;
 }
 .journal-notification[data-notification-pull="opening"]

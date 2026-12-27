@@ -123,7 +123,7 @@ export function Toaster({
   visibleToasts: _visibleToasts,
   expand: _expand,
   gap: _gap,
-  swipeDirections = ["left", "right"],
+  swipeDirections = ["left", "right", "top"],
   ...props
 }: ToasterProps) {
   void _visibleToasts;
@@ -149,6 +149,7 @@ export function Toaster({
     if (!count || !wrapper || !list) return;
     const measure = () => {
       const box = list.getBoundingClientRect();
+      list.toggleAttribute("data-can-scroll", list.scrollHeight > list.clientHeight + 1);
       const cards = list.querySelectorAll<HTMLElement>(".journal-notification");
       const edgeHeight = Math.max(cards[0]?.offsetHeight ?? 80, cards[cards.length - 1]?.offsetHeight ?? 80);
       wrapper.style.setProperty("--notice-wash-reach", Math.ceil(Math.min(window.innerHeight * 0.42, Math.max(155, edgeHeight * 1.65))) + "px");
@@ -482,9 +483,7 @@ export function Toaster({
           expand={true}
           gap={NOTIFICATION_STACK_GAP}
           visibleToasts={NOTIFICATION_MAX_ACTIVE}
-          swipeDirections={swipeDirections.filter(
-            (direction) => direction === "left" || direction === "right",
-          )}
+          swipeDirections={swipeDirections.filter(direction => direction !== "bottom")}
           closeButton={false}
           className={cn(
             "toaster group journal-toaster journal-toaster-scroll",

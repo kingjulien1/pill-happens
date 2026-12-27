@@ -694,14 +694,13 @@ export function JournalNotification({
         (!stack.expanded && host?.dataset.front === "false")
       )
         return false;
-      // A list keeps native touch scrolling over its text. The artwork
-      // remains a small pull handle; a single card accepts its whole summary.
-      // An expanded header also accepts the closing pull; its body stays native.
+      // Only a list with actual overflow needs its text for native scrolling.
+      // The artwork still handles gestures there, and an open body scrolls independently.
       return (
         event.type !== "pointerdown" ||
         event.pointerType !== "touch" ||
         expandedRef.current ||
-        stack.count <= 1 ||
+        !host?.closest("[data-sonner-toaster][data-can-scroll]") ||
         !stack.expanded ||
         Boolean(
           event.target instanceof Element &&

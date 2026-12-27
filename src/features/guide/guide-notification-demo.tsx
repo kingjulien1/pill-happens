@@ -127,7 +127,7 @@ export function GuideNotificationDemo() {
             ? "Loading has no countdown and cannot be swiped away. Clear demos removes it through the programmatic exit, just as a completed operation would replace or dismiss it."
             : kind === "update"
               ? "This update example is deliberately persistent. It remains until you clear the demo or dismiss it; it does not reload the app."
-              : "Timed notices have ten visible reading seconds. Focus, holds and opening details pause the clock. Swipe sideways to dismiss.",
+              : "Timed notices have ten visible reading seconds. Focus, holds and opening details pause the clock. Swipe up or sideways to dismiss.",
         ],
         facts: [
           { label: "Source", value: "Developer Guide" },
