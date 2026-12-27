@@ -1,5 +1,5 @@
 .field {
-  --amount-text: var(--color-violet-100, #ede9fe);
+  --amount-text: var(--foreground);
   color: var(--amount-text);
   font-size: var(--intake-input-font-size, var(--text-sm));
   font-weight: var(--intake-input-font-weight);
@@ -141,12 +141,6 @@
 
 .dose > span {
   flex: 0 0 auto;
-}
-
-@media (prefers-color-scheme: light) {
-  .field {
-    --amount-text: var(--color-violet-950, #2e1065);
-  }
 }
 
 .separator {

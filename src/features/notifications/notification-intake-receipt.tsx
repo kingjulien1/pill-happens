@@ -23,13 +23,17 @@ export function NotificationIntakeReceipt({
   const { dayTotal, review } = after;
   const rows = useMemo(
     () =>
-      review?.entries.map((item, index) => ({
-        ...item,
-        id: String(index),
-        createdAt: item.takenAt,
-        note: "",
-      })),
-    [review],
+      // The frozen review may also include peers from the same category. A
+      // medication-only total must reveal only the entries it actually counts.
+      review?.entries
+        .filter((item) => groupReview || item.medicationId === "0")
+        .map((item, index) => ({
+          ...item,
+          id: String(index),
+          createdAt: item.takenAt,
+          note: "",
+        })),
+    [review, groupReview],
   );
   const deadlines = useMemo(
     () =>
@@ -92,7 +96,11 @@ export function NotificationIntakeReceipt({
       ) : (
         <>
           {totals && (
-            <ReceiptComparison confirmed editing={Boolean(before)} {...totals} />
+            <ReceiptComparison
+              confirmed
+              editing={Boolean(before)}
+              {...totals}
+            />
           )}
           <IntakeReceiptCard
             before={before}

@@ -435,6 +435,12 @@
   --surface-reading: color-mix(in srgb, var(--check-in-start) 35%, var(--check-in-middle));
   color: var(--foreground);
 }
+.checkInDialog [data-check-in-form] :has(> [data-sleep-cycle-import]) {
+  /* This subsection keeps an even horizontal field behind the full report. */
+  --subsection-background: linear-gradient(90deg, #30294b, #20283e);
+  --section-content-bg: transparent;
+  --subsection-backdrop: none;
+}
 .form[data-check-in-form] {
   --form-row-gap: 30px;
   --checkin-line: var(--check-in-outer-color);
@@ -442,47 +448,6 @@
   padding-block-start: 4px;
 }
 .form[data-check-in-form]::before { content: none; }
-.horizon {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--check-in-key);
-}
-.horizon::before, .horizon::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--input));
-}
-.horizon::after { transform: scaleX(-1); }
-.horizon svg {
-  display: block;
-  width: 52px;
-  height: 26.75px;
-  overflow: visible;
-}
-.form[data-check-in-form="morning"] .horizon { color: var(--color-sky-200); }
-@media (prefers-reduced-motion: no-preference) {
-  .form[data-check-in-form="morning"] .horizon path:last-child {
-    animation: daybreak 7s ease-in-out infinite;
-  }
-  .form[data-check-in-form="evening"] .horizon circle,
-  .form[data-check-in-form="evening"] .horizon path:last-child {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: starlight 6s ease-in-out infinite;
-  }
-  .horizon circle:nth-child(even) { animation-delay: -2s; }
-}
-@keyframes daybreak {
-  0%, 74%, 100% { opacity: .72; transform: translateY(0); }
-  87% { opacity: 1; transform: translateY(-2px); }
-}
-@keyframes starlight {
-  0%, 65%, 100% { opacity: .7; transform: scale(1); }
-  82% { opacity: 1; transform: scale(1.3); }
-}
-
 .card :global(.intake-card-total).sampleMetric {
   gap: 4px;
   color: color-mix(in srgb, var(--check-in-ink) 78%, transparent);

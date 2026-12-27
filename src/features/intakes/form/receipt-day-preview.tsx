@@ -44,7 +44,7 @@ export function ReceiptHeading({
   const amount = group ? "" : ` at ${formatDose(mg)} mg`;
   return (
     <div ref={row} className={styles.heading}>
-      <h3 id={id} tabIndex={-1} title={[name, "Intake Review"].filter(Boolean).join(" ")}>
+      <h3 data-intake-review-heading id={id} tabIndex={-1} title={[name, "Intake Review"].filter(Boolean).join(" ")}>
         {name && <span ref={subject}>{name}</span>}
         <span>Intake Review</span>
       </h3>

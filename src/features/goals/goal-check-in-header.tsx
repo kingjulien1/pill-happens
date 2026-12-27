@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { DialogDivider } from "@/components/dialogs/dialog-divider";
 import { Rocket } from "lucide-react";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatDay } from "@/lib/domain";
@@ -70,9 +71,7 @@ export function GoalCheckInHeader({
           </p>
         </>
       )}
-      <div ref={dividerRef} className={styles.dividerRocket} aria-hidden="true">
-        <Rocket />
-      </div>
+      <DialogDivider ref={dividerRef} icon={Rocket} />
     </header>
   );
 }

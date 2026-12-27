@@ -5,12 +5,12 @@
 
 /* Keep the stack frame and its outer stroke inside the scrolling receipt. */
 .receipt [data-receipt-history] [data-intake-group][data-grouped="true"] {
-  margin-inline: 0;
+  margin-inline: calc(var(--notice-content-inset) - 12px + var(--intake-group-border-outset));
   padding-inline: calc(var(--intake-group-space) + var(--intake-group-border-width));
   padding-block-start: 3px;
 }
 .receipt [data-receipt-history] :global(.intake-group-glass) {
-  --receipt-frame-fade: linear-gradient(to bottom, transparent 3px, black 33px);
+  --receipt-frame-fade: linear-gradient(to bottom, transparent 12px, black 42px);
   -webkit-mask-image: var(--receipt-frame-fade);
   mask-image: var(--receipt-frame-fade);
 }
@@ -18,6 +18,8 @@
   opacity: .75;
 }
 
-.receipt [data-receipt-history] :global(.intake-group-label) {
-  background: #232943;
+.receipt[data-intake-receipt="created"] [data-receipt-total] {
+  color: var(--toast-ink);
+  font-size: clamp(8.4px, 2.352vw, 10.08px);
 }
+.receipt[data-intake-receipt="created"] [data-receipt-total] b { font-weight: 668; }

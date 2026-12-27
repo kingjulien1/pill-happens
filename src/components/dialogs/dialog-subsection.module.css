@@ -337,3 +337,16 @@
   font-weight: 650;
   line-height: 1.25;
 }
+
+
+/* Paint only the journal card surface at reduced strength, keeping text opaque. */
+:global([data-journal-sections]) .frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--subsection-wash);
+  opacity: .47;
+  pointer-events: none;
+}

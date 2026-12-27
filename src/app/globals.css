@@ -3746,6 +3746,10 @@ input[type="time"] {
   /* The subsection wash uses the same stops with 25% more alpha at each stop. */
   --goal-subsection-glass: linear-gradient(110deg, #312e8178, #581c873c, #0369a150);
   --goal-trigger-edge: #a5b4fc66;
+  --journal-panel-inset: 7px;
+  --journal-panel-rim-rgb: 132 158 221;
+  --journal-panel-overlay: color-mix(in srgb, var(--color-fuchsia-600, #c026d3) 10%, transparent);
+  --journal-panel-field: linear-gradient(113deg, #2e2049 0%, #202344 52%, #152940 100%);
 }
 
 /* The save hint, timestamp controls and projected lock share the override state. */
@@ -3774,7 +3778,7 @@ input[type="time"] {
   --field-edge: #a5b4fc73;
   --field-glass: var(--goal-trigger-glass);
 }
-:where([data-timing-pinned="true"], [data-medication-locked="true"], [data-log-locked="true"] :is([data-intake-amount-field], [data-intake-presets-field])) {
+:where([data-timing-pinned="true"], [data-medication-locked="true"], [data-log-locked="true"] [data-intake-amount-field]) {
   --field-edge: var(--intake-locked-rim);
   --field-glass: linear-gradient(var(--intake-locked-wash) 0 0), var(--intake-field-glass);
 }

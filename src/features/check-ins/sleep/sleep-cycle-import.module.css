@@ -11,28 +11,15 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: [notice] auto [suggestion] auto [space] auto [midpoint] auto [heading] auto;
+  grid-template-rows: [notice] auto [suggestion] auto [space] auto [heading] auto;
   margin-inline: calc(-1 * var(--import-inset));
   padding: 13px var(--import-inset) 6px;
   border-radius: var(--dialog-radius-surface) var(--dialog-radius-surface) 0 0;
-  background:
-    linear-gradient(to bottom, color-mix(in srgb, var(--import-caption) 33%, transparent), transparent),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-mauve-800) 20%, transparent), transparent);
 }
 .noticeBackdrop {
   grid-row: notice;
   border-radius: 14px;
   background: var(--notice-shadow);
-}
-/* Both halves of the draft space grow equally, keeping the fade tip halfway to the heading. */
-.lead::after {
-  content: "";
-  position: absolute;
-  grid-row: suggestion / midpoint;
-  inset: 0 var(--import-inset);
-  z-index: -1;
-  background: linear-gradient(to bottom, var(--notice-shadow), transparent);
-  pointer-events: none;
 }
 .draftSpace:has(> button) { padding-bottom: 16px; }
 .draftSpace { grid-row: space / heading; padding-top: 12.35px; }
@@ -80,7 +67,7 @@
   gap: 2px;
   border: 1px solid color-mix(in srgb, var(--checkin-line) 24%, transparent);
   border-radius: 16px;
-  background: linear-gradient(110deg, #21193388, #201d3488);
+  background: linear-gradient(90deg, #21193388, #201d3488);
 }
 .tools :is(a, button) {
   display: grid;
@@ -176,7 +163,7 @@
   padding: 3px;
   border: 0;
   border-radius: 22px;
-  background: linear-gradient(130deg, color-mix(in srgb, var(--report-accent) 85%, white),
+  background: linear-gradient(90deg, color-mix(in srgb, var(--report-accent) 85%, white),
     color-mix(in srgb, var(--report-accent) 72%, var(--report-face)));
   color: var(--report-face);
   font-size: 13px;

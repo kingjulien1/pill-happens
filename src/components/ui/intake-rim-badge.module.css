@@ -1,0 +1,21 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rim-badge-gap, 4px);
+  padding: var(--rim-badge-padding, 1px 6px);
+  border: 1px solid var(--rim-badge-rim, #d5ceff9c);
+  border-radius: 8px;
+  background: var(--rim-badge-face, #352b57);
+  color: var(--rim-badge-ink, #f0e9ff);
+  font: var(--rim-badge-weight, 650) var(--rim-badge-size, 10px)/1.3 var(--font-sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.badge > svg {
+  flex: none;
+  width: var(--rim-badge-icon-size, 1em);
+  height: var(--rim-badge-icon-size, 1em);
+  stroke-width: var(--rim-badge-stroke, 2.445);
+}

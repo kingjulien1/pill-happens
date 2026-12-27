@@ -62,9 +62,9 @@
 }
 
 .frame[data-launch-style="brand"] .button[data-launch-face] {
-  --launch-ink: #271c39;
-  --launch-secondary: #382342;
-  background: linear-gradient(110deg, #78c8ff, #bfb9ee 48%, #ffa4bb);
+  --launch-ink: #bfb9ee;
+  --launch-secondary: #ffa4bb;
+  background: #271c39;
   box-shadow: inset 0 0 8px #f4dcff60, 0 0 12px #9951bd35;
 }
 .frame[data-launch-style="brand"] .button[data-launch-face]::after {

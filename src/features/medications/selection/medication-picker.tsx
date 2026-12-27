@@ -6,8 +6,8 @@ import {
   Check,
   ChevronRight,
   Clock3,
-  FlaskConical,
-  FolderOpen,
+  LayoutGrid,
+  ArrowDownWideNarrow,
   Layers,
   Library,
   LockKeyhole,
@@ -20,7 +20,6 @@ import {
   getMedicationCategory,
 } from "../lib/medication-categories";
 import { isMeteredMedicationType } from "../lib/medication-types";
-import { groupLibrary } from "./medication-groups";
 import { sortMedicationsByUsage } from "@/features/medications/lib/medication-usage";
 import { intakeHistoryIndex } from "@/features/intakes/lib/intake-history-index";
 import { isIntakeFormDraft } from "@/features/intakes/lib/intake-form-draft";
@@ -38,9 +37,9 @@ import {
   formatDose,
   toLocalInput,
   type AppData,
-  type Intake,
   type Medication,
 } from "@/lib/domain";
+import { categoryFilters, orderMedicationList } from "./medication-list";
 import styles from "./medication-picker.module.css";
 
 type PickerProps = {
@@ -52,8 +51,8 @@ type PickerProps = {
   trigger: RefObject<HTMLButtonElement | null>;
   onChoose: (id: string) => void;
 };
-const filters = ["All", "Locked", "With drafts"] as const;
-const filterIcons = [Library, LockKeyhole, Layers];
+const filters = ["Entire Library", "Locked", "Drafts"] as const;
+const filterIcons = [LayoutGrid, LockKeyhole, Layers];
 
 export default function MedicationPicker(props: PickerProps) {
   const { data } = useJournalState();
@@ -69,9 +68,10 @@ function LibraryPicker({
   onChoose,
   data,
 }: PickerProps & { data: AppData }) {
-  const [ingredientsOnly, setIngredientsOnly] = useState(false);
+  const [order, setOrder] = useState("usage");
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [filter, setFilter] =
+    useState<(typeof filters)[number]>("Entire Library");
   const { store } = useJournalWorkspace();
   const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
   const draftCounts = useMemo(() => {
@@ -102,45 +102,44 @@ function LibraryPicker({
     ranked.filter((m) => locks.get(m.id)).length,
     ranked.filter((m) => draftCounts.has(m.id)).length,
   ];
+  const lastUse = useMemo(() => {
+    const dates = new Map<string, number>();
+    for (const intake of data.intakes) {
+      const time = Date.parse(intake.takenAt);
+      dates.set(
+        intake.medicationId,
+        Math.max(time, dates.get(intake.medicationId) ?? 0),
+      );
+    }
+    return dates;
+  }, [data.intakes]);
   const visible = ranked.filter(
     (m) =>
-      filter === "All" ||
+      filter === "Entire Library" ||
       (filter === "Locked" ? locks.get(m.id) : draftCounts.has(m.id)),
   );
-  const groups = groupLibrary(visible, ingredientsOnly);
-  const latest = useMemo(() => {
-    const ids = new Set(medications.map((m) => m.id));
-    return data.intakes.reduce<Intake | undefined>(
-      (last, intake) =>
-        ids.has(intake.medicationId) &&
-        (!last || Date.parse(intake.takenAt) > Date.parse(last.takenAt))
-          ? intake
-          : last,
-      undefined,
-    );
-  }, [data.intakes, medications]);
+  const options = orderMedicationList(visible, order, lastUse);
+  const latest = useMemo(
+    () =>
+      medications.reduce<Medication | undefined>((last, medication) => {
+        const date = lastUse.get(medication.id);
+        return date !== undefined && (!last || date > lastUse.get(last.id)!)
+          ? medication
+          : last;
+      }, undefined),
+    [medications, lastUse],
+  );
 
-  function renderCard(
-    m: Medication,
-    category?: string,
-    groupedIngredient = false,
-  ) {
+  function renderCard(m: Medication) {
     const lock = locks.get(m.id);
     const drafts = draftCounts.get(m.id) ?? 0;
     const prior = usage.get(m.id) ?? 0;
     const selected = value === m.id;
     const ingredient = m.activeIngredient?.trim() ?? "";
     const firstWord = ingredient.split(/\s+/)[0];
-    const tags: string[] = getMedicationCategories(m)
-      .map((id) => getMedicationCategory(id).label)
-      .filter((label) => category !== label);
-    if (!category && !tags.length) tags.push("Uncategorized");
-    if (
-      !groupedIngredient &&
-      ingredient &&
-      (firstWord !== ingredient || !category)
-    )
-      tags.push(ingredient);
+    const categories = getMedicationCategories(m)
+      .map((id) => getMedicationCategory(id).shortLabel)
+      .join(" · ");
     return (
       <button
         key={m.id}
@@ -155,6 +154,25 @@ function LibraryPicker({
           else buttons.current.delete(m.id);
         }}
       >
+        <span className={styles.badgeRail}>
+          <span className={styles.categoryBadge} title={categories}>
+            {categories || "Uncategorized"}
+          </span>
+          {ingredient && (
+            <span className={styles.substanceBadge} title={ingredient}>
+              {ingredient}
+            </span>
+          )}
+          {lock && (
+            <span className={styles.lock}>
+              <LockKeyhole aria-label="Locked until" />
+              {toLocalInput(
+                new Date(lock.deadline),
+                data.settings.timezone,
+              ).slice(11)}
+            </span>
+          )}
+        </span>
         <span className={styles.mark}>
           <InlineMedicationMark
             color={m.color}
@@ -164,11 +182,11 @@ function LibraryPicker({
         </span>
         <span className={styles.body}>
           <strong className={styles.title}>
-            {m.name}
+            <span className={styles.medName}>{m.name}</span>
             {firstWord && (
               <>
                 <i aria-hidden>·</i>
-                {firstWord}
+                <span className={styles.ingredient}>{firstWord}</span>
               </>
             )}
             <i aria-hidden>·</i>
@@ -189,20 +207,6 @@ function LibraryPicker({
               <b>{prior}</b> prior {prior === 1 ? "intake" : "intakes"}
             </span>
           </span>
-          {tags.length > 0 && (
-            <span className={styles.tags}>{tags.join(" · ")}</span>
-          )}
-          {lock && (
-            <span className={styles.lock}>
-              <LockKeyhole /> Locked until{" "}
-              <b>
-                {toLocalInput(
-                  new Date(lock.deadline),
-                  data.settings.timezone,
-                ).slice(11)}
-              </b>
-            </span>
-          )}
         </span>
         <span className={styles.select} aria-hidden>
           {selected ? <Check /> : <ChevronRight />}
@@ -215,81 +219,77 @@ function LibraryPicker({
     <SelectionDialog
       {...{ open, onClose, onExited, trigger }}
       title="Choose medication"
-      description="Browse by category and ingredient. Open a medication to use it for this intake, or filter the library to see active locks and saved drafts."
+      description="Choose a medication for this intake. Filter by locks or drafts, then narrow the list by category or sort it by name and usage."
       descriptionClassName={styles.introduction}
       controls={
-        <div
-          className={styles.filters}
-          role="group"
-          aria-label="Filter medications"
-        >
-          {filters.map((name, i) => {
-            const Icon = filterIcons[i];
-            return (
-              <Fragment key={name}>
-                {i > 0 && <i aria-hidden>·</i>}
-                <button
-                  type="button"
-                  aria-pressed={name === filter}
-                  onClick={() => setFilter(name)}
-                >
-                  <Icon aria-hidden />
-                  {name}
-                  <b>{counts[i]}</b>
-                </button>
-              </Fragment>
-            );
-          })}
+        <div className={styles.controls}>
+          <div
+            className={styles.filters}
+            role="group"
+            aria-label="Filter medications"
+          >
+            {filters.map((name, i) => {
+              const Icon = filterIcons[i];
+              return (
+                <Fragment key={name}>
+                  {i > 0 && <i aria-hidden>·</i>}
+                  <button
+                    type="button"
+                    aria-pressed={name === filter}
+                    onClick={() => setFilter(name)}
+                  >
+                    <Icon aria-hidden />
+                    {name}
+                    <span aria-hidden>·</span>
+                    <b>{counts[i]}</b>
+                  </button>
+                </Fragment>
+              );
+            })}
+          </div>
+          <label className={styles.sort}>
+            <ArrowDownWideNarrow aria-hidden /> Sort &amp; filter
+            <select value={order} onChange={(e) => setOrder(e.target.value)}>
+              <optgroup label="Sort medications">
+                <option value="usage">Most used</option>
+                <option value="recent">Last logged</option>
+                <option value="name">Name A–Z</option>
+              </optgroup>
+              <optgroup label="Only show">
+                {categoryFilters.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </label>
         </div>
       }
     >
-      {groups.map(({ category, ingredients, singles }) => (
-        <section
-          key={category ?? "unfiled"}
-          aria-label={category ?? "Medications"}
-          className={styles.group}
-          data-category={category || undefined}
-        >
-          {category && (
-            <h3>
-              <FolderOpen aria-hidden />
-              {category}
-            </h3>
-          )}
-          {ingredients.map(({ label, medications }) => (
-            <section
-              key={label}
-              aria-label={label}
-              className={styles.ingredients}
-            >
-              <h4>
-                <FlaskConical aria-hidden />
-                {label}
-              </h4>
-              {medications.map((m) => renderCard(m, category, true))}
-            </section>
-          ))}
-          {singles.map((m) => renderCard(m, category))}
-        </section>
-      ))}
-      {!visible.length && (
+      <div className={styles.choices}>{options.map(renderCard)}</div>
+      {!options.length && (
         <div className={styles.empty} role="status">
           <Pill aria-hidden />
           <strong>
-            {filter === "All"
-              ? "Your library is empty"
-              : filter === "Locked"
-                ? "No medications are locked"
-                : "No medications with saved drafts"}
+            {ranked.length
+              ? "No medications match these filters"
+              : "Your library is empty"}
           </strong>
-          {filter !== "All" && (
-            <button type="button" onClick={() => setFilter("All")}>
-              Show all medications
+          {ranked.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setOrder("usage");
+                setFilter("Entire Library");
+              }}
+            >
+              Show entire library
             </button>
           )}
         </div>
       )}
-      {ranked.length > 0 && (
+      {latest && (
         <footer className={styles.footer}>
           <h3>
             <Library aria-hidden />
@@ -298,41 +298,20 @@ function LibraryPicker({
           <div className={styles.actions}>
             <button
               type="button"
-              aria-pressed={ingredientsOnly}
-              onClick={() => setIngredientsOnly(!ingredientsOnly)}
+              onClick={() => {
+                setFilter("Entire Library");
+                setOrder("usage");
+                requestAnimationFrame(() =>
+                  buttons.current.get(latest.id)?.focus(),
+                );
+              }}
             >
-              <FlaskConical aria-hidden />
+              <ArrowUpRight aria-hidden />
               <span>
-                Group by ingredient
-                <small>
-                  {ingredientsOnly
-                    ? "Across all categories"
-                    : "Within each category"}
-                </small>
+                Find last logged
+                <small>{latest.name}</small>
               </span>
             </button>
-            {latest && (
-              <button
-                type="button"
-                onClick={() => {
-                  setFilter("All");
-                  requestAnimationFrame(() =>
-                    buttons.current.get(latest.medicationId)?.focus(),
-                  );
-                }}
-              >
-                <ArrowUpRight aria-hidden />
-                <span>
-                  Find last logged
-                  <small>
-                    {
-                      medications.find((m) => m.id === latest.medicationId)
-                        ?.name
-                    }
-                  </small>
-                </span>
-              </button>
-            )}
           </div>
         </footer>
       )}

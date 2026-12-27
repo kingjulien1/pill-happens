@@ -6,6 +6,7 @@ import { newIntakeFormDraft } from "../lib/intake-form-draft";
 import { Bell, FilePenLine } from "lucide-react";
 import { MedicationCard } from "@/features/medications/cards/medication-card";
 import { MedicationCardDose } from "@/features/medications/cards/medication-card-dose";
+import { IntakeRimBadge } from "@/components/ui/intake-rim-badge";
 import { IntakeBorderTabs } from "./intake-border-tabs";
 import {
   useJournalWorkspace,
@@ -82,9 +83,7 @@ function ReminderCard({
       decoration={
         <>
           <IntakeBorderTabs quantity={quantity} />
-          <span className={styles.reminderLabel}>
-            <Bell size={10} aria-hidden /> Reminder
-          </span>
+          <IntakeRimBadge className={styles.reminderLabel} icon={Bell} iconSide="end">Reminder</IntakeRimBadge>
         </>
       }
       aria-label={`${medication.name}, reminder after ${medication.reminderTime}. ${hasEdits ? "Start a fresh draft" : "Open intake draft"} with ${amount} mg`}

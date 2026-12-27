@@ -701,27 +701,6 @@
 .recapIntro time { color: #eee5f5; }
 .readingGuide { margin-top: 15px; }
 .readingGuide strong { color: #eadff2; font-weight: 640; }
-.dividerRocket {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-top: 20px;
-  color: var(--color-purple-400);
-}
-.dividerRocket::before, .dividerRocket::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, currentColor);
-}
-.dividerRocket::after { transform: rotate(180deg); }
-.dividerRocket svg {
-  width: 17px;
-  height: 17px;
-  opacity: .715;
-  stroke-width: 2.45;
-  transform-origin: 50% 90%;
-}
 .recapFooter {
   margin-top: 21px;
   padding-top: 30px;
@@ -740,16 +719,9 @@
   .groups:not([data-directory]) { padding-block-start: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dividerRocket svg { animation: dividerRocket-settle 940ms ease-out 200ms backwards; }
   .recapHeader .overviewHead h3 svg { transform-origin: 54% 76%; animation: telescope-sight 1.25s ease-in-out 360ms backwards; }
   .progressList .details:not([hidden]) { animation: unfold-details 200ms ease-out; }
   .tabFace { transition: background-color 160ms, border-color 160ms; }
-}
-@keyframes dividerRocket-settle {
-  0% { opacity: 0; transform: translate(-3px, 3px) rotate(-12deg); }
-  49% { opacity: .715; transform: translate(1px, -1px) rotate(4deg); }
-  74% { transform: rotate(-2deg); }
-  100% { transform: rotate(0); }
 }
 @keyframes telescope-sight {
   0%, 100% { transform: rotate(0); }

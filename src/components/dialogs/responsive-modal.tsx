@@ -45,6 +45,7 @@ export function ResponsiveModal({
   maxHeight,
   swipeRegion,
   closeLabel,
+  leadingAction,
   interactionLocked = false,
   showFooterNavigation = true,
   role = "dialog",
@@ -69,6 +70,7 @@ export function ResponsiveModal({
   | "maxHeight"
   | "swipeRegion"
   | "closeLabel"
+  | "leadingAction"
   | "id"
   | "initialFocus"
 > & {
@@ -141,6 +143,7 @@ export function ResponsiveModal({
         finalFocus={returnFocus}
         closeDisabled={locked}
         closeLabel={closeLabel}
+        leadingAction={leadingAction}
         desktopWidth={desktopWidth}
         maxHeight={maxHeight}
         swipeRegion={swipeRegion}

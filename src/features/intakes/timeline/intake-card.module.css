@@ -19,15 +19,9 @@
   left: 50%;
   transform: translate(-50%, -66.667%);
 }
-:global([data-intake-group][data-grouped="true"][data-expanded="false"]) :is(.borderTabs, .draftTab) {
+:global([data-intake-group][data-grouped="true"][data-expanded="false"]) .draftTab {
   --compact-badge-background: color-mix(in srgb, var(--color-mauve-800) 32%, transparent);
 }
-.borderTabs [data-intake-quantity] {
-  padding-inline-end: .464em;
-  font-weight: 907;
-}
-.borderTabs [data-intake-quantity] svg { stroke-width: 3.86; }
-
 /* The sibling link covers the artwork without nesting two controls. */
 .medicationLink {
   position: absolute;

@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { BookOpenText, Check, ChevronDown, Copy } from "lucide-react";
-import { formatDay } from "@/lib/domain";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import { journalHighlights } from "./lib/journal-highlights";
 import styles from "./journal-check-in.module.css";
 
@@ -12,14 +11,6 @@ export function JournalDayBrief({ note, day }: { note: string; day: string }) {
   const long = digest.length > 125 || highlights.length > 1;
   return (
     <section className={styles.brief} aria-label="Day in brief">
-      <div className={styles.briefDate}>
-        <BookOpenText size={16} aria-hidden />
-        Journal Check-In{" "}
-        <time dateTime={day}>
-          {formatDay(day, { weekday: "short", month: "short", day: "numeric" })}
-        </time>
-      </div>
-      <h3>Day in brief</h3>
       {highlights.length ? (
         <>
           <ul

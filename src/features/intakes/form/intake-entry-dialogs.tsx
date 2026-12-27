@@ -7,9 +7,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { ListChecks } from "lucide-react";
+import type { MouseEvent } from "react";
+import { intervalText } from "@/features/timing-rules/timing-rules";
 import { toast } from "@/features/notifications/journal-toast";
 import { intakeNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
-import { useJournalState } from "@/providers/journal-provider";
+import { useJournalClock, useJournalState } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import {
   CONFIRMATION_PAUSE_MS,
@@ -27,6 +30,7 @@ import {
   dayIntakes,
   formatDay,
   formatDose,
+  toLocalInput,
   type AppData,
   type Intake,
 } from "@/lib/domain";
@@ -35,6 +39,47 @@ import {
 const IntakeForm = dynamic(() =>
   import("./intake-form").then((module) => module.IntakeForm),
 );
+
+const reviewAction = {
+  label: "Jump to intake review",
+  icon: <ListChecks size={19} strokeWidth={2.68} aria-hidden />,
+  onClick(event: MouseEvent<HTMLButtonElement>) {
+    const heading = event.currentTarget
+      .closest("[data-dialog-surface]")
+      ?.querySelector<HTMLElement>("[data-intake-review-heading]");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "center", behavior: "instant" });
+  },
+};
+
+function EditHeading({
+  intake,
+  timezone,
+}: {
+  intake: Intake;
+  timezone: string;
+}) {
+  const now = useJournalClock();
+  const taken = new Date(intake.takenAt);
+  const minutes = now && Math.floor((now.getTime() - taken.getTime()) / 60_000);
+  const age =
+    minutes === null
+      ? "…"
+      : minutes < 0
+        ? "in " + intervalText(-minutes)
+        : intervalText(minutes) + " ago";
+  return (
+    <span className={shelf.editTitle}>
+      <span>Edit Intake</span>
+      <i aria-hidden>·</i>
+      <time dateTime={intake.takenAt}>
+        {toLocalInput(taken, timezone).slice(11)} / {age}
+      </time>
+      <i aria-hidden>·</i>
+      <span>{intake.medicationName} logged Intake</span>
+    </span>
+  );
+}
 
 /** Edit a saved snapshot, optionally opening directly into reset or delete review. */
 export function EntryEditor({
@@ -193,23 +238,22 @@ export function EntryEditor({
         if (!open) close();
       }}
       scrollKey={`intake:edit:${intake.id}`}
-      headerLead={<div className={shelf.lead}><EditDraftPicker currentId={intake.id} /><IntakeActiveLocks data={editorData} schedule={schedule} /></div>}
-      title="Edit Intake"
+      headerLead={
+        <div className={shelf.lead}>
+          <EditDraftPicker currentId={intake.id} />
+          <IntakeActiveLocks
+            data={editorData}
+            schedule={schedule}
+            entryId={intake.id}
+          />
+        </div>
+      }
+      leadingAction={reviewAction}
+      title={
+        <EditHeading intake={intake} timezone={editorData.settings.timezone} />
+      }
       headerVariant="intake"
       showFooterNavigation={false}
-      context={intake.medicationName}
-      contextDetail={
-        <time dateTime={intake.takenAt}>
-          {new Intl.DateTimeFormat("en-GB", {
-            timeZone: data?.settings.timezone,
-            day: "numeric",
-            month: "short",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23",
-          }).format(new Date(intake.takenAt))}
-        </time>
-      }
       description="Adjust the medication, route or amount to match what you took. The date and time determine which tracking day this entry belongs to."
     >
       <IntakeForm
@@ -261,7 +305,8 @@ export function LogIntakeDialog({
   return (
     <LogIntakeSheet
       key={
-        session.draftSlot ?? (session.reminderId
+        session.draftSlot ??
+        (session.reminderId
           ? reminderDraftKey(session.reminderId, session.day)
           : session.historical
             ? session.day
@@ -323,10 +368,25 @@ function LogIntakeSheet({
               <IntakeActiveLocks data={data} schedule={schedule} />
             </div>
           }
-          title={<span className={shelf.headline}>
-            <span>Log an Intake <i aria-hidden>·</i> <time className={shelf.day} dateTime={day}>{formatDay(day, {weekday:"long", month:"long", day:"numeric"})}</time></span>
-            <span className={shelf.prior}><b>{prior}</b> prior {prior === 1 ? "log" : "logs"} {historical ? "that day" : "today"}</span>
-          </span>}
+          leadingAction={data.medications.some(m => !m.archived) ? reviewAction : undefined}
+          title={
+            <span className={shelf.headline}>
+              <span>
+                Log an Intake <i aria-hidden>·</i>{" "}
+                <time className={shelf.day} dateTime={day}>
+                  {formatDay(day, {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </time>
+              </span>
+              <span className={shelf.prior}>
+                <b>{prior}</b> prior {prior === 1 ? "log" : "logs"}{" "}
+                {historical ? "that day" : "today"}
+              </span>
+            </span>
+          }
           headerVariant="intake"
           showFooterNavigation={false}
         >

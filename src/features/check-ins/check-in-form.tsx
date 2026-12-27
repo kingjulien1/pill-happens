@@ -4,9 +4,9 @@ import { useId, useRef, useState } from "react";
 import { toast } from "@/features/notifications/journal-toast";
 import { checkInNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
 import { ActionIcon } from "@/components/icons/action-icon";
-import { ArrowRight, LoaderCircle, Stamp } from "lucide-react";
+import { ArrowRight, LoaderCircle, Stamp, Sunrise, MoonStar } from "lucide-react";
 import { DialogErrorPanel } from "@/components/dialogs/dialog-error-panel";
-import { CheckInSkyline } from "./check-in-card-artwork";
+import { DialogDivider } from "@/components/dialogs/dialog-divider";
 import { useJournalState } from "@/providers/journal-provider";
 import {
   useJournalWorkspace,
@@ -342,9 +342,7 @@ export function CheckInForm({
       aria-busy={locked}
       data-check-in-form={period}
     >
-      <div role="separator" className={styles.horizon}>
-        <CheckInSkyline period={period} />
-      </div>
+      <DialogDivider icon={morning ? Sunrise : MoonStar} tone={period} />
       {morning ? (
         <MorningSleepFields
           day={day}

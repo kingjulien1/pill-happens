@@ -21,6 +21,7 @@ import {
   useJournalWorkspace,
   useWorkspaceSnapshot,
 } from "@/providers/journal-drafts";
+import { formatDose, toLocalInput } from "@/lib/domain";
 import { SharedDraftStatus } from "@/providers/draft-sync-status";
 import {
   sameDraftRevision,
@@ -183,7 +184,11 @@ export function IntakeDraftPicker({
         .join(" · "),
     }));
   const [blank] = useState(() => base + ":" + crypto.randomUUID());
-  const [selected, setSelected] = useState<string | null>(initialSlot && drafts[base + ":" + initialSlot] ? base + ":" + initialSlot : reminderKey ?? null);
+  const [selected, setSelected] = useState<string | null>(
+    initialSlot && drafts[base + ":" + initialSlot]
+      ? base + ":" + initialSlot
+      : (reminderKey ?? null),
+  );
   const active = selected ?? rows[0]?.key ?? blank;
   if (!selected && rows.length) setSelected(active);
   const [open, setOpen] = useState(false);
@@ -384,42 +389,74 @@ export function EditDraftPicker({ currentId }: { currentId: string }) {
         <Layers aria-hidden />
         <span className={styles.toggleText}>
           <strong>Saved edits</strong>
-          <small>Changes to logged intakes</small>
+          <small>
+            {rows.length
+              ? "Last edited " +
+                toLocalInput(
+                  new Date(drafts["intake:edit:" + rows[0].id].updatedAt),
+                  data!.settings.timezone,
+                ).slice(11)
+              : "No unfinished changes"}
+          </small>
         </span>
         <b>{rows.length}</b>
         <ChevronDown aria-hidden />
       </summary>
       <div className={styles.panel}>
+        {rows.length > 0 && (
+          <div className={styles.toolbar}>
+            <SharedDraftStatus />
+          </div>
+        )}
         {rows.length ? (
-          rows.map((entry) => (
-            <button
-              key={entry.id}
-              className={styles.editItem}
-              type="button"
-              aria-current={entry.id === currentId || undefined}
-              onClick={(event) => {
-                if (entry.id !== currentId)
-                  openDialog({ kind: "intake-edit", id: entry.id });
-                else
-                  event.currentTarget
-                    .closest("details")
-                    ?.removeAttribute("open");
-              }}
-            >
-              <strong>{entry.medicationName}</strong>
-              <span>
-                {entry.id === currentId
-                  ? "Current edit"
-                  : new Date(entry.takenAt).toLocaleString("en-GB", {
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      timeZone: data?.settings.timezone,
-                    })}
-              </span>
-            </button>
-          ))
+          rows.map((entry) => {
+            const saved = drafts["intake:edit:" + entry.id];
+            const draft = isIntakeFormDraft(saved.value)
+              ? saved.value
+              : undefined;
+            const name =
+              data?.medications.find((m) => m.id === draft?.medicationId)
+                ?.name ?? entry.medicationName;
+            return (
+              <button
+                key={entry.id}
+                className={styles.editItem}
+                type="button"
+                aria-current={entry.id === currentId || undefined}
+                onClick={(event) => {
+                  if (entry.id !== currentId)
+                    openDialog({ kind: "intake-edit", id: entry.id });
+                  else
+                    event.currentTarget
+                      .closest("details")
+                      ?.removeAttribute("open");
+                }}
+              >
+                <span className={styles.editCopy}>
+                  <strong>{name}</strong>
+                  <small>
+                    {draft?.quantity || formatDose(entry.quantity)} {Number(draft?.quantity || entry.quantity) === 1 ? "unit" : "units"} ·
+                    Edited{" "}
+                    {toLocalInput(
+                      new Date(saved.updatedAt),
+                      data!.settings.timezone,
+                    ).slice(11)}
+                  </small>
+                </span>
+                <span>
+                  {entry.id === currentId
+                    ? "Current edit"
+                    : new Date(entry.takenAt).toLocaleString("en-GB", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        timeZone: data?.settings.timezone,
+                      })}
+                </span>
+              </button>
+            );
+          })
         ) : (
           <p>Changes you make to an intake will appear here.</p>
         )}

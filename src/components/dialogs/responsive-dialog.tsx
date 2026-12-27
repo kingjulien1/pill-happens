@@ -11,7 +11,7 @@ import {
 } from "react";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
-import { DialogCornerClose } from "./dialog-corner-close";
+import { DialogCornerButton, DialogCornerClose } from "./dialog-corner-close";
 import closeStyles from "./dialog-close.module.css";
 
 const useDesktopDialog = createMediaQueryHook("(min-width: 768px)");
@@ -50,6 +50,8 @@ type SurfaceProps = Omit<ComponentProps<"div">, "className" | "children"> &
     children: ReactNode;
     closeLabel?: string;
     closeDisabled?: boolean;
+    /** Optional peer to Close, anchored to the opposite corner outside the scroller. */
+    leadingAction?: { label: string; icon: ReactNode; onClick: ComponentProps<"button">["onClick"] };
     /** Disable when the header renders its own close action. */
     showCornerClose?: boolean;
     /** Fraction of sheet height that can start a downward dismissal. */
@@ -65,6 +67,7 @@ export function ResponsiveDialogSurface({
   children,
   closeLabel = "Close",
   closeDisabled,
+  leadingAction,
   showCornerClose = true,
   swipeRegion,
   desktopWidth,
@@ -86,6 +89,16 @@ export function ResponsiveDialogSurface({
       }
     />
   );
+  const corners = (
+    <>
+      {leadingAction && <DialogCornerButton
+        className={closeStyles.leadingPosition}
+        aria-label={leadingAction.label} title={leadingAction.label}
+        onClick={leadingAction.onClick} disabled={closeDisabled}
+      >{leadingAction.icon}</DialogCornerButton>}
+      {close}
+    </>
+  );
   const size =
     desktopWidth != null || maxHeight != null
       ? {
@@ -101,7 +114,7 @@ export function ResponsiveDialogSurface({
     return (
       <DialogContent {...props} style={size}>
         {children}
-        {close}
+        {corners}
       </DialogContent>
     );
   }
@@ -110,7 +123,7 @@ export function ResponsiveDialogSurface({
       {...props}
       style={size}
       swipeRegion={swipeRegion}
-      corner={close}
+      corner={corners}
     >
       {children}
     </DrawerContent>

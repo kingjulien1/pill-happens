@@ -5,3 +5,19 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile [data-brand-mark] {
+    transform-origin: center;
+    animation: wind-and-release 6s linear infinite;
+  }
+  .tile:is(:active, :disabled) [data-brand-mark] { animation-play-state: paused; }
+}
+@keyframes wind-and-release {
+  0% { transform: rotate(0) scale(1); animation-timing-function: cubic-bezier(.08,.75,.19,1); }
+  55% { transform: rotate(-75deg) scale(.91); animation-timing-function: cubic-bezier(.48,0,.24,1); }
+  69% { transform: rotate(386deg) scale(1.055); animation-timing-function: ease-out; }
+  75% { transform: rotate(351deg) scale(.985); animation-timing-function: ease-in-out; }
+  80% { transform: rotate(363deg) scale(1.005); animation-timing-function: ease-out; }
+  83.333%, 100% { transform: rotate(360deg) scale(1); }
+}

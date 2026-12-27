@@ -1,4 +1,5 @@
 import { CompactBadge } from "@/components/ui/compact-badge";
+import { IntakeRimBadge } from "@/components/ui/intake-rim-badge";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import styles from "./intake-card.module.css";
@@ -21,14 +22,15 @@ export function IntakeBorderTabs({
         </CompactBadge>
       )}
       <span className={styles.borderTabs}>
-        <CompactBadge
+        <IntakeRimBadge
+          icon={X}
+          iconSide="end"
           data-intake-quantity={quantity}
           title={`Amount taken: ${quantity}`}
           aria-hidden="true"
         >
           {quantity}
-          <X aria-hidden="true" />
-        </CompactBadge>
+        </IntakeRimBadge>
         {children}
       </span>
     </>

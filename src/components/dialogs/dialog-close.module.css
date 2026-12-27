@@ -82,10 +82,14 @@
   .cornerClose { transition: none; }
 }
 
+.cornerClose.leadingPosition,
 .cornerClose.defaultPosition {
   position: absolute;
   z-index: 12;
   inset-block-start: var(--dialog-corner-inset);
+}
+.cornerClose.leadingPosition { inset-inline-start: var(--dialog-corner-inset); }
+.cornerClose.defaultPosition {
   inset-inline-end: var(--dialog-corner-inset);
 }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
