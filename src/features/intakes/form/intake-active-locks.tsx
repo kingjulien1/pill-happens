@@ -83,7 +83,12 @@ export function IntakeActiveLocks({
       >
         <div className={styles.lockScope}>
           <span>{timingScopes[rule.scope]}</span>
-          {current && <b>This intake</b>}
+          {current ? (
+            <b>This intake</b>
+          ) : (
+            active.length > 1 &&
+            rule.id === next.rule.id && <b>Next to clear</b>
+          )}
         </div>
         <div className={styles.lockHeadline}>
           <strong>{ruleLabel(rule)}</strong>
@@ -129,6 +134,28 @@ export function IntakeActiveLocks({
             </button>
           )}
         </div>
+        <details className={styles.entryDetails}>
+          <summary>
+            <ChevronDown aria-hidden />
+            Timing rule details
+          </summary>
+          <dl>
+            <div>
+              <dt>Interval per unit</dt>
+              <dd>{intervalText(rule.minutes)}</dd>
+            </div>
+            <div>
+              <dt>Window after this log</dt>
+              <dd>{intervalText(Math.ceil((clears - at) / 60_000))}</dd>
+            </div>
+          </dl>
+          <Link
+            className={styles.ruleLink}
+            href={"/timing-rules/" + encodeURIComponent(rule.id)}
+          >
+            View timing rule <ArrowUpRight aria-hidden />
+          </Link>
+        </details>
       </li>
     );
   });

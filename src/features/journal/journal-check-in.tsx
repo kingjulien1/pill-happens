@@ -198,13 +198,13 @@ export function JournalCheckIn({
           {open && (
             <CheckInSection
               caption="Writing review"
-              description="Review a summary or proposed edits before applying them to this page."
             >
               <JournalReviewPanel
                 key={day}
                 day={day}
                 note={writing.note}
                 onApply={writing.setNote}
+                onWrite={() => writingTrigger.current?.click()}
                 disabled={busy}
               />
             </CheckInSection>

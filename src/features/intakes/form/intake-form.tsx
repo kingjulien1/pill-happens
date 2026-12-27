@@ -429,7 +429,6 @@ export function IntakeForm({
             sharedPin={timing.pinned && !draft.value.clockMode}
             storage={draftFeedback.status}
             timezone={timezone}
-            name={draftMedicationName}
           />
       )}
       additionalAction={<DialogFooterButton icon={Eye} label="Review" onClick={() => {

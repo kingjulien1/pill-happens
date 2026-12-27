@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   CloudCheck,
   Files,
+  ChevronDown,
   NotebookPen,
   Layers,
   Plus,
@@ -47,11 +48,9 @@ import {
 } from "../lib/intake-form-draft";
 import { revision } from "@/lib/shared-drafts";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
+import { InlineMedicationMark } from "@/features/medications/cards/medication-card-icon";
 import { INTAKE_ROUTES } from "../lib/intake-routes";
-import {
-  parseIntakeQuantity,
-  resolveIntakeQuantity,
-} from "../lib/intake-quantity";
+import { resolveIntakeQuantity } from "../lib/intake-quantity";
 import { IntakeShelfFace, shelfTimestamp } from "./intake-shelf-face";
 import styles from "./intake-draft-picker.module.css";
 
@@ -62,6 +61,9 @@ type DraftRow = {
   amount: string;
   note: string;
   synced: boolean;
+  medication?: Medication;
+  total?: string;
+  fields: { label: string; value: string; previous?: string }[];
 };
 
 function describeDraft(
@@ -98,40 +100,122 @@ function describeDraft(
   const route = INTAKE_ROUTES.find((r) => r.value === value.route)?.label;
   const now = Date.now();
   const stamp = shelfTimestamp(updatedAt, timezone, now);
-  let note = route && value.route !== "unspecified" ? route : "";
-  if (original) {
-    const changes: string[] = [];
-    if (!prior) changes.push("medication");
-    if (parseIntakeQuantity(value.quantity) !== original.quantity)
-      changes.push("amount");
-    if (
-      value.route !== undefined &&
-      value.route !== (original.route ?? "unspecified")
-    )
-      changes.push("route");
-    if (
-      intakeDraftDisplayTime(value, timezone) !==
-      toLocalInput(original.takenAt, timezone)
-    )
-      changes.push("time");
-    note = changes.length
-      ? "Changed " + changes.join(", ")
-      : "Logged " + shelfTimestamp(Date.parse(original.takenAt), timezone, now);
+  const strength = medication?.strengthMg ?? prior?.strengthMg;
+  const mg =
+    validQuantity && effectiveQuantity !== null && strength !== undefined
+      ? effectiveQuantity * strength
+      : undefined;
+  const total =
+    mg === undefined
+      ? undefined
+      : (mg > 0 && mg < 0.01 ? "<0.01" : formatDose(mg)) + " mg";
+  const fields: DraftRow["fields"] = [];
+  function field(label: string, value: string, originalValue?: string) {
+    fields.push({
+      label,
+      value,
+      previous: originalValue !== value ? originalValue : undefined,
+    });
   }
-  return { key, name, stamp, amount, note, synced };
+  if (original && !prior) field("Medication", name, original.medicationName);
+  const originalUnit = getMedicationType(
+    original?.medicationForm ?? (prior && medication?.form),
+  );
+  field(
+    "Amount",
+    amount,
+    original &&
+      formatDose(original.quantity) +
+        " " +
+        (original.quantity === 1 ? originalUnit.unit : originalUnit.units),
+  );
+  if (strength !== undefined)
+    field(
+      "Strength per unit",
+      formatDose(strength) + " mg",
+      original && formatDose(original.strengthMg) + " mg",
+    );
+  const originalRoute =
+    original &&
+    (INTAKE_ROUTES.find((r) => r.value === (original.route ?? "unspecified"))
+      ?.label ??
+      "Not specified");
+  field("Route", route ?? originalRoute ?? "Not specified", originalRoute);
+  if (original || value.clockMode === "pinned") {
+    const display = intakeDraftDisplayTime(value, timezone);
+    field(
+      "Intake time",
+      display.replace("T", " ") || "Time not set",
+      original && toLocalInput(original.takenAt, timezone).replace("T", " "),
+    );
+  } else if (value.clockMode === "automatic") {
+    field("Intake time", "Follows the clock");
+  }
+  const changes = fields.filter((f) => f.previous !== undefined).length;
+  const note = original
+    ? changes
+      ? changes + (changes === 1 ? " field changed" : " fields changed")
+      : "Logged " + shelfTimestamp(Date.parse(original.takenAt), timezone, now)
+    : reminder
+      ? "From reminder"
+      : "";
+  return { key, name, stamp, amount, total, note, synced, medication, fields };
+}
+
+function DraftDetails({ row }: { row: DraftRow }) {
+  return (
+    <details className={styles.entryDetails}>
+      <summary>
+        <ChevronDown aria-hidden />
+        {row.fields.some((field) => field.previous !== undefined)
+          ? "Compare with saved intake"
+          : "Draft details"}
+      </summary>
+      <dl>
+        {row.fields.map((field) => (
+          <div key={field.label}>
+            <dt>{field.label}</dt>
+            <dd>
+              {field.previous !== undefined && (
+                <>
+                  <del>{field.previous}</del>{" "}
+                  <span aria-label="changed to">→</span>{" "}
+                </>
+              )}
+              {field.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
 }
 
 function DraftContents({ row, current }: { row: DraftRow; current: boolean }) {
   return (
     <>
       <span className={styles.rowCopy}>
-        <strong>{row.name}</strong>
+        <span className={styles.identity}>
+          {row.medication && (
+            <InlineMedicationMark
+              color={row.medication.color}
+              icon={row.medication.icon}
+              iconRotation={row.medication.iconRotation}
+            />
+          )}
+          <strong>{row.name}</strong>
+        </span>
         <span className={styles.draftFacts}>
           {row.amount}
-          {row.note && <> · {row.note}</>}
+          {row.total && (
+            <>
+              {" "}
+              · <b>{row.total}</b>
+            </>
+          )}
         </span>
         <small className={styles.savedAt}>
-          Edited {row.stamp}
+          {row.note && <>{row.note} · </>}Edited {row.stamp}
           {row.synced && (
             <span>
               <CloudCheck aria-hidden /> Synced
@@ -240,6 +324,7 @@ function DraftItem({
         >
           <Shredder />
         </button>
+        <DraftDetails row={row} />
       </div>
     </div>
   );
@@ -370,7 +455,7 @@ export function IntakeDraftPicker({
       >
         <IntakeShelfFace
           Icon={Files}
-          label="Saved drafts"
+          label="Drafts"
           count={rows.length}
           title={
             current?.name ??
@@ -550,7 +635,7 @@ export function EditDraftPicker({ currentId }: { currentId: string }) {
       <summary className={styles.toggle} data-draft-picker-trigger>
         <IntakeShelfFace
           Icon={Layers}
-          label="Saved edits"
+          label="Drafts"
           count={rows.length}
           title={featured?.row.name ?? "No unfinished edits"}
           detail={
@@ -570,26 +655,32 @@ export function EditDraftPicker({ currentId }: { currentId: string }) {
               <SharedDraftStatus />
             </div>
             {rows.map(({ entry, row }) => (
-              <button
+              <div
                 key={entry.id}
                 className={styles.editItem}
-                type="button"
-                disabled={busy}
-                aria-current={entry.id === currentId || undefined}
-                onClick={(event) => {
-                  if (entry.id !== currentId)
-                    openDialog({ kind: "intake-edit", id: entry.id });
-                  else {
-                    const shelf = event.currentTarget.closest("details");
-                    if (shelf) {
-                      shelf.open = false;
-                      shelf.querySelector("summary")?.focus();
-                    }
-                  }
-                }}
+                data-selected={entry.id === currentId}
               >
-                <DraftContents row={row} current={entry.id === currentId} />
-              </button>
+                <button
+                  className={styles.resume}
+                  type="button"
+                  disabled={busy}
+                  aria-current={entry.id === currentId || undefined}
+                  onClick={(event) => {
+                    if (entry.id !== currentId)
+                      openDialog({ kind: "intake-edit", id: entry.id });
+                    else {
+                      const shelf = event.currentTarget.closest("details");
+                      if (shelf) {
+                        shelf.open = false;
+                        shelf.querySelector("summary")?.focus();
+                      }
+                    }
+                  }}
+                >
+                  <DraftContents row={row} current={entry.id === currentId} />
+                </button>
+                <DraftDetails row={row} />
+              </div>
             ))}
           </>
         ) : (

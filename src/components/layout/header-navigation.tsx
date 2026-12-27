@@ -905,7 +905,6 @@ function NavigationMenu({
             finalFocus={returnFocus}
             className={cn(
               themed.themed,
-              themed.goalPalette,
               styles.popup,
               styles.navigation,
               styles.mobileDialog,
@@ -944,7 +943,6 @@ function NavigationMenu({
                 aria-label="Main navigation"
                 className={cn(
                   themed.themed,
-                  themed.goalPalette,
                   styles.popup,
                   styles.navigation,
                 )}

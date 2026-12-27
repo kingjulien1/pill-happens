@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Feather, ScanText, Settings2, Undo2 } from "lucide-react";
+import type { ReviewSuggestion } from "./journal-review-preview";
 import {
   defaultReviewPreferences,
   type ReviewPreferences,
-  type ReviewPart,
 } from "./lib/journal-editing";
-import styles from "./journal-check-in.module.css";
+import styles from "./journal-review-panel.module.css";
 
-type Suggestion = {
-  markdown: string;
-  summary: string;
-  source: string;
-  sourceHash: string;
-};
+const Preview = dynamic(() => import("./journal-review-preview"), {
+  loading: () => <p role="status">Opening comparison…</p>,
+});
 const endpoint = "/api/journal/suggest";
 
 async function reviewRequest(
@@ -40,17 +38,16 @@ export function JournalReviewPanel({
   day,
   note,
   onApply,
+  onWrite,
   disabled,
 }: {
   day: string;
   note: string;
   onApply: (next: string) => void;
+  onWrite: () => void;
   disabled: boolean;
 }) {
-  const latestNote = useRef(note);
-  useEffect(() => {
-    latestNote.current = note;
-  }, [note]);
+  const inFlight = useRef(false);
   const [preferences, setPreferences] = useState<ReviewPreferences>(
     defaultReviewPreferences,
   );
@@ -59,7 +56,10 @@ export function JournalReviewPanel({
   const [status, setStatus] = useState("");
   const [builtIn, setBuiltIn] = useState(false);
   const [scheduled, setScheduled] = useState(false);
-  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
+  const [suggestion, setSuggestion] = useState<ReviewSuggestion | null>(null);
+  const [undo, setUndo] = useState<{ before: string; after: string } | null>(
+    null,
+  );
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -85,6 +85,8 @@ export function JournalReviewPanel({
   }, [day, attempt]);
 
   async function perform(action: () => Promise<void>) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setWorking(true);
     setStatus("");
     try {
@@ -96,18 +98,23 @@ export function JournalReviewPanel({
           : "The request failed. Please try again.",
       );
     } finally {
+      inFlight.current = false;
       setWorking(false);
     }
   }
   function toggle(key: keyof typeof defaultReviewPreferences, label: string) {
     return (
-      <label className={styles.reviewSwitch}>
+      <label className={styles.switch}>
         <span>{label}</span>
         <input
           type="checkbox"
           role="switch"
           checked={preferences[key]}
-          disabled={!ready || working}
+          disabled={
+            !ready ||
+            working ||
+            (key === "automatic" && !scheduled && !preferences.automatic)
+          }
           onChange={(event) => {
             const value = event.target.checked;
             const previous = preferences;
@@ -131,150 +138,158 @@ export function JournalReviewPanel({
       </label>
     );
   }
+  const stale = Boolean(suggestion && note !== suggestion.source);
+  function prepare() {
+    void perform(async () => {
+      const result = await reviewRequest(endpoint, "POST", { day, note });
+      setSuggestion({ ...result, source: note });
+    });
+  }
   return (
-    <section className={styles.reviewPanel} aria-label="Writing review">
-      <header>
-        <Sparkles size={20} aria-hidden="true" />
-        {toggle("enabled", "Writing review")}
+    <section className={styles.panel} aria-label="Writing review">
+      <header className={styles.header}>
+        <span className={styles.nib}>
+          <Feather aria-hidden />
+        </span>
+        {toggle("enabled", "Page review")}
       </header>
       {ready && preferences.enabled && (
         <>
-          <p>
-            {builtIn
-              ? "Choose a heading from your own words, tidy spacing and punctuation, or apply both."
-              : "Review the wording, choose a short summary heading, or apply both to this page."}
-          </p>
-          {toggle("automatic", "Review after the journal day ends")}
-          {preferences.automatic && (
-            <label className={styles.mode}>
-              Daily action
-              <select
-                value={preferences.dailyAction ?? "suggest"}
-                disabled={working || !ready}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  void perform(async () => {
-                    const result = await reviewRequest(endpoint, "PATCH", {
-                      action: "daily-action",
-                      value,
-                    });
-                    setPreferences(result.preferences);
-                  });
-                }}
-              >
-                <option value="suggest">Prepare suggestions</option>
-                <option value="summary">Apply summary heading</option>
-                <option value="writing">Apply writing edits</option>
-                <option value="both">Apply heading and edits</option>
-              </select>
-            </label>
-          )}
-          <small>
-            {scheduled
-              ? "Runs after the journal day ends. You can review today’s writing manually at any time."
-              : "Daily reviews require the journal’s scheduled editing service."}
-          </small>
-          {toggle("includeCheckIns", "Include morning and evening check-ins")}
-          <div className={styles.actions}>
-            <button
-              type="button"
-              disabled={working || !note.trim()}
-              onClick={() =>
-                void perform(async () => {
-                  const result = await reviewRequest(endpoint, "POST", {
-                    day,
-                    note,
-                  });
-                  setSuggestion({ ...result, source: note });
-                })
-              }
-            >
-              <Sparkles /> Review this page
-            </button>
+          <div className={styles.intro}>
+            <h4>
+              {stale
+                ? "Your page has changed"
+                : suggestion
+                  ? "Review your changes"
+                  : note.trim()
+                    ? "Give this page a second read"
+                    : "Start with your own words"}
+            </h4>
+            <p>
+              {stale
+                ? "Prepare a fresh comparison for this version."
+                : suggestion
+                  ? "Choose a heading, writing edits, or both. Compare the wording before applying it."
+                  : !note.trim()
+                    ? "Write a few lines to preview a heading and edits for this page."
+                    : builtIn
+                      ? "Preview a heading drawn from your writing and a light edit of its spacing and punctuation."
+                      : "Preview a short heading and suggested wording alongside your original."}
+            </p>
           </div>
-          {working && <small role="status">Working…</small>}
-          {suggestion && (
-            <div className={styles.reviewResult}>
-              <strong>{suggestion.summary}</strong>
-              <details>
-                <summary>Read suggested version</summary>
-                <pre className={styles.suggestion}>{suggestion.markdown}</pre>
-              </details>
-              <div className={styles.actions}>
-                {(["summary", "writing", "both"] as const).map(
-                  (part: ReviewPart) => (
-                    <button
-                      type="button"
-                      key={part}
-                      disabled={
-                        working || disabled || note !== suggestion.source
-                      }
-                      onClick={() =>
-                        void perform(async () => {
-                          const { applyJournalReview } =
-                            await import("./lib/journal-enhancement");
-                          if (latestNote.current !== suggestion.source)
-                            throw new Error(
-                              "The page changed. Review it again.",
-                            );
-                          onApply(
-                            applyJournalReview(
-                              day,
-                              suggestion.source,
-                              suggestion,
-                              part,
-                            ),
-                          );
-                          setSuggestion(null);
-                          setStatus(
-                            part === "summary"
-                              ? "Summary heading applied."
-                              : part === "writing"
-                                ? "Writing edits applied."
-                                : "Heading and writing edits applied.",
-                          );
-                        })
-                      }
-                    >
-                      {part === "summary"
-                        ? "Apply heading"
-                        : part === "writing"
-                          ? "Apply edits"
-                          : "Apply both"}
-                    </button>
-                  ),
-                )}
-                <button
-                  type="button"
-                  disabled={working}
-                  onClick={() =>
-                    void perform(async () => {
-                      await reviewRequest(endpoint, "PATCH", {
-                        action: "dismiss",
-                        day,
-                        sourceHash: suggestion.sourceHash,
-                      });
-                      setSuggestion(null);
-                      setStatus("Original kept.");
-                    })
-                  }
-                >
-                  Keep original
-                </button>
-              </div>
-              {note !== suggestion.source && (
-                <small>
-                  The page has changed. Review it again for an updated
-                  suggestion.
-                </small>
-              )}
+          {(!suggestion || stale) && (
+            <div className={styles.actions}>
+              <button
+                className={styles.primary}
+                type="button"
+                disabled={working || disabled}
+                onClick={note.trim() ? prepare : onWrite}
+              >
+                {note.trim() ? <ScanText /> : <Feather />}
+                {note.trim()
+                  ? stale
+                    ? "Refresh comparison"
+                    : "Review this page"
+                  : "Open editor"}
+              </button>
             </div>
           )}
+          {suggestion && !stale && (
+            <Preview
+              key={suggestion.sourceHash}
+              day={day}
+              suggestion={suggestion}
+              disabled={working || disabled}
+              onApply={(next) => {
+                if (note !== suggestion.source || disabled || working) return;
+                setUndo({ before: note, after: next });
+                onApply(next);
+                setSuggestion(null);
+                setStatus("Changes applied.");
+              }}
+              onKeep={() =>
+                void perform(async () => {
+                  await reviewRequest(endpoint, "PATCH", {
+                    action: "dismiss",
+                    day,
+                    sourceHash: suggestion.sourceHash,
+                  });
+                  setSuggestion(null);
+                  setStatus("Original kept.");
+                })
+              }
+            />
+          )}
+          {undo && note === undo.after && (
+            <button
+              className={styles.undo}
+              type="button"
+              disabled={disabled || working}
+              onClick={() => {
+                onApply(undo.before);
+                setUndo(null);
+                setSuggestion(null);
+                setStatus("Original restored.");
+              }}
+            >
+              <Undo2 /> Undo last review
+            </button>
+          )}
+          <details className={styles.settings}>
+            <summary>
+              <Settings2 aria-hidden /> Review settings{" "}
+              <small>
+                {preferences.automatic && scheduled ? "Daily" : "Manual"}
+              </small>
+            </summary>
+            <div>
+              {toggle(
+                "includeCheckIns",
+                "Include morning and evening check-ins",
+              )}
+              {toggle("automatic", "Review after the journal day ends")}
+              {!scheduled && (
+                <p>Daily reviews require the scheduled editing service.</p>
+              )}
+              {preferences.automatic && scheduled && (
+                <label className={styles.mode}>
+                  After the day ends
+                  <select
+                    value={preferences.dailyAction ?? "suggest"}
+                    disabled={working}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      void perform(async () => {
+                        const result = await reviewRequest(endpoint, "PATCH", {
+                          action: "daily-action",
+                          value,
+                        });
+                        setPreferences(result.preferences);
+                      });
+                    }}
+                  >
+                    <option value="suggest">Prepare suggestions</option>
+                    <option value="summary">Apply heading</option>
+                    <option value="writing">Apply writing edits</option>
+                    <option value="both">Apply heading and edits</option>
+                  </select>
+                </label>
+              )}
+            </div>
+          </details>
         </>
       )}
-      {status && <p role="status">{status}</p>}
+      {(!ready || working || status) && (
+        <p role="status">
+          {working ? "Working…" : status || "Loading review settings…"}
+        </p>
+      )}
       {!ready && status && (
-        <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+        <button
+          className={styles.undo}
+          type="button"
+          onClick={() => setAttempt((n) => n + 1)}
+        >
           Retry
         </button>
       )}
