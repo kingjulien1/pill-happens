@@ -89,6 +89,9 @@ export function MedicationCardBase({
   const content = (
     <>
       {background === undefined ? <MedicationCardBackground /> : background}
+      {props["data-intake-card"] !== undefined && (
+        <span className={frameStyles.singleRim} data-single-intake-rim aria-hidden="true" />
+      )}
       {decoration}
       {hasDetailRim && (
         <span

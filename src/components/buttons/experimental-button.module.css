@@ -26,10 +26,7 @@
   touch-action: manipulation;
 }
 .button[data-intake-launch] {
-  --ink: var(--intake-launch-peach);
-  --old-ink: var(--intake-launch-light);
-  --frame-edge: var(--intake-launch-ink);
-  background: var(--intake-launch-ink);
+  background: var(--launch-wash), var(--intake-launch-face);
   min-height: calc(var(--button-height) + 2 * var(--button-padding-y) / 7);
   padding-block: calc(var(--button-padding-y) * 8 / 7);
 }

@@ -1,4 +1,10 @@
-import { useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
+import {
+  Fragment,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  type ReactNode,
+} from "react";
 import { ArrowRight, X } from "lucide-react";
 import { formatDose, type Medication, type Intake } from "@/lib/domain";
 import { IntakeCardGroup } from "../timeline/intake-card-group";
@@ -44,7 +50,12 @@ export function ReceiptHeading({
   const amount = group ? "" : ` at ${formatDose(mg)} mg`;
   return (
     <div ref={row} className={styles.heading}>
-      <h3 data-intake-review-heading id={id} tabIndex={-1} title={[name, "Intake Review"].filter(Boolean).join(" ")}>
+      <h3
+        data-intake-review-heading
+        id={id}
+        tabIndex={-1}
+        title={[name, "Intake Review"].filter(Boolean).join(" ")}
+      >
         {name && <span ref={subject}>{name}</span>}
         <span>Intake Review</span>
       </h3>
@@ -54,7 +65,8 @@ export function ReceiptHeading({
           aria-label={`${count} ${prior}${amount}`}
         >
           <span className={styles.measure} ref={full} aria-hidden="true">
-            {count} {prior}{amount}
+            {count} {prior}
+            {amount}
           </span>
           {count}{" "}
           <span className={styles.priorWordToken}>
@@ -93,25 +105,20 @@ export function ReceiptHistory({
     entries: [draft, ...saved],
   };
   return (
-
-      <ReceiptToday.Provider value={today}>
-        <div
-          className={`intake-timeline ${styles.history}`}
-          data-receipt-history
-        >
-          <IntakeCardGroup
-            key={group.id}
-            group={group}
-            uniformWidth={confirmed}
-            expandedHeadGap={confirmed ? 2 * INTAKE_GROUP_SPACING_PX : 18}
-            receiptHead={children}
-            medications={medications}
-            day={day}
-            timeZone={timeZone}
-          />
-        </div>
-      </ReceiptToday.Provider>
-
+    <ReceiptToday.Provider value={today}>
+      <div className={`intake-timeline ${styles.history}`} data-receipt-history>
+        <IntakeCardGroup
+          key={group.id}
+          group={group}
+          uniformWidth={confirmed}
+          expandedHeadGap={confirmed ? 2 * INTAKE_GROUP_SPACING_PX : 18}
+          receiptHead={children}
+          medications={medications}
+          day={day}
+          timeZone={timeZone}
+        />
+      </div>
+    </ReceiptToday.Provider>
   );
 }
 
@@ -146,28 +153,32 @@ export function ReceiptTotal({
   }, [saved, medicationId, strength, quantity]);
   return (
     <div className={styles.total} data-receipt-total>
-      <p>
-        <b>
+      <p className={styles.equation}>
+        <b className={styles.count}>
           {count} {count === 1 ? "intake" : "intakes"}
         </b>{" "}
-        ·{" "}
+        <span className={styles.countDot} aria-hidden>
+          ·{" "}
+        </span>
         {amounts.map(([dose, units], index) => (
-          <span key={dose}>
-            {index > 0 && " + "}
-            <b>
-              {formatDose(units)} {units === 1 ? "unit" : "units"}
-            </b>{" "}
-            <X aria-label="times" /> <b>{formatDose(dose)}mg</b>
-          </span>
-        ))}{" "}
-        = <b>{formatDose(mg)}mg</b>
+          <Fragment key={dose}>
+            {index > 0 && <span className={styles.operator}> + </span>}
+            <span className={styles.term}>
+              <b>
+                {formatDose(units)} {units === 1 ? "unit" : "units"}
+              </b>{" "}
+              <X aria-label="times" /> <b>{formatDose(dose)}mg</b>
+            </span>
+          </Fragment>
+        ))}
+        <span className={styles.operator}> = </span>
+        <b className={styles.result}>{formatDose(mg)}mg</b>
       </p>
-
     </div>
   );
 }
 
-function Reading({ count, mg, confirmed }: { count: number; mg: number; confirmed: boolean }) {
+function Reading({ count, mg }: { count: number; mg: number }) {
   return (
     <>
       <span>
@@ -176,7 +187,7 @@ function Reading({ count, mg, confirmed }: { count: number; mg: number; confirme
         </b>
       </span>{" "}
       <span>
-        - <b>{formatDose(mg)}mg</b>{!confirmed && " total"}
+        - <b>{formatDose(mg)}mg</b>
       </span>
     </>
   );
@@ -203,14 +214,16 @@ export function ReceiptComparison({
         <>
           <div>
             <span className="sr-only">Currently saved: </span>
-            <Reading confirmed={confirmed} count={priorCount} mg={priorMg} />
+            <Reading count={priorCount} mg={priorMg} />
           </div>
           <ArrowRight aria-hidden="true" strokeWidth={3.86} />
         </>
       )}
       <div>
-        <span className="sr-only">{confirmed ? "Saved: " : "After saving: "}</span>
-        <Reading confirmed={confirmed} count={projectedCount} mg={projectedMg} />
+        <span className="sr-only">
+          {confirmed ? "Saved: " : "After saving: "}
+        </span>
+        <Reading count={projectedCount} mg={projectedMg} />
       </div>
     </div>
   );

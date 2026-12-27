@@ -35,6 +35,8 @@
    lightness and chroma. Check-ins and notifications still set their own hue. */
 :root {
   --intake-launch-hue: 354;
+  --launch-wash-color: color-mix(in srgb, color-mix(in srgb, var(--color-purple-900) 70%, var(--color-fuchsia-800)) 33%, transparent);
+  --launch-wash: linear-gradient(var(--launch-wash-color) 0 0);
   --action-frame-inset: 4.77px;
   --action-frame-stroke: 3.8px;
   --log-clock-size: calc(13.5px * (1 + 1 / 7.75) * 5 / 6);
@@ -322,6 +324,11 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   gap: 8px;
   min-width: 0;
 }
+/* Add the extra sixth of a gap once per adjacent pair involving a single intake. */
+.intake-timeline > :is([data-grouped="false"], [data-intake-reminder]) + *,
+.intake-timeline > * + :is([data-grouped="false"], [data-intake-reminder]) {
+  margin-block-start: calc(8px / 6);
+}
 :root {
   --navigation-selection-ink: #d23b8b;
   --navigation-selection-weight: 9.41%;
@@ -361,8 +368,9 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   isolation: isolate;
   min-width: 0;
 }
-.intake-group[data-grouped="true"] {
+:where(:root, .intake-group, .journal-notification) {
   --intake-group-border-inset: calc(8px / 3);
+  --intake-group-border-outset: calc(var(--intake-group-border-inset) * .29);
   --intake-group-border-width: calc(
     var(--intake-group-border-inset) + var(--intake-group-border-outset, 0px)
   );
@@ -376,6 +384,8 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     var(--intake-group-border-pigment) 22%,
     transparent
   );
+}
+.intake-group[data-grouped="true"] {
   /* Extend the frame while keeping its cards aligned with single entries. */
   margin-inline: -4px;
   padding: 4px 4px 0;
@@ -3746,7 +3756,12 @@ input[type="time"] {
   /* The subsection wash uses the same stops with 25% more alpha at each stop. */
   --goal-subsection-glass: linear-gradient(110deg, #312e8178, #581c873c, #0369a150);
   --goal-trigger-edge: #a5b4fc66;
+  --receipt-equation-size: clamp(8.4px, 2.352vw, 10.08px);
+  --receipt-equation-weight: 668;
   --journal-panel-inset: 7px;
+  --journal-panel-base: radial-gradient(ellipse at 98% 0%, #2272a839, transparent 56%), var(--journal-panel-field);
+  --journal-panel-content: linear-gradient(118deg, #c026d326, #db277711 60%, #fb718526);
+  --journal-panel-corner: color-mix(in srgb, var(--color-indigo-800, #3730a3) 46.9%, var(--color-blue-800, #1e40af) 20.1%);
   --journal-panel-rim-rgb: 132 158 221;
   --journal-panel-overlay: color-mix(in srgb, var(--color-fuchsia-600, #c026d3) 10%, transparent);
   --journal-panel-field: linear-gradient(113deg, #2e2049 0%, #202344 52%, #152940 100%);

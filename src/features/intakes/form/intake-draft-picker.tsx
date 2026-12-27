@@ -162,6 +162,15 @@ function describeDraft(
   return { key, name, stamp, amount, total, note, synced, medication, fields };
 }
 
+function SyncedCount({ count }: { count: number }) {
+  return (
+    <span className={styles.synced}>
+      <CloudCheck aria-hidden />
+      {count} saved and synced
+    </span>
+  );
+}
+
 function DraftDetails({ row }: { row: DraftRow }) {
   return (
     <details className={styles.entryDetails}>
@@ -172,6 +181,18 @@ function DraftDetails({ row }: { row: DraftRow }) {
           : "Draft details"}
       </summary>
       <dl>
+        {!row.fields.some((field) => field.label === "Medication") && (
+          <div>
+            <dt>Medication</dt>
+            <dd>{row.name}</dd>
+          </div>
+        )}
+        {row.note && (
+          <div>
+            <dt>Draft</dt>
+            <dd>{row.note}</dd>
+          </div>
+        )}
         {row.fields.map((field) => (
           <div key={field.label}>
             <dt>{field.label}</dt>
@@ -204,18 +225,12 @@ function DraftContents({ row, current }: { row: DraftRow; current: boolean }) {
             />
           )}
           <strong>{row.name}</strong>
-        </span>
-        <span className={styles.draftFacts}>
-          {row.amount}
-          {row.total && (
-            <>
-              {" "}
-              · <b>{row.total}</b>
-            </>
-          )}
+          {row.total && <b className={styles.dose}>{row.total}</b>}
         </span>
         <small className={styles.savedAt}>
-          {row.note && <>{row.note} · </>}Edited {row.stamp}
+          <span>{row.amount}</span>
+          <span aria-hidden>·</span>
+          <span>Edited {row.stamp}</span>
           {row.synced && (
             <span>
               <CloudCheck aria-hidden /> Synced
@@ -333,13 +348,19 @@ function DraftItem({
 export function IntakeDraftPicker({
   day,
   reminderKey,
+  reminderMedication,
   initialSlot,
   children,
 }: {
   day?: string;
   reminderKey?: string;
+  reminderMedication?: Medication;
   initialSlot?: string;
-  children: (key: string, controls: ReactNode, count: number) => ReactNode;
+  children: (
+    key: string,
+    controls: ReactNode,
+    medicationId?: string,
+  ) => ReactNode;
 }) {
   const { store } = useJournalWorkspace();
   const { data, busy } = useJournalState();
@@ -455,19 +476,15 @@ export function IntakeDraftPicker({
       >
         <IntakeShelfFace
           Icon={Files}
-          label="Drafts"
-          count={rows.length}
-          title={
+          label="Saved Drafts"
+          countLabel={rows.length + " saved"}
+          subject={
             current?.name ??
-            (rows.length ? "New intake in progress" : "Start an intake")
+            (active === reminderKey ? reminderMedication?.name : undefined) ??
+            "New intake"
           }
           detail={
-            current ? (
-              <>
-                {current.amount}
-                <span>·</span>Edited {current.stamp}
-              </>
-            ) : undefined
+            <SyncedCount count={rows.filter((row) => row.synced).length} />
           }
         />
       </button>
@@ -592,13 +609,18 @@ export function IntakeDraftPicker({
   );
   return (
     <IntakeDraftResetContext.Provider value={reset}>
-      {children(active, controls, rows.length)}
+      {children(
+        active,
+        controls,
+        current?.medication?.id ??
+          (active === reminderKey ? reminderMedication?.id : undefined),
+      )}
     </IntakeDraftResetContext.Provider>
   );
 }
 
 /** Edit drafts belong to saved entries. Selecting one opens its own editor. */
-export function EditDraftPicker({ currentId }: { currentId: string }) {
+export function EditDraftPicker({ intake }: { intake: Intake }) {
   const { store, openDialog } = useJournalWorkspace();
   const { data, busy } = useJournalState();
   const bases = useWorkspaceSnapshot(store, (s) => s.draftBases);
@@ -629,22 +651,18 @@ export function EditDraftPicker({ currentId }: { currentId: string }) {
       ];
     })
     .sort((a, b) => b.updated - a.updated);
-  const featured = rows.find(({ entry }) => entry.id === currentId) ?? rows[0];
+  const currentId = intake.id;
+  const featured = rows.find(({ entry }) => entry.id === currentId);
   return (
     <details className={styles.shelf}>
       <summary className={styles.toggle} data-draft-picker-trigger>
         <IntakeShelfFace
           Icon={Layers}
-          label="Drafts"
-          count={rows.length}
-          title={featured?.row.name ?? "No unfinished edits"}
+          label="Saved Drafts"
+          countLabel={rows.length + " saved"}
+          subject={featured?.row.name ?? intake.medicationName}
           detail={
-            featured && (
-              <>
-                {featured.row.note}
-                <span>·</span>Edited {featured.row.stamp}
-              </>
-            )
+            <SyncedCount count={rows.filter(({ row }) => row.synced).length} />
           }
         />
       </summary>

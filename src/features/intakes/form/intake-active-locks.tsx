@@ -3,7 +3,6 @@
 import {
   ArrowUpRight,
   ChevronDown,
-  Clock3,
   LockKeyhole,
   LockKeyholeOpen,
   ShieldCheck,
@@ -56,20 +55,30 @@ export function IntakeActiveLocks({
   data,
   schedule,
   entryId,
+  medicationId,
 }: {
   data: AppData;
   entryId?: string;
+  medicationId?: string;
   schedule: ReturnType<typeof useActiveIntakeLocks>;
 }) {
   const { active, now } = schedule;
   const details = useRef<HTMLDetailsElement>(null);
   const panelId = useId();
   const { openDialog } = useJournalWorkspace();
-  const matching = entryId && active.find(({ entry }) => entry.id === entryId);
-  const next = active[0];
+  const matching = active.find(({ entry }) => entry.id === entryId);
+  const applicable = medicationId
+    ? snapshotTimingIndex(data).forMedication(medicationId)
+    : [];
+  const featured =
+    matching ??
+    active.find(({ rule }) =>
+      applicable.some((series) => series.rule.id === rule.id),
+    ) ??
+    active[0];
   const stamp = (value: number) =>
     shelfTimestamp(value, data.settings.timezone, now);
-  const ruleLabel = (rule: typeof next.rule) =>
+  const ruleLabel = (rule: (typeof active)[number]["rule"]) =>
     intakeRuleLabel(rule, data.medications);
   const rows = active.map(({ rule, entry, at, clears }) => {
     const current = entry.id === entryId;
@@ -81,18 +90,17 @@ export function IntakeActiveLocks({
         data-current-lock={current || undefined}
         tabIndex={-1}
       >
-        <div className={styles.lockScope}>
-          <span>{timingScopes[rule.scope]}</span>
-          {current ? (
-            <b>This intake</b>
-          ) : (
-            active.length > 1 &&
-            rule.id === next.rule.id && <b>Next to clear</b>
-          )}
-        </div>
         <div className={styles.lockHeadline}>
-          <strong>{ruleLabel(rule)}</strong>
-          <span>
+          <div className={styles.lockIdentity}>
+            <strong title={entry.medicationName}>{entry.medicationName}</strong>
+            <span aria-hidden>·</span>
+            <span title={ruleLabel(rule)}>
+              {rule.scope === "medication"
+                ? timingScopes[rule.scope]
+                : ruleLabel(rule)}
+            </span>
+          </div>
+          <span className={styles.timeLeft}>
             {intervalText(Math.ceil((clears - now) / 60_000))}{" "}
             <small>left</small>
           </span>
@@ -103,43 +111,39 @@ export function IntakeActiveLocks({
             max={clears - at}
             value={Math.max(0, now - at)}
           />
-          <span>
-            Logged{" "}
-            <time dateTime={new Date(at).toISOString()}>{stamp(at)}</time>
-          </span>
-          <span>
-            Clears{" "}
-            <time dateTime={new Date(clears).toISOString()}>
-              {stamp(clears)}
-            </time>
-          </span>
-        </div>
-        <div className={styles.source}>
-          <span>
-            {entry.medicationName} · {formatDose(entry.quantity)}{" "}
-            {entry.quantity === 1 ? unit.unit : unit.units}
-          </span>
-          {!current && (
-            <button
-              type="button"
-              aria-label={
-                "Open logged intake for " +
-                entry.medicationName +
-                " at " +
-                stamp(at)
-              }
-              onClick={() => openDialog({ kind: "intake-edit", id: entry.id })}
-            >
-              Open intake <ArrowUpRight aria-hidden />
-            </button>
-          )}
         </div>
         <details className={styles.entryDetails}>
-          <summary>
-            <ChevronDown aria-hidden />
-            Timing rule details
+          <summary className={styles.clockSummary}>
+            <span>
+              Logged{" "}
+              <time dateTime={new Date(at).toISOString()}>{stamp(at)}</time>
+            </span>
+            <span className={styles.detailToggle}>
+              <ChevronDown aria-hidden /> Details
+            </span>
+            <span>
+              Clears{" "}
+              <time dateTime={new Date(clears).toISOString()}>
+                {stamp(clears)}
+              </time>
+            </span>
           </summary>
           <dl>
+            <div>
+              <dt>Medication</dt>
+              <dd>{entry.medicationName}</dd>
+            </div>
+            <div>
+              <dt>{timingScopes[rule.scope]}</dt>
+              <dd>{ruleLabel(rule)}</dd>
+            </div>
+            <div>
+              <dt>Logged amount</dt>
+              <dd>
+                {formatDose(entry.quantity)}{" "}
+                {entry.quantity === 1 ? unit.unit : unit.units}
+              </dd>
+            </div>
             <div>
               <dt>Interval per unit</dt>
               <dd>{intervalText(rule.minutes)}</dd>
@@ -149,12 +153,31 @@ export function IntakeActiveLocks({
               <dd>{intervalText(Math.ceil((clears - at) / 60_000))}</dd>
             </div>
           </dl>
-          <Link
-            className={styles.ruleLink}
-            href={"/timing-rules/" + encodeURIComponent(rule.id)}
-          >
-            View timing rule <ArrowUpRight aria-hidden />
-          </Link>
+          <div className={styles.lockActions}>
+            {!current && (
+              <button
+                type="button"
+                className={styles.ruleLink}
+                aria-label={
+                  "Open logged intake for " +
+                  entry.medicationName +
+                  " at " +
+                  stamp(at)
+                }
+                onClick={() =>
+                  openDialog({ kind: "intake-edit", id: entry.id })
+                }
+              >
+                Open intake <ArrowUpRight aria-hidden />
+              </button>
+            )}
+            <Link
+              className={styles.ruleLink}
+              href={"/timing-rules/" + encodeURIComponent(rule.id)}
+            >
+              View timing rule <ArrowUpRight aria-hidden />
+            </Link>
+          </div>
         </details>
       </li>
     );
@@ -169,18 +192,15 @@ export function IntakeActiveLocks({
       >
         <summary className={styles.toggle}>
           <IntakeShelfFace
-            Icon={next ? LockKeyhole : LockKeyholeOpen}
-            label="Active locks"
-            count={active.length}
-            title={next ? ruleLabel(next.rule) : "No active locks"}
+            Icon={featured ? LockKeyhole : LockKeyholeOpen}
+            label="Active Locks"
+            countLabel={active.length + " active"}
+            subject={featured?.entry.medicationName ?? "No active locks"}
             detail={
-              next && (
-                <>
-                  <Clock3 aria-hidden />
-                  Next clears <b>{stamp(next.clears)}</b>
-                  <span>·</span>
-                  {intervalText(Math.ceil((next.clears - now) / 60_000))} left
-                </>
+              featured && (
+                <span className={styles.clearTime}>
+                  Clears {stamp(featured.clears)}
+                </span>
               )
             }
           />

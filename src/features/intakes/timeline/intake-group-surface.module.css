@@ -1,6 +1,3 @@
-.group {
-  --intake-group-border-outset: calc(var(--intake-group-border-inset) * 0.29);
-}
 /* Extend the painted boxes. The measured join follows their new outer edges. */
 .group > :global(.intake-group-glass) {
   inset: calc(-1 * var(--intake-group-border-outset));

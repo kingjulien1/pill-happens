@@ -7,8 +7,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ListChecks } from "lucide-react";
-import type { MouseEvent } from "react";
+import { CalendarDays, Clock3, ListChecks } from "lucide-react";
+import type { MouseEvent, ReactNode } from "react";
 import { intervalText } from "@/features/timing-rules/timing-rules";
 import { toast } from "@/features/notifications/journal-toast";
 import { intakeNotificationSnapshot } from "@/features/notifications/lib/notification-change-preview";
@@ -52,6 +52,31 @@ const reviewAction = {
   },
 };
 
+function IntakeHeading({
+  title,
+  context,
+  value,
+  caption,
+}: {
+  title: string;
+  context: ReactNode;
+  value: ReactNode;
+  caption: string;
+}) {
+  return (
+    <span className={shelf.intakeHeading}>
+      <span className={shelf.headingMain}>
+        <strong>{title}</strong>
+        <span>{context}</span>
+      </span>
+      <span className={shelf.headingStat}>
+        <b>{value}</b>
+        <small>{caption}</small>
+      </span>
+    </span>
+  );
+}
+
 function EditHeading({
   intake,
   timezone,
@@ -69,15 +94,19 @@ function EditHeading({
         ? "in " + intervalText(-minutes)
         : intervalText(minutes) + " ago";
   return (
-    <span className={shelf.editTitle}>
-      <span>Edit Intake</span>
-      <i aria-hidden>·</i>
-      <time dateTime={intake.takenAt}>
-        {toLocalInput(taken, timezone).slice(11)} / {age}
-      </time>
-      <i aria-hidden>·</i>
-      <span>{intake.medicationName} logged Intake</span>
-    </span>
+    <IntakeHeading
+      title="Edit Intake"
+      context={
+        <>
+          <Clock3 aria-hidden />
+          <time dateTime={intake.takenAt}>
+            {toLocalInput(taken, timezone).slice(11)} · {age}
+          </time>
+        </>
+      }
+      value={intake.medicationName}
+      caption="Logged intake"
+    />
   );
 }
 
@@ -222,7 +251,7 @@ export function EntryEditor({
   if (!intake || !editorData) return null;
   return (
     <ThemedDialog
-      paletteClassName={styles.intakePalette}
+      paletteClassName={styles.intakePalette + " " + shelf.logSheet}
       open={editorOpen}
       interactionLocked={Boolean(deletion)}
       surfaceClassName={
@@ -240,11 +269,12 @@ export function EntryEditor({
       scrollKey={`intake:edit:${intake.id}`}
       headerLead={
         <div className={shelf.lead}>
-          <EditDraftPicker currentId={intake.id} />
+          <EditDraftPicker intake={intake} />
           <IntakeActiveLocks
             data={editorData}
             schedule={schedule}
             entryId={intake.id}
+            medicationId={intake.medicationId}
           />
         </div>
       }
@@ -254,7 +284,6 @@ export function EntryEditor({
       }
       headerVariant="intake"
       showFooterNavigation={false}
-      description="Adjust the medication, route or amount to match what you took. The date and time determine which tracking day this entry belongs to."
     >
       <IntakeForm
         key={intake.id}
@@ -349,9 +378,14 @@ function LogIntakeSheet({
     <IntakeDraftPicker
       day={historical ? day : undefined}
       reminderKey={reminderKey}
+      reminderMedication={
+        reminderId
+          ? data.medications.find((m) => m.id === reminderId)
+          : undefined
+      }
       initialSlot={draftSlot}
     >
-      {(draftKey, drafts) => (
+      {(draftKey, drafts, medicationId) => (
         <ThemedDialog
           paletteClassName={styles.intakePalette + " " + shelf.logSheet}
           open={open}
@@ -365,27 +399,34 @@ function LogIntakeSheet({
           headerLead={
             <div className={shelf.lead}>
               {drafts}
-              <IntakeActiveLocks data={data} schedule={schedule} />
+              <IntakeActiveLocks
+                data={data}
+                schedule={schedule}
+                medicationId={medicationId}
+              />
             </div>
           }
-          leadingAction={data.medications.some(m => !m.archived) ? reviewAction : undefined}
+          leadingAction={
+            data.medications.some((m) => !m.archived) ? reviewAction : undefined
+          }
           title={
-            <span className={shelf.headline}>
-              <span>
-                Log an Intake <i aria-hidden>·</i>{" "}
-                <time className={shelf.day} dateTime={day}>
-                  {formatDay(day, {
-                    weekday: "long",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </time>
-              </span>
-              <span className={shelf.prior}>
-                <b>{prior}</b> prior {prior === 1 ? "log" : "logs"}{" "}
-                {historical ? "that day" : "today"}
-              </span>
-            </span>
+            <IntakeHeading
+              title="Log an Intake"
+              context={
+                <>
+                  <CalendarDays aria-hidden />
+                  <time dateTime={day}>
+                    {formatDay(day, {
+                      weekday: "long",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </time>
+                </>
+              }
+              value={prior}
+              caption={`prior ${prior === 1 ? "log" : "logs"} ${historical ? "that day" : "today"}`}
+            />
           }
           headerVariant="intake"
           showFooterNavigation={false}

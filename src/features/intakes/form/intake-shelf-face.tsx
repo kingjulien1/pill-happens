@@ -7,14 +7,14 @@ import styles from "./intake-draft-picker.module.css";
 export function IntakeShelfFace({
   Icon,
   label,
-  count,
-  title,
+  countLabel,
+  subject,
   detail,
 }: {
   Icon: LucideIcon;
   label: string;
-  count: number;
-  title: string;
+  countLabel: string;
+  subject: string;
   detail?: ReactNode;
 }) {
   return (
@@ -23,14 +23,25 @@ export function IntakeShelfFace({
         <Icon aria-hidden />
       </span>
       <span className={styles.faceCopy}>
-        <span className={styles.kicker}>
-          {label}
-          <b>{count}</b>
+        <span className={styles.faceTitle}>
+          <strong>{label}</strong>
+          <span>– {countLabel}</span>
         </span>
-        <strong>{title}</strong>
-        {detail && <span className={styles.faceDetail}>{detail}</span>}
+        <span className={styles.faceDetail}>
+          <span className={styles.subject} title={subject}>
+            {subject}
+          </span>
+          {detail && (
+            <>
+              <span aria-hidden>·</span>
+              {detail}
+            </>
+          )}
+        </span>
       </span>
-      <ChevronDown className={styles.chevron} aria-hidden />
+      <span className={styles.emblem}>
+        <ChevronDown className={styles.chevron} aria-hidden />
+      </span>
     </>
   );
 }

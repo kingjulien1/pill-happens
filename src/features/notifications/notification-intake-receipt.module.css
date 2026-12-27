@@ -20,6 +20,6 @@
 
 .receipt[data-intake-receipt="created"] [data-receipt-total] {
   color: var(--toast-ink);
-  font-size: clamp(8.4px, 2.352vw, 10.08px);
+  font-size: var(--receipt-equation-size);
 }
-.receipt[data-intake-receipt="created"] [data-receipt-total] b { font-weight: 668; }
+.receipt[data-intake-receipt="created"] [data-receipt-total] b { font-weight: var(--receipt-equation-weight); }

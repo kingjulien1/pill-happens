@@ -12,8 +12,8 @@
   padding: calc(.26rem * var(--badge-scale)) calc(.64rem * var(--badge-scale));
   border: 2px solid currentColor;
   border-radius: 999px;
-  background: var(--intake-launch-ink);
-  color: var(--intake-launch-peach);
+  background: var(--launch-wash), var(--intake-launch-start);
+  color: var(--intake-launch-ink);
   font-family: inherit;
   font-weight: 600;
   font-size: calc(.74rem * var(--content-scale));
