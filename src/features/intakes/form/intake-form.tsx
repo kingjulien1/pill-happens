@@ -1,5 +1,9 @@
 "use client";
 
+import { basisFor, captureBasis, comparisonLocks, displayRange, referenceRange } from "@/features/comparisons/comparison";
+import { references } from "@/features/comparisons/references";
+import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
+import comparisonStyles from "@/features/comparisons/comparison.module.css";
 import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
 
 /** Shared create/edit workflow: restore the scoped draft, resolve its medication
@@ -275,7 +279,14 @@ export function IntakeForm({
   const logging = useIntakeRule(
     data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1,
   );
+  const [reviewedTotals, setReviewedTotals] = useState<string[]>([]);
+  const comparisonWarnings = contextTime && validQuantity && effectiveQuantity !== null
+    ? comparisonLocks(data!, { medicationId, takenAt: contextTime, quantity: effectiveQuantity, route }, intake)
+    : [];
+  const referenceBasis = fallbackIntake ? basisFor(fallbackIntake, medication) : captureBasis(medication);
+  const comparisonBlocked = comparisonWarnings.some(item => !reviewedTotals.includes(item.key));
   const reset = () => {
+    setReviewedTotals([]);
     logging.resetOverride();
     timing.reset("form");
     draft.resetDraft(
@@ -537,6 +548,11 @@ export function IntakeForm({
       const timestamp = applicable.length && timing.followsClock
         ? submitTime.toISOString()
         : intakeDraftTimestamp(timing.draft);
+      const locks = comparisonLocks(data!, { medicationId, quantity: amount, route, takenAt: timestamp }, intake);
+      if (locks.some(item => !reviewedTotals.includes(item.key))) {
+        setError(fieldIssue("Review the daily comparison total before saving.", "#comparison-lock", "Review total"));
+        return;
+      }
       const selectedAt = Date.parse(timestamp);
       const conflicts = sameIntakeTiming(intake, medicationId, selectedAt)
         ? []
@@ -566,6 +582,7 @@ export function IntakeForm({
           ...(!intake && draft.value.submissionId && { draftId: draft.value.submissionId }),
           route,
           takenAt: timestamp,
+          ...(locks.length ? { comparisonOverride: locks.map(item => item.key) } : {}),
           ...(conflicts.length ? { timingOverride: conflicts } : {}),
           ...(reminder?.medicationId === medicationId
             ? {
@@ -819,6 +836,13 @@ export function IntakeForm({
             className={styles.receiptBody}
             style={{ "--medication-frame-pigment": getMedicationFramePigment(medication?.color) } as CSSProperties}
           >
+            {hasPreview && referenceBasis.groups.map(group => {
+              const amount = referenceRange(referenceBasis, group, effectiveQuantity!, route);
+              return <p className={comparisonStyles.entry} key={group}>
+                <span>{getMedicationCategory(group).label} · This entry</span>
+                <strong>{amount ? "≈ " + displayRange(amount) + " " + references[group].unit : "No comparable oral reference"}</strong>
+              </p>;
+            })}
             <section
               className={styles.preview}
               data-final-look-section
@@ -903,10 +927,19 @@ export function IntakeForm({
               onToggle={logging.unlocked ? logging.resetOverride : logging.unlock}
             />
           )}
+          {comparisonWarnings.length > 0 && <div id="comparison-lock" className={comparisonStyles.lock} tabIndex={-1}>
+            <strong>Daily comparison review</strong>
+            {comparisonWarnings.map(({goal, total, proposed, comparable}) => <div key={goal.group}>
+              <strong>{getMedicationCategory(goal.group).label}</strong>
+              <p>{comparable ? displayRange(total) + " " + references[goal.group].unit : "No comparable amount"} · Goal {goal.limit} {references[goal.group].unit}</p>
+              <small>{proposed ? "Includes this intake." : "This intake could not be converted."} {total.missing > 0 && `${total.missing} unmatched ${total.missing === 1 ? "entry" : "entries"} excluded from the subtotal.`}</small>
+            </div>)}
+            <label><input type="checkbox" checked={!comparisonBlocked} onChange={e => setReviewedTotals(e.target.checked ? comparisonWarnings.map(item => item.key) : [])}/> I reviewed this entry and want to record it.</label>
+          </div>}
           <IntakeSaveButton
             action={intake ? "edit" : "create"}
-            describedBy={logging.blocked ? formId + "-lock" : previewHintId}
-            locked={locked}
+            describedBy={[logging.blocked ? formId + "-lock" : previewHintId, comparisonWarnings.length ? "comparison-lock" : ""].filter(Boolean).join(" ")}
+            locked={locked || comparisonBlocked}
             pending={busy}
           />
           {footerActions}

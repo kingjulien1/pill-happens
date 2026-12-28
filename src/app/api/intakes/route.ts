@@ -1,3 +1,5 @@
+import { captureBasis } from "@/features/comparisons/comparison";
+import { checkComparisonLock } from "@/lib/server/comparison-lock";
 import { assertIntakePrecision } from "@/lib/server/intake-precision";
 import { randomUUID } from "node:crypto";
 import { api, ApiError, jsonBody } from "@/lib/server/api";
@@ -12,7 +14,7 @@ export function POST(request: Request) {
   return api(
     request,
     async () => {
-      const { draftId, reminderDay, timingOverride, ...input } =
+      const { draftId, reminderDay, timingOverride, comparisonOverride, ...input } =
         createIntakeSchema.parse(await jsonBody(request));
       const id = draftId ?? randomUUID();
       const createdAt = new Date().toISOString();
@@ -49,6 +51,7 @@ export function POST(request: Request) {
             400,
             "Your journal has reached its limit. Export a backup before continuing.",
           );
+        checkComparisonLock(state, input, undefined, comparisonOverride);
         checkIntakeTiming(state, input, undefined, timingOverride);
         state.intakes.push({
           ...input,
@@ -57,6 +60,7 @@ export function POST(request: Request) {
           createdAt,
           medicationName: medication.name,
           medicationForm: medication.form,
+          comparisonBasis: captureBasis(medication),
           strengthMg: medication.strengthMg,
         });
       });

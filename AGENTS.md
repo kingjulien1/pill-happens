@@ -7,3 +7,17 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Builder and Director
+
+The primary Codex agent is the Builder and owns all edits, coordination and code quality.
+Handle small tasks independently. For meaningful design work, implement first, then ask
+the native director subagent for one independent review. Supply the changed paths,
+relevant user feedback and visual evidence when available. For an explicit review-only
+request, review the existing interface without implementing anything.
+Apply worthwhile in-scope findings yourself. Reuse the same Director only for unresolved
+design questions, up to four review rounds per task. Never delegate recursively or add
+other roles. Optional creative ideas need explicit user approval before implementation.
+Use TASTE.md for preferences the user explicitly approves as lasting guidance.
+The user makes the final visual decision. This workflow adds no mandatory checks,
+builds, watchers or background jobs. Existing project requirements still apply.

@@ -90,6 +90,7 @@ export const medicationPatchSchema = medicationFieldsSchema
   }));
 
 export const intakeSchema = z.object({
+  comparisonOverride: z.array(z.string().max(512)).max(20).optional(),
   timingOverride: z.array(z.string().max(1024)).max(64).optional(),
   medicationId: z.string().uuid("Choose a medication."),
   quantity: positiveAmount.max(10_000, "This quantity is too large."),

@@ -13,7 +13,7 @@ export function PATCH(request: Request, context: Context) {
     request,
     async () => {
       const { id } = await context.params;
-      const { timingOverride, ...input } = intakeSchema.parse(
+      const { timingOverride, comparisonOverride, ...input } = intakeSchema.parse(
         await jsonBody(request),
       );
       const edit = intakeEditMutation(
@@ -24,6 +24,7 @@ export function PATCH(request: Request, context: Context) {
           createdAt: new Date().toISOString(),
         },
         timingOverride,
+        comparisonOverride,
       );
       return mutateStateWithUndo(edit.target, edit.mutate);
     },

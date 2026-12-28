@@ -1,3 +1,5 @@
+import { captureBasis } from "@/features/comparisons/comparison";
+import { checkComparisonLock } from "@/lib/server/comparison-lock";
 import { assertIntakePrecision } from "@/lib/server/intake-precision";
 import type { AppData, Intake } from "@/lib/domain";
 import { ApiError } from "./api-error";
@@ -15,6 +17,7 @@ export function intakeEditMutation(
   input: IntakeEdit,
   replacement: { id: string; createdAt: string },
   timingOverride?: string[],
+  comparisonOverride?: string[],
 ) {
   const current = (state: AppData) => {
     const intake = state.intakes.find((entry) => entry.id === id);
@@ -33,6 +36,7 @@ export function intakeEditMutation(
       if (intake.medicationId !== input.medicationId || intake.quantity !== input.quantity)
         assertIntakePrecision(input.quantity, selected?.decimalPrecision);
       const takenAt = new Date(input.takenAt).toISOString();
+      checkComparisonLock(state, input, intake, comparisonOverride);
       checkIntakeTiming(state, input, intake, timingOverride);
       if (intake.medicationId === input.medicationId) {
         Object.assign(intake, input, { takenAt });
@@ -51,6 +55,7 @@ export function intakeEditMutation(
         takenAt,
         medicationName: medication.name,
         medicationForm: medication.form,
+        comparisonBasis: captureBasis(medication),
         strengthMg: medication.strengthMg,
       });
     },

@@ -413,6 +413,7 @@ export function GoalForm({
           {isValidDayKey(startsOn) && <span>From {formatDay(startsOn, { weekday: undefined, year: "numeric" })}</span>}
         </div>
       </div>
+      {classGoal && unit === "mg" && <p className="text-sm">This goal adds recorded milligrams directly. To compare different medicines in shared units, use Dose comparisons on the Goals page.</p>}
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
         <GoalFields
           caption="What are you tracking?"

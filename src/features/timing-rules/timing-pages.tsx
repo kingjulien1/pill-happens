@@ -228,6 +228,7 @@ export function TimingRulesPage() {
     <div className={styles.page}>
       <LibrarySummary title="Logging intervals" value={`${rules.length} rules`} detail="Applied to"
         detailValue={`${new Set(rules.map(rule => rule.scope)).size} of 3 target types`} />
+      <Link href="/goals#dose-comparisons">Set a daily dose-comparison review lock →</Link>
       <CollectionHeading title="Saved rules" detail={rules.length ? `Longest interval · ${intervalText(rules.reduce((max, rule) => Math.max(max, rule.minutes), 0))}` : "Per logged unit"} />
       {editing && (
         <RuleEditor

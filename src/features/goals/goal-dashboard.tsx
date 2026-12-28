@@ -1,5 +1,6 @@
 "use client";
 
+import { ComparisonPanel } from "@/features/comparisons/comparison-panel";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
@@ -70,6 +71,7 @@ export function GoalDashboard({
       className={styles.page}
       style={journalDashboardPaint(data.medications)}
     >
+      <ComparisonPanel data={data} today={today} />
       <section className={styles.directory} aria-label="Goal plans">
         <h2>Goal plans</h2>
         <div className={styles.phaseFilters} aria-label="Filter plans by date">

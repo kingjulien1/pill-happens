@@ -38,6 +38,8 @@ export type Medication = {
 };
 
 export type Intake = {
+  /** Freeze the input to reference comparisons at logging time. */
+  comparisonBasis?: import("@/features/comparisons/comparison").ComparisonBasis;
   id: string;
   medicationId: string;
   /** Follows the linked medication; retained as a fallback if it is missing. */
@@ -68,6 +70,8 @@ export type Goal = GoalTarget &
 export type Settings = { timezone: string };
 
 export type AppData = {
+  comparisonGoals?: import("@/features/comparisons/comparison").ComparisonGoal[];
+  events?: import("@/features/events/event").JournalEvent[];
   activeSubstances?: import("@/features/substances/library").Substance[];
   /** Completed one-time artwork updates; preserve subsequent manual choices. */
   appearanceUpdates?: string[];
