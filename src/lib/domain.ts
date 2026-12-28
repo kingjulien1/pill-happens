@@ -68,6 +68,7 @@ export type Goal = GoalTarget &
 export type Settings = { timezone: string };
 
 export type AppData = {
+  events?: import("@/features/events/event").JournalEvent[];
   activeSubstances?: import("@/features/substances/library").Substance[];
   /** Completed one-time artwork updates; preserve subsequent manual choices. */
   appearanceUpdates?: string[];

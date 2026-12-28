@@ -16,6 +16,7 @@ import topbarStyles from "./page-topbar.module.css";
 const collectionTitles: Record<string, string> = {
   "/medications": "Medications", "/goals": "Goals", "/journal": "Journal",
   "/notifications": "Notifications",
+  "/events": "Event Journal",
   "/history": "History", "/substances": "Active Substances", "/timing-rules": "Timing Rules",
 };
 
