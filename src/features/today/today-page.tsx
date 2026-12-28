@@ -9,7 +9,7 @@ import {
   countStimulantPills,
 } from "@/features/intakes/lib/pill-counts";
 import { IntakeAction } from "@/features/intakes/intake-action";
-import { TodayTopFade } from "@/components/layout/today-top-fade";
+import { DayRegister } from "./day-register";
 import { dayIntakes, dayKey } from "@/lib/domain";
 import { CheckInTimeline } from "./day-timeline";
 import { LogIntakeDialog } from "@/features/intakes/form/intake-entry-dialogs";
@@ -29,7 +29,7 @@ export function TodayPage() {
       data-today-layout
       data-empty-day={!todayEntries.length || undefined}
     >
-      <TodayTopFade />
+      {todayEntries.length > 0 && <DayRegister entries={todayEntries} day={today} timezone={data.settings.timezone} />}
       <h1 className="sr-only">Daily Log</h1>
       <CheckInTimeline
         todayView

@@ -38,7 +38,6 @@ export function LibrarySummary({
         <span>{detail}</span>
         <span>{detailValue}</span>
       </div>
-      <hr />
     </header>
   );
 }

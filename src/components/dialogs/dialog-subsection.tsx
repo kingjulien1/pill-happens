@@ -88,7 +88,6 @@ export function DialogSubsection({
       )}
       <div className={styles.frame}>
         {children}
-        <span className={styles.glow} aria-hidden="true" />
       </div>
       {header.abbreviate === false ? footer : compactCopy(footer)}
     </div>

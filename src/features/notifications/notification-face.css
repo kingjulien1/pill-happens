@@ -376,13 +376,7 @@
   height: calc(
     var(--notice-list-height, 80px) + 2 * var(--notice-wash-reach, 40px)
   );
-  background:
-    radial-gradient(ellipse at 18% 44%, #9156e77a, transparent 54%),
-    radial-gradient(ellipse at 87% 48%, #369ed36b, transparent 53%),
-    radial-gradient(ellipse at center, #20295cd6 8%, #191f4c96 54%, transparent 85%);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  mask-image: linear-gradient(transparent, black 35% 64%, transparent);
+  background: radial-gradient(ellipse at center, #53355138, transparent 65%);
   pointer-events: none;
 }
 body:has([data-recent-notifications]) .journal-notice-wash {

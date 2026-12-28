@@ -1,6 +1,10 @@
 .header {
-  margin: 16px 0 23px;
-  padding-inline: 3px;
+  margin: 4px 0 var(--ledger-space);
+  padding: clamp(15px,3vw,23px);
+  border: 1px solid var(--ledger-line);
+  border-inline-start: 4px solid var(--ledger-accent);
+  border-radius: var(--ledger-radius);
+  background: var(--ledger-panel);
 }
 .primary,
 .secondary,
@@ -17,8 +21,8 @@
   text-align: end;
 }
 .primary {
-  color: var(--foreground);
-  font-size: 15px;
+  color: var(--ledger-ink);
+  font-size: clamp(17px, 2.5vw, 22px);
   font-weight: 610;
 }
 .primary h2,
@@ -27,30 +31,25 @@
   margin: 0;
 }
 .secondary {
-  margin-top: 6px;
-  font-size: 12px;
+  margin-top: 9px;
+  font-size: 13px;
   font-weight: 535;
-  color: var(--muted-foreground);
+  color: var(--ledger-muted);
 }
 .header strong,
 .collection strong {
   font-family: inherit;
-  font-variant-numeric: proportional-nums;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
-  color: var(--foreground);
+  color: var(--ledger-ink);
   font-weight: 740;
   font-size: 1.14em;
-}
-.header hr {
-  margin: 6px 0 0;
-  border: 0;
-  border-top: 1px solid var(--border);
 }
 .collection {
   margin: 0 3px 10px;
   font-size: 14px;
   font-weight: 650;
-  color: var(--foreground);
+  color: var(--ledger-ink);
 }
 .collection > span {
   font-size: 0.94em;

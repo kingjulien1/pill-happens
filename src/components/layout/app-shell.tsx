@@ -10,6 +10,7 @@ import { CardEntrySequence } from "@/components/motion/card-entry-sequence";
 import { JournalFieldReferences } from "@/features/journal/journal-field-references";
 import { JournalReferenceArrival } from "@/features/journal/journal-reference-arrival";
 import { SharedSleepImageReceiver } from "@/features/check-ins/sleep/shared-sleep-image-receiver";
+import { JournalIndex } from "./journal-index";
 import layoutStyles from "./page-layout.module.css";
 import guideStyles from "@/features/guide/guide-shell.module.css";
 
@@ -41,8 +42,10 @@ export function AppShell({
       }
     >
       <SharedSleepImageReceiver />
+      <a className={layoutStyles.skip} href="#main">Skip to content</a>
       {topbar}
-      <main id="main" className="flex min-w-0 flex-1 flex-col">
+      <JournalIndex path={path} />
+      <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
         {error && !reloading && (
           <div
             role="alert"

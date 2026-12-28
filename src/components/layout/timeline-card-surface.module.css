@@ -1,13 +1,13 @@
 /* One opaque face keeps folded entries legible. The accent comes from the medication or check-in period. */
 .surface {
-  --timeline-base: #cfc3c5;
+  --timeline-base: var(--ledger-panel);
   --timeline-ink: #261e28;
   --timeline-edge: #61535b;
 }
 
 @media (prefers-color-scheme: dark) {
   .surface {
-    --timeline-base: #302a38;
+    --timeline-base: var(--ledger-panel);
     --timeline-ink: #fcf3f5;
     --timeline-edge: #bbaeba;
   }
@@ -15,12 +15,12 @@
 
 .surface:is([data-intake-card], [data-check-in-card]) {
   --timeline-accent: var(--entry-color, #51b7aa);
-  --timeline-face: color-mix(in oklab, var(--timeline-accent) 23%, var(--timeline-base));
+  --timeline-face: color-mix(in oklab, var(--timeline-accent) 12%, var(--timeline-base));
   --timeline-glint: color-mix(in oklab, var(--timeline-accent) 48%, #f8ecef);
   --card-foreground: var(--timeline-ink);
   --timeline-rim: color-mix(in oklab, var(--timeline-accent) 28%, var(--timeline-edge));
   --entry-inner-rim-offset: 3px;
-  --entry-inner-rim-width: 2px;
+  --entry-inner-rim-width: 1px;
   --entry-fine-rim-width: 0px;
 
   position: relative;

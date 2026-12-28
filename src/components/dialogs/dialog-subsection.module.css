@@ -7,12 +7,11 @@
 .section + .section,
 .section + [data-morning-sleep-fields],
 .section + [data-evening-check-in-fields] {
-  margin-block-start: 10px;
+  margin-block-start: 14px;
 }
 .frame {
-  --subsection-rim-strength: .85075;
-  /* The painted rim extends beyond the frame. Measure the gutter to its outer edge. */
-  margin-inline: calc(10.375px - var(--dialog-scroll-gutter, 20.75px) / 2);
+  border: 1px solid color-mix(in srgb, currentColor 19%, transparent);
+  margin-inline: 0;
   background: var(--subsection-background, var(--recap-background, transparent));
   -webkit-backdrop-filter: var(--subsection-backdrop, none);
   backdrop-filter: var(--subsection-backdrop, none);
@@ -20,30 +19,6 @@
   isolation: isolate;
   min-width: 0;
   border-radius: var(--dialog-radius-surface);
-}
-.glow {
-  position: absolute;
-  z-index: 1;
-  inset: -10.375px;
-  border-radius: calc(var(--dialog-radius-surface) + 10.375px);
-  pointer-events: none;
-  --peak-opacity: calc(var(--subsection-rim-strength) * var(--subsection-glow-opacity, 1));
-  opacity: var(--peak-opacity);
-  --subsection-glow: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--color-violet-600), var(--color-purple-700)) 66.667%,
-    var(--color-fuchsia-800)
-  );
-  --near-glow: 0 0 16.8px 4.53px color-mix(in srgb, var(--subsection-glow) 32%, transparent);
-  --far-glow: 0 0 30.67px 8px color-mix(in srgb, var(--subsection-glow) 17%, transparent);
-  box-shadow: var(--near-glow), var(--far-glow), inset var(--near-glow), inset var(--far-glow);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .glow { animation: subsection-glow 3.4s ease-in-out infinite; }
-}
-@keyframes subsection-glow {
-  0%, 100% { opacity: calc(.68 * var(--peak-opacity)); }
-  50% { opacity: var(--peak-opacity); }
 }
 .customHeader {
   min-width: 0;

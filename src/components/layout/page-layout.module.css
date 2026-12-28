@@ -2,7 +2,7 @@
   display: flex;
   width: 100%;
   min-height: 100dvh;
-  max-width: 760px;
+  max-width: 830px;
   flex-direction: column;
   margin-inline: auto;
   padding-top: var(--journal-topbar-offset);
@@ -19,7 +19,7 @@
   }
 }
 .timeline {
-  max-width: 510px;
+  max-width: 620px;
 }
 .heading {
   min-width: 0;
@@ -188,3 +188,14 @@
       0 7px 24px var(--surface-shadow);
   }
 }
+
+/* Reserve an independent column for the index, including on deep-linked pages. */
+@media (min-width: 66rem) {
+  .shell { max-width: 860px; width: calc(100% - 260px); margin-inline-start: max(230px, calc((100vw - 1200px) / 2 + 228px)); margin-inline-end: auto; }
+}
+@media (max-width: 380px) {
+  .shell { padding-inline: max(15px,env(safe-area-inset-left)) max(15px,env(safe-area-inset-right)); }
+}
+
+.skip { position:fixed; z-index:50; top:8px; left:8px; transform:translateY(-160%); padding:12px 18px; border-radius:10px; background:var(--ledger-selected); color:var(--ledger-selected-ink); }
+.skip:focus { transform:none; }

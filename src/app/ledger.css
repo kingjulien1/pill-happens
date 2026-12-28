@@ -1,0 +1,28 @@
+/* Reading surfaces are shared by the shell, collections and sheets. Medication
+   identity and consequential states keep their own semantic colors. */
+:root {
+  --ledger-paper: #f3edf2;
+  --ledger-panel: #fffafc;
+  --ledger-ink: #321f37;
+  --ledger-muted: #64536a;
+  --ledger-line: #d7c8d6;
+  --ledger-selected: #503356;
+  --ledger-selected-ink: #fff6fb;
+  --ledger-hover: #e8dce8;
+  --ledger-accent: #94587d;
+  --ledger-radius: 17px;
+  --ledger-space: clamp(16px, 3vw, 24px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ledger-paper: #1a1421;
+    --ledger-panel: #2a2031;
+    --ledger-ink: #fcf1f8;
+    --ledger-muted: #cfbbcd;
+    --ledger-line: #544056;
+    --ledger-selected: #ecd1e7;
+    --ledger-selected-ink: #3a203b;
+    --ledger-hover: #423147;
+    --ledger-accent: #e2a8ca;
+  }
+}

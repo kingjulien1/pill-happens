@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./theme.css";
 @import "./dialog-shape.css";
+@import "./ledger.css";
 
 /* Launch surfaces share lightness and chroma at each stop. The hue alone can
    be overridden on a check-in card without shifting the gradient's brightness. */
@@ -267,6 +268,13 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   z-index: 2;
   background: var(--color-mauve-950, #0c090c);
   opacity: 0.24;
+}
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(142deg, color-mix(in srgb, var(--ledger-paper) 73%, transparent),
+    var(--ledger-paper) 70%);
 }
 @keyframes enter {
   from {
@@ -3151,7 +3159,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
       var(--color-mauve-950, #0c090c) 37%,
       transparent
     );
-    --intake-dock-fade-strength: 0.74;
+    --intake-dock-fade-strength: 0.36;
     --canvas-foreground: var(--palette-white);
     --canvas-muted-foreground: color-mix(
       in srgb,
@@ -3173,7 +3181,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 
   .intake-dock::before {
     z-index: -2;
-    height: 174.64%;
+    height: 104%;
     background: linear-gradient(
       to top,
       var(--intake-dock-fade-base) 0%,
@@ -3189,7 +3197,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 
   .intake-dock::after {
     z-index: -1;
-    height: 139.24%;
+    height: 88%;
     /* A darker base beneath the color washes, strongest at the screen edge. */
     background:
       radial-gradient(
