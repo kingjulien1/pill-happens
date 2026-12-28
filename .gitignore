@@ -16,3 +16,6 @@ coverage/
 skills-lock.json
 /public/sleep-ocr/
 /public/sw.js
+
+# Private fixture, auth-test scripts and baseline comparison runtime.
+.preview/
