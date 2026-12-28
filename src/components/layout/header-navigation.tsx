@@ -16,7 +16,6 @@ import { Menu } from "@base-ui/react/menu";
 import {
   BookOpenText,
   BellRing,
-  Activity,
   ArrowRight,
   ArrowUpRight,
   ArrowUpToLine,
@@ -104,7 +103,6 @@ const library = [
 ] as const;
 
 const tracking = [
-  { href: "/events", page: "events", label: "Event journal", icon: Activity, hint: "Episodes, intensity and notes" },
   {
     href: "/medications",
     page: "medications",
@@ -365,7 +363,6 @@ function NavigationContents({
         count: countCaption(data.timingRules?.length ?? 0, "rule", "rules"),
         detail: "Logging intervals",
       },
-      events: { count: countCaption(data.events?.length ?? 0, "event", "events"), detail: "Personal timeline" },
       substances: {
         count: countCaption(
           data.activeSubstances?.length ?? 0,

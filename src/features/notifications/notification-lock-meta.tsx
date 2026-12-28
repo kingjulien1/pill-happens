@@ -33,7 +33,7 @@ export function NotificationLockMeta({
   const cleared = now >= lockedUntil;
 
   return (
-    <span className="notice-lock">
+    <span className="notice-lock" data-active={!cleared}>
       <span className="notice-lock-reading">
         <span className="notice-lock-dot" aria-hidden="true">
           ·
@@ -53,15 +53,19 @@ export function NotificationLockMeta({
             "cleared"
           ) : (
             <>
-              {intervalText(Math.ceil((lockedUntil - now) / 60_000))}
+              {intervalText(Math.ceil((lockedUntil - now) / 60_000)).replace(" ", "")}
               <span className="sr-only"> remaining</span>
             </>
           )}
         </span>
       </span>
-      <span className="notice-meta-label">
-        {cleared ? "lock for" : "active lock for"} {label}
-      </span>
+      {cleared ? (
+        <span className="notice-meta-label">lock for {label}</span>
+      ) : (
+        <span className="notice-lock-label" title={`${label} lock`}>
+          <span className="notice-lock-target">{label}</span>{" "}lock
+        </span>
+      )}
     </span>
   );
 }
