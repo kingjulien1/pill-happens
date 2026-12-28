@@ -248,6 +248,12 @@
   font-family: inherit;
   cursor: pointer;
 }
+.action[data-intake-launch] {
+  position: relative;
+  isolation: isolate;
+  color: var(--launch-control-ink);
+  border-color: currentColor;
+}
 .action strong {
   font-size: 14px;
   font-weight: 675;

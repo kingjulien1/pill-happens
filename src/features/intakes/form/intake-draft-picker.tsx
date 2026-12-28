@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useId,
   useRef,
   useState,
   type ReactNode,
@@ -13,10 +12,8 @@ import {
   Check,
   ArrowUpRight,
   CloudCheck,
-  Files,
   ChevronDown,
   NotebookPen,
-  Layers,
   Plus,
   Shredder,
 } from "lucide-react";
@@ -51,7 +48,11 @@ import { getMedicationType } from "@/features/medications/lib/medication-types";
 import { InlineMedicationMark } from "@/features/medications/cards/medication-card-icon";
 import { INTAKE_ROUTES } from "../lib/intake-routes";
 import { resolveIntakeQuantity } from "../lib/intake-quantity";
-import { IntakeShelfFace, shelfTimestamp } from "./intake-shelf-face";
+import { IntakeShelf, shelfTimestamp } from "./intake-shelf";
+import {
+  shelfCoverage,
+  type ShelfMedication,
+} from "../lib/intake-shelf-coverage";
 import styles from "./intake-draft-picker.module.css";
 
 type DraftRow = {
@@ -62,6 +63,7 @@ type DraftRow = {
   note: string;
   synced: boolean;
   medication?: Medication;
+  scope: ShelfMedication;
   total?: string;
   fields: { label: string; value: string; previous?: string }[];
 };
@@ -159,14 +161,29 @@ function describeDraft(
     : reminder
       ? "From reminder"
       : "";
-  return { key, name, stamp, amount, total, note, synced, medication, fields };
+  const scope = medication ?? {
+    id: value.medicationId,
+    form: prior?.medicationForm,
+  };
+  return {
+    key,
+    name,
+    stamp,
+    amount,
+    total,
+    note,
+    synced,
+    medication,
+    scope,
+    fields,
+  };
 }
 
 function SyncedCount({ count }: { count: number }) {
   return (
     <span className={styles.synced}>
       <CloudCheck aria-hidden />
-      {count} saved and synced
+      <b>{count}</b> saved and synced
     </span>
   );
 }
@@ -348,19 +365,13 @@ function DraftItem({
 export function IntakeDraftPicker({
   day,
   reminderKey,
-  reminderMedication,
   initialSlot,
   children,
 }: {
   day?: string;
   reminderKey?: string;
-  reminderMedication?: Medication;
   initialSlot?: string;
-  children: (
-    key: string,
-    controls: ReactNode,
-    medicationId?: string,
-  ) => ReactNode;
+  children: (key: string, controls: ReactNode) => ReactNode;
 }) {
   const { store } = useJournalWorkspace();
   const { data, busy } = useJournalState();
@@ -409,12 +420,12 @@ export function IntakeDraftPicker({
     action: "reset" | "delete";
   } | null>(null);
   const [feedback, setFeedback] = useState("");
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLElement>(null);
+  const shelf = useRef<HTMLDetailsElement>(null);
   const reset = useRef<(() => void) | null>(null);
-  const panel = useId();
   function choose(key: string) {
     setSelected(key);
-    setOpen(false);
+    if (shelf.current) shelf.current.open = false;
     setPending(null);
     setFeedback("");
     requestAnimationFrame(() => {
@@ -458,38 +469,22 @@ export function IntakeDraftPicker({
     setPending(null);
     trigger.current?.focus();
   }
-  const current = rows.find((row) => row.key === active);
   const controls = (
-    <section className={styles.shelf} aria-label="Intake drafts">
-      <button
-        ref={trigger}
-        data-draft-picker-trigger
-        className={styles.toggle}
-        type="button"
-        aria-expanded={open}
-        aria-controls={panel}
-        onClick={() => {
-          setOpen(!open);
-          setPending(null);
-          setFeedback("");
-        }}
-      >
-        <IntakeShelfFace
-          Icon={Files}
-          label="Saved Drafts"
-          countLabel={rows.length + " saved"}
-          subject={
-            current?.name ??
-            (active === reminderKey ? reminderMedication?.name : undefined) ??
-            "New intake"
-          }
-          detail={
-            <SyncedCount count={rows.filter((row) => row.synced).length} />
-          }
-        />
-      </button>
+    <IntakeShelf
+      kind="drafts"
+      count={rows.length}
+      coverage={shelfCoverage(rows.map((row) => row.scope))}
+      detail={<SyncedCount count={rows.filter((row) => row.synced).length} />}
+      rootRef={shelf}
+      triggerRef={trigger}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setPending(null);
+        setFeedback("");
+      }}
+    >
       {open && (
-        <div id={panel} className={styles.panel}>
+        <>
           {(rows.length > 0 || hasPin) && (
             <div className={styles.toolbar}>
               {rows.length > 0 && <SharedDraftStatus />}
@@ -552,7 +547,7 @@ export function IntakeDraftPicker({
                       .closest("[data-dialog-surface]")
                       ?.querySelector<HTMLButtonElement>("#intake-medication");
                     if (input && !input.disabled) {
-                      setOpen(false);
+                      if (shelf.current) shelf.current.open = false;
                       input.click();
                     }
                   }}
@@ -603,18 +598,13 @@ export function IntakeDraftPicker({
             </div>
           )}
           {feedback && <p role="status">{feedback}</p>}
-        </div>
+        </>
       )}
-    </section>
+    </IntakeShelf>
   );
   return (
     <IntakeDraftResetContext.Provider value={reset}>
-      {children(
-        active,
-        controls,
-        current?.medication?.id ??
-          (active === reminderKey ? reminderMedication?.id : undefined),
-      )}
+      {children(active, controls)}
     </IntakeDraftResetContext.Provider>
   );
 }
@@ -652,62 +642,55 @@ export function EditDraftPicker({ intake }: { intake: Intake }) {
     })
     .sort((a, b) => b.updated - a.updated);
   const currentId = intake.id;
-  const featured = rows.find(({ entry }) => entry.id === currentId);
   return (
-    <details className={styles.shelf}>
-      <summary className={styles.toggle} data-draft-picker-trigger>
-        <IntakeShelfFace
-          Icon={Layers}
-          label="Saved Drafts"
-          countLabel={rows.length + " saved"}
-          subject={featured?.row.name ?? intake.medicationName}
-          detail={
-            <SyncedCount count={rows.filter(({ row }) => row.synced).length} />
-          }
-        />
-      </summary>
-      <div className={styles.panel}>
-        {rows.length ? (
-          <>
-            <div className={styles.toolbar}>
-              <SharedDraftStatus />
-            </div>
-            {rows.map(({ entry, row }) => (
-              <div
-                key={entry.id}
-                className={styles.editItem}
-                data-selected={entry.id === currentId}
-              >
-                <button
-                  className={styles.resume}
-                  type="button"
-                  disabled={busy}
-                  aria-current={entry.id === currentId || undefined}
-                  onClick={(event) => {
-                    if (entry.id !== currentId)
-                      openDialog({ kind: "intake-edit", id: entry.id });
-                    else {
-                      const shelf = event.currentTarget.closest("details");
-                      if (shelf) {
-                        shelf.open = false;
-                        shelf.querySelector("summary")?.focus();
-                      }
+    <IntakeShelf
+      kind="drafts"
+      count={rows.length}
+      coverage={shelfCoverage(rows.map(({ row }) => row.scope))}
+      detail={
+        <SyncedCount count={rows.filter(({ row }) => row.synced).length} />
+      }
+    >
+      {rows.length ? (
+        <>
+          <div className={styles.toolbar}>
+            <SharedDraftStatus />
+          </div>
+          {rows.map(({ entry, row }) => (
+            <div
+              key={entry.id}
+              className={styles.editItem}
+              data-selected={entry.id === currentId}
+            >
+              <button
+                className={styles.resume}
+                type="button"
+                disabled={busy}
+                aria-current={entry.id === currentId || undefined}
+                onClick={(event) => {
+                  if (entry.id !== currentId)
+                    openDialog({ kind: "intake-edit", id: entry.id });
+                  else {
+                    const shelf = event.currentTarget.closest("details");
+                    if (shelf) {
+                      shelf.open = false;
+                      shelf.querySelector("summary")?.focus();
                     }
-                  }}
-                >
-                  <DraftContents row={row} current={entry.id === currentId} />
-                </button>
-                <DraftDetails row={row} />
-              </div>
-            ))}
-          </>
-        ) : (
-          <p className={styles.empty}>
-            <NotebookPen aria-hidden />
-            Edits to a logged intake appear here until you save them.
-          </p>
-        )}
-      </div>
-    </details>
+                  }
+                }}
+              >
+                <DraftContents row={row} current={entry.id === currentId} />
+              </button>
+              <DraftDetails row={row} />
+            </div>
+          ))}
+        </>
+      ) : (
+        <p className={styles.empty}>
+          <NotebookPen aria-hidden />
+          Edits to a logged intake appear here until you save them.
+        </p>
+      )}
+    </IntakeShelf>
   );
 }

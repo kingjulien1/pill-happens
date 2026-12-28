@@ -39,15 +39,9 @@
   font-size: 12px;
   font-weight: 530;
 }
-.headingMain svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
 .headingStat {
   max-width: 18ch;
-  padding-inline-start: 13px;
-  border-inline-start: 2px solid #9dbbe366;
+
   text-align: end;
   line-height: 1.12;
 }
@@ -63,35 +57,34 @@
   font-weight: 565;
   color: var(--muted-foreground);
 }
+.headingStat[data-prior-count] {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  max-width: none;
+  white-space: nowrap;
+  color: var(--color-sky-200);
+  font-size: calc(16px * (1 - 1 / 5.25));
+  font-weight: calc(740 * (1 - 1 / 4.25));
+  font-variant-numeric: tabular-nums;
+}
+.headingStat[data-prior-count] > * {
+  font: inherit;
+  color: inherit;
+}
+
 .shelf {
   --accent: #9ce8da;
-  --surface-fill:
-    radial-gradient(
-      ellipse at right bottom,
-      var(--journal-panel-corner),
-      transparent 68%
-    ),
-    var(--journal-panel-base);
   isolation: isolate;
   position: relative;
   min-width: 0;
   padding: 5px;
   border-radius: 17px;
-  background: var(--surface-fill);
+  background: var(--draft-shelf-surface);
   color: #f3f5ff;
 }
-.shelf::before,
-.item::before,
-.editItem::before,
-.lockRow::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--goal-trigger-glass);
-  opacity: 0.75;
+.shelf[data-inactive] {
+  opacity: 0.4;
 }
 .shelf[data-intake-active-locks] {
   --accent: #b6d6f5;
@@ -103,9 +96,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 9px;
+  column-gap: 11px;
   width: 100%;
-  padding: 7px 8px;
+  padding: 7px 9.45px 7px 8px;
   border: 0;
   border-radius: 12px;
   background: var(--journal-panel-content);
@@ -123,47 +116,76 @@
 .emblem {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36.4px;
+  height: 36.4px;
   border-radius: 10px;
   color: var(--accent);
   background: #a4bcff14;
   box-shadow: inset 0 0 0 1px #cbd9ff30;
 }
 .emblem svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.85;
+  width: 18.67px;
+  height: 18.67px;
+  stroke-width: 2.19;
 }
 .faceCopy {
   display: grid;
   min-width: 0;
   gap: 3px;
+  container-type: inline-size;
 }
 .faceTitle,
 .faceDetail {
   display: flex;
   min-width: 0;
   align-items: baseline;
-  gap: 5px;
   line-height: 1.25;
   white-space: nowrap;
 }
 .faceTitle {
-  color: #f3f5ff;
+  align-items: center;
+  gap: 12.5px;
   font-size: 13px;
   font-weight: 680;
 }
-.faceTitle > span {
+.faceCount,
+.inactive {
+  font-size: 13.32px;
+  font-weight: 732;
+}
+.faceCount {
   color: var(--accent);
-  font-size: 11px;
-  font-weight: 610;
-  font-variant-numeric: tabular-nums;
+}
+.inactive {
+  display: inline-flex;
+  gap: 0.25em;
+  align-items: center;
+}
+.inactive svg {
+  width: 0.95em;
+  height: 0.95em;
+  stroke-width: 2.2;
+}
+.separator {
+  flex: none;
+  align-self: center;
+  color: #f3f5ff;
+  font-size: 2.25em;
+  font-weight: 500;
+  line-height: 0;
+}
+.faceCopy b {
+  font-size: 1.174em;
+  font-weight: 640;
+}
+.faceCount b {
+  font-weight: 940;
 }
 .faceDetail {
-  align-items: center;
+  gap: 5px;
   color: #c4cce1;
   font-size: 10.5px;
+  font-weight: 500;
 }
 .subject {
   min-width: 0;
@@ -173,26 +195,48 @@
 .synced,
 .clearTime {
   flex: none;
-  display: inline-flex;
-  gap: 3px;
-  align-items: center;
   font-variant-numeric: tabular-nums;
-}
-.synced {
-  color: var(--color-emerald-400);
+  color: var(--accent);
 }
 .synced svg {
-  width: 12px;
-  height: 12px;
+  display: inline-block;
+  vertical-align: -0.16em;
+  width: 1.14em;
+  height: 1.14em;
+  margin-right: 0.25em;
 }
-.clearTime {
-  color: var(--accent);
+.fullCoverage {
+  color: #d3d9e8;
+  font-size: 11px;
+  line-height: 1.35;
+}
+/* Shrink only where the extra inactive status would crowd the trailing control. */
+@container (max-width: 270px) {
+  .shelf[data-inactive] .faceTitle {
+    gap: clamp(2px, calc((100cqi - 222px) / 4), 12.5px);
+    font-size: clamp(8.5px, 5.3cqi, 13px);
+    letter-spacing: -0.015em;
+  }
+  .shelf[data-inactive] .faceTitle :is(.faceCount, .inactive) {
+    font-size: 1.02em;
+  }
+}
+@container (max-width: 200px) {
+  .faceTitle {
+    gap: 5px;
+  }
+  .faceDetail {
+    font-size: 9.5px;
+    gap: 3px;
+  }
+}
+.faceTitle strong {
+  font-weight: inherit;
 }
 .chevron {
   transition: transform 0.18s ease;
 }
-.shelf[open] > .toggle .chevron,
-.toggle[aria-expanded="true"] .chevron {
+.shelf[open] > .toggle .chevron {
   transform: rotate(180deg);
 }
 .panel {
@@ -286,7 +330,7 @@
   align-content: center;
   border: 0;
   border-radius: 12px;
-  background: var(--surface-fill);
+  background: var(--draft-shelf-surface);
   padding: 6px 9px;
 }
 .item::after,

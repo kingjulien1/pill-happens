@@ -26,10 +26,15 @@
   touch-action: manipulation;
 }
 .button[data-intake-launch] {
+  isolation: isolate;
+  --ink: var(--launch-control-ink);
+  --old-ink: var(--ink);
+  --frame-edge: var(--ink);
   background: var(--launch-wash), var(--intake-launch-face);
   min-height: calc(var(--button-height) + 2 * var(--button-padding-y) / 7);
   padding-block: calc(var(--button-padding-y) * 8 / 7);
 }
+.button[data-intake-launch] .note { color: var(--ink); }
 .button[data-intake-launch] .note b {
   font-size: calc(var(--title-size) * (1 - 1 / 6.5));
   font-weight: calc(var(--title-weight) * (1 + 1 / 6.75));

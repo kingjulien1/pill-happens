@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { CalendarDays, Clock3, ListChecks } from "lucide-react";
+import { ListChecks } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { intervalText } from "@/features/timing-rules/timing-rules";
 import { toast } from "@/features/notifications/journal-toast";
@@ -69,7 +69,10 @@ function IntakeHeading({
         <strong>{title}</strong>
         <span>{context}</span>
       </span>
-      <span className={shelf.headingStat}>
+      <span
+        className={shelf.headingStat}
+        data-prior-count={typeof value === "number" || undefined}
+      >
         <b>{value}</b>
         <small>{caption}</small>
       </span>
@@ -98,7 +101,6 @@ function EditHeading({
       title="Edit Intake"
       context={
         <>
-          <Clock3 aria-hidden />
           <time dateTime={intake.takenAt}>
             {toLocalInput(taken, timezone).slice(11)} · {age}
           </time>
@@ -274,7 +276,6 @@ export function EntryEditor({
             data={editorData}
             schedule={schedule}
             entryId={intake.id}
-            medicationId={intake.medicationId}
           />
         </div>
       }
@@ -378,14 +379,9 @@ function LogIntakeSheet({
     <IntakeDraftPicker
       day={historical ? day : undefined}
       reminderKey={reminderKey}
-      reminderMedication={
-        reminderId
-          ? data.medications.find((m) => m.id === reminderId)
-          : undefined
-      }
       initialSlot={draftSlot}
     >
-      {(draftKey, drafts, medicationId) => (
+      {(draftKey, drafts) => (
         <ThemedDialog
           paletteClassName={styles.intakePalette + " " + shelf.logSheet}
           open={open}
@@ -399,11 +395,7 @@ function LogIntakeSheet({
           headerLead={
             <div className={shelf.lead}>
               {drafts}
-              <IntakeActiveLocks
-                data={data}
-                schedule={schedule}
-                medicationId={medicationId}
-              />
+              <IntakeActiveLocks data={data} schedule={schedule} />
             </div>
           }
           leadingAction={
@@ -414,7 +406,6 @@ function LogIntakeSheet({
               title="Log an Intake"
               context={
                 <>
-                  <CalendarDays aria-hidden />
                   <time dateTime={day}>
                     {formatDay(day, {
                       weekday: "long",

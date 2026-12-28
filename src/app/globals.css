@@ -5,11 +5,9 @@
 
 /* Launch surfaces share lightness and chroma at each stop. The hue alone can
    be overridden on a check-in card without shifting the gradient's brightness. */
-[data-check-in-card] {
-  --intake-launch-hue: 277; /* Indigo */
-}
+[data-check-in-card],
 [data-check-in-save] {
-  --intake-launch-hue: 182;
+  --intake-launch-hue: 277; /* Shared by the check-in trigger and its submit face. */
 }
 
 :root,
@@ -37,6 +35,11 @@
   --intake-launch-hue: 354;
   --launch-wash-color: color-mix(in srgb, color-mix(in srgb, var(--color-purple-900) 70%, var(--color-fuchsia-800)) 33%, transparent);
   --launch-wash: linear-gradient(var(--launch-wash-color) 0 0);
+  /* The inner 80:20 split divides the remaining 35% into 28% violet and 7% rose. */
+  --launch-control-ink: color-mix(in srgb,
+    color-mix(in srgb, var(--color-sky-100) 65%, color-mix(in srgb, var(--color-violet-200) 80%, var(--color-rose-300))) 65%,
+    var(--color-violet-50));
+  --intake-rim-overlay: linear-gradient(color-mix(in srgb, var(--color-indigo-800) 30%, transparent) 0 0);
   --action-frame-inset: 4.77px;
   --action-frame-stroke: 3.8px;
   --log-clock-size: calc(13.5px * (1 + 1 / 7.75) * 5 / 6);
@@ -920,7 +923,8 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   }
 }
 .intake-log-card,
-[data-check-in-card] {
+[data-check-in-card],
+[data-check-in-save] {
   --entry-card-padding: 15px;
 }
 .intake-log-card {
@@ -1047,7 +1051,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   padding: 12px var(--entry-card-padding);
 }
 /* Log, check-in and library cards share the same artwork-to-copy clearance. */
-:is([data-intake-card], [data-check-in-card], [data-medication-library-card])
+:is([data-intake-card], [data-check-in-card], [data-check-in-save], [data-medication-library-card])
   .intake-card-content {
   column-gap: 11px;
 }
@@ -1064,7 +1068,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 /* Shrink the complete leading scene by the midpoint of 1/8 and 1/9.
    Composite every descendant and pseudo-element together, including fan
    spacing, badge lettering, stroke widths, glass rims and motion effects. */
-:is([data-intake-card], [data-check-in-card], [data-medication-library-card])
+:is([data-intake-card], [data-check-in-card], [data-check-in-save], [data-medication-library-card])
   .intake-card-content
   > :is(.intake-card-focus, [data-check-in-artwork]) {
   scale: var(--entry-artwork-scale, calc(127 / 144));
@@ -1391,7 +1395,8 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 }
 @media (max-width: 359px) {
   .intake-log-card,
-  [data-check-in-card] {
+  [data-check-in-card],
+  [data-check-in-save] {
     --entry-card-padding: 10px;
   }
   .intake-card-content {
@@ -3726,6 +3731,13 @@ input[type="time"] {
   --journal-panel-base: radial-gradient(ellipse at 98% 0%, #2272a839, transparent 56%), var(--journal-panel-field);
   --journal-panel-content: linear-gradient(118deg, #c026d326, #db277711 60%, #fb718526);
   --journal-panel-corner: color-mix(in srgb, var(--color-indigo-800, #3730a3) 46.9%, var(--color-blue-800, #1e40af) 20.1%);
+  /* Flatten the shelf's 75%-strength glass into its stops, so other controls
+     can composite the entire expanded surface as a single translucent layer. */
+  --draft-shelf-glass: linear-gradient(110deg, #312e8148, #581c8724, #0369a130);
+  --draft-shelf-surface: var(--draft-shelf-glass),
+    radial-gradient(ellipse at right bottom, var(--journal-panel-corner), transparent 68%),
+    var(--journal-panel-base);
+  --draft-shelf-expanded: linear-gradient(var(--journal-panel-overlay) 0 0), var(--draft-shelf-surface);
   --journal-panel-rim-rgb: 132 158 221;
   --journal-panel-overlay: color-mix(in srgb, var(--color-fuchsia-600, #c026d3) 10%, transparent);
   --journal-panel-field: linear-gradient(113deg, #2e2049 0%, #202344 52%, #152940 100%);
@@ -3795,4 +3807,18 @@ html[data-zoomed] .ambient *,
 html[data-zoomed] [data-iridescence-field]::before,
 html[data-zoomed] [data-iridescence-field]::after {
   animation-play-state: paused !important;
+}
+
+
+/* Paint below the glyphs and inset frame. The older launch face uses ::after for its rim. */
+:is([data-brand-refresh], [data-navigation-trigger], [data-intake-launch]:not([data-launch-face]))::after,
+[data-intake-launch][data-launch-face]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--draft-shelf-expanded);
+  opacity: .75;
+  pointer-events: none;
 }

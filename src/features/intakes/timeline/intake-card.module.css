@@ -13,6 +13,7 @@
   pointer-events: none;
 }
 .draftTab {
+  background-image: var(--intake-rim-overlay);
   position: absolute;
   z-index: 5;
   top: 0;

@@ -102,7 +102,7 @@
   border-radius: 999px;
   border: 0;
   color: var(--other-day-ink);
-  background: color-mix(in srgb, currentColor 40%, transparent);
+  background: var(--intake-rim-overlay), color-mix(in srgb, currentColor 40%, transparent);
   backdrop-filter: blur(40px);
   font-size: calc(9px * var(--intake-badge-scale, 1.129));
   line-height: 1;

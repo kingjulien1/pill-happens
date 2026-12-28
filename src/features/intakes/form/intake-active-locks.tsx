@@ -1,15 +1,9 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  ChevronDown,
-  LockKeyhole,
-  LockKeyholeOpen,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowUpRight, ChevronDown, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { formatDose, type AppData } from "@/lib/domain";
+import { formatDose, toLocalInput, type AppData } from "@/lib/domain";
 import {
   activeLockSchedule,
   snapshotTimingIndex,
@@ -21,7 +15,8 @@ import {
 } from "@/features/timing-rules/timing-rules";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
-import { IntakeShelfFace, shelfTimestamp } from "./intake-shelf-face";
+import { shelfCoverage } from "../lib/intake-shelf-coverage";
+import { IntakeShelf, shelfTimestamp } from "./intake-shelf";
 import styles from "./intake-draft-picker.module.css";
 
 export function useActiveIntakeLocks(data: AppData | null) {
@@ -55,11 +50,9 @@ export function IntakeActiveLocks({
   data,
   schedule,
   entryId,
-  medicationId,
 }: {
   data: AppData;
   entryId?: string;
-  medicationId?: string;
   schedule: ReturnType<typeof useActiveIntakeLocks>;
 }) {
   const { active, now } = schedule;
@@ -67,17 +60,32 @@ export function IntakeActiveLocks({
   const panelId = useId();
   const { openDialog } = useJournalWorkspace();
   const matching = active.find(({ entry }) => entry.id === entryId);
-  const applicable = medicationId
-    ? snapshotTimingIndex(data).forMedication(medicationId)
+  // A class-wide rule can cover more medications than the one that started it.
+  const activeRules = new Set(active.map(({ rule }) => rule.id));
+  const index = snapshotTimingIndex(data);
+  const covered = active.length
+    ? data.medications.filter((medication) =>
+        index
+          .forMedication(medication.id)
+          .some(({ rule }) => activeRules.has(rule.id)),
+      )
     : [];
-  const featured =
-    matching ??
-    active.find(({ rule }) =>
-      applicable.some((series) => series.rule.id === rule.id),
-    ) ??
-    active[0];
+  const coverage = shelfCoverage([
+    ...covered,
+    ...active.map(({ entry }) => ({
+      id: entry.medicationId,
+      form: entry.medicationForm,
+    })),
+  ]);
   const stamp = (value: number) =>
     shelfTimestamp(value, data.settings.timezone, now);
+  const clock = (instant: number) => (
+    <b>
+      <time dateTime={new Date(instant).toISOString()} title={stamp(instant)}>
+        {toLocalInput(new Date(instant), data.settings.timezone).slice(11)}
+      </time>
+    </b>
+  );
   const ruleLabel = (rule: (typeof active)[number]["rule"]) =>
     intakeRuleLabel(rule, data.medications);
   const rows = active.map(({ rule, entry, at, clears }) => {
@@ -184,45 +192,38 @@ export function IntakeActiveLocks({
   });
   return (
     <div>
-      <details
-        ref={details}
-        className={styles.shelf}
-        data-intake-active-locks={active.length}
-        data-matching-lock={matching ? "" : undefined}
+      <IntakeShelf
+        kind="locks"
+        count={active.length}
+        coverage={coverage}
+        rootRef={details}
+        panelId={panelId}
+        matching={Boolean(matching)}
+        detail={
+          active.length > 0 && (
+            <span className={styles.clearTime}>
+              earliest clears {clock(active[0].clears)}, last{" "}
+              {clock(active[active.length - 1].clears)}
+            </span>
+          )
+        }
       >
-        <summary className={styles.toggle}>
-          <IntakeShelfFace
-            Icon={featured ? LockKeyhole : LockKeyholeOpen}
-            label="Active Locks"
-            countLabel={active.length + " active"}
-            subject={featured?.entry.medicationName ?? "No active locks"}
-            detail={
-              featured && (
-                <span className={styles.clearTime}>
-                  Clears {stamp(featured.clears)}
-                </span>
-              )
-            }
-          />
-        </summary>
-        <div id={panelId} className={styles.panel}>
-          {active.length ? (
-            <ul>{rows}</ul>
-          ) : (
-            <div className={styles.empty}>
-              <ShieldCheck aria-hidden />
-              <span>
-                {data.timingRules?.length
-                  ? `${data.timingRules.length} timing ${data.timingRules.length === 1 ? "rule is" : "rules are"} configured. A matching logged intake starts its timer.`
-                  : "No timing rules are set."}
-              </span>
-              <Link href="/timing-rules" className={styles.emptyAction}>
-                Timing rules <ArrowUpRight aria-hidden />
-              </Link>
-            </div>
-          )}
-        </div>
-      </details>
+        {active.length ? (
+          <ul>{rows}</ul>
+        ) : (
+          <div className={styles.empty}>
+            <ShieldCheck aria-hidden />
+            <span>
+              {data.timingRules?.length
+                ? `${data.timingRules.length} timing ${data.timingRules.length === 1 ? "rule is" : "rules are"} configured. A matching logged intake starts its timer.`
+                : "No timing rules are set."}
+            </span>
+            <Link href="/timing-rules" className={styles.emptyAction}>
+              Timing rules <ArrowUpRight aria-hidden />
+            </Link>
+          </div>
+        )}
+      </IntakeShelf>
       {matching && (
         <div className={styles.matchHint}>
           <strong>active lock for this intake</strong>

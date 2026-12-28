@@ -435,12 +435,6 @@
   --surface-reading: color-mix(in srgb, var(--check-in-start) 35%, var(--check-in-middle));
   color: var(--foreground);
 }
-.checkInDialog [data-check-in-form] :has(> [data-sleep-cycle-import]) {
-  /* This subsection keeps an even horizontal field behind the full report. */
-  --subsection-background: linear-gradient(90deg, #30294b, #20283e);
-  --section-content-bg: transparent;
-  --subsection-backdrop: none;
-}
 .form[data-check-in-form] {
   --form-row-gap: 30px;
   --checkin-line: var(--check-in-outer-color);
@@ -497,7 +491,7 @@
   background: color-mix(in srgb, var(--frame-edge) 31%, transparent);
 }
 .periodIcon svg { width: 26px; height: 26px; }
-[data-check-in-period] .periodIcon {
+.timelineCard .periodIcon {
   box-shadow: 0 0 0 calc(3px / 4.75) var(--mark-rim);
 }
 .periodIcon .alarm { width: 34px; height: 34px; }
@@ -550,7 +544,7 @@
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
-[data-check-in-period] .timelineCard > :global(.intake-card-content) {
+.timelineCard > :global(.intake-card-content) {
   --entry-artwork-scale: calc(127 / 144 * (1 + 1 / 7.5));
   --previous-gap: 11px;
   /* Include the space between the edge of the painted tile and its 56px slot. */
@@ -559,12 +553,9 @@
   padding-block: 14.5px;
 }
 @media (max-width: 359px) {
-  [data-check-in-period] .timelineCard > :global(.intake-card-content) { --previous-gap: 7px; }
+  .timelineCard > :global(.intake-card-content) { --previous-gap: 7px; }
 }
-[data-check-in-period] .periodIcon:global(.intake-card-mark) {
-  background: var(--intake-launch-end);
-}
-[data-check-in-period] .periodIcon:global(.intake-card-mark) {
+.timelineCard .periodIcon:global(.intake-card-mark) {
   --mark-rim: var(--frame-ink);
   background: color-mix(in srgb, var(--color-indigo-400) 23%, transparent);
   -webkit-backdrop-filter: blur(var(--surface-blur-limit, 96px));
@@ -647,18 +638,8 @@
   line-height: 1;
 }
 .scoreValue small { font-size: .5em; }
-.saveRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(6px, 2cqi, 12px);
-  min-height: 70px;
-  padding: 10px var(--entry-card-padding, 15px);
-}
-.saveMark { width: 25px; height: 25px; justify-self: end; }
-.saveTitle { font-size: 15px; font-weight: 650; }
-.saveAside { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.saveDetail { font-size: 13px; font-weight: 550; opacity: .8; white-space: nowrap; }
+.saveCopy { display: grid; min-width: 0; gap: 3px; }
+.saveDetail { font-size: 13px; font-weight: 550; opacity: .8; }
 .saveArrow { width: 20px; height: 20px; flex-shrink: 0; margin-left: auto; }
 
 .morningClock {

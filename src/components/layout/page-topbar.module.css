@@ -128,7 +128,7 @@
   border: 0;
   border-radius: 14px;
   background: var(--launch-wash), var(--intake-launch-face);
-  color: var(--intake-launch-ink);
+  color: var(--launch-control-ink);
   box-shadow: none;
   cursor: pointer;
 }

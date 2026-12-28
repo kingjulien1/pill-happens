@@ -6,7 +6,7 @@
   padding: var(--rim-badge-padding, 1px 6px);
   border: 1px solid var(--rim-badge-rim, #d5ceff9c);
   border-radius: 8px;
-  background: var(--rim-badge-face, #352b57);
+  background: var(--intake-rim-overlay), var(--rim-badge-face, #352b57);
   color: var(--rim-badge-ink, #f0e9ff);
   font: var(--rim-badge-weight, 650) var(--rim-badge-size, 10px)/1.3 var(--font-sans, sans-serif);
   font-variant-numeric: tabular-nums;

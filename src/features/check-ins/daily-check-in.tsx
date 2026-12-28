@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckInCardMark } from "./check-in-card-mark";
 import { useCallback, useId, useMemo } from "react";
 import { Activity, BatteryMedium, Moon, Smile } from "lucide-react";
 import {
@@ -240,11 +241,7 @@ export function DailyCheckInSection({
         onClick={openCheckIn}
       >
         <span className="intake-card-content">
-          <span className="intake-card-focus" aria-hidden="true">
-            <span className={`intake-card-mark ${styles.periodIcon}`}>
-              {morning ? <MorningAlarm /> : <Moon />}
-            </span>
-          </span>
+          <CheckInCardMark>{morning ? <MorningAlarm /> : <Moon />}</CheckInCardMark>
           {morning ? (
             <MorningCardReadings
               id={previewId}
