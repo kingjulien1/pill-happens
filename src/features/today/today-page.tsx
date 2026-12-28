@@ -24,24 +24,31 @@ export function TodayPage() {
   const pillCounts = countPills(todayEntries, data.medications);
   const openLog = () => openDialog({ kind: "intake-new" });
   return (
-    <div className="flex flex-1 flex-col" data-today-layout>
+    <div
+      className="flex flex-1 flex-col"
+      data-today-layout
+      data-empty-day={!todayEntries.length || undefined}
+    >
       <TodayTopFade />
       <h1 className="sr-only">Daily Log</h1>
       <CheckInTimeline
+        todayView
         data={data}
         day={today}
         now={now}
         onLog={openLog}
         className="flex-1"
       />
-      <IntakeAction
-        onClick={openLog}
-        face={intakeLaunchFace(data.medications)}
-        todayCount={todayEntries.length}
-        pillCounts={pillCounts}
-        opioidCount={countOpioidPills(todayEntries, data.medications)}
-        stimulantCount={countStimulantPills(todayEntries, data.medications)}
-      />
+      {todayEntries.length > 0 && (
+        <IntakeAction
+          onClick={openLog}
+          face={intakeLaunchFace(data.medications)}
+          todayCount={todayEntries.length}
+          pillCounts={pillCounts}
+          opioidCount={countOpioidPills(todayEntries, data.medications)}
+          stimulantCount={countStimulantPills(todayEntries, data.medications)}
+        />
+      )}
       <LogIntakeDialog
         open={open}
         reminderId={open ? dialog.id : undefined}

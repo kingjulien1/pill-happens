@@ -19,7 +19,7 @@ import {
 } from "../lib/intake-group-entrance";
 
 const ENTRY =
-  "[data-intake-entrance], [data-daily-check-in], .empty-intake-card";
+  "[data-intake-entrance], [data-daily-check-in], [data-empty-intake-day]";
 const disclosureEvent = "pill:intake-stack-disclose";
 
 /** Release entrance effects before either disclosure direction moves the timeline. */

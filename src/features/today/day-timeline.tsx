@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   StackViewStorageStatus,
   useJournalWorkspace,
@@ -15,7 +22,7 @@ import { JournalCheckIn } from "@/features/journal/journal-check-in";
 import { IntakeCardGroup } from "@/features/intakes/timeline/intake-card-group";
 import { IntakeTimelineEntrance } from "@/features/intakes/timeline/intake-timeline-entrance";
 import { IntakeStackControllerProvider } from "@/features/intakes/timeline/intake-stack-controller";
-import { EmptyIntakeStack } from "@/features/intakes/timeline/empty-intake-stack";
+import { EmptyIntakeDay } from "./empty-intake-day";
 import { DailyCheckInSection } from "@/features/check-ins/daily-check-in";
 import { useDailyDerived } from "@/providers/journal-provider";
 import { fourWeekClockAverages, validClock } from "./lib/day-clock-averages";
@@ -32,18 +39,24 @@ import {
   recordedSleepAverage,
   recordedSleepMinutes,
 } from "@/lib/daily-derived-values";
-import { dayIntakeCount, dayIntakes, dayKey, shiftDayKey, type AppData } from "@/lib/domain";
+import {
+  dayIntakeCount,
+  dayIntakes,
+  dayKey,
+  shiftDayKey,
+  type AppData,
+} from "@/lib/domain";
 import type { IntakeReview } from "@/features/intakes/timeline/intake-card-menu";
 import { EntryEditor } from "@/features/intakes/form/intake-entry-dialogs";
 
 function IntakeTimeline({
   data,
   day,
-  onLog,
+  emptyState,
 }: {
   data: AppData;
   day: string;
-  onLog?: () => void;
+  emptyState: ReactNode;
 }) {
   const { dialog, openDialog, closeDialog } = useJournalWorkspace();
   const [review, setReview] = useState<IntakeReview>();
@@ -87,7 +100,7 @@ function IntakeTimeline({
         data-logged-intakes
       >
         {!groups.length ? (
-          <EmptyIntakeStack onLog={onLog} />
+          emptyState
         ) : (
           <IntakeStackControllerProvider key={day} day={day}>
             <TimelineTimingRules data={data}>
@@ -128,12 +141,14 @@ export function CheckInTimeline({
   data,
   day,
   now,
+  todayView = false,
   onLog,
   className,
 }: {
   data: AppData;
   day: string;
   now: Date;
+  todayView?: boolean;
   onLog?: () => void;
   className?: string;
 }) {
@@ -169,9 +184,10 @@ export function CheckInTimeline({
   const evening = checkInForDay(data.dailyCheckIns, day);
   const morning = checkInForDay(data.dailyCheckIns, day, "morning");
   const daily = useDailyDerived(current);
-  const averages = daily?.day === day && daily.timezone === timeZone
-    ? daily.clockAverages
-    : fourWeekClockAverages(data.dailyCheckIns, day);
+  const averages =
+    daily?.day === day && daily.timezone === timeZone
+      ? daily.clockAverages
+      : fourWeekClockAverages(data.dailyCheckIns, day);
   const boundaries = getDayBoundaryTimes({ morning, evening, averages });
   // Anchor estimates to the displayed journal day so future nights never leak into history.
   const sleepMinutes =
@@ -228,30 +244,58 @@ export function CheckInTimeline({
       />
     </div>
   );
+  const leadWithIntakes = todayView && current && !hasIntakes;
+  const intakeSection = (
+    <section
+      key="intakes"
+      aria-label={current ? "Today's entries" : "Day's entries"}
+      data-daily-intake-list
+    >
+      <IntakeTimeline
+        data={data}
+        day={day}
+        emptyState={
+          !hasIntakes && (
+            <EmptyIntakeDay
+              today={leadWithIntakes}
+              now={now}
+              day={day}
+              timeZone={timeZone}
+              hasMedication={data.medications.some(
+                (medication) => !medication.archived,
+              )}
+              onLog={onLog}
+            />
+          )
+        }
+      />
+    </section>
+  );
   return (
     <IntakeTimelineEntrance
       className={cn("flex min-w-0 flex-col gap-2", className)}
       data-check-in-timeline={current ? "current" : "past"}
     >
+      {leadWithIntakes && intakeSection}
       <DayTimeMarker
         key="day-start-marker"
         position="start"
         boundary={boundaries.wakeUp}
-        relatedClock={validClock(reportedBedtime) ? reportedBedtime : previousBedtime}
-        relatedLabel={validClock(reportedBedtime) ? "Lights out" : "Previous evening’s planned bedtime"}
+        relatedClock={
+          validClock(reportedBedtime) ? reportedBedtime : previousBedtime
+        }
+        relatedLabel={
+          validClock(reportedBedtime)
+            ? "Lights out"
+            : "Previous evening’s planned bedtime"
+        }
         sleepMinutes={sleepMinutes}
       />
       {day <= trackingDay && (
         <GoalCheckIn data={data} day={day} hideWhenEmpty={!current} />
       )}
       {morningCard}
-      <section
-        key="intakes"
-        aria-label={current ? "Today's entries" : "Day's entries"}
-        data-daily-intake-list
-      >
-        <IntakeTimeline data={data} day={day} onLog={onLog} />
-      </section>
+      {!leadWithIntakes && intakeSection}
       <IntakeReminders reminders={reminders} day={day} />
       {eveningCard}
       {current && <JournalCheckIn data={data} day={day} />}

@@ -2360,28 +2360,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     font-size: 10px;
   }
 }
-.empty-intake-tint {
-  background-color: var(--empty-intake-wash);
-}
-.empty-intake-copy {
-  color: var(--empty-intake-copy);
-}
-.empty-intake-card {
-  -webkit-backdrop-filter: blur(48px);
-  backdrop-filter: blur(48px);
-  box-shadow:
-    inset 0 1px 1px
-      color-mix(in srgb, var(--palette-peach) 34.902%, transparent),
-    inset 0 -1px 1px
-      color-mix(in srgb, var(--palette-peach) 5.882%, transparent),
-    0 8px 28px color-mix(in srgb, var(--palette-ink) 3.137%, transparent);
-}
-.empty-intake-card {
-  transition:
-    background-color 300ms ease,
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 300ms ease;
-}
 .brand-refresh {
   width: 33px;
   height: 33px;
@@ -3058,7 +3036,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     border-color: var(--header-button-hover-edge);
     background-color: var(--header-button-hover-fill);
   }
-  .empty-intake-card:hover,
   .medication-archive-toggle:hover .medication-archive-face {
     background: var(--empty-intake-hover);
     box-shadow:
@@ -3079,23 +3056,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   }
   .brand-menu-link[data-active="true"][data-highlighted] {
     background: color-mix(in srgb, var(--foreground) 18%, transparent);
-  }
-}
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .empty-intake-card .empty-intake-dashes {
-    animation: empty-intake-dash-flow 1.2s linear infinite paused;
-  }
-  .empty-intake-card:hover .empty-intake-dashes {
-    animation-play-state: running;
-  }
-  .empty-intake-card:hover {
-    transform: translateY(-3px);
-  }
-}
-@keyframes empty-intake-dash-flow {
-  to {
-    /* One complete 12px dash + 8px gap keeps the loop seamless. */
-    stroke-dashoffset: -20px;
   }
 }
 .intake-dock {
@@ -3162,6 +3122,10 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   .with-intake-dock:has([data-today-layout]) {
     /* The measured dock also includes the space immediately above Log Intake. */
     padding-bottom: calc(var(--intake-dock-height, 204px) + 6px);
+  }
+
+  .with-intake-dock:has([data-today-layout][data-empty-day]) {
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
   }
 
   .intake-dock {
