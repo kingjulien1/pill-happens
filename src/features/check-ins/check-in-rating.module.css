@@ -182,16 +182,17 @@
 }
 
 
+.rating[data-morning-sleep-rating] { --morning-score: var(--color-purple-400); }
 .rating[data-morning-sleep-rating] .range {
   --track-size: calc(4px * (1 + 1 / 4.75));
   --thumb-size: calc(7.5px * (1 + 1 / 3.5));
-  --slider-rest: rgb(255 255 255 / 35%);
-  --slider-dot: var(--color-purple-700);
+  --slider-rest: color-mix(in srgb, var(--morning-score) 50%, rgb(255 255 255 / 35%));
+  --slider-dot: var(--morning-score);
 }
 .rating[data-morning-sleep-rating] .range::-webkit-slider-runnable-track {
   background: var(--countdown-spectrum) left center / var(--rating-progress) 100% no-repeat, var(--slider-rest);
 }
 .rating[data-morning-sleep-rating] .range::-moz-range-progress { background: var(--countdown-spectrum); }
-.rating[data-morning-sleep-rating] .ratingValue { color: var(--color-purple-400); }
+.rating[data-morning-sleep-rating] .ratingValue { color: var(--morning-score); }
 .rating[data-morning-sleep-rating] .ratingValue strong { font-weight: 846; }
-.rating[data-morning-sleep-rating] .ratingValue span { font-weight: 700; }
+.rating[data-morning-sleep-rating] .ratingValue span { font-weight: 700; color: color-mix(in srgb, var(--color-purple-200) 33%, var(--color-purple-300) 22%); }

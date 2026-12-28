@@ -4,6 +4,7 @@
   padding: 1.15rem clamp(0.85rem, 3vw, 1.35rem)
     max(1.05rem, env(safe-area-inset-bottom));
 }
+.surface [data-slot="drawer-swipe-handle"]::after { display: none; }
 .heading {
   padding: 0.3rem 2.8rem 0.85rem 0.22rem;
 }

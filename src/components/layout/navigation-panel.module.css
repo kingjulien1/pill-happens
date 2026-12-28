@@ -3,19 +3,19 @@
   outline: none;
 }
 .popup.navigation {
-  --nav-ink: #f0eef2;
-  --nav-muted: #bebbc8;
-  --nav-edge: #5a586b;
-  --nav-card: #242532;
+  --nav-ink: #f3f5ff;
+  --nav-muted: #c6cbe1;
+  --nav-edge: #8395bc80;
+  --nav-card: #242742;
   --foreground: var(--nav-ink);
   --muted-foreground: var(--nav-muted);
   --ring: #b7b2d1;
   --dialog-control-wash: #aca8c316;
-  --dialog-mauve: #181722;
-  --themed-dialog-base: #2a3241;
-  --themed-dialog-shade: #373044;
-  --themed-dialog-highlight: #465064;
-  --themed-dialog-edge-paint: radial-gradient(ellipse at 92% 18%, #ad91b212, transparent 62%);
+  --dialog-mauve: #1c1c34;
+  --themed-dialog-base: #242944;
+  --themed-dialog-shade: #382947;
+  --themed-dialog-highlight: #434e73;
+  --themed-dialog-edge-paint: radial-gradient(ellipse at 92% 18%, #bdcbff23, transparent 62%);
   --drawer-bleed-background: var(--theme-paint-field-start);
   position: relative;
   isolation: isolate;
@@ -111,9 +111,9 @@
     color-mix(in srgb, var(--nav-card) 48%, transparent);
   box-shadow: inset 0 1px #ffffff06;
 }
-.scrollArea > [data-navigation-section="daily"] { --group-tint: #acc9dc; }
-.scrollArea > [data-navigation-section="tracking"] { --group-tint: #c4b5cf; }
-.scrollArea > [data-navigation-section="resources"] { --group-tint: #b0c9bd; }
+.scrollArea > [data-navigation-section="daily"] { --group-tint: #b0d6f8; }
+.scrollArea > [data-navigation-section="tracking"] { --group-tint: #c8b9ec; }
+.scrollArea > [data-navigation-section="resources"] { --group-tint: #afd8d9; }
 .sectionLabel {
   margin-inline-start: 9px;
   padding-inline: 8px;
@@ -158,7 +158,7 @@
 .today,
 .entry {
   --link-key: var(--group-tint);
-  --link-edge: color-mix(in srgb, var(--link-key) 16%, transparent);
+  --link-edge: color-mix(in srgb, var(--link-key) 30%, transparent);
   --link-paint: linear-gradient(115deg, color-mix(in srgb, var(--link-key) 6%, transparent), transparent 71%);
   position: relative;
   min-width: 0;
@@ -172,7 +172,7 @@
   min-height: 60px;
   padding: 9px 13px;
   border: 1px solid var(--link-edge);
-  background: color-mix(in srgb, var(--nav-card) 77%, transparent);
+  background: var(--library-card-face);
   box-shadow: inset 0 1px #ffffff06;
   border-radius: 15px;
   isolation: isolate;
@@ -187,7 +187,7 @@
   background: var(--link-paint);
   pointer-events: none;
 }
-.today { --link-key: #d3c4a6; }
+.today { --link-key: #bcdcff; }
 .tabIcon {
   display: grid;
   place-items: center;
@@ -195,7 +195,7 @@
   height: 36px;
   border-radius: 11px;
   color: var(--link-key);
-  background: color-mix(in srgb, currentColor 7%, transparent);
+  background: var(--library-filter-face);
   box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 18%, transparent);
 }
 .tabIcon svg {
@@ -261,7 +261,7 @@
 }
 .today[aria-current],
 .entry[aria-current] {
-  --link-paint: linear-gradient(110deg, #343948, #302e3e);
+  --link-paint: linear-gradient(110deg, #394767, #423959);
   box-shadow: none;
 }
 .navigation :is(.today, .entry)[aria-current]::before,
@@ -278,7 +278,7 @@
   .navigation .footerLink[aria-current] .toolFace::before {
     border: 0;
     padding: 3px;
-    background: linear-gradient(145deg, #a2bdc9, #ab97b8);
+    background: linear-gradient(145deg, #b0d8ff, #bba7f5);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);

@@ -30,12 +30,8 @@
   font-size: 1.08em;
   font-weight: 800;
 }
-.badge[data-empty] {
-  border-style: dashed;
-}
 @media (forced-colors: active) {
-  .badge,
-  .badge[data-empty] {
+  .badge {
     border-color: ButtonText;
   }
 }

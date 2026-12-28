@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties, type ReactNode } from "react";
+import { CloudCog } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import styles from "./check-in-rating.module.css";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
@@ -56,7 +57,6 @@ export function CheckInRating({
   onChange,
   description,
   morning = false,
-  labelEnd,
   fieldNote,
   noteId,
 }: {
@@ -70,7 +70,6 @@ export function CheckInRating({
   onChange: (next: number | null) => void;
   description?: string;
   morning?: boolean;
-  labelEnd?: ReactNode;
   fieldNote?: ReactNode;
   noteId?: string;
 }) {
@@ -95,8 +94,9 @@ export function CheckInRating({
       data-rated={rated}
     >
       <div className={styles.ratingHeading}>
-        <Label htmlFor={id}>{label}</Label>
-        {labelEnd}
+        <Label htmlFor={id}>
+          {morning && <CloudCog aria-hidden size={12} />} {label}
+        </Label>
         {rated && (
           <div className={styles.ratingValue}>
             {morning ? (

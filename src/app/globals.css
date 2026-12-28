@@ -3733,6 +3733,8 @@ input[type="time"] {
   --journal-panel-corner: color-mix(in srgb, var(--color-indigo-800, #3730a3) 46.9%, var(--color-blue-800, #1e40af) 20.1%);
   /* Flatten the shelf's 75%-strength glass into its stops, so other controls
      can composite the entire expanded surface as a single translucent layer. */
+  --library-card-face: radial-gradient(ellipse at 10% 0%, #c1ccff25, transparent 62%), var(--goal-trigger-glass), #242742;
+  --library-filter-face: linear-gradient(120deg, #343951, #292942);
   --draft-shelf-glass: linear-gradient(110deg, #312e8148, #581c8724, #0369a130);
   --draft-shelf-surface: var(--draft-shelf-glass),
     radial-gradient(ellipse at right bottom, var(--journal-panel-corner), transparent 68%),
@@ -3821,4 +3823,18 @@ html[data-zoomed] [data-iridescence-field]::after {
   background: var(--draft-shelf-expanded);
   opacity: .75;
   pointer-events: none;
+}
+
+
+/* Map the shelf's highlights into the shallow launcher, keeping all stops inside its bounds. */
+[data-intake-launch]:not([data-launch-face])::after,
+[data-intake-launch][data-launch-face]::before {
+  background:
+    linear-gradient(var(--journal-panel-overlay) 0 0),
+    linear-gradient(90deg, #312e8175, #581c8760 44%, #0369a165),
+    radial-gradient(ellipse 42% 100% at 80% 92%, var(--journal-panel-corner), transparent 100%),
+    radial-gradient(ellipse 32% 145% at 97% 5%, #2272a890, transparent 100%),
+    linear-gradient(90deg, #2e2049, #202344 52%, #152940);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }

@@ -1,17 +1,19 @@
-/* Native controls paint the shared field tokens in globals.css, including their inset rim. */
+/* Keep the edge solid while compositing the translucent tint over its own base. */
 .highlight[data-highlight] {
-  --field-tint: var(--color-emerald-400);
-  --field-rim: var(--color-emerald-200);
-  --field-glass: linear-gradient(color-mix(in srgb, var(--field-tint) 18%, transparent) 0 0),
-    var(--goal-trigger-glass);
+  --tone-300: var(--color-purple-300);
+  --tone-400: var(--color-purple-400);
+  --field-tint: color-mix(in srgb, var(--tone-300) 70%, var(--tone-400));
+  --field-base: color-mix(in srgb, var(--tone-400) 60%, var(--tone-300));
+  --field-glass: linear-gradient(color-mix(in srgb, var(--field-tint) 75%, transparent) 0 0), var(--field-base);
+  color: #201830;
+  color-scheme: light;
 }
 .highlight[data-highlight="missing"] {
-  --field-tint: var(--color-indigo-400);
-  --field-rim: var(--color-indigo-200);
+  --tone-300: var(--color-emerald-300);
+  --tone-400: var(--color-emerald-400);
 }
-.highlight[data-highlight]:not([aria-invalid="true"]) {
-  --field-edge: color-mix(in srgb, var(--field-edge-default) 68%, var(--field-rim));
-}
+.highlight[data-highlight]:not([aria-invalid="true"]) { --field-edge: var(--tone-300); }
+.highlight[data-highlight]::placeholder { color: #473957; opacity: .85; }
 .highlight[data-highlight]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

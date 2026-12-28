@@ -5,7 +5,7 @@ import {
   sleepReviewOrigin,
   type ReviewOrigin,
 } from "./lib/sleep-review-fields";
-import { ReadingIcon, ReadingNote, readingHighlight } from "./reading-origin";
+import { ReadingNote, readingHighlight } from "./reading-origin";
 import type { ReactNode } from "react";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { Input } from "@/components/ui/input";
@@ -88,17 +88,12 @@ function DurationField({
             <Label htmlFor={`${id}-${unit}`}>
               {label}, {unit}
             </Label>
-            <span className={styles.durationOrigin}>
-              <ReadingIcon origin={origin} />
-            </span>
             <div className={styles.inputWithUnit}>
               <Input
                 highlight={readingHighlight(origin)}
                 id={`${id}-${unit}`}
                 name={`${id}-${unit}`}
-                aria-describedby={
-                  origin && origin !== "read" ? `${id}-${unit}-note` : undefined
-                }
+                aria-describedby={origin ? `${id}-${unit}-note` : undefined}
                 className={`${styles.input} ${styles.unitInput}`}
                 type="number"
                 inputMode="numeric"
@@ -304,14 +299,11 @@ export function SleepReadingSections({
                     htmlFor={`${id}-${key}`}
                   >
                     {label}
-                    <ReadingIcon origin={originFor(key)} />
                   </Label>
                   <Input
                     highlight={readingHighlight(originFor(key))}
                     aria-describedby={
-                      originFor(key) && originFor(key) !== "read"
-                        ? `${id}-${key}-note`
-                        : undefined
+                      originFor(key) ? `${id}-${key}-note` : undefined
                     }
                     id={`${id}-${key}`}
                     name={key}
@@ -345,15 +337,12 @@ export function SleepReadingSections({
                     htmlFor={`${id}-${key}`}
                   >
                     {label}
-                    <ReadingIcon origin={originFor(key)} />
                   </Label>
                   <div className={styles.inputWithUnit}>
                     <Input
                       highlight={readingHighlight(originFor(key))}
                       aria-describedby={
-                        originFor(key) && originFor(key) !== "read"
-                          ? `${id}-${key}-note`
-                          : undefined
+                        originFor(key) ? `${id}-${key}-note` : undefined
                       }
                       id={`${id}-${key}`}
                       type="number"
@@ -403,7 +392,6 @@ export function SleepReadingSections({
             low={rating.low}
             high={rating.high}
             morning
-            labelEnd={<ReadingIcon origin={originFor(rating.key)} />}
             fieldNote={
               <ReadingNote
                 id={`${id}-${rating.key}-note`}
@@ -411,9 +399,7 @@ export function SleepReadingSections({
               />
             }
             noteId={
-              originFor(rating.key) && originFor(rating.key) !== "read"
-                ? `${id}-${rating.key}-note`
-                : undefined
+              originFor(rating.key) ? `${id}-${rating.key}-note` : undefined
             }
             value={value[rating.key]}
             disabled={disabled}

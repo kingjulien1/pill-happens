@@ -16,6 +16,10 @@ import {
   Pill,
 } from "lucide-react";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
+import {
+  ChoiceMenuHeader,
+  ChoiceOptionContent,
+} from "@/components/ui/choice-menu";
 import { Toggle } from "@/components/ui/toggle";
 import {
   Select,
@@ -67,7 +71,7 @@ type PickerProps = {
   trigger: RefObject<HTMLButtonElement | null>;
   onChoose: (id: string) => void;
 };
-const filters = ["Entire Library", "Locked", "Drafts"] as const;
+const filters = ["Everything", "Locked", "Drafts"] as const;
 const filterIcons = [LayoutGrid, LockKeyhole, Layers];
 
 function PickerSelect<T extends string>({
@@ -105,11 +109,24 @@ function PickerSelect<T extends string>({
       <SelectContent
         alignItemWithTrigger={false}
         align="start"
+        data-choice-menu="library-filter"
+        sideOffset={6}
         className={styles.menu}
       >
+        <ChoiceMenuHeader title={label} count={choices.length} />
         {choices.map((item) => (
-          <SelectItem key={item.value} value={item.value} label={item.label}>
-            {item.label}
+          <SelectItem
+            key={item.value}
+            value={item.value}
+            label={item.label}
+            data-choice-option
+            data-current={item.value === value || undefined}
+          >
+            <ChoiceOptionContent
+              icon={<Icon size={15} aria-hidden />}
+              label={item.label}
+              current={item.value === value}
+            />
           </SelectItem>
         ))}
       </SelectContent>
@@ -134,8 +151,7 @@ function LibraryPicker({
   const [order, setOrder] = useState<MedicationOrder>("usage");
   const [category, setCategory] = useState("all");
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const [filter, setFilter] =
-    useState<(typeof filters)[number]>("Entire Library");
+  const [filter, setFilter] = useState<(typeof filters)[number]>("Everything");
   const { store } = useJournalWorkspace();
   const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
   const draftCounts = useMemo(() => {
@@ -179,7 +195,7 @@ function LibraryPicker({
   }, [data.intakes]);
   const visible = ranked.filter(
     (m) =>
-      filter === "Entire Library" ||
+      filter === "Everything" ||
       (filter === "Locked" ? locks.get(m.id) : draftCounts.has(m.id)),
   );
   const categoryChoices = useMemo(() => {
@@ -198,7 +214,7 @@ function LibraryPicker({
   const options = orderMedicationList(visible, order, lastUse, category);
   function resetView() {
     setOrder("usage");
-    setFilter("Entire Library");
+    setFilter("Everything");
     setCategory("all");
   }
   const latest = useMemo(
@@ -344,14 +360,17 @@ function LibraryPicker({
             <span role="status">
               {options.length} of {ranked.length} medications
             </span>
-            {(category !== "all" ||
-              order !== "usage" ||
-              filter !== "Entire Library") && (
-              <button type="button" onClick={resetView}>
-                <RotateCcw aria-hidden /> Reset view
-              </button>
-            )}
+            <span>
+              {options.filter((item) => locks.get(item.id)).length} locked
+            </span>
           </div>
+          {(category !== "all" ||
+            order !== "usage" ||
+            filter !== "Everything") && (
+            <button type="button" className={styles.reset} onClick={resetView}>
+              <RotateCcw aria-hidden /> Reset view
+            </button>
+          )}
         </div>
       }
     >
@@ -372,29 +391,32 @@ function LibraryPicker({
         </div>
       )}
       {latest && (
-        <footer className={styles.footer}>
-          <h3>
-            <Library aria-hidden />
-            Library shortcuts
-          </h3>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              onClick={() => {
-                resetView();
-                requestAnimationFrame(() =>
-                  buttons.current.get(latest.id)?.focus(),
-                );
-              }}
-            >
-              <ArrowUpRight aria-hidden />
-              <span>
-                Find last logged
-                <small>{latest.name}</small>
-              </span>
-            </button>
-          </div>
-        </footer>
+        <>
+          <hr className={styles.footerRule} />
+          <footer className={styles.footer}>
+            <h3>
+              <Library aria-hidden />
+              Library shortcuts
+            </h3>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                onClick={() => {
+                  resetView();
+                  requestAnimationFrame(() =>
+                    buttons.current.get(latest.id)?.focus(),
+                  );
+                }}
+              >
+                <ArrowUpRight aria-hidden />
+                <span>
+                  Find last logged
+                  <small>{latest.name}</small>
+                </span>
+              </button>
+            </div>
+          </footer>
+        </>
       )}
     </SelectionDialog>
   );
