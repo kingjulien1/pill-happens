@@ -348,7 +348,7 @@
   letter-spacing: normal;
   color: var(--muted-foreground);
 }
-.form::before,
+.form:not([data-intake-form="new"])::before,
 .sectionDivider {
   content: "";
   display: block;
@@ -360,7 +360,7 @@
 .intakeHeaderSpacing {
   --intake-divider-extra: calc(var(--form-row-gap) * 0.4);
 }
-.form.intakeHeaderSpacing::before {
+.intakeHeaderSpacing[data-intake-form="edit"]::before {
   /* The header already contributes five spacing units above this line. */
   margin-block: calc((5 * var(--spacing) + var(--form-row-gap)) * 0.4)
     var(--intake-divider-extra);
