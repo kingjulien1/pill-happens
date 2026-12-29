@@ -159,7 +159,7 @@ export function MedicationDetailPage({ id }: { id: string }) {
           ]}
         />
       </div>
-      <StockPanel key={id} med={medication} />
+      <StockPanel detailAnchor key={id} med={medication} />
       <MedicationSectionLinks />
       {now && (
         <ReferenceGoals

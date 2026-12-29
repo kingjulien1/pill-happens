@@ -738,6 +738,7 @@ test("a medication switch atomically replaces the intake and one Undo restores t
     takenAt: "2026-11-14T10:10:00.000Z",
     medicationName: replacementMedication.name,
     medicationForm: replacementMedication.form,
+    stockForm: replacementMedication.form,
     comparisonBasis: { ingredient: "", groups: [], strengthMg: replacementMedication.strengthMg },
     strengthMg: replacementMedication.strengthMg,
   });

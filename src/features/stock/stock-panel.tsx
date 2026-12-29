@@ -1,34 +1,80 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   Archive,
   ChevronRight,
+  ChartNoAxesCombined,
   PackageOpen,
   Plus,
   SlidersHorizontal,
 } from "lucide-react";
 import { useJournal } from "@/providers/journal-provider";
-import { formatDose, type AppData, type Medication } from "@/lib/domain";
+import {
+  dayKey,
+  formatDose,
+  type AppData,
+  type Medication,
+} from "@/lib/domain";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
-import { stockList, stockState, type StockRecord } from "./stock";
+import {
+  dailyUsageText,
+  isStockWarning,
+  runwayText,
+  stockForecast,
+  stockList,
+  stockWarningTitle,
+  type StockRecord,
+} from "./stock";
 import s from "./stock.module.css";
 
 type Mode = "count" | "receive" | "settings";
-export function StockPanel({ med }: { med: Medication }) {
+export function StockPanel({
+  med,
+  onEditing,
+  detailAnchor = false,
+  initialCount = false,
+}: {
+  med: Medication;
+  onEditing?: (editing: boolean) => void;
+  detailAnchor?: boolean;
+  initialCount?: boolean;
+}) {
+  const titleId = useId();
   const { data, now } = useJournal();
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [mode, setMode] = useState<Mode | null>(initialCount ? "count" : null);
   const [notice, setNotice] = useState("");
   if (!data || !now) return null;
-  const record = data.stock?.find((item) => item.medicationId === med.id);
-  const reading =
-    record && stockState(record, med, data.intakes, now.getTime());
+  const setAction = (next: Mode | null) => {
+    setMode(next);
+    onEditing?.(next !== null);
+  };
+  const tracked = stockList(data, now.getTime(), true).find(
+    (row) => row.med.id === med.id,
+  );
+  const record = tracked?.record;
+  const reading = tracked;
+  const forecast =
+    tracked?.forecast ??
+    stockForecast(
+      med,
+      data.intakes,
+      dayKey(now, data.settings.timezone),
+      data.settings.timezone,
+    );
   const unit = getMedicationType(med.form);
   return (
-    <section id="stock" className={s.panel} aria-labelledby="stock-heading">
+    <section
+      id={detailAnchor ? "stock" : undefined}
+      className={s.panel}
+      aria-labelledby={titleId}
+    >
       <div className={s.header}>
         <PackageOpen aria-hidden />
-        <h2 id="stock-heading">Medication stock</h2>
+        <h2 id={titleId}>Medication stock</h2>
+        {record?.priority === "high" && (
+          <span className={s.priority}>High priority</span>
+        )}
       </div>
       <div className={s.face}>
         <div className={s.reading} data-level={reading?.level}>
@@ -57,15 +103,22 @@ export function StockPanel({ med }: { med: Medication }) {
                   : reading.level === "empty"
                     ? "Out of stock."
                     : reading.level === "low" && record.warnings
-                      ? "Low stock."
+                      ? stockWarningTitle(reading) + "."
                       : "Count updated from saved intakes."}{" "}
-              {record.warnings
-                ? "Warnings at " +
-                  formatDose(record.threshold) +
-                  " " +
-                  unit.units +
-                  " or fewer."
-                : "Warnings off."}
+              {record.warnings && med.archived
+                ? "Warnings paused while benched."
+                : record.warnings
+                  ? "Warnings at " +
+                    formatDose(record.threshold) +
+                    " " +
+                    unit.units +
+                    " or fewer" +
+                    (record.leadDays
+                      ? " or within " +
+                        record.leadDays +
+                        " days of running out."
+                      : ".")
+                  : "Warnings off."}
             </p>
             <details>
               <summary>Count details</summary>
@@ -87,6 +140,7 @@ export function StockPanel({ med }: { med: Medication }) {
                         undefined,
                         { timeZone: data.settings.timezone },
                       ),
+                  Importance: record.priority ?? "standard",
                   "Stored at": record.location,
                   "Next refill": record.refillOn,
                   Expires: record.expiresOn,
@@ -108,18 +162,40 @@ export function StockPanel({ med }: { med: Medication }) {
             partial units.
           </p>
         )}
+        <div className={s.pace}>
+          <div>
+            <ChartNoAxesCombined aria-hidden size={16} />
+            <strong>Recorded usage</strong>
+            <b>{dailyUsageText(forecast.average, unit.units)}</b>
+          </div>
+          <p>
+            {reading?.level === "recount"
+              ? "Recount to update the forecast."
+              : !record
+                ? "Count what you have to estimate how long it will last."
+                : forecast.daysLeft !== null
+                  ? runwayText(forecast.daysLeft) + " at this pace."
+                  : "An estimate needs three completed days and use logged on at least two of them."}
+          </p>
+          {forecast.observed > 0 && (
+            <small>
+              {forecast.loggedDays} days with logs · {forecast.observed}{" "}
+              completed tracking {forecast.observed === 1 ? "day" : "days"}
+            </small>
+          )}
+        </div>
         {!mode && (
           <div className={s.actions}>
             {record && reading?.level !== "recount" && (
-              <button onClick={() => setMode("receive")}>
+              <button type="button" onClick={() => setAction("receive")}>
                 <Plus /> Add delivery
               </button>
             )}
-            <button onClick={() => setMode("count")}>
+            <button type="button" onClick={() => setAction("count")}>
               <Archive /> {record ? "Recount" : "Set up stock"}
             </button>
             {record && (
-              <button onClick={() => setMode("settings")}>
+              <button type="button" onClick={() => setAction("settings")}>
                 <SlidersHorizontal /> Settings
               </button>
             )}
@@ -132,7 +208,7 @@ export function StockPanel({ med }: { med: Medication }) {
             med={med}
             record={record}
             close={(message) => {
-              setMode(null);
+              setAction(null);
               setNotice(message);
             }}
           />
@@ -161,8 +237,12 @@ function StockForm({
   const [warnings, setWarnings] = useState(record?.warnings ?? false);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
+  const submitting = useRef(false);
   const units = getMedicationType(med.form).units;
   async function save(action: object) {
+    if (submitting.current) return;
+    submitting.current = true;
+    setError("");
     try {
       await mutate(
         "stock",
@@ -182,6 +262,8 @@ function StockForm({
         reason instanceof Error ? reason.message : "Could not save stock.",
       );
       await refresh();
+    } finally {
+      submitting.current = false;
     }
   }
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -193,6 +275,8 @@ function StockForm({
       kind: mode,
       ...(mode === "count" && { quantity }),
       warnings,
+      priority: f.get("priority"),
+      leadDays: Number(f.get("leadDays") ?? record?.leadDays ?? 0),
       threshold: Number(f.get("threshold") ?? record?.threshold ?? 0),
       location: f.get("location"),
       refillOn: f.get("refillOn"),
@@ -214,7 +298,6 @@ function StockForm({
           <label>
             {mode === "receive" ? "Received" : "On hand now"} ({units})
             <input
-              autoFocus
               type="number"
               step="any"
               min={mode === "receive" ? "0.00000001" : "0"}
@@ -226,6 +309,17 @@ function StockForm({
         )}
         {mode !== "receive" && (
           <>
+            <label>
+              Stock importance
+              <select
+                name="priority"
+                defaultValue={record?.priority ?? "standard"}
+              >
+                <option value="high">High priority</option>
+                <option value="standard">Standard priority</option>
+                <option value="low">Low priority</option>
+              </select>
+            </label>
             <label className={s.check}>
               <input
                 type="checkbox"
@@ -235,55 +329,74 @@ function StockForm({
               Warn me when stock is low
             </label>
             {warnings && (
-              <label>
-                Warn at or below ({units})
-                <input
-                  name="threshold"
-                  type="number"
-                  step="any"
-                  min="0"
-                  max="100000000"
-                  defaultValue={record?.threshold ?? ""}
-                  required
-                />
-              </label>
+              <div className={s.dates}>
+                <label>
+                  Warn at or below ({units})
+                  <input
+                    name="threshold"
+                    type="number"
+                    step="any"
+                    min="0"
+                    max="100000000"
+                    defaultValue={record?.threshold ?? 0}
+                    required
+                  />
+                </label>
+                <label>
+                  Refill lead (days)
+                  <input
+                    type="number"
+                    name="leadDays"
+                    min="0"
+                    max="365"
+                    step="1"
+                    defaultValue={record?.leadDays ?? 0}
+                  />
+                </label>
+                <small className={s.fullLine}>
+                  Set lead time to 0 for quantity-only warnings.
+                </small>
+              </div>
             )}
-            <label>
-              Storage location
-              <input
-                name="location"
-                maxLength={120}
-                defaultValue={record?.location}
-                placeholder="e.g. Hall cabinet"
-              />
-            </label>
-            <div className={s.dates}>
+            <details className={s.supply}>
+              <summary>Refill, storage and notes</summary>
               <label>
-                Next refill
+                Storage location
                 <input
-                  type="date"
-                  name="refillOn"
-                  defaultValue={record?.refillOn}
+                  name="location"
+                  maxLength={120}
+                  defaultValue={record?.location}
+                  placeholder="e.g. Hall cabinet"
                 />
               </label>
+              <div className={s.dates}>
+                <label>
+                  Next refill
+                  <input
+                    type="date"
+                    name="refillOn"
+                    defaultValue={record?.refillOn}
+                  />
+                </label>
+                <label>
+                  Expiry date
+                  <input
+                    type="date"
+                    name="expiresOn"
+                    defaultValue={record?.expiresOn}
+                  />
+                </label>
+              </div>
               <label>
-                Expiry date
+                Supply note
                 <input
-                  type="date"
-                  name="expiresOn"
-                  defaultValue={record?.expiresOn}
+                  name="note"
+                  maxLength={500}
+                  defaultValue={record?.note}
+                  placeholder="Pack size, pharmacy or collection details"
                 />
               </label>
-            </div>
-            <label>
-              Supply note
-              <input
-                name="note"
-                maxLength={500}
-                defaultValue={record?.note}
-                placeholder="Pack size, pharmacy or collection details"
-              />
-            </label>
+            </details>
           </>
         )}
         {error && <p role="alert">{error}</p>}
@@ -319,56 +432,38 @@ function StockForm({
 
 export function StockLibrary({ data, now }: { data: AppData; now: Date }) {
   const rows = data.stock?.length ? stockList(data, now.getTime()) : [];
-  const levels = new Map(rows.map((row) => [row.med.id, row]));
-  const needsAttention = (id: string) => {
-    const row = levels.get(id);
-    return !!row?.record.warnings && row.level !== "ready";
-  };
-  const meds = data.medications
-    .filter((m) => !m.archived)
-    .sort(
-      (a, b) => Number(needsAttention(b.id)) - Number(needsAttention(a.id)),
-    );
-
-  if (!meds.length) return null;
-  const low = rows.filter(
-    (r) => r.record.warnings && r.level !== "ready",
-  ).length;
+  const low = rows.filter(isStockWarning).length;
   return (
-    <details className={s.library}>
+    <Link href="/stock" className={s.libraryLink}>
+      <PackageOpen aria-hidden size={20} />
+      <b>Medication stock</b>
+      <span>{low ? low + " to check" : rows.length + " tracked"}</span>
+      <ChevronRight size={16} />
+    </Link>
+  );
+}
+
+export function MedicationStockSection({ med }: { med: Medication }) {
+  const { data, now } = useJournal();
+  const row =
+    data &&
+    now &&
+    stockList(data, now.getTime(), true).find((item) => item.med.id === med.id);
+  return (
+    <details className={s.editorSection}>
       <summary>
-        <PackageOpen aria-hidden />
-        <b>Stock cupboard</b>
-        <span>{low ? low + " to check" : rows.length + " tracked"}</span>
+        <PackageOpen size={19} aria-hidden />
+        <strong>Medication stock</strong>
+        <span>
+          {row
+            ? row.level === "recount"
+              ? "Recount needed"
+              : formatDose(Math.max(0, row.remaining)) + " on hand"
+            : "Count & settings"}
+        </span>
+        <ChevronRight size={16} />
       </summary>
-      <div>
-        {meds.map((m) => {
-          const row = levels.get(m.id);
-          return (
-            <Link
-              key={m.id}
-              href={"/medications/" + encodeURIComponent(m.id) + "#stock"}
-            >
-              <b>{m.name}</b>
-              <span>
-                {row
-                  ? row.level === "recount"
-                    ? "Recount needed"
-                    : (row.record.warnings && row.level === "low"
-                        ? "Low stock · "
-                        : row.record.warnings && row.level === "empty"
-                          ? "Out of stock · "
-                          : "") +
-                      formatDose(Math.max(0, row.remaining)) +
-                      " " +
-                      getMedicationType(m.form).units
-                  : "Set up stock"}
-              </span>
-              <ChevronRight size={14} />
-            </Link>
-          );
-        })}
-      </div>
+      <StockPanel med={med} />
     </details>
   );
 }

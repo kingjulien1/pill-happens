@@ -1,5 +1,16 @@
-import type { AppData, Intake, Medication } from "@/lib/domain";
+import {
+  dayKey,
+  formatDose,
+  fromLocalInput,
+  shiftDayKey,
+  type AppData,
+  type Intake,
+  type Medication,
+} from "@/lib/domain";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
+
+export const stockPriorities = ["standard", "high", "low"] as const;
+export type StockPriority = (typeof stockPriorities)[number];
 
 /** A physical count supersedes earlier logs. Restocks add units to the same
  * checkpoint, so correcting or undoing a later intake still reconciles. */
@@ -14,6 +25,8 @@ export type StockRecord = {
   strengthMg: number;
   warnings: boolean;
   threshold: number;
+  priority?: StockPriority;
+  leadDays?: number;
   location: string;
   refillOn: string;
   expiresOn: string;
@@ -65,22 +78,145 @@ export function stockState(
   return { remaining, logged, level } as const;
 }
 
-type StockReading = ReturnType<typeof stockState> & {
+/** Use complete local 06:00 days. The first matching log starts observation;
+ * missed logging days thereafter count as zero. Today's partial day affects
+ * the balance immediately, but enters the trailing rate only once complete. */
+export function stockForecast(
+  med: Medication,
+  intakes: readonly Intake[],
+  today: string,
+  zone: string,
+  remaining?: number,
+) {
+  const lower = shiftDayKey(today, -28);
+  // Older history only establishes a full observation window. One day's UTC
+  // margin covers local offsets and the 06:00 boundary without formatting
+  // every historical timestamp through Intl on the mobile main thread.
+  const definitelyOlder = Date.parse(lower) - 86_400_000;
+  let first = today;
+  let quantity = 0;
+  const loggedDays = new Set<string>();
+  for (const entry of intakes) {
+    if (
+      entry.medicationId !== med.id ||
+      (entry.stockForm ?? entry.medicationForm ?? med.form) !== med.form ||
+      (entry.comparisonBasis?.strengthMg ?? entry.strengthMg) !== med.strengthMg
+    )
+      continue;
+    if (Date.parse(entry.takenAt) < definitelyOlder) {
+      first = lower;
+      continue;
+    }
+    const day = dayKey(entry.takenAt, zone);
+    if (day >= today) continue;
+    if (day < first) first = day < lower ? lower : day;
+    if (day >= lower) {
+      quantity += entry.quantity;
+      loggedDays.add(day);
+    }
+  }
+  // Day keys are calendar dates. DST changes never shorten the denominator.
+  const observed = (Date.parse(today) - Date.parse(first)) / 86_400_000;
+  const average = observed ? quantity / observed : null;
+  const daysLeft =
+    remaining === undefined
+      ? null
+      : remaining <= 0
+        ? 0
+        : average && observed >= 3 && loggedDays.size >= 2
+          ? remaining / average
+          : null;
+  return { observed, average, daysLeft, loggedDays: loggedDays.size };
+}
+
+export function dailyUsageText(average: number | null, units: string) {
+  if (average === null) return "No completed days";
+  const rounded =
+    average > 0 && average < 0.01
+      ? "<0.01"
+      : formatDose(Number(average.toFixed(2)));
+  return rounded + " " + units + "/day";
+}
+
+export function runwayText(days: number | null) {
+  if (days === null) return "Gathering history";
+  if (days === 0) return "No stock left";
+  if (days < 1) return "Less than a day";
+  if (days > 365) return "Over a year";
+  const rounded = Math.round(days);
+  return "About " + rounded + (rounded === 1 ? " day" : " days");
+}
+
+export type StockReading = ReturnType<typeof stockState> & {
   med: Medication;
   record: StockRecord;
+  forecast: ReturnType<typeof stockForecast>;
+  belowLead: boolean;
 };
+
+function stockReading(
+  record: StockRecord,
+  med: Medication,
+  entries: readonly Intake[],
+  now: number,
+  today: string,
+  zone: string,
+): StockReading {
+  const balance = stockState(record, med, entries, now);
+  const forecast = stockForecast(
+    med,
+    entries,
+    today,
+    zone,
+    balance.level === "recount" ? undefined : balance.remaining,
+  );
+  const leadDays = record.leadDays ?? 0;
+  const belowLead =
+    forecast.daysLeft !== null && leadDays > 0 && forecast.daysLeft <= leadDays;
+  return {
+    record,
+    med,
+    ...balance,
+    forecast,
+    belowLead,
+    level: balance.level === "ready" && belowLead ? "low" : balance.level,
+  };
+}
+
+export function isStockWarning(row: StockReading) {
+  return row.record.warnings && row.level !== "ready";
+}
+
+export function stockWarningTitle(row: StockReading) {
+  if (row.level === "recount") return "Recount needed";
+  if (row.level === "empty") return "Out of stock";
+  if (row.belowLead && row.remaining > row.record.threshold)
+    return (
+      runwayText(row.forecast.daysLeft) +
+      " left · " +
+      row.record.leadDays +
+      "-day refill lead"
+    );
+  return "Low stock";
+}
+
 const stockCache = new WeakMap<
   AppData,
-  { since: number; until: number; rows: StockReading[] }
+  { since: number; until: number; rows: StockReading[]; active: StockReading[] }
 >();
 
 /** Share one inventory pass per immutable journal snapshot. Future-dated records
  * invalidate the result at their timestamp, including after a device clock change. */
-export function stockList(data: AppData, now: number) {
+export function stockList(data: AppData, now: number, includeBenched = false) {
   const cached = stockCache.get(data);
-  if (cached && now >= cached.since && now < cached.until) return cached.rows;
+  if (cached && now >= cached.since && now < cached.until)
+    return includeBenched ? cached.rows : cached.active;
   const tracked = new Set(data.stock?.map((record) => record.medicationId));
-  let until = Infinity;
+  const zone = data.settings.timezone;
+  const today = dayKey(new Date(now), zone);
+  let until = Date.parse(
+    fromLocalInput(shiftDayKey(today, 1) + "T06:00", zone),
+  );
   const meds = new Map(data.medications.map((med) => [med.id, med]));
   const byMed = new Map<string, Intake[]>();
   for (const entry of data.intakes) {
@@ -93,16 +229,11 @@ export function stockList(data: AppData, now: number) {
   }
   const rows = (data.stock ?? []).flatMap((record) => {
     const med = meds.get(record.medicationId);
-    return med && !med.archived
-      ? [
-          {
-            med,
-            record,
-            ...stockState(record, med, byMed.get(med.id) ?? [], now),
-          },
-        ]
+    return med
+      ? [stockReading(record, med, byMed.get(med.id) ?? [], now, today, zone)]
       : [];
   });
-  stockCache.set(data, { since: now, until, rows });
-  return rows;
+  const active = rows.filter((row) => !row.med.archived);
+  stockCache.set(data, { since: now, until, rows, active });
+  return includeBenched ? rows : active;
 }

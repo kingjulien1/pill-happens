@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { formatDose, type AppData } from "@/lib/domain";
 import { toast } from "@/features/notifications/journal-toast";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
-import { stockList } from "./stock";
+import { isStockWarning, stockList, stockWarningTitle } from "./stock";
 
 /** One in-app warning per shortage level. Recovering stock rearms the notice. */
 export function StockNotices({
@@ -28,10 +28,11 @@ export function StockNotices({
       storageAvailable.current = false;
     }
     const next: Record<string, string> = {};
-    for (const { med, record, remaining, level } of data.stock?.length
+    for (const row of data.stock?.length
       ? stockList(data, now.getTime())
       : []) {
-      if (!record.warnings || level === "ready") continue;
+      if (!isStockWarning(row)) continue;
+      const { med, record, remaining, level } = row;
       const signature = record.countedAt + ":" + level;
       next[med.id] = signature;
       if (previous[med.id] === signature) continue;
@@ -39,9 +40,7 @@ export function StockNotices({
       const label =
         level === "recount"
           ? "Strength or unit changed · recount stock"
-          : level === "empty"
-            ? "Out of stock"
-            : "Low stock";
+          : stockWarningTitle(row);
       toast.warning(
         level === "recount"
           ? "Update your physical count for this preparation."

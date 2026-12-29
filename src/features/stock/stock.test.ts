@@ -142,3 +142,129 @@ test("stock commands fence concurrent deliveries and reject stale preparations",
   submit("two", { kind: "stop" }, "stopped");
   assert.deepEqual(data.stock, []);
 });
+
+test("coverage uses calendar days, including no-use days, and ignores partial days and different preparations", async () => {
+  const { stockForecast } = await import("./stock");
+  const entry = (date: string, quantity: number): Intake => ({
+    ...log("12:00:00", quantity),
+    takenAt: date,
+  });
+  const entries = [
+    entry("2026-03-26T14:00:00Z", 1.5),
+    // After midnight, still part of the 28th tracking day in Vienna.
+    entry("2026-03-29T03:59:00Z", 1.5),
+    entry("2026-03-29T04:00:00Z", 10),
+    entry("2026-03-30T09:00:00Z", 100),
+    { ...entry("2026-03-27T12:00:00Z", 10), stockForm: "drops" as const },
+    {
+      ...entry("2026-03-27T12:00:00Z", 10),
+      comparisonBasis: { ingredient: "", groups: [], strengthMg: 1 },
+    },
+  ];
+  assert.deepEqual(
+    stockForecast(med, entries, "2026-03-29", "Europe/Vienna", 4),
+    {
+      average: 1,
+      observed: 3,
+      loggedDays: 2,
+      daysLeft: 4,
+    },
+  );
+  assert.equal(
+    stockForecast(med, entries.slice(0, 1), "2026-03-29", "Europe/Vienna", 4)
+      .daysLeft,
+    null,
+  );
+  assert.deepEqual(stockForecast(med, [], "2026-03-29", "Europe/Vienna", 0), {
+    average: null,
+    observed: 0,
+    loggedDays: 0,
+    daysLeft: 0,
+  });
+  assert.deepEqual(
+    stockForecast(med, entries, "2026-08-01", "Europe/Vienna", 4),
+    { average: 0, observed: 28, loggedDays: 0, daysLeft: null },
+  );
+});
+
+test("stock projections refresh at local 06:00 and allow opt-in warnings ahead of a unit threshold", async () => {
+  const { isStockWarning, stockWarningTitle } = await import("./stock");
+  const data = {
+    ...emptyData(),
+    medications: [med],
+    stock: [
+      {
+        ...count,
+        counted: 3,
+        received: 0,
+        threshold: 0,
+        leadDays: 3,
+        countedAt: "2026-12-29T21:00:00Z",
+      },
+    ],
+    intakes: [
+      { ...log("12:00:00", 2), takenAt: "2026-12-27T12:00:00Z" },
+      { ...log("12:00:00", 1), takenAt: "2026-12-29T12:00:00Z" },
+    ],
+  };
+  assert.equal(
+    stockList(data, Date.parse("2026-12-30T04:59:00Z"))[0].level,
+    "ready",
+  );
+  const time = Date.parse("2026-12-30T05:00:00Z");
+  const row = stockList(data, time)[0];
+  assert.equal(row.level, "low");
+  assert.equal(row.forecast.daysLeft, 3);
+  assert.match(stockWarningTitle(row), /3 days left · 3-day refill lead/);
+  assert.ok(isStockWarning(row));
+  assert.equal(
+    isStockWarning(
+      stockList(
+        { ...data, stock: [{ ...data.stock[0], warnings: false }] },
+        time,
+      )[0],
+    ),
+    false,
+  );
+  assert.equal(
+    stockList(
+      { ...data, medications: [{ ...med, archived: true }] },
+      time,
+      true,
+    ).length,
+    1,
+  );
+});
+
+test("older clients preserve the priority and refill lead when saving a recount", async () => {
+  const { applyStockCommand, stockCommand } =
+    await import("@/lib/server/medication-stock");
+  const state = {
+    ...emptyData(),
+    medications: [med],
+    stock: [{ ...count, priority: "high" as const, leadDays: 4 }],
+  };
+  applyStockCommand(
+    state,
+    stockCommand.parse({
+      medicationId: med.id,
+      form: med.form,
+      strengthMg: 6,
+      previous: "v",
+      action: {
+        kind: "count",
+        quantity: 15,
+        warnings: false,
+        threshold: 0,
+        location: "",
+        refillOn: "",
+        expiresOn: "",
+        note: "",
+      },
+    }),
+    "two",
+    count.countedAt,
+  );
+  assert.equal(state.stock[0].priority, "high");
+  assert.equal(state.stock[0].leadDays, 4);
+});

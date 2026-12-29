@@ -2,7 +2,7 @@ import { MEDICATION_TYPE_VALUES } from "@/features/medications/lib/medication-ty
 import { z } from "zod";
 import { ApiError } from "@/lib/server/api-error";
 import { isValidDayKey, type AppData } from "@/lib/domain";
-import type { StockRecord } from "@/features/stock/stock";
+import { stockPriorities, type StockRecord } from "@/features/stock/stock";
 
 const units = z.number().finite().min(0).max(100_000_000);
 const day = z
@@ -14,6 +14,8 @@ const day = z
 const fields = z.object({
   warnings: z.boolean(),
   threshold: units,
+  priority: z.enum(stockPriorities).optional(),
+  leadDays: z.number().int().min(0).max(365).optional(),
   location: z.string().trim().max(120),
   refillOn: day,
   expiresOn: day,
@@ -65,10 +67,20 @@ export function applyStockCommand(
     state.stock = others;
     return;
   }
+  // Older installed clients omit these settings. A recount from one of them
+  // must not silently erase preferences saved in a newer client.
+  const preferences =
+    action.kind === "receive"
+      ? {}
+      : {
+          priority: action.priority ?? current?.priority ?? "standard",
+          leadDays: action.leadDays ?? current?.leadDays ?? 0,
+        };
   let next: StockRecord;
   if (action.kind === "count") {
     next = {
       ...fields.parse(action),
+      ...preferences,
       medicationId,
       revision,
       countedAt: at,
@@ -95,7 +107,7 @@ export function applyStockCommand(
             lastDelivery: { quantity: action.quantity, at },
             revision,
           }
-        : { ...current, ...fields.parse(action), revision };
+        : { ...current, ...fields.parse(action), ...preferences, revision };
   }
   state.stock = [...others, next];
 }

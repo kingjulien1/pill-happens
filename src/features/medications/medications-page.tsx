@@ -1,5 +1,5 @@
 "use client";
-import { StockLibrary } from "@/features/stock/stock-panel";
+import { MedicationStockSection, StockLibrary } from "@/features/stock/stock-panel";
 
 import {
   claimMedicationHistoryNotice,
@@ -411,6 +411,7 @@ export function MedicationsPage() {
             : "Set the name, strength and usual amount. An ingredient is optional; preview your symbol and color below."
         }
       >
+        {open && editing && <MedicationStockSection key={editing.id} med={editing} />}
         {open && (
           <MedicationForm
             key={editing?.id ?? "new"}

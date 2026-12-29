@@ -25,6 +25,7 @@ import {
   FlaskConical,
   Feather,
   PillBottle,
+  PackageOpen,
   Sparkles,
   Telescope,
   TimerReset,
@@ -110,6 +111,7 @@ const tracking = [
     icon: PillBottle,
     hint: "Strengths and forms",
   },
+  { href: "/stock", page: "stock", label: "Medication stock", icon: PackageOpen, hint: "Counts, warnings and forecasts" },
   {
     href: "/substances",
     page: "substances",
@@ -380,6 +382,7 @@ function NavigationContents({
         detail:
           history[0] && `Last ${formatDay(history[0], { weekday: undefined })}`,
       },
+      stock: { count: countCaption(data.stock?.filter(record => activeIds.has(record.medicationId)).length ?? 0, "tracked"), detail: "Supply forecasts" },
       medications: {
         count: countCaption(
           data.medications.length,

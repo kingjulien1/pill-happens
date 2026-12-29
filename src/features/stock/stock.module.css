@@ -1,5 +1,4 @@
-.panel,
-.library {
+.panel {
   margin-block: 1rem;
   padding: 0.45rem;
   color: #f3f5ff;
@@ -9,7 +8,6 @@
   scroll-margin-top: 6rem;
 }
 .header,
-.library summary,
 .actions,
 .actions button,
 .reading {
@@ -20,8 +18,7 @@
 .header {
   padding: 0.65rem 0.7rem;
 }
-.header svg,
-.library svg {
+.header svg {
   color: #9ce8da;
   width: 19px;
 }
@@ -29,8 +26,7 @@
 .form legend {
   font-weight: 710;
 }
-.face,
-.library > div {
+.face {
   background: var(--journal-panel-content);
   border-radius: 11px;
   padding: 0.85rem;
@@ -50,7 +46,6 @@
 }
 .face p,
 .face summary,
-.library,
 .form {
   font-size: 0.84rem;
 }
@@ -62,7 +57,6 @@
   display: none;
 }
 .face summary,
-.library summary,
 .actions button,
 .form button {
   cursor: pointer;
@@ -70,8 +64,7 @@
 .face details {
   margin-block: 0.6rem;
 }
-.face dl > div,
-.library a {
+.face dl > div {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -133,16 +126,112 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.65rem;
 }
-.library summary {
-  padding: 0.5rem;
-  min-height: 44px;
-}
-.library summary span,
-.library a span {
+.priority {
   margin-left: auto;
-  color: #b6e4e6;
+  color: #ffdcbb;
+  font-size: 0.74rem;
+  font-weight: 650;
 }
-.library a {
-  min-height: 44px;
+.pace {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.7rem;
+  border-left: 2px solid #9de5d8;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: #adcee910;
+}
+.pace > div {
+  display: flex;
   align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+.pace > div svg,
+.pace b {
+  color: #a7eadc;
+}
+.pace b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pace p {
+  margin: 0.22rem 0;
+  font-size: 0.79rem;
+}
+.pace small,
+.fullLine {
+  color: #cdcbdb;
+  font-size: 0.73rem;
+}
+.fullLine {
+  grid-column: 1/-1;
+}
+.form select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  background: #252139;
+  color: #fbf8ff;
+  border: 1px solid #b8aaca74;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  color-scheme: dark;
+  font-size: 16px;
+}
+.form legend {
+  margin-bottom: 0.55rem;
+}
+.supply summary {
+  padding-block: 0.55rem;
+  min-height: 44px;
+  color: #c5e1ec;
+}
+.supply[open] > :is(label, div) {
+  margin-top: 0.6rem;
+}
+.libraryLink,
+.editorSection > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  color: #f3f5ff;
+  background: var(--draft-shelf-surface, #302941);
+  border: 1px solid #adbdeb47;
+  border-radius: 0.85rem;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.89rem;
+}
+.libraryLink {
+  margin-block: 1rem;
+}
+.libraryLink span,
+.editorSection > summary span {
+  margin-left: auto;
+  color: #acf0df;
+  font-size: 0.78rem;
+}
+.libraryLink > svg,
+.editorSection > summary > svg {
+  color: #a5e5d8;
+  flex: none;
+}
+.editorSection {
+  margin: 0.2rem 0 1rem;
+}
+.editorSection > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.editorSection > summary::-webkit-details-marker {
+  display: none;
+}
+.editorSection[open] > summary > svg:last-child {
+  transform: rotate(90deg);
+}
+.editorSection .panel {
+  margin: 0.4rem 0;
+}
+.editorSection .header {
+  display: none;
 }
