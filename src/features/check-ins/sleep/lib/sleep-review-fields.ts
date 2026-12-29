@@ -34,12 +34,27 @@ export function sleepReviewOrigin(
 }
 
 export function sleepReviewCounts(draft: MorningSleepDraft) {
-  const counts = { filled: 0, derived: 0, manual: 0 };
+  const counts = {
+    total: readings.length,
+    filled: 0,
+    derived: 0,
+    manual: 0,
+    entered: 0,
+    kept: 0,
+    waiting: 0,
+  };
   for (const key of readings) {
     const origin = sleepReviewOrigin(draft, key, true);
     if (origin === "read") counts.filled++;
-    if (origin === "calculated" || origin === "partial") counts.derived++;
-    if (origin === "personal" || origin === "missing") counts.manual++;
+    else if (origin === "calculated" || origin === "partial") counts.derived++;
+    else if (origin === "personal" || origin === "missing") counts.manual++;
+    else if (origin === "waiting") counts.waiting++;
+    else if (origin === "entered") counts.entered++;
+    else counts.kept++; // Populated fields in legacy drafts have no provenance.
   }
-  return counts;
+  return {
+    ...counts,
+    readPercent: Math.round(100 * counts.filled / counts.total),
+    withInferencePercent: Math.round(100 * (counts.filled + counts.derived) / counts.total),
+  };
 }

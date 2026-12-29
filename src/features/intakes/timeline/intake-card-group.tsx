@@ -330,14 +330,10 @@ function Group({ group, medications, day, timeZone, receiptHead, expandedHeadGap
     <div
       ref={groupRef}
       className={`intake-group ${entranceStyles.group} ${spacingStyles.base} ${spacingStyles.group} ${surfaceStyles.group}`}
-      style={
-        grouped
-          ? ({
-              "--intake-group-space": `${INTAKE_GROUP_SPACING_PX}px`,
-              "--group-frame-duration": `${INTAKE_GROUP_ENTRANCE_MS}ms`,
-            } as CSSProperties)
-          : undefined
-      }
+      style={{
+        "--intake-group-space": `${INTAKE_GROUP_SPACING_PX}px`,
+        "--group-frame-duration": `${INTAKE_GROUP_ENTRANCE_MS}ms`,
+      } as CSSProperties}
       onClick={(event) => {
         const target = event.target;
         if (
@@ -361,12 +357,10 @@ function Group({ group, medications, day, timeZone, receiptHead, expandedHeadGap
       }
       data-contains-opioid={classes.includes("opioid") || undefined}
     >
-      {grouped && (
-        <div
-          className={`intake-group-glass ${entranceStyles.surface}`}
-          aria-hidden="true"
-        />
-      )}
+      <div
+        className={`intake-group-glass ${entranceStyles.surface}`}
+        aria-hidden="true"
+      />
       <div
         id={cardsId}
         ref={cards}

@@ -182,8 +182,7 @@
 .empty h3,
 .writingTitle,
 .activitySummary strong {
-  /* Preserve the Journal's existing heading face, with a tighter scale. */
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-sans);
   font-size: clamp(0.9rem, 2.4vw, 1.03rem);
   line-height: 1.25;
   font-weight: 700;
@@ -284,8 +283,7 @@
 }
 .excerpt {
   font:
-    normal 0.78rem/1.26 Georgia,
-    serif;
+    normal 0.78rem/1.26 var(--font-sans);
   color: var(--quiet);
 }
 .metadata,

@@ -22,6 +22,7 @@ import {
 import { ReportActionArrow } from "../check-in-action";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
+import { sleepReviewCounts } from "./lib/sleep-review-fields";
 import { SleepReportReview, type ReportSource } from "./sleep-report-review";
 import {
   isSleepReportDraft,
@@ -111,6 +112,10 @@ export function SleepCycleImport({
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState("");
   const [exampleOpen, setExampleOpen] = useState(false);
+  const counts = source && sleepReviewCounts(withSleepStageTotals(review?.values ?? value));
+  const reportLabel = source && "resume" in source ? "Saved report"
+    : source?.pasted ? "Pasted report" : "Sleep report";
+
   function openExample(trigger: HTMLElement) {
     exampleTrigger.current = trigger;
     setExampleOpen(true);
@@ -151,7 +156,7 @@ export function SleepCycleImport({
   }, []);
   const resume = () => open({ resume: true });
   const load = useCallback(
-    (file: File) => open({ image: async () => file }),
+    (file: File, pasted = false) => open({ pasted, image: async () => file }),
     [open],
   );
   function close() {
@@ -182,6 +187,7 @@ export function SleepCycleImport({
       : undefined;
     open({
       retry,
+      pasted: true,
       image: async () => {
         if (!items)
           throw Error(
@@ -235,7 +241,7 @@ export function SleepCycleImport({
       const file = pastedSleepImage(event.clipboardData);
       if (!file) return;
       event.preventDefault();
-      void load(file);
+      void load(file, true);
     };
     document.addEventListener("paste", paste);
     return () => document.removeEventListener("paste", paste);
@@ -358,10 +364,24 @@ export function SleepCycleImport({
           }}
           paletteClassName={checkInStyles.checkInDialog}
           surfaceClassName={reviewStyles.sheet}
-          title="Review your sleep report"
+          title={
+            <>Review your sleep report{counts && (
+              <span className={reviewStyles.fieldCount}> · {counts.total} fields</span>
+            )}</>
+          }
           headerVariant="check-in"
-          context="Morning check-in"
-          contextDetail="Sleep Cycle"
+          context={counts && (
+            <span className={`${checkInStyles.headerDate} ${reviewStyles.coverage}`}>
+              {reportLabel} with {counts.readPercent}% read / {counts.withInferencePercent}% with inference
+              <span className={reviewStyles.summaryDot} aria-hidden="true">·</span>{" "}
+              <span className={reviewStyles.filled}>{counts.filled} filled</span> with{" "}
+              <span className={reviewStyles.inferred}>{counts.derived} inferred</span> and{" "}
+              <span className={reviewStyles.manual}>{counts.manual} needing manual input</span>
+              {counts.entered > 0 && ` · ${counts.entered} entered by you`}
+              {counts.kept > 0 && ` · ${counts.kept} kept from draft`}
+              {counts.waiting > 0 && ` · ${counts.waiting} awaiting readings`}
+            </span>
+          )}
           returnFocus={returnFocus}
           restoreScroll={false}
           showFooterNavigation={false}

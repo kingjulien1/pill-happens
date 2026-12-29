@@ -22,7 +22,6 @@ import {
   DialogFooterNavigation,
 } from "@/components/dialogs/dialog-footer-navigation";
 import { CheckInSubmitButton } from "../check-in-submit-button";
-import { sleepReviewCounts } from "./lib/sleep-review-fields";
 import { draftSyncLabel } from "@/lib/draft-sync";
 import { revision } from "@/lib/shared-drafts";
 import {
@@ -78,7 +77,7 @@ function ReportSyncStatus({ draftKey }: { draftKey: string }) {
 }
 
 export type ReportSource =
-  | { retry?: boolean; image: () => Promise<File | null> }
+  | { retry?: boolean; pasted?: boolean; image: () => Promise<File | null> }
   | { resume: true; retry?: never };
 export function SleepReportReview({
   source,
@@ -156,26 +155,11 @@ export function SleepReportReview({
     );
   if (phase === "review") {
     const validation = parseMorningSleepDraft(values);
-    const counts = sleepReviewCounts(values);
     return (
       <div
         className={`${fields.fields} ${checkIn.form} ${motion.reveal}`}
         data-sleep-report-review
       >
-        <dl className={motion.counts} aria-label="Report readings">
-          {(
-            [
-              ["filled", "Auto filled"],
-              ["derived", "Auto derived"],
-              ["manual", "Fill manually"],
-            ] as const
-          ).map(([key, label]) => (
-            <div key={key} data-count={key}>
-              <dt>{label}</dt>
-              <dd>{counts[key]}</dd>
-            </div>
-          ))}
-        </dl>
         <SleepReadingSections
           id={formId}
           value={values}

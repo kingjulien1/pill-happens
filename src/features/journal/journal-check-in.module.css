@@ -188,4 +188,4 @@
 .body {gap:clamp(1.4rem,4vw,2.4rem)}
 .writingPanel {isolation:isolate;position:relative;overflow:hidden;padding:clamp(1rem,4vw,1.8rem);border-radius:1.3rem .6rem 1.3rem .6rem;background:linear-gradient(112deg,#583748,#34273e 55%,#24253e);box-shadow:inset 3px 0 #d9aaba,inset 0 1px #ecced230}
 .folioDate {display:flex;align-items:center;gap:.45rem;color:#eed0d9;font-size:.78rem;font-weight:650}
-.writingPanel p.excerpt {color:#f4e3e7;font:500 clamp(1.12rem,3vw,1.45rem)/1.46 Georgia,serif;margin:1rem 0 1.25rem;padding:0;border:0}
+.writingPanel p.excerpt {color:#f4e3e7;font:500 clamp(1.12rem,3vw,1.45rem)/1.46 var(--font-sans);margin:1rem 0 1.25rem;padding:0;border:0}

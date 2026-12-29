@@ -82,8 +82,7 @@
 }
 .tally b {
   font:
-    500 clamp(1.5rem, 5vw, 2.15rem)/0.95 Georgia,
-    serif;
+    500 clamp(1.5rem, 5vw, 2.15rem)/0.95 var(--font-sans);
   color: #f1ddff;
 }
 .tally small,
@@ -271,8 +270,7 @@ button.receiptToggle {
 }
 .empty h3 {
   font:
-    500 clamp(1.55rem, 5vw, 2.2rem)/1.15 Georgia,
-    serif;
+    500 clamp(1.55rem, 5vw, 2.2rem)/1.15 var(--font-sans);
   letter-spacing: -0.042em;
   margin: 0.2rem 0 0.45rem;
 }
@@ -384,8 +382,7 @@ button.receiptToggle {
 }
 .dawn strong {
   font:
-    500 clamp(1.12rem, 4.5vw, 1.45rem)/1.2 Georgia,
-    serif;
+    500 clamp(1.12rem, 4.5vw, 1.45rem)/1.2 var(--font-sans);
   letter-spacing: -0.025em;
 }
 .dawn p {

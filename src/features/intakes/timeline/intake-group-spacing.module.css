@@ -6,9 +6,8 @@
   --intake-group-glass-opacity: 0.78;
 }
 
-/* Standalone cards have their own paper backing. Group glass and the notched
-   disclosure underneath it share the visible timeline backdrop. */
-:global([data-check-in-timeline]) .base[data-grouped="false"] :global([data-intake-card]) {
+/* Paint the redesign’s paper on each face, independently of the stack glass. */
+:global([data-check-in-timeline]) .base :global([data-intake-card]) {
   --intake-paper: #f3edf2;
   background-image: linear-gradient(142deg,
     color-mix(in srgb, var(--intake-paper) 73%, transparent),
@@ -16,19 +15,18 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :global([data-check-in-timeline]) .base[data-grouped="false"] :global([data-intake-card]) {
+  :global([data-check-in-timeline]) .base :global([data-intake-card]) {
     --intake-paper: #1a1421;
   }
 }
 
-.group:global(.intake-group)[data-grouped="true"] {
+.group:global(.intake-group):is([data-intake-group], [data-grouped="true"]) {
   /* Extend only the frame so its cards retain the single-card alignment. */
   margin-inline: calc(-1 * var(--intake-group-space));
   padding: var(--intake-group-space) var(--intake-group-space) 0;
 }
 
-.group:global(.intake-group)[data-grouped="true"]
-  > :global(.intake-group-glass) {
+.group:global(.intake-group) > :global(.intake-group-glass) {
   background: var(--intake-group-base);
 }
 
@@ -37,4 +35,8 @@
   /* The existing 44px target puts its visible 24px pill 6px below the footer.
      Reserve only the remaining space; preserve its touch area and border notch. */
   margin-block-start: calc(var(--intake-group-space) - 6px);
+}
+
+.group[data-intake-group][data-grouped="false"] {
+  padding-block-end: var(--intake-group-space);
 }

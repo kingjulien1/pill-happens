@@ -436,10 +436,6 @@
   --entry-fine-rim-width: 0px;
 }
 
-:global([data-check-in-timeline] [data-intake-group][data-grouped="true"]) .card:global(.intake-log-card)[data-intake-card] {
-  --entry-rim-width: calc(var(--action-frame-stroke) * (1 + 1 / 5.5));
-  --entry-inner-rim-width: var(--entry-rim-width);
-}
 /* Inset shadows retain the fractional stroke even in read-only previews. */
 .card:global(.intake-log-card)[data-intake-card]::before {
   border: 0;
@@ -479,5 +475,5 @@
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
-:global([data-intake-group][data-grouped="true"]) .singleRim,
+:global([data-intake-group]) .singleRim,
 .card[data-intake-preview-skeleton] .singleRim { display: none; }

@@ -77,21 +77,40 @@
 .sheet [data-slot="dialog-header"] { padding-bottom: 5px; }
 .reveal[data-sleep-report-review] { padding-top: 0; }
 .reveal[data-sleep-report-review]::before { content: none; }
-.counts {
-  display: flex;
-  justify-content: space-around;
-  align-items: start;
-  gap: 6px;
-  margin: 0;
-  padding: 8px 0 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+.sheet[data-slot="drawer-popup"] { --review-grip-height: 12px; }
+.sheet:has([data-sleep-report-review]) [data-dialog-scroll] {
+  /* Center the 44px title row against the fixed 38px close control. */
+  padding-block-start: calc(var(--dialog-corner-inset) - 3px - var(--review-grip-height, 0px));
 }
-.counts > div { display: grid; min-width: 0; text-align: center; gap: 2px; }
-.counts dt { font-size: 11px; font-weight: 525; color: var(--muted-foreground); }
-.counts dd { grid-row: 1; margin: 0; font-size: 21px; line-height: 1.15; font-weight: 740; font-variant-numeric: tabular-nums; }
-.counts [data-count="filled"] dd { color: var(--color-purple-400); }
-.counts [data-count="derived"] dd { color: var(--color-emerald-400); }
-.counts [data-count="manual"] dd { color: var(--color-indigo-400); }
+.sheet:has([data-sleep-report-review]) [data-slot="dialog-header"] {
+  padding-block: 0 16px;
+}
+.sheet:has([data-sleep-report-review]) [data-modal-header] {
+  margin-block-start: 0;
+}
+.sheet:has([data-sleep-report-review]) [data-slot="dialog-title"] {
+  align-content: center;
+  min-height: 44px;
+  font-size: clamp(17px, 4.5vw, 21px);
+  line-height: 22px;
+}
+.fieldCount { white-space: nowrap; }
+.sheet .coverage {
+  display: block;
+  line-height: 1.4;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+.summaryDot {
+  display: inline-block;
+  margin-inline-start: .25em;
+  font-size: 2em;
+  vertical-align: -.07em;
+  line-height: 0;
+}
+.filled { color: color-mix(in srgb, currentColor 79%, var(--color-purple-400)); }
+.inferred { color: color-mix(in srgb, currentColor 79%, var(--color-emerald-400)); }
+.manual { color: color-mix(in srgb, currentColor 79%, var(--color-indigo-400)); }
 .footer {
   display: flex;
   flex-direction: column;

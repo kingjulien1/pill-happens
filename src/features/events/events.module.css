@@ -382,7 +382,7 @@
 .imprint > svg {position:absolute;inset:0 0 0 auto;height:100%;width:45%;stroke:var(--event-tone);fill:none;opacity:.19;z-index:-1}
 .imprint small,.choice small {display:block;font-size:.73rem;font-weight:600;letter-spacing:.035em}
 .imprint small {color:var(--event-tone)}
-.imprint h3 {font:500 clamp(1.55rem,5vw,2.4rem)/1.07 Georgia,serif;letter-spacing:-.04em;margin:.3rem 0;overflow-wrap:anywhere}
+.imprint h3 {font:500 clamp(1.55rem,5vw,2.4rem)/1.07 var(--font-sans);letter-spacing:-.04em;margin:.3rem 0;overflow-wrap:anywhere}
 .imprint div>span {font-size:.8rem;color:#ddd5e7;font-variant-numeric:tabular-nums}
 .seal,.choice i {display:grid;place-items:center;flex:none;color:var(--event-tone);background:color-mix(in srgb,var(--event-tone) 14%,#252036)}
 .seal {width:3.5rem;height:3.5rem;border:1px solid var(--event-tone);border-radius:39% 39% 44% 44%;box-shadow:0 0 0 4px #211d32,inset 0 0 0 3px #211d32}

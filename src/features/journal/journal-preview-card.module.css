@@ -37,8 +37,7 @@
 }
 .date b {
   font:
-    550 24px/1.05 Georgia,
-    serif;
+    550 24px/1.05 var(--font-sans);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .details {

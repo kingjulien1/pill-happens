@@ -1254,11 +1254,11 @@
 .dialog[data-reflection-dialog] {--folio-ink:color-mix(in srgb,#d9a8b8 50%,var(--surface-reading-foreground))}
 .header {position:relative;isolation:isolate;padding-inline:max(1.25rem,calc((100% - 72ch)/2));background:radial-gradient(ellipse at 92% -20%,color-mix(in srgb,var(--folio-ink) 18%,transparent),transparent 65%),var(--surface-reading)}
 .header::after {content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:min(28%,11rem);pointer-events:none;background:repeating-radial-gradient(ellipse at 100% -50%,transparent 0 13px,color-mix(in srgb,var(--folio-ink) 17%,transparent) 14px,transparent 15px 20px)}
-.header .title {font:500 clamp(1.8rem,5.5vw,3rem)/1.12 Georgia,serif;letter-spacing:-.043em;max-width:85%}
+.header .title {font:500 clamp(1.8rem,5.5vw,3rem)/1.12 var(--font-sans);letter-spacing:-.043em;max-width:85%}
 .header .context {color:var(--folio-ink)}
 .header .description {max-width:62ch;font-size:.84rem;margin-top:.5rem}
 .controls {border-bottom:1px solid var(--glass-border)}
 .writingPane {background:linear-gradient(to right,transparent 12px,color-mix(in srgb,var(--folio-ink) 32%,transparent) 12px 13px,transparent 13px)}
-.writingArea {font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.04rem,2vw,1.15rem);line-height:1.75;max-width:78ch;margin-inline:auto;caret-color:var(--folio-ink)}
+.writingArea {font-family:var(--font-sans);font-size:clamp(1.04rem,2vw,1.15rem);line-height:1.75;max-width:78ch;margin-inline:auto;caret-color:var(--folio-ink)}
 .writingArea:focus-visible {box-shadow:inset 2px 0 var(--folio-ink)}
 @media(max-height:550px){.header .description{display:none}.header .title {font-size:1.45rem}}

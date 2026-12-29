@@ -51,8 +51,7 @@
 .monthHeader h2 {
   margin-top: 3px;
   font:
-    500 clamp(26px, 5vw, 36px)/1.12 Georgia,
-    serif;
+    500 clamp(26px, 5vw, 36px)/1.12 var(--font-sans);
   letter-spacing: -0.032em;
 }
 .monthHeader h2 span {
@@ -158,8 +157,7 @@
 }
 .stats dd {
   font:
-    500 clamp(18px, 4vw, 26px)/1.2 Georgia,
-    serif;
+    500 clamp(18px, 4vw, 26px)/1.2 var(--font-sans);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -176,8 +174,7 @@
 .archiveHeader h2 {
   gap: 9px;
   font:
-    500 clamp(21px, 4vw, 27px)/1.15 Georgia,
-    serif;
+    500 clamp(21px, 4vw, 27px)/1.15 var(--font-sans);
   letter-spacing: -0.025em;
 }
 .archiveHeader button,

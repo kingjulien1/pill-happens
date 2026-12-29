@@ -35,7 +35,7 @@
   max-width: 76%;
   align-items: flex-end;
 }
-.card:global(:is([data-intake-card], [data-medication-library-card]))
+.card:global([data-medication-library-card])
   :global(.intake-card-dose-group .intake-card-amount) {
   font-size: calc(var(--dose-total-size) * (1 + 1 / 7.5));
   line-height: 20px;
@@ -47,6 +47,16 @@
   align-self: center;
   border-radius: 50%;
   background: var(--intake-artwork-inner-rim);
+}
+
+/* Keep recorded arithmetic and the active ingredient on one type scale. */
+.card[data-intake-card] :global(.intake-card-dose-group .intake-card-amount),
+.card[data-intake-card] :global(.intake-card-ingredient):not([data-unset]) {
+  font: 650 11px/17px var(--font-sans);
+}
+.card[data-intake-card] :global(.intake-card-amount) {
+  color: color-mix(in srgb, var(--card-foreground) 75%, var(--entry-color));
+  font-variant-numeric: tabular-nums;
 }
 
 /* Real ingredient names share the medication heading's pigment and weight.
@@ -135,7 +145,7 @@
   }
 }
 
-.card:global([data-intake-card]) :is(:global(.intake-card-time), :global(.intake-card-amount)) {
+.card:global([data-intake-card]) :global(.intake-card-time) {
   font-size: var(--log-clock-size);
   font-weight: var(--log-clock-weight);
   font-family: var(--log-clock-font);
