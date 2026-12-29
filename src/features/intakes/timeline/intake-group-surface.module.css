@@ -89,3 +89,31 @@
   );
   pointer-events: none;
 }
+
+/* The timeline pill straddles the frame. Leave room for its own glass so the
+   bottom edge and its shadow don't run through the count or the chevrons. */
+:global([data-check-in-timeline]) .group > :global(.intake-group-glass) {
+  --notch-top: calc(100% - var(--intake-group-join-bottom, 12px));
+  --notch-left: var(--intake-group-notch-left, calc(50% - 60px));
+  --notch-right: var(--intake-group-notch-right, calc(50% + 60px));
+  clip-path: polygon(
+    -1rem -1rem, calc(100% + 1rem) -1rem,
+    calc(100% + 1rem) calc(100% + 1rem), var(--notch-right) calc(100% + 1rem),
+    var(--notch-right) var(--notch-top), var(--notch-left) var(--notch-top),
+    var(--notch-left) calc(100% + 1rem), -1rem calc(100% + 1rem)
+  );
+}
+:global([data-check-in-timeline]) .group :global(.intake-group-label)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--goal-trigger-glass);
+  opacity: .33;
+  pointer-events: none;
+}
+:global([data-check-in-timeline]) .group :global(.intake-group-label)::after {
+  -webkit-mask-image: none;
+  mask-image: none;
+}

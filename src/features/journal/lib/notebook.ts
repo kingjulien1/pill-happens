@@ -9,7 +9,7 @@ import type { JournalEvent } from "@/features/events/event";
 import type { JournalLibraryEntry } from "./journal-library";
 
 export type Grouping = "week" | "month";
-type Moment = { day: string; instant: string; key: string } & (
+export type Moment = { day: string; instant: string; key: string } & (
   | { kind: "writing"; page: JournalLibraryEntry }
   | { kind: "event"; event: JournalEvent }
 );
@@ -75,13 +75,14 @@ export function periodLabel(start: string, by: Grouping) {
       month: "long",
       year: "numeric",
     });
-  return (
-    formatDay(start, { weekday: undefined, month: "short" }) +
-    " – " +
-    formatDay(shiftDayKey(start, 6), {
-      weekday: undefined,
-      month: "short",
-      year: "numeric",
-    })
+  return weekRange.formatRange(
+    new Date(start + "T12:00Z"),
+    new Date(shiftDayKey(start, 6) + "T12:00Z"),
   );
 }
+const weekRange = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});

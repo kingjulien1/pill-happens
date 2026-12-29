@@ -435,6 +435,11 @@
   --entry-inner-rim-offset: calc(var(--entry-rim-width) + 1.5px);
   --entry-fine-rim-width: 0px;
 }
+
+:global([data-check-in-timeline] [data-intake-group][data-grouped="true"]) .card:global(.intake-log-card)[data-intake-card] {
+  --entry-rim-width: calc(var(--action-frame-stroke) * (1 + 1 / 5.5));
+  --entry-inner-rim-width: var(--entry-rim-width);
+}
 /* Inset shadows retain the fractional stroke even in read-only previews. */
 .card:global(.intake-log-card)[data-intake-card]::before {
   border: 0;
