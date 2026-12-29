@@ -36,6 +36,7 @@ import {
 } from "./lib/journal-notification-persistence";
 import {
   isPersistedNotificationDescriptor,
+  notificationHref,
   journalNotificationDescriptor,
   type PersistedNotificationDescriptor,
 } from "./lib/journal-notification-descriptor";
@@ -200,6 +201,22 @@ function restoredDetails(descriptor: PersistedNotificationDescriptor): JournalNo
   };
 }
 
+function displayDetails(details: JournalNotificationDetails | undefined) {
+  if (!details) return;
+  return {
+    preview: details.preview,
+    paragraphs: details.paragraphs?.map(plainText),
+    facts: details.facts?.map(({ label, value }) => ({
+      label: plainText(label),
+      value: plainText(value),
+    })),
+    links: details.links,
+    goalCheckIn: details.goalCheckIn,
+    lock: details.lock,
+    footer: details.footer === undefined ? undefined : plainText(details.footer),
+  };
+}
+
 function describe(
   entry: LiveNotice,
 ): PersistedNotificationDescriptor | undefined {
@@ -224,19 +241,7 @@ function describe(
     message: plainText(entry.body),
     dismissible: entry.dismissible,
     variant: options.variant,
-    details: details && {
-      preview: details.preview,
-      paragraphs: details.paragraphs?.map(plainText),
-      facts: details.facts?.map(({ label, value }) => ({
-        label: plainText(label),
-        value: plainText(value),
-      })),
-      links: details.links,
-      goalCheckIn: details.goalCheckIn,
-      lock: details.lock,
-      footer:
-        details.footer === undefined ? undefined : plainText(details.footer),
-    },
+    details: displayDetails(details),
     undo: options.undo?.receipt && {
       receipt: options.undo.receipt,
       label: options.undo.label,
@@ -545,10 +550,21 @@ function notify(
     removed: false,
   };
   const copy = noticeCopy(entry);
+  const display = displayDetails(options.details);
+  if (display?.links) {
+    display.links = display.links.filter(
+      (link) => notificationHref.safeParse(link.href).success && !/[\\\s]/.test(link.href),
+    );
+  }
+  const historyDetails = journalNotificationDescriptor.shape.details.safeParse(display);
   recordRecent({
-    key: JSON.stringify([entry.id, entry.createdAt]), createdAt: entry.createdAt,
+    key: JSON.stringify([entry.id, entry.createdAt]),
+    createdAt: entry.createdAt,
     heading: plainText(copy.heading) || defaultHeadings[kind],
     message: plainText(copy.body) || "",
+    kind,
+    variant: options.variant,
+    details: historyDetails.success ? historyDetails.data : undefined,
   });
   entry.descriptor = describe(entry);
   live.set(id, entry);
@@ -601,8 +617,7 @@ export function bindJournalNotifications(
       updateCompensanNotification(record.descriptor, record.createdAt),
       record.createdAt,
     );
-    recordRecent({ key: JSON.stringify([record.id, record.createdAt]), createdAt: record.createdAt,
-      heading: descriptor.heading, message: descriptor.message });
+
     const readingClock = holdUnseen(NotificationClock.restore(record.clock));
     if (readingClock.snapshot().expired) {
       binding.store.remove(record.id, issueTime(), record.createdAt);

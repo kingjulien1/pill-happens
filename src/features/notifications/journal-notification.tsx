@@ -18,7 +18,6 @@ import {
   CalendarDays,
   Check,
   CheckCheck,
-  CloudCheck,
   Maximize2,
   LoaderCircle,
   Minimize2,
@@ -32,13 +31,12 @@ import Link from "next/link";
 import type { Action, ExternalToast } from "sonner";
 import {
   NOTIFICATION_COLLAPSE_EVENT,
-  ToastSymbol,
   useNotificationStack,
   type NotificationCollapseDetail,
 } from "./sonner";
 import { NotificationPullIndicator } from "./notification-pull-indicator";
 import { useNotificationPull } from "./use-notification-pull";
-import { formatDose } from "@/lib/domain";
+import { NotificationFaceCopy, notificationLock } from "./notification-face";
 import { NotificationLockMeta, type NoticeLock } from "./notification-lock-meta";
 import { receiptGoalHref, type ReceiptGoalScope } from "@/features/goals/lib/receipt-goal-check-in";
 import triggerStyles from "@/components/buttons/check-in-trigger.module.css";
@@ -869,10 +867,7 @@ export function JournalNotification({
         : (undo?.label ?? "Undo change");
   const after = details?.preview?.after;
   const intake = after?.kind === "intake" ? after : undefined;
-  const lock = intake?.lockedUntil ? {
-    lockedUntil: intake.lockedUntil, timeZone: intake.timeZone,
-    label: intake.lockLabel === "Opioid / Opiate" ? "Opiate" : intake.lockLabel || intake.name,
-  } : details?.lock;
+  const lock = notificationLock(intake,details?.lock);
   const issued = new Date(createdAt);
   const clockLabel = issued.toLocaleTimeString("en-GB", {
     hour: "2-digit", minute: "2-digit", timeZone: intake?.timeZone ?? lock?.timeZone,
@@ -1032,32 +1027,10 @@ export function JournalNotification({
             aria-describedby={messageId}
             onClick={toggle}
           >
-            <span className="journal-notification-summary-content">
-              <span className="journal-notification-art notice-tile" aria-hidden="true">
-                {intake || variant === "intake-saved" ? <CloudCheck /> : icon ?? (
-                  <ToastSymbol
-                    kind={kind}
-                    variant={variant}
-                    reversed={reversed}
-                  />
-                )}
-                <span className="notice-status" data-status={variant === "unchanged" ? "unchanged" : kind}>
-                  <status.Icon />
-                </span>
-              </span>
-              <span className="journal-notification-copy">
-                <strong className="journal-toast-heading-text" id={headingId} title={typeof heading === "string" ? heading : undefined}>
-                  {intake && success ? <>
-                    <b>{formatDose(intake.strengthMg * intake.quantity)} mg</b>
-                    {details?.preview?.before ? " intake updated for " : " recorded for "}
-                    <b>{intake.name}</b>.
-                  </> : heading}
-                </strong>
-                <span className="journal-notification-description" id={messageId} title={typeof message === "string" ? message : undefined}>
-                  {message}
-                </span>
-              </span>
-            </span>
+            <NotificationFaceCopy
+              {...{ kind, variant, reversed, icon, heading, message, headingId, messageId, intake }}
+              updated={!!details?.preview?.before}
+            />
           </button>
           <div className="notice-tools">{primaryControl()}</div>
         </div>

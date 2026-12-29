@@ -92,7 +92,7 @@ const library = [
     icon: CalendarClock,
     hint: "Daily timelines",
   },
-  { href: "/notifications", page: "notifications", label: "Notifications", icon: BellRing, hint: "Last 30 minutes" },
+  { href: "/notifications", page: "notifications", label: "Notifications", icon: BellRing, hint: "This tracking day" },
   {
     href: "/guide#start",
     page: "guide",

@@ -1,5 +1,5 @@
 /* Keep the reading surface dark in both application appearances. */
-.journal-toaster .journal-notification[data-kind][data-phase] {
+:is(.journal-toaster, [data-history-list]) .journal-notification[data-kind][data-phase] {
   color-scheme: dark;
   --toast-ink: #f3f5ff;
   --toast-muted: #bdcbe5;
@@ -48,7 +48,7 @@
 .journal-notification[data-expanded="true"] {
   --notice-corner: var(--journal-panel-corner);
 }
-.journal-toaster .journal-notification::before {
+:is(.journal-toaster, [data-history-list]) .journal-notification::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -58,15 +58,15 @@
   opacity: .75;
   pointer-events: none;
 }
-.journal-toaster .journal-notification[data-phase="idle"]::after { content: none; }
-.journal-toaster
+:is(.journal-toaster, [data-history-list]) .journal-notification[data-phase="idle"]::after { content: none; }
+:is(.journal-toaster, [data-history-list])
   .journal-notification[data-expanded]
   .journal-notification-header {
   padding: 0 8px 0 0;
   gap: 7px;
   background: none;
 }
-.journal-toaster .journal-notification-summary-content {
+:is(.journal-toaster, [data-history-list]) .journal-notification-summary-content {
   min-height: 0;
   gap: 9px;
   /* The former 66px row centered a 38px tile with 14px clearance on each side. */
@@ -389,14 +389,14 @@ body:has([data-recent-notifications]) .journal-notice-wash {
   visibility: hidden;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .journal-toaster .journal-notification[data-kind][data-phase] {
+  :is(.journal-toaster, [data-history-list]) .journal-notification[data-kind][data-phase] {
     background: #1e2540;
     backdrop-filter: none;
   }
   .journal-notice-wash {
     display: none;
   }
-  .journal-toaster .journal-notification::before { content: none; }
+  :is(.journal-toaster, [data-history-list]) .journal-notification::before { content: none; }
   .notice-content { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 

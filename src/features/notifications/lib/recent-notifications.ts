@@ -1,18 +1,26 @@
-/** A 30-minute reading history independent of toast admission, dismissal and undo. */
-export type RecentNotice = {
-  key: string;
-  createdAt: number;
-  heading: string;
-  message: string;
-};
-export const recentWindow = 30 * 60_000;
+import { z } from "zod";
+import { journalNotificationDescriptor } from "./journal-notification-descriptor";
+
+/** Only presentation is archived. Undo receipts, callbacks, live clocks and action commands never enter this schema. */
+const historyRecord = journalNotificationDescriptor
+  .pick({
+    heading: true,
+    message: true,
+    kind: true,
+    variant: true,
+    details: true,
+  })
+  .partial({ kind: true })
+  .extend({ key: z.string(), createdAt: z.number().int().nonnegative() });
+export type RecentNotice = z.infer<typeof historyRecord>;
+// Allow an open page to keep its frozen lower edge throughout even a 25-hour DST day.
+const retention = 26 * 60 * 60_000;
 const empty: readonly RecentNotice[] = [];
 let entries = empty;
 let prefix: string | null = null;
-let expiry: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
-
-export const recentSnapshot = () => entries;
+export const recentSnapshot = (scope: string) =>
+  prefix === storagePrefix(scope) ? entries : empty;
 export const emptyRecentSnapshot = () => empty;
 export function subscribeRecent(listener: () => void) {
   listeners.add(listener);
@@ -20,62 +28,55 @@ export function subscribeRecent(listener: () => void) {
     listeners.delete(listener);
   };
 }
-
 function publish(next: readonly RecentNotice[]) {
-  clearTimeout(expiry);
-  const now = Date.now();
-  entries = next
-    .filter((item) => item.createdAt + recentWindow > now)
-    .sort((a, b) => b.createdAt - a.createdAt);
-  const oldest = entries.at(-1);
-  if (oldest)
-    expiry = setTimeout(
-      () => refreshRecent(),
-      oldest.createdAt + recentWindow - now,
-    );
+  if (
+    next.length === entries.length &&
+    next.every((item, i) => item === entries[i])
+  )
+    return;
+  entries = next;
   listeners.forEach((listener) => listener());
 }
-
 function storagePrefix(scope: string) {
   return `journal-recent:v1:${encodeURIComponent(scope)}:`;
 }
 
-/** One key per event prevents simultaneous tabs from replacing each other's notices. */
+/** Immutable, per-issuance keys avoid lost updates between tabs. Older text-only records load as neutral notices. */
 export function refreshRecent() {
-  if (!prefix) {
-    publish(entries);
-    return;
-  }
+  if (!prefix) return;
+  const cutoff = Date.now() - retention;
   const next = new Map(
     entries
-      .filter((item) => item.createdAt + recentWindow > Date.now())
+      .filter((item) => item.createdAt > cutoff)
       .map((item) => [item.key, item]),
   );
   try {
     for (const key of Object.keys(localStorage)) {
-      if (!key.startsWith(prefix)) continue;
-      let item: RecentNotice | null;
-      try {
-        item = JSON.parse(localStorage.getItem(key) ?? "null");
-      } catch {
-        localStorage.removeItem(key);
+      if (!key.startsWith(prefix) || next.has(key.slice(prefix.length)))
         continue;
+      let raw: unknown;
+      try {
+        raw = JSON.parse(localStorage.getItem(key) ?? "null");
+      } catch {
+        raw = null;
       }
+      const parsed = historyRecord.safeParse(raw);
       if (
-        item &&
-        key === prefix + item.key &&
-        Number.isFinite(item.createdAt) &&
-        typeof item.heading === "string" &&
-        typeof item.message === "string" &&
-        item.createdAt + recentWindow > Date.now()
+        parsed.success &&
+        key === prefix + parsed.data.key &&
+        parsed.data.createdAt > cutoff
       )
-        next.set(item.key, item);
+        next.set(parsed.data.key, parsed.data);
       else localStorage.removeItem(key);
     }
   } catch {
-    /* Private or full storage still permits in-memory history. */
+    /* History remains readable in this tab when storage is unavailable. */
   }
-  publish([...next.values()]);
+  publish(
+    [...next.values()].sort(
+      (a, b) => b.createdAt - a.createdAt || a.key.localeCompare(b.key),
+    ),
+  );
 }
 export function bindRecent(scope: string | null) {
   prefix = scope ? storagePrefix(scope) : null;
@@ -89,27 +90,45 @@ export function clearRecent(scope: string) {
     for (const key of Object.keys(localStorage))
       if (key.startsWith(target)) localStorage.removeItem(key);
   } catch {
-    /* Storage is optional. */
+    /* Optional local storage. */
   }
 }
 export function recentStorageChanged(key: string | null) {
+  if (!prefix) return;
   if (key === null) {
     publish(empty);
     refreshRecent();
-  } else if (prefix && key.startsWith(prefix)) refreshRecent();
+  } else if (key.startsWith(prefix)) refreshRecent();
 }
 export function recordRecent(item: RecentNotice) {
   if (
-    item.createdAt + recentWindow <= Date.now() ||
-    entries.some((previous) => previous.key === item.key)
+    !prefix ||
+    item.createdAt <= Date.now() - retention ||
+    entries.some((prior) => prior.key === item.key)
   )
     return;
-  if (prefix) {
+  if (
+    entries.length &&
+    entries[entries.length - 1].createdAt <= Date.now() - retention
+  )
+    refreshRecent();
+  const key = prefix + item.key;
+  try {
+    localStorage.setItem(key, JSON.stringify(item));
+  } catch {
+    // An unusually large receipt can exceed device quota. Prefer a durable face to losing the notice.
     try {
-      localStorage.setItem(prefix + item.key, JSON.stringify(item));
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...item, details: undefined }),
+      );
     } catch {
-      /* Keep this tab usable. */
+      /* Keep the complete in-memory record. */
     }
   }
-  publish([item, ...entries]);
+  publish(
+    [item, ...entries].sort(
+      (a, b) => b.createdAt - a.createdAt || a.key.localeCompare(b.key),
+    ),
+  );
 }
