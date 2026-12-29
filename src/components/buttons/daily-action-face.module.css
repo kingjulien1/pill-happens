@@ -29,3 +29,8 @@
 .face:is([data-daily-action-face], [data-check-in-card]) > :global(.intake-card-content) {
   padding-block: var(--daily-action-top) var(--daily-action-bottom);
 }
+
+/* Only the Today launcher carries this horizontal rose-to-periwinkle wash. */
+.face[data-intake-launch] {
+  background: linear-gradient(90deg, var(--intake-launch-start), var(--intake-launch-peach) 42%, color-mix(in oklab, var(--intake-launch-end) 42%, #9995df));
+}

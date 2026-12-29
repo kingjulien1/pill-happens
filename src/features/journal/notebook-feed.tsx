@@ -29,6 +29,7 @@ import {
   type Grouping,
 } from "./lib/notebook";
 import { EventRow, WritingRow } from "./notebook-records";
+import { useJournalHeadlines } from "./use-journal-headlines";
 import { JournalActivity } from "./journal-activity";
 import s from "./notebook.module.css";
 
@@ -66,12 +67,14 @@ export type OpenDay = (
 ) => void;
 
 export function NotebookFeed({
+  remoteHeadlines,
   pages,
   events = blankEvents,
   zone,
   today,
   onDay,
 }: {
+  remoteHeadlines: boolean;
   pages: JournalLibraryEntry[];
   events?: JournalEvent[];
   zone: string;
@@ -92,6 +95,8 @@ export function NotebookFeed({
   > | null>(null);
   const [limit, setLimit] = useState(40);
   const head = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const headlines = useJournalHeadlines(canvas,remoteHeadlines);
   const linked = useSearchParams().get("event");
   const moments = useMemo(
     () => notebookMoments(pages, events, zone),
@@ -119,7 +124,8 @@ export function NotebookFeed({
     () => groupMoments(matching.slice(0, limit), by),
     [matching, limit, by],
   );
-  const pinned = target >= limit && !eventFilter ? moments[target] : undefined;
+  const linkedMoment = target >= 0 ? moments[target] : undefined;
+  const pinned = linkedMoment && !matching.slice(0,limit).includes(linkedMoment) ? linkedMoment : undefined;
   function showType(event: JournalEvent) {
     setEventFilter(eventOption(event));
     setLimit(40);
@@ -137,7 +143,7 @@ export function NotebookFeed({
     });
   }
   return (
-    <div className={s.canvas}>
+    <div ref={canvas} className={s.canvas}>
       <header
         className={s.toolbar}
         ref={head}
@@ -245,7 +251,7 @@ export function NotebookFeed({
                   showSimilar={() => showType(item.event)}
                 />
               ) : (
-                <WritingRow key={item.key} page={item.page} onDay={onDay} />
+                <WritingRow key={item.key} page={item.page} headline={headlines[item.day]?.revision === item.page.checkIn.updatedAt ? headlines[item.day].title : undefined} onDay={onDay} />
               ),
             )}
           </section>

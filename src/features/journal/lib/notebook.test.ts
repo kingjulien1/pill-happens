@@ -99,3 +99,25 @@ test("slash references resolve by event ID and only search the supplied journal 
     ).some((m) => m.kind === "event"),
   );
 });
+
+test("dollar autocomplete resolves only saved events, including retired types and ISO dates", async () => {
+  const { getJournalMentionToken, applyJournalMention } = await import("./journal-mentions");
+  const event={...record("one","2026-12-29","09:15","panic"),title:"Before the train"};
+  const data={medications:[],intakes:[],events:[event],settings:{timezone:"Europe/Vienna"}} as unknown as AppData;
+  const token=getJournalMentionToken("$panic",6)!;
+  assert.equal(token.trigger,"$");
+  const found=searchJournalMentions(data,token.query,event.day,"$");
+  assert.deepEqual(found.map(r=>r.kind),["event"]);
+  assert.match(applyJournalMention("$panic",token,found[0])!.value,/\[\$Before the train\]\(\/journal\?event=one\)/);
+  assert.equal(getJournalMentionToken("$25",3),null);
+  assert.equal(getJournalMentionToken("$2026-12-29",11)?.trigger,"$");
+  assert.equal(searchJournalMentions(data,"2026-12-29",event.day,"$")[0].key,"event:one");
+  assert.ok(!rankedOptions([]).some(o=>o.id==="gardening"));
+  assert.equal(eventOption(record("past",event.day,"","gardening")).name,"Gardening");
+});
+
+test("the offline headline favors a concrete short thought over an opening filler sentence", async () => {
+  const { localJournalHeadline } = await import("./local-journal-headline");
+  assert.equal(localJournalHeadline("It was just a day. Finished the watercolor painting.", "2026-12-29"), "Finished the watercolor painting");
+  assert.equal(localJournalHeadline("Keine Panikattacke heute.", "2026-12-29"), "Keine Panikattacke heute");
+});

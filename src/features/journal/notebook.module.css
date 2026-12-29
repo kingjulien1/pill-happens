@@ -556,3 +556,15 @@
 .record .tile { background: color-mix(in srgb,var(--tone) 13%,#30304f); border: 1px solid color-mix(in srgb,var(--tone) 33%,transparent); border-radius: 9px; }
 .record .metadata { color: #c9cbe0; }
 .eventBody { background: var(--draft-shelf-expanded); border-radius: 0 0 11px 11px; }
+
+.canvas {padding-top:clamp(.55rem,2vw,1.05rem)}
+.record {box-shadow:0 0 0 3.75px color-mix(in srgb,var(--tone) 30%,#342b52)}
+.record .tile {flex-basis:36px;height:36px;background:radial-gradient(ellipse at 75% 15%,color-mix(in srgb,var(--tone) 27%,transparent),transparent 74%),#2b2944;box-shadow:inset 0 -2px 0 #11112350}
+.record .tile svg {width:19.2px;height:19.2px;stroke-width:2.4}
+.read {padding-inline-end:.65rem}
+.eventRatings {display:flex;flex-wrap:wrap;gap:.45rem 1.15rem;margin:0}
+.eventRatings dt {font-size:.72rem;color:var(--quiet)}
+.eventRatings dd {margin:0;font-size:.81rem;font-weight:650}
+.activity > .activitySummary {display:flex;align-items:center;width:100%;gap:.7rem;text-align:start}
+.activity > .activitySummary > span:nth-child(2) {display:grid}
+.activity > .activitySummary .spark {margin-inline-start:auto}

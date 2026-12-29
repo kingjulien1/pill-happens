@@ -1,0 +1,222 @@
+.report {
+  display: grid;
+  gap: 1.15rem;
+  color: #f3f1ff;
+  --pages: #c4b5fd;
+  --events: #7ed4dd;
+  --quiet: #c8c3d9;
+}
+.report h3,
+.report h4,
+.report p,
+.report dl,
+.report dd {
+  margin: 0;
+}
+.report h3 {
+  font-size: 1rem;
+  font-weight: 710;
+  letter-spacing: -0.02em;
+}
+.report h4 {
+  font-size: 0.84rem;
+  font-weight: 670;
+}
+.weeks,
+.week,
+.jump {
+  padding: clamp(0.85rem, 3vw, 1.3rem);
+  background: var(--draft-shelf-surface);
+  border-radius: 1rem;
+}
+.legend,
+.axis,
+.actions,
+.legend span,
+.jump button,
+.jump label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+.legend {
+  flex-wrap: wrap;
+}
+.legend span,
+.legend small,
+.axis,
+.dayList small,
+.types span {
+  font-size: 0.74rem;
+  color: var(--quiet);
+}
+.legend i,
+.legend b,
+.bars i,
+.bars b {
+  background: var(--pages);
+}
+.legend b,
+.bars b {
+  background: var(--events);
+}
+.legend span i,
+.legend span b {
+  height: 0.45rem;
+  width: 0.45rem;
+  border-radius: 50%;
+}
+.bars,
+.days,
+.totals {
+  display: grid;
+  gap: clamp(2px, 1vw, 8px);
+}
+.bars {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin-top: 1rem;
+}
+.bars button,
+.days button {
+  border-radius: 0.5rem;
+  text-align: center;
+  padding: 5px 2px;
+  color: var(--quiet);
+  background: #cdc0f20c;
+}
+.bars [aria-pressed="true"],
+.days [aria-pressed="true"] {
+  outline: 1.5px solid var(--pages);
+  color: #fff;
+  background: #b9a2ff20;
+}
+.column {
+  height: 5.7rem;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: start;
+  max-width: 1.1rem;
+  margin: 0 auto;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  background: #d7deff13;
+}
+.bars small,
+.days small {
+  display: block;
+  font-size: 0.67rem;
+}
+.axis {
+  margin-top: 0.65rem;
+}
+.totals {
+  grid-template-columns: repeat(3, 1fr);
+  margin-block: 1.2rem !important;
+}
+.totals dt {
+  font-size: 0.75rem;
+  color: var(--quiet);
+}
+.totals dd {
+  font-size: 1.32rem;
+  font-weight: 695;
+  font-variant-numeric: tabular-nums;
+}
+.days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.days b {
+  display: block;
+  font-size: 0.88rem;
+}
+.days i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 2px auto;
+  border-radius: 50%;
+}
+.days i[data-recorded="true"] {
+  background: var(--events);
+}
+.days button:disabled,
+.actions button:disabled {
+  opacity: 0.35;
+}
+.dayList,
+.types {
+  display: grid;
+  gap: 0.4rem;
+  border-top: 1px solid #d5c6e625;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+}
+.dayList a,
+.dayList button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dayList small {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.dayList svg,
+.actions svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.dayList p {
+  font-size: 0.8rem;
+  color: var(--quiet);
+}
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+.types h4 {
+  flex: 1 0 100%;
+}
+.jump {
+  display: flex;
+  gap: 0.55rem;
+  align-items: end;
+  justify-content: space-between;
+}
+.jump label {
+  flex-wrap: wrap;
+  justify-content: start;
+  font-size: 0.8rem;
+  min-width: 0;
+}
+.jump input {
+  display: block;
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  background: #1a2037;
+}
+.actions {
+  justify-content: space-around;
+}
+.actions button,
+.jump button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.jump button {
+  flex: none;
+}

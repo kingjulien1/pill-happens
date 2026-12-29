@@ -57,6 +57,7 @@ export function CheckInRating({
   onChange,
   description,
   morning = false,
+  spectrum = morning,
   fieldNote,
   noteId,
 }: {
@@ -70,6 +71,7 @@ export function CheckInRating({
   onChange: (next: number | null) => void;
   description?: string;
   morning?: boolean;
+  spectrum?: boolean;
   fieldNote?: ReactNode;
   noteId?: string;
 }) {
@@ -91,6 +93,7 @@ export function CheckInRating({
       data-check-in-section={morning ? undefined : name}
       data-morning-sleep-rating={morning ? name : undefined}
       data-sleep-rating={morning ? name : undefined}
+      data-rating-spectrum={spectrum || undefined}
       data-rated={rated}
     >
       <div className={styles.ratingHeading}>

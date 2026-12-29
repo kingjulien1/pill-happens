@@ -41,6 +41,7 @@ export type JournalSuggestion = {
 
 export type JournalEditingState = {
   preferences?: ReviewPreferences;
+  headlines?: Record<string, { hash: string; title?: string; owner?: string; until?: number }>;
   suggestions?: Record<string, JournalSuggestion>;
   revisions: JournalEditingRevision[];
   /** Safe retry metadata only; failed model output is never retained. */

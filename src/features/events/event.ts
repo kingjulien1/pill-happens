@@ -18,12 +18,20 @@ export const observations = [
   "Tearfulness",
 ] as const;
 
+export const eventRatings = [
+  { key: "intensity", label: "Peak intensity", low: "Barely noticeable", high: "Most intense" },
+  { key: "disruption", label: "Disruption", low: "Kept my rhythm", high: "Had to stop" },
+  { key: "supportLevel", label: "Support available", low: "On my own", high: "Fully supported" },
+] as const;
+
 export type EventFields = {
   kind: EventKind;
   optionId?: string;
   day: string;
   time: string;
   intensity: number | null;
+  disruption?: number | null;
+  supportLevel?: number | null;
   durationMinutes: number | null;
   ongoing: boolean;
   source: "direct" | "notes";

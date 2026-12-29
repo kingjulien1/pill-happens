@@ -15,8 +15,8 @@ import {
 import styles from "./journal-library-page.module.css";
 
 /** A reading collection of saved pages; unfinished writing stays in its check-in. */
-export function JournalLibraryPage() {
-  const { data, now } = useJournal();
+export function JournalLibraryPage({remoteHeadlines = false}: {remoteHeadlines?: boolean}) {
+  const { data, now, notificationScope } = useJournal();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [readerOpen, setReaderOpen] = useState(false);
   const [checkInDay, setCheckInDay] = useState<string | null>(null);
@@ -106,7 +106,7 @@ export function JournalLibraryPage() {
         />
       )}
       {today && (
-        <NotebookFeed
+        <NotebookFeed key={notificationScope} remoteHeadlines={remoteHeadlines}
           pages={entries}
           events={data.events}
           zone={data.settings.timezone}

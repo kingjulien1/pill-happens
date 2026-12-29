@@ -13,16 +13,22 @@ export const ComboboxEmpty = Primitive.Empty;
 export function ComboboxField({
   children,
   label,
+  leading,
+  trailing,
   ...props
 }: ComponentProps<typeof Input> & {
   label: string;
+  leading?: ReactNode;
+  trailing?: ReactNode;
   children: ReactNode;
 }) {
   const anchor = useRef<HTMLDivElement>(null);
   return (
     <div ref={anchor} className="relative min-w-0">
+      {leading && <span className="pointer-events-none absolute inset-y-0 left-2 z-1 grid place-items-center">{leading}</span>}
+      {trailing && <span className="pointer-events-none absolute inset-y-0 right-9 z-1 grid place-items-center">{trailing}</span>}
       <Primitive.Input
-        render={<Input {...props} className={cn(props.className, "pr-9")} />}
+        render={<Input {...props} className={cn("pr-9", props.className)} />}
       />
       <Primitive.Trigger
         type="button"

@@ -784,7 +784,7 @@ export function ReflectionDialog({
               className={styles.description}
               data-writing-description
             >
-              Your words save as you write. Type / to link a day, page or event, or @ to mention a medication.
+              Your words save as you write. Type $ for a logged event, @ for a medication, or / for a day or page.
             </DialogDescription>
           </header>
           <div

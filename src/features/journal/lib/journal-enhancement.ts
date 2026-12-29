@@ -370,7 +370,7 @@ export function journalEnhancementReferences(input: JournalEnhancementInput) {
   const references = (input.allowedReferences ?? [])
     .flatMap((reference) => {
       const kind = parseJournalMentionHref(reference.href)?.kind;
-      if (!kind || /^[@/]/u.test(reference.label)) return [reference];
+      if (!kind || /^[@/$]/u.test(reference.label)) return [reference];
       const marker =
         kind === "medication" || kind === "ingredient" || kind === "category" || kind === "type"
           ? "@"
@@ -378,6 +378,7 @@ export function journalEnhancementReferences(input: JournalEnhancementInput) {
       return [
         reference,
         { ...reference, label: `${marker}${reference.label}` },
+        ...(kind === "event" ? [{ ...reference, label: "$" + reference.label }] : []),
       ];
     })
     .filter(({ label, href }) => {

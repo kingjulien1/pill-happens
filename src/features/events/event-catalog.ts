@@ -225,6 +225,14 @@ export function eventKindFor(option: EventOption): EventKind {
     ) ?? "Other event"
   );
 }
+// Retired options remain in byId so historical records, links and edits keep their identity.
+const pickerIds = new Set([
+  "panic", "anxiety", "depression", "overwhelm", "grief", "anger", "relief", "joy", "lonely",
+  "headache", "pain", "fatigue", "illness", "dizzy", "appointment", "therapy", "recovery",
+  "insomnia", "wake", "nightmare", "rested", "start-med", "stop-med", "dose-change",
+  "missed-dose", "med-concern", "conflict", "ask-help", "bereavement", "exam", "lost-job",
+  "missed-meal", "appetite", "decision", "goal", "setback", "good-news", "custom",
+]);
 export function rankedOptions(events: readonly JournalEvent[]) {
   const usage = new Map<string, { count: number; last: string }>();
   for (const event of events) {
@@ -236,7 +244,7 @@ export function rankedOptions(events: readonly JournalEvent[]) {
     usage.set(key, current);
   }
   // Stable sort preserves the curated order for options without any history.
-  return [...eventOptions].sort(
+  return eventOptions.filter(option => pickerIds.has(option.id) || usage.has(option.id)).sort(
     (a, b) =>
       (usage.get(b.id)?.count ?? 0) - (usage.get(a.id)?.count ?? 0) ||
       (usage.get(b.id)?.last ?? "").localeCompare(usage.get(a.id)?.last ?? ""),

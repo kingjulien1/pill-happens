@@ -430,13 +430,7 @@
 }
 
 .card:global(.intake-log-card)[data-intake-card] {
-  /* The reference's pale paper sits behind the original medication washes.
-     Keep that face legible independently of the timeline or dialog behind it. */
-  background: #f3edf2;
-  --entry-intake-base: #f3edf2;
-  --card-foreground: #321f37;
-  --canvas-foreground: var(--card-foreground);
-  --canvas-muted-foreground: #64536a;
+  background: transparent;
   --entry-rim-width: 2px;
   --entry-inner-rim-width: 1px;
   --entry-inner-rim-offset: calc(var(--entry-rim-width) + 1.5px);

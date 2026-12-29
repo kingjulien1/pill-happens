@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Combobox,
   ComboboxEmpty,
@@ -7,17 +7,11 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import {
-  customEvent,
-  eventOptions,
-  rankedOptions,
-  type EventOption,
-} from "./event-catalog";
+import { customEvent, rankedOptions, type EventOption } from "./event-catalog";
 import { EventMark, eventTone } from "./event-mark";
 import type { JournalEvent } from "./event";
 import s from "./events.module.css";
 
-const categories = [...new Set(eventOptions.map((option) => option.category))];
 export function EventPicker({
   selected,
   events,
@@ -28,18 +22,16 @@ export function EventPicker({
   onSelect: (option: EventOption, customTitle?: string) => void;
 }) {
   const [query, setQuery] = useState<string | null>(null);
-  const [category, setCategory] = useState("");
+  const field = useRef<HTMLDivElement>(null);
   const ranked = useMemo(() => rankedOptions(events), [events]);
   const terms = (query ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const choices = ranked.filter(
-    (option) =>
-      (!category || option.category === category) &&
-      terms.every((term) =>
-        [option.name, option.category, option.search]
-          .join(" ")
-          .toLowerCase()
-          .includes(term),
-      ),
+  const choices = ranked.filter((option) =>
+    terms.every((term) =>
+      [option.name, option.category, option.search]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
+    ),
   );
   const create =
     terms.length > 0 &&
@@ -55,23 +47,13 @@ export function EventPicker({
     if (generic >= 0) choices.splice(generic, 1);
     choices.push(customChoice);
   }
+  if (!terms.length && selected.id !== "custom") {
+    const index = choices.findIndex((item) => item.id === selected.id);
+    if (index >= 0) choices.splice(index, 1);
+    choices.unshift(selected);
+  }
   return (
-    <div className={s.picker} data-no-journal-references>
-      <label className={s.browse}>
-        Browse by category
-        <select
-          value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
-            setQuery("");
-          }}
-        >
-          <option value="">All categories</option>
-          {categories.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      </label>
+    <div ref={field} className={s.picker} data-no-journal-references>
       <Combobox
         items={choices}
         filter={null}
@@ -79,9 +61,10 @@ export function EventPicker({
         itemToStringLabel={(item) => item.name}
         inputValue={query ?? selected.name}
         openOnInputClick
-        onOpenChange={(open) =>
-          setQuery((previous) => (open ? (previous ?? "") : null))
-        }
+        onOpenChange={(open) => {
+          setQuery((previous) => (open ? (previous ?? "") : null));
+          if (open) field.current?.scrollIntoView({ block: "start" });
+        }}
         onInputValueChange={(value, { reason }) => {
           if (reason === "input-change" || reason === "clear-press")
             setQuery(value);
@@ -96,6 +79,17 @@ export function EventPicker({
         }}
       >
         <ComboboxField
+          leading={
+            <span className={s.selectedMark} style={eventTone(selected)}>
+              <EventMark option={selected} size={19} />
+            </span>
+          }
+          trailing={
+            query === null && (
+              <small className={s.selectedMeta}>{selected.category}</small>
+            )
+          }
+          className={s.pickerInput}
           label="Browse event types"
           aria-label="Search event types"
           autoComplete="off"

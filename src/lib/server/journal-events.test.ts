@@ -35,6 +35,8 @@ test("rejects impossible dates, ratings and an ongoing event with a final durati
   for (const edit of [
     { intensity: 0 },
     { intensity: 11 },
+    { disruption: 11 },
+    { supportLevel: 0 },
     { day: "2025-02-29" },
     { time: "23:85" },
     { durationMinutes: -1 },

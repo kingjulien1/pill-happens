@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  BookOpen,
+  BookOpenText,
   ChevronDown,
   CornerDownLeft,
   FileInput,
   ListFilter,
-  PenLine,
 } from "lucide-react";
 import { formatDay } from "@/lib/domain";
-import { durationLabel, type JournalEvent } from "@/features/events/event";
+import { eventRatings, durationLabel, type JournalEvent } from "@/features/events/event";
 import { eventOption } from "@/features/events/event-catalog";
 import { EventMark, eventTone } from "@/features/events/event-mark";
 import { eventTrackingDay } from "./lib/notebook";
 import type { JournalLibraryEntry } from "./lib/journal-library";
+import { localJournalHeadline } from "./lib/local-journal-headline";
 import type { OpenDay } from "./notebook-feed";
 import s from "./notebook.module.css";
 
@@ -27,30 +27,17 @@ const shortDate = (day: string) =>
 
 export function WritingRow({
   page,
+  headline,
   onDay,
 }: {
   page: JournalLibraryEntry;
+  headline?: string;
   onDay: OpenDay;
 }) {
-  const datedTitle = formatDay(page.day, {
-    weekday: undefined,
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  // Untitled writing uses its opening thought. The rest becomes the reading preview.
-  const title =
-    page.title === datedTitle
-      ? (page.excerpt.match(/^.{1,72}?(?:[.!?](?=\s|$)|$)/u)?.[0] ??
-          page.excerpt.split(/\s+/).slice(0, 8).join(" ")) ||
-        page.title
-      : page.title;
-  const excerpt =
-    page.excerpt === title || page.excerpt.startsWith(title + " ")
-      ? page.excerpt.slice(title.length).trim()
-      : page.excerpt;
+  const title = useMemo(()=>headline || localJournalHeadline(page.value,page.day) || page.title,[headline,page.value,page.day,page.title]);
+  const excerpt = page.excerpt;
   return (
-    <article className={s.record} data-record-kind="writing">
+    <article className={s.record} data-record-kind="writing" data-headline-day={page.day} data-headline-revision={page.checkIn.updatedAt}>
       <button
         className={s.read}
         type="button"
@@ -58,7 +45,7 @@ export function WritingRow({
         aria-label={"Read " + title + ", " + shortDate(page.day)}
       >
         <span className={s.tile} aria-hidden="true">
-          <BookOpen />
+          <BookOpenText />
         </span>
         <span className={s.copy}>
           <strong className={s.writingTitle} data-writing-title>
@@ -75,14 +62,6 @@ export function WritingRow({
             )}
           </span>
         </span>
-      </button>
-      <button
-        className={s.edit}
-        type="button"
-        aria-label={"Edit writing for " + page.day}
-        onClick={(e) => onDay(page.day, e.currentTarget, false)}
-      >
-        <PenLine size={15} />
       </button>
     </article>
   );
@@ -182,6 +161,9 @@ export function EventRow({
               </span>
             )}
           </div>
+          {eventRatings.some(({key})=>event[key] != null) && <dl className={s.eventRatings}>
+            {eventRatings.map(({key,label})=>event[key]!=null && <div key={key}><dt>{label}</dt><dd>{event[key]} / 10</dd></div>)}
+          </dl>}
           {(event.observations.length > 0 || fields.some(([, v]) => v)) && (
             <dl className={s.details}>
               {event.observations.length > 0 && (
@@ -205,7 +187,7 @@ export function EventRow({
           )}
           <div className={s.eventActions}>
             <button type="button" onClick={edit}>
-              <PenLine /> Edit event
+              Edit event
             </button>
             <button
               type="button"

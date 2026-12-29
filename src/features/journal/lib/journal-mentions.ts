@@ -28,7 +28,7 @@ import {
 
 export type JournalMentionToken = {
   start: number;
-  trigger: "@" | "/";
+  trigger: "@" | "/" | "$";
   /** The caret, in the textarea's UTF-16 coordinates. */
   end: number;
   query: string;
@@ -197,7 +197,7 @@ export function getJournalMentionToken(
   let at = start - 1;
   while (at >= 0) {
     if (
-      (value[at] === "@" || value[at] === "/") &&
+      (value[at] === "@" || value[at] === "/" || value[at] === "$") &&
       (!value[at - 1] || /[\s([{"'“‘>*_~\p{Ps}\p{Pi}]/u.test(value[at - 1]))
     )
       break;
@@ -210,7 +210,8 @@ export function getJournalMentionToken(
   for (let index = at - 1; value[index] === "\\"; index--) slashes++;
   if (slashes % 2 || mentionIsShielded(value, at)) return null;
   const query = value.slice(at + 1, start);
-  if (/[\s@`<>\[\]{}!?:;=|\\]/u.test(query)) return null;
+  if (value[at] === "$" && /^\d/.test(query) && !/^\d{4}-[\d-]*$/.test(query)) return null;
+  if (/[\s@$`<>\[\]{}!?:;=|\\]/u.test(query)) return null;
   let replacementEnd = start;
   if (
     start > at + 1 &&
@@ -224,7 +225,7 @@ export function getJournalMentionToken(
       replacementEnd++;
   return {
     start: at,
-    trigger: value[at] as "@" | "/",
+    trigger: value[at] as JournalMentionToken["trigger"],
     end: start,
     query,
     ...(replacementEnd > start ? { replacementEnd } : {}),
@@ -560,7 +561,7 @@ export function searchJournalMentions(
   data: AppData,
   query: string,
   today: string,
-  trigger: "@" | "/" = "@",
+  trigger: "@" | "/" | "$" = "@",
   now: Date | string = new Date(),
   referenceDay?: string,
 ): JournalMention[] {
@@ -720,6 +721,10 @@ export function searchJournalMentions(
         href:"/journal?event="+encodeURIComponent(event.id)},
         matchScore(search,label,option.name,event.day,option.category,"event",preview),order);
     }
+    if (trigger === "$") {
+      return candidates.sort((a, b) => a.score - b.score || a.order - b.order)
+        .slice(0, RESULT_LIMIT).map(({ mention }) => mention);
+    }
     const writings = new Map(savedJournalWriting(data.dailyCheckIns).map(page=>[page.day,page]));
     const days = new Map([...catalog.days].filter(([key]) => key <= today));
     days.set(today, days.get(today) ?? { intakes: 0, checkIns: 0 });
@@ -869,6 +874,7 @@ export function applyJournalMention(
     current.replacementEnd !== token.replacementEnd ||
     !reference ||
     reference.kind !== mention.kind ||
+    (token.trigger === "$" && reference.kind !== "event") ||
     (token.trigger === "@") !==
       ["medication", "ingredient", "category", "type", "intake"].includes(
         reference.kind,

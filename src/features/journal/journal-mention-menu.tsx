@@ -15,6 +15,7 @@ import {
 } from "react";
 import {
   AtSign,
+  DollarSign,
   CalendarDays,
   CalendarRange,
   ChevronRight,
@@ -552,8 +553,7 @@ export function useJournalMentionMenu({
     },
     help: (
       <span id={helpId} className="sr-only">
-        Type @ for medications, types, ingredients and categories, or / for days, weeks, journal pages
-        and events. Pause for suggestions. Up and Down browse; Right opens
+        Type $ for logged events, @ for medications, types, ingredients and categories, or / for days, weeks and journal pages. Pause for suggestions. Up and Down browse; Right opens
         linked intakes or journals, Left closes them. Enter or Tab inserts the
         highlighted link. A space after the trigger or Escape dismisses
         suggestions.
@@ -573,7 +573,7 @@ export function useJournalMentionMenu({
       >
         <div className={styles.header}>
           <span className={styles.mark} aria-hidden="true">
-            {token?.trigger === "/" ? (
+            {token?.trigger === "$" ? <DollarSign aria-hidden size={17} /> : token?.trigger === "/" ? (
               <Slash size={17} strokeWidth={2.3} />
             ) : (
               <AtSign size={17} strokeWidth={2.3} />
@@ -581,7 +581,7 @@ export function useJournalMentionMenu({
           </span>
           <div>
             <strong>
-              {token?.trigger === "/"
+              {token?.trigger === "$" ? "Link a recorded event" : token?.trigger === "/"
                 ? "Link a journal moment"
                 : "Link a little context"}
             </strong>
@@ -632,7 +632,7 @@ export function useJournalMentionMenu({
                 <i />
                 <i />
                 <i />
-                {token?.trigger === "/" ? (
+                {token?.trigger === "$" ? <DollarSign aria-hidden size={17} /> : token?.trigger === "/" ? (
                   <Slash size={21} strokeWidth={2.1} />
                 ) : (
                   <AtSign size={21} strokeWidth={2.1} />
@@ -800,7 +800,7 @@ export function useJournalMentionMenu({
             <div className={styles.empty}>
               No matches yet.
               <span>
-                {token?.trigger === "/"
+                {token?.trigger === "$" ? "Try the name or date of a logged event." : token?.trigger === "/"
                   ? "Try an event name, a page title, Yesterday, or a date."
                   : "Try a medication name, active ingredient, or category."}
               </span>
@@ -809,7 +809,7 @@ export function useJournalMentionMenu({
         </div>
         <div className={styles.footer}>
           <span>
-            {token?.trigger === "/"
+            {token?.trigger === "$" ? "Events recorded in this journal" : token?.trigger === "/"
               ? "Days, weeks, pages and events"
               : "Medications, types and categories · expand for intakes"}
           </span>

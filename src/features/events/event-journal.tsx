@@ -1,15 +1,48 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Orbit, ChevronDown } from "lucide-react";
 import { useJournalState } from "@/providers/journal-provider";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { formatDay, toLocalInput } from "@/lib/domain";
-import { observations, type EventFields, type JournalEvent } from "./event";
+import {
+  eventRatings,
+  observations,
+  type EventFields,
+  type JournalEvent,
+} from "./event";
 import { eventOption, eventKindFor } from "./event-catalog";
-import { EventMark, eventTone } from "./event-mark";
+import { eventTone } from "./event-mark";
 import { eventTrackingDay } from "@/features/journal/lib/notebook";
 import { EventPicker } from "./event-picker";
 import s from "./events.module.css";
+
+import { DialogSubsectionHeader } from "@/components/dialogs/dialog-subsection";
+import { IntakeActionButton } from "@/components/buttons/experimental-button";
+import { CheckInRating } from "@/features/check-ins/check-in-rating";
+import { EventNoteInput } from "./event-note-input";
+
+function EventSection({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section className={s.eventSection} aria-labelledby={id}>
+      <DialogSubsectionHeader
+        caption={title}
+        headingId={id}
+        detail={detail}
+        abbreviate={false}
+      />
+      <div className={s.group}>{children}</div>
+    </section>
+  );
+}
 
 export const detailFields = [
   [
@@ -52,8 +85,8 @@ export function EventEditor({
   saved: (message: string) => void;
 }) {
   const { data, mutate, busy } = useJournalState();
-  const focusNote = useRef(false);
-  const touched = useRef({day:false, time:false});
+  const ratingsId = useId();
+  const touched = useRef({ day: false, time: false });
   const [fields, setFields] = useState(selection.fields);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -122,51 +155,51 @@ export function EventEditor({
   }
   const option = eventOption(fields);
   const fromNotes = fields.source === "notes";
-  const noteInput = (
-    <label>
-      {fromNotes ? "Original note" : "Notes"}
-      <textarea
-        ref={node => {
-          if (node && fromNotes && focusNote.current) {
-            focusNote.current = false;
-            node.focus();
-          }
-        }}
-        rows={fromNotes ? 5 : 3}
-        maxLength={16000}
-        placeholder={
-          fromNotes
-            ? "Paste the note in your own words…"
-            : "Anything else you want to keep…"
-        }
-        value={fields.note}
-        onChange={(e) => change("note", e.target.value)}
-      />
-    </label>
-  );
+  const dayLabel = fields.day
+    ? formatDay(fields.day, { weekday: "short", month: "short" })
+    : "Choose a date";
+  const rated = eventRatings.filter(({ key }) => fields[key] != null).length;
+  function importNote(value: string) {
+    setFields((current) => ({
+      ...current,
+      source: "notes",
+      note: value,
+      day:
+        !selection.original &&
+        current.source !== "notes" &&
+        !touched.current.day
+          ? ""
+          : current.day,
+      time:
+        !selection.original &&
+        current.source !== "notes" &&
+        !touched.current.time
+          ? ""
+          : current.time,
+    }));
+  }
   return (
     <ResponsiveModal
       open
       title={
-        selection.original
-          ? "Edit event"
-          : fromNotes
-            ? "Log from notes"
-            : "Log an event"
+        <>
+          {selection.original ? "Edit event" : "Log an event"}{" "}
+          <span className={s.headerDetail}>
+            · {selection.original ? "Saved record" : "New record"}
+          </span>
+        </>
       }
       onOpenChange={(open) => {
         if (!open) requestClose();
       }}
       headerVariant="intake"
-      context={option.category}
-      contextDetail={
-        fields.day
-          ? formatDay(fields.day, {
-              weekday: "short",
-              month: "short",
-              year: "numeric",
-            })
-          : "Choose the date"
+      context={
+        <span className={s.headerLine}>
+          <span>
+            {dayLabel} · {fromNotes ? "From notes" : "Journal"}
+          </span>
+          <span>{fields.time || "Time optional"}</span>
+        </span>
       }
       headerSeparator={false}
       showFooterNavigation={false}
@@ -192,93 +225,25 @@ export function EventEditor({
           data-reference-day={fields.day ? eventTrackingDay(fields) : undefined}
         >
           <header className={s.imprint}>
-            <span className={s.seal} key={option.id}>
-              <EventMark option={option} size={34} />
+            <span className={s.orbit} aria-hidden="true">
+              <Orbit size={40} />
             </span>
             <div>
-              <small>
-                {fromNotes ? "Transcribed from notes" : "Event record"}
-              </small>
+              <small>{option.category}</small>
               <h3>
-                {option.id === "custom"
-                  ? fields.title.trim() || "A moment to keep"
-                  : option.name}
+                {fields.title.trim() ||
+                  (option.id === "custom" ? "A moment to keep" : option.name)}
               </h3>
               <span>
-                {[
-                  fields.time || "Time unspecified",
-                  fields.ongoing ? "Ongoing" : null,
-                  fields.intensity && `Intensity ${fields.intensity}/10`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                <b>{fields.time || "Time open"}</b> · {dayLabel}
+                {fields.ongoing && " · Ongoing"}
               </span>
             </div>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 160 100"
-              preserveAspectRatio="xMaxYMid slice"
-            >
-              {Array.from({ length: 10 }, (_, i) => (
-                <path
-                  key={i}
-                  d={`M-12 ${94 - i * 4} C48 ${96 - i * 6},42 ${8 - i * 4},85 ${25 + i * 2} S140 ${94 - i * 4},175 ${8 + i * 2}`}
-                />
-              ))}
-            </svg>
           </header>
-          {!fromNotes && !selection.original && (
-            <button type="button" className={s.quiet} onClick={() => {
-              focusNote.current = true;
-              setFields(current => ({...current, source:"notes", day:touched.current.day ? current.day : "", time:touched.current.time ? current.time : ""}));
-            }}>
-              Transcribe an event from notes
-            </button>
-          )}
-          {fromNotes && (
-            <div className={s.group}>
-              {noteInput}
-              {!fields.note && (
-                <label className={s.file}>
-                  Or open a text or Markdown file
-                  <input
-                    type="file"
-                    accept=".txt,.md,.markdown,text/plain,text/markdown"
-                    disabled={importing}
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      e.target.value = "";
-                      setError("");
-                      setImporting(true);
-                      try {
-                        if (file.size > 64000)
-                          throw new Error(
-                            "Choose a note of 16,000 characters or fewer.",
-                          );
-                        const value = await file.text();
-                        if (value.length > 16000)
-                          throw new Error(
-                            "Choose a note of 16,000 characters or fewer.",
-                          );
-                        change("note", value);
-                      } catch (reason) {
-                        setError(
-                          reason instanceof Error
-                            ? reason.message
-                            : "Could not open this file.",
-                        );
-                      } finally {
-                        setImporting(false);
-                      }
-                    }}
-                  />
-                </label>
-              )}
-            </div>
-          )}
-          <fieldset className={s.group}>
-            <legend>What happened?</legend>
+          <EventSection
+            title="What happened?"
+            detail={fields.optionId ? "Selected" : "Choose a type"}
+          >
             <EventPicker
               events={data?.events ?? []}
               selected={option}
@@ -320,150 +285,160 @@ export function EventEditor({
                 />
               </label>
             </div>
-          </fieldset>
-          <fieldset className={s.group}>
-            <legend>Peak intensity</legend>
-            <p>How intense did it feel to you at its strongest?</p>
-            <div className={s.scale}>
-              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                <label key={n}>
-                  <input
-                    type="radio"
-                    name="intensity"
-                    value={n}
-                    checked={fields.intensity === n}
-                    onChange={() => change("intensity", n)}
-                  />
-                  <span>{n}</span>
-                </label>
+          </EventSection>
+          <EventSection
+            title="Your note"
+            detail={fromNotes ? "Transcribed" : "In your words"}
+          >
+            <EventNoteInput
+              note={fields.note}
+              onChange={(value) =>
+                selection.original ? change("note", value) : importNote(value)
+              }
+              onImport={importNote}
+              busy={busy || importing}
+              onBusy={setImporting}
+            />
+          </EventSection>
+          <EventSection
+            title="How it felt"
+            detail={rated + " of " + eventRatings.length + " rated"}
+          >
+            <div className={s.ratings}>
+              {eventRatings.map(({ key, label, low, high }) => (
+                <CheckInRating
+                  key={key}
+                  id={ratingsId + key}
+                  name={key}
+                  label={label}
+                  low={low}
+                  high={high}
+                  spectrum
+                  value={fields[key] ?? null}
+                  disabled={busy || importing}
+                  onChange={(value) => change(key, value)}
+                />
               ))}
             </div>
-            <div className={s.endpoints}>
-              <span>1 · Barely noticeable</span>
-              <span>10 · Most intense</span>
-            </div>
-            <button
-              type="button"
-              className={s.quiet}
-              disabled={fields.intensity === null}
-              onClick={() => change("intensity", null)}
-            >
-              {fields.intensity === null ? "Unrated" : "Clear rating"}
-            </button>
-          </fieldset>
-          <details className={s.group}>
-            <summary>
-              Duration & observations <ChevronDown />
-            </summary>
-            <label className={s.checkbox}>
-              <input
-                type="checkbox"
-                checked={fields.ongoing}
-                onChange={(e) =>
-                  setFields({
-                    ...fields,
-                    ongoing: e.target.checked,
-                    durationMinutes: e.target.checked
-                      ? null
-                      : fields.durationMinutes,
-                  })
-                }
-              />{" "}
-              Still ongoing
-            </label>
-            {!fields.ongoing && (
-              <div className={s.pair}>
-                <label>
-                  Approximate duration
-                  <input
-                    type="number"
-                    min={1}
-                    max={Math.floor(5256000 / unit)}
-                    step={1}
-                    value={
-                      fields.durationMinutes === null
-                        ? ""
-                        : fields.durationMinutes / unit
-                    }
-                    onChange={(e) =>
-                      change(
-                        "durationMinutes",
-                        e.target.value ? Number(e.target.value) * unit : null,
-                      )
-                    }
-                  />
-                </label>
-                <label>
-                  Unit
-                  <select
-                    value={unit}
-                    onChange={(e) => {
-                      const next = Number(e.target.value);
-                      if (fields.durationMinutes !== null)
+          </EventSection>
+          <EventSection title="Event details" detail="Optional">
+            <details className={s.fold}>
+              <summary>
+                Duration & observations <ChevronDown />
+              </summary>
+              <label className={s.checkbox}>
+                <input
+                  type="checkbox"
+                  checked={fields.ongoing}
+                  onChange={(e) =>
+                    setFields({
+                      ...fields,
+                      ongoing: e.target.checked,
+                      durationMinutes: e.target.checked
+                        ? null
+                        : fields.durationMinutes,
+                    })
+                  }
+                />{" "}
+                Still ongoing
+              </label>
+              {!fields.ongoing && (
+                <div className={s.pair}>
+                  <label>
+                    Approximate duration
+                    <input
+                      type="number"
+                      min={1}
+                      max={Math.floor(5256000 / unit)}
+                      step={1}
+                      value={
+                        fields.durationMinutes === null
+                          ? ""
+                          : fields.durationMinutes / unit
+                      }
+                      onChange={(e) =>
                         change(
                           "durationMinutes",
-                          (fields.durationMinutes / unit) * next,
-                        );
-                      setUnit(next);
-                    }}
+                          e.target.value ? Number(e.target.value) * unit : null,
+                        )
+                      }
+                    />
+                  </label>
+                  <label>
+                    Unit
+                    <select
+                      value={unit}
+                      onChange={(e) => {
+                        const next = Number(e.target.value);
+                        if (fields.durationMinutes !== null)
+                          change(
+                            "durationMinutes",
+                            (fields.durationMinutes / unit) * next,
+                          );
+                        setUnit(next);
+                      }}
+                    >
+                      <option value={1}>Minutes</option>
+                      <option value={60}>Hours</option>
+                      <option value={1440}>Days</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+              <div className={s.tags} aria-label="What you noticed">
+                {observations.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={fields.observations.includes(label)}
+                    onClick={() =>
+                      change(
+                        "observations",
+                        fields.observations.includes(label)
+                          ? fields.observations.filter((item) => item !== label)
+                          : [...fields.observations, label],
+                      )
+                    }
                   >
-                    <option value={1}>Minutes</option>
-                    <option value={60}>Hours</option>
-                    <option value={1440}>Days</option>
-                  </select>
-                </label>
+                    {label}
+                  </button>
+                ))}
               </div>
-            )}
-            <div className={s.tags} aria-label="What you noticed">
-              {observations.map((label) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={fields.observations.includes(label)}
-                  onClick={() =>
-                    change(
-                      "observations",
-                      fields.observations.includes(label)
-                        ? fields.observations.filter((item) => item !== label)
-                        : [...fields.observations, label],
-                    )
-                  }
-                >
+            </details>
+            <details className={s.fold}>
+              <summary>
+                Context, support & reflection <ChevronDown />
+              </summary>
+              {detailFields.map(([key, label, hint]) => (
+                <label key={key}>
                   {label}
-                </button>
+                  <textarea
+                    maxLength={2000}
+                    rows={2}
+                    placeholder={hint}
+                    value={fields[key]}
+                    onChange={(e) => change(key, e.target.value)}
+                  />
+                </label>
               ))}
-            </div>
-          </details>
-          <details className={s.group}>
-            <summary>
-              Context, support & reflection <ChevronDown />
-            </summary>
-            {detailFields.map(([key, label, hint]) => (
-              <label key={key}>
-                {label}
-                <textarea
-                  maxLength={2000}
-                  rows={2}
-                  placeholder={hint}
-                  value={fields[key]}
-                  onChange={(e) => change(key, e.target.value)}
-                />
-              </label>
-            ))}
-            {!fromNotes && noteInput}
-          </details>
+            </details>
+          </EventSection>
           {error && (
             <p role="alert" className={s.error}>
               {error}
             </p>
           )}
-          <button
-            className={s.primary}
+          <IntakeActionButton
             type="submit"
+            data-intake-submit
             disabled={busy || importing}
           >
-            <Check /> Save event
-          </button>
+            {busy
+              ? "Saving…"
+              : selection.original
+                ? "Save changes"
+                : "Save event"}
+          </IntakeActionButton>
           {selection.original && (
             <button
               type="button"

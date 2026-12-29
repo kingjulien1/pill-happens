@@ -13,6 +13,8 @@ const fields = z
       z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
     ]),
     intensity: z.number().int().min(1).max(10).nullable(),
+    disruption: z.number().int().min(1).max(10).nullish(),
+    supportLevel: z.number().int().min(1).max(10).nullish(),
     durationMinutes: z.number().int().positive().max(5256000).nullable(),
     ongoing: z.boolean(),
     source: z.enum(["direct", "notes"]),

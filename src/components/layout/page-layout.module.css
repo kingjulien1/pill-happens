@@ -197,3 +197,6 @@
       0 7px 24px var(--surface-shadow);
   }
 }
+
+.shell:has([data-journal-library]) {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+@media(min-width:640px){.shell:has([data-journal-library]){padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}}
