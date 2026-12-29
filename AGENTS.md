@@ -21,3 +21,7 @@ other roles. Optional creative ideas need explicit user approval before implemen
 Use TASTE.md for preferences the user explicitly approves as lasting guidance.
 The user makes the final visual decision. This workflow adds no mandatory checks,
 builds, watchers or background jobs. Existing project requirements still apply.
+
+## Production releases
+
+Publish completed application changes to the main production deployment and verify the live alias after each change request, unless the user requests a local-only or preview change.

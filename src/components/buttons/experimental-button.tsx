@@ -74,6 +74,7 @@ export function ExperimentalButton({
   return (
     <IntakeActionButton
       ref={ref}
+      launcher
       type="button"
       data-intake-launch
       aria-haspopup="dialog"
@@ -92,14 +93,16 @@ export function IntakeActionButton({
   detail,
   disabled,
   showLockBadge,
+  launcher,
   "aria-describedby": describedBy,
   ...props
-}: Omit<ComponentProps<"button">, "className"> & { detail?: ReactNode; showLockBadge?: boolean }) {
+}: Omit<ComponentProps<"button">, "className"> & { detail?: ReactNode; showLockBadge?: boolean; launcher?: boolean }) {
   const id = useId();
   return (
     <button
       {...props}
-      className={styles.button}
+      data-daily-action-face={launcher || undefined}
+      className={launcher ? styles.launch : styles.button}
       disabled={disabled}
       aria-labelledby={id}
       aria-describedby={[detail && id + "-detail", describedBy].filter(Boolean).join(" ") || undefined}

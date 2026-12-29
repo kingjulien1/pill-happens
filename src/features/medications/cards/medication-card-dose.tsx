@@ -57,6 +57,7 @@ export function MedicationCardDose({
         </span>
         <span className="intake-card-mg">{"\u2009"}mg</span>
       </span>
+      <span className="intake-dose-separator" aria-hidden="true" />
       <CompactBadge
         variant="inline"
         className="intake-card-total"

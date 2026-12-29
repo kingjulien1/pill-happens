@@ -119,8 +119,26 @@ export function intakeDraftDisplayTime(
   }
 }
 
-/** The launch badge and picker must describe the same resumable forms. */
-export function newIntakeDrafts(drafts: Readonly<Record<string, {value: unknown; updatedAt: number}>>, day = "today") {
+type DraftRecords = Readonly<Record<string, { value: unknown; updatedAt: number }>>;
+
+/** Generate the slot on deliberate launches so a reload can restore that same form. */
+export function freshIntakeDialog(day?: string) {
+  return { kind: "intake-new" as const, draftSlot: crypto.randomUUID(), ...(day && { day }) };
+}
+
+/** Saved edits are resumable only while their original journal entry exists. */
+export function savedIntakeEdits(drafts: DraftRecords, intakes: readonly Intake[]) {
+  return intakes.flatMap((original) => {
+    const key = "intake:edit:" + original.id;
+    const record = drafts[key];
+    return record && isIntakeFormDraft(record.value)
+      ? [{ key, original, value: record.value, updated: record.updatedAt }]
+      : [];
+  });
+}
+
+/** Unsubmitted intake drafts for a particular launcher, including pre-slot drafts. */
+export function newIntakeDrafts(drafts: DraftRecords, day = "today") {
   const base = `intake:new:${day}`;
   return Object.entries(drafts).flatMap(([key, record]) =>
     (key === base || key.startsWith(base + ":")) && isIntakeFormDraft(record.value)

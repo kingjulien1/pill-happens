@@ -7,20 +7,30 @@ import {
   useJournalWorkspace,
   useWorkspaceSnapshot,
 } from "@/providers/journal-drafts";
-import { newIntakeDrafts } from "./lib/intake-form-draft";
+import { useJournalState } from "@/providers/journal-provider";
+import { newIntakeDrafts, savedIntakeEdits } from "./lib/intake-form-draft";
 import styles from "./intake-draft-badge.module.css";
 
 const savedDrafts = (snapshot: WorkspaceSnapshot) =>
   snapshot.hydrated ? snapshot.drafts : null;
 
 /** Number of drafts available when this launcher opens. */
-export function IntakeDraftBadge({ id }: { id: string }) {
+export function useIntakeDraftCount() {
+  const { data } = useJournalState();
   const { store } = useJournalWorkspace();
   const drafts = useWorkspaceSnapshot(store, savedDrafts);
-  const count = useMemo(
-    () => drafts && newIntakeDrafts(drafts).length,
-    [drafts],
+  return useMemo(
+    () =>
+      drafts && data
+        ? newIntakeDrafts(drafts).length +
+          savedIntakeEdits(drafts, data.intakes).length
+        : 0,
+    [drafts, data],
   );
+}
+
+export function IntakeDraftBadge({ id }: { id: string }) {
+  const count = useIntakeDraftCount();
   if (!count) return <span id={id} hidden />;
   return (
     <span id={id} className={styles.badge}>

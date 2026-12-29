@@ -25,23 +25,26 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.button[data-intake-launch] {
-  isolation: isolate;
-  --ink: var(--launch-control-ink);
+.launch {
+  composes: face from "./daily-action-face.module.css";
+  --ink: var(--frame-ink);
   --old-ink: var(--ink);
-  --frame-edge: var(--ink);
-  background: var(--launch-wash), var(--intake-launch-face);
-  min-height: calc(var(--button-height) + 2 * var(--button-padding-y) / 7);
-  padding-block: calc(var(--button-padding-y) * 8 / 7);
+  --title-size: calc(clamp(.91rem, 3.75vw, 1.05rem) * (1 + 1 / 7.75));
+  --title-weight: 710;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  padding: var(--daily-action-top) clamp(1rem, 3.8vw, 1.25rem) var(--daily-action-bottom);
 }
-.button[data-intake-launch] .note { color: var(--ink); }
-.button[data-intake-launch] .note b {
+.launch .note { color: var(--ink); }
+.launch .note b {
   font-size: calc(var(--title-size) * (1 - 1 / 6.5));
   font-weight: calc(var(--title-weight) * (1 + 1 / 6.75));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .button:enabled .arrow { animation: nudgeForward 10s ease-in-out infinite; }
-  .button[data-intake-launch]:enabled .arrow { animation-name: arrowBounce; }
+  :is(.launch, .button):enabled .arrow { animation: nudgeForward 10s ease-in-out infinite; }
+  .launch:enabled .arrow { animation-name: arrowBounce; }
 }
 @keyframes arrowBounce {
   0%, 92%, 100% { transform: none; }

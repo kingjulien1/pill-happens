@@ -1,0 +1,31 @@
+.face {
+  composes: frame from "./inset-button-frame.module.css";
+  --frame-edge: var(--intake-launch-edge);
+  --frame-glow: var(--intake-launch-glow);
+  --frame-halo: var(--intake-launch-halo);
+  --card-foreground: var(--intake-launch-ink);
+  --frame-ink: var(--card-foreground);
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+  backdrop-filter: blur(27px);
+  background: var(--intake-launch-face);
+  color: var(--card-foreground);
+  text-align: start;
+  cursor: pointer;
+}
+.face:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.face:disabled { opacity: .5; cursor: default; }
+
+/* The 56px artwork sets the row height even on actions with a single line of copy. */
+.face:is([data-daily-action-face], [data-check-in-card]) {
+  --daily-action-artwork: 56px;
+  --daily-action-top: 14.5px;
+  --daily-action-bottom: 15px;
+  width: min(100%, var(--intake-launch-width));
+  min-height: calc(var(--daily-action-artwork) + var(--daily-action-top) + var(--daily-action-bottom));
+}
+.face:is([data-daily-action-face], [data-check-in-card]) > :global(.intake-card-content) {
+  padding-block: var(--daily-action-top) var(--daily-action-bottom);
+}

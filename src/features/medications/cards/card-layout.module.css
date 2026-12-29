@@ -1,3 +1,8 @@
+.card {
+  composes: artworkRim from "./medication-card-icon.module.css";
+  --medication-frame-pigment: var(--entry-frame-pigment);
+}
+
 /* Rear faces stay fully rendered; their copy returns as the stack opens. */
 .card:global(:is([data-intake-card], [data-history-day-link]))
   :global(.intake-card-content) {
@@ -17,16 +22,31 @@
   }
 }
 
-/* Recorded and default dose arithmetic stay at the bottom of their group while
-   that whole group shares a visual centre with the ingredient beside it. */
+/* Align the ingredient and both parts of the dose to the lower edge. */
 .card:global(:is([data-intake-card], [data-medication-library-card]))
   :global(.intake-card-bottom) {
-  align-items: center;
+  align-items: flex-end;
 }
 
 .card:global(:is([data-intake-card], [data-medication-library-card]))
   :global(.intake-card-dose-group) {
+  --dose-dot-size: calc(3px * 2.25);
+  column-gap: calc(var(--entry-dose-gap) * 4 / 3);
+  max-width: 76%;
   align-items: flex-end;
+}
+.card:global(:is([data-intake-card], [data-medication-library-card]))
+  :global(.intake-card-dose-group .intake-card-amount) {
+  font-size: calc(var(--dose-total-size) * (1 + 1 / 7.5));
+  line-height: 20px;
+}
+.card :global(.intake-dose-separator) {
+  flex: 0 0 var(--dose-dot-size);
+  width: var(--dose-dot-size);
+  height: var(--dose-dot-size);
+  align-self: center;
+  border-radius: 50%;
+  background: var(--intake-artwork-inner-rim);
 }
 
 /* Real ingredient names share the medication heading's pigment and weight.
@@ -122,9 +142,6 @@
   font-variant-numeric: tabular-nums;
   line-height: 20px;
   color: color-mix(in srgb, var(--card-foreground) 75%, var(--entry-color));
-}
-.card:global([data-intake-card]) :global(.intake-card-dose-group) {
-  column-gap: calc(var(--entry-dose-gap) * (1 + 1 / 3.5) * 4 / 3);
 }
 
 

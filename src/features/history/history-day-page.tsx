@@ -10,6 +10,7 @@ import historyStyles from "./history-heading.module.css";
 import { Button } from "@/components/ui/button";
 import { dayIntakes, dayKey, shiftDayKey } from "@/lib/domain";
 import { CheckInTimeline } from "@/features/today/day-timeline";
+import { freshIntakeDialog } from "@/features/intakes/lib/intake-form-draft";
 import { LogIntakeDialog } from "@/features/intakes/form/intake-entry-dialogs";
 
 export function DayPage({ day }: { day: string }) {
@@ -35,7 +36,7 @@ export function DayPage({ day }: { day: string }) {
           day={day}
           now={now}
           onLog={
-            isFuture ? undefined : () => openDialog({ kind: "intake-new", day })
+            isFuture ? undefined : () => openDialog(freshIntakeDialog(day))
           }
         />
       </div>
@@ -58,7 +59,7 @@ export function DayPage({ day }: { day: string }) {
           <Button
             variant="ghost"
             className={historyStyles.dayAdd}
-            onClick={() => openDialog({ kind: "intake-new", day })}
+            onClick={() => openDialog(freshIntakeDialog(day))}
           >
             <History aria-hidden="true" className="size-4" />
             Add missed intake

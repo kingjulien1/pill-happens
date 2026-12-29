@@ -25,6 +25,7 @@ import {
 import {
   formatDose,
   toLocalInput,
+  type AppData,
   type Intake,
   type Medication,
 } from "@/lib/domain";
@@ -41,6 +42,7 @@ import {
   intakeDraftDisplayTime,
   isIntakeFormDraft,
   newIntakeDrafts,
+  savedIntakeEdits,
   type IntakeFormDraft,
 } from "../lib/intake-form-draft";
 import { revision } from "@/lib/shared-drafts";
@@ -57,6 +59,8 @@ import styles from "./intake-draft-picker.module.css";
 
 type DraftRow = {
   key: string;
+  editId?: string;
+  loggedAt?: string;
   name: string;
   stamp: string;
   amount: string;
@@ -167,6 +171,9 @@ function describeDraft(
   };
   return {
     key,
+    editId: original?.id,
+    loggedAt:
+      original && shelfTimestamp(Date.parse(original.takenAt), timezone, now),
     name,
     stamp,
     amount,
@@ -177,6 +184,28 @@ function describeDraft(
     scope,
     fields,
   };
+}
+
+function describeSavedEdits(
+  drafts: WorkspaceSnapshot["drafts"],
+  bases: WorkspaceSnapshot["draftBases"],
+  data: AppData | null,
+) {
+  if (!data) return [];
+  return savedIntakeEdits(drafts, data.intakes).map(
+    ({ key, value, updated, original }) => ({
+      row: describeDraft(
+        key,
+        value,
+        updated,
+        data.medications.find((m) => m.id === value.medicationId),
+        data.settings.timezone,
+        revision(drafts[key]) === bases[key],
+        original,
+      ),
+      updated,
+    }),
+  );
 }
 
 function SyncedCount({ count }: { count: number }) {
@@ -245,9 +274,14 @@ function DraftContents({ row, current }: { row: DraftRow; current: boolean }) {
           {row.total && <b className={styles.dose}>{row.total}</b>}
         </span>
         <small className={styles.savedAt}>
-          <span>{row.amount}</span>
+          <span>
+            {row.editId ? "Saved edit · " : ""}
+            {row.amount}
+          </span>
           <span aria-hidden>·</span>
-          <span>Edited {row.stamp}</span>
+          <span>
+            {row.loggedAt ? "Logged " + row.loggedAt : "Edited " + row.stamp}
+          </span>
           {row.synced && (
             <span>
               <CloudCheck aria-hidden /> Synced
@@ -373,7 +407,7 @@ export function IntakeDraftPicker({
   initialSlot?: string;
   children: (key: string, controls: ReactNode) => ReactNode;
 }) {
-  const { store } = useJournalWorkspace();
+  const { store, openDialog } = useJournalWorkspace();
   const { data, busy } = useJournalState();
   const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
   const bases = useWorkspaceSnapshot(store, (s) => s.draftBases);
@@ -390,9 +424,8 @@ export function IntakeDraftPicker({
       updated: reminder.updatedAt,
     });
   const rows = matches
-    .sort((a, b) => b.updated - a.updated || a.key.localeCompare(b.key))
-    .map(({ key, value, updated }) =>
-      describeDraft(
+    .map(({ key, value, updated }) => ({
+      row: describeDraft(
         key,
         value,
         updated,
@@ -402,15 +435,12 @@ export function IntakeDraftPicker({
         undefined,
         key === reminderKey,
       ),
-    );
-  const [blank] = useState(() => base + ":" + crypto.randomUUID());
-  const [selected, setSelected] = useState<string | null>(
-    initialSlot && drafts[base + ":" + initialSlot]
-      ? base + ":" + initialSlot
-      : (reminderKey ?? null),
-  );
-  const active = selected ?? rows[0]?.key ?? blank;
-  if (!selected && rows.length) setSelected(active);
+      updated,
+    }))
+    .concat(describeSavedEdits(drafts, bases, data))
+    .sort((a, b) => b.updated - a.updated || a.row.key.localeCompare(b.row.key))
+    .map(({ row }) => row);
+  const active = reminderKey ?? (initialSlot ? base + ":" + initialSlot : base);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<{
     key: string;
@@ -424,7 +454,16 @@ export function IntakeDraftPicker({
   const shelf = useRef<HTMLDetailsElement>(null);
   const reset = useRef<(() => void) | null>(null);
   function choose(key: string) {
-    setSelected(key);
+    if (key === reminderKey) {
+      if (shelf.current) shelf.current.open = false;
+      return;
+    }
+    const slot = key === base ? undefined : key.slice(base.length + 1);
+    openDialog({
+      kind: "intake-new",
+      ...(day && { day }),
+      ...(slot && { draftSlot: slot }),
+    });
     if (shelf.current) shelf.current.open = false;
     setPending(null);
     setFeedback("");
@@ -458,12 +497,7 @@ export function IntakeDraftPicker({
       setFeedback("Draft reset.");
     } else {
       store.clearDraft(pending.key);
-      if (pending.key === active)
-        setSelected(
-          rows.find((row) => row.key !== active)?.key ??
-            reminderKey ??
-            base + ":" + crypto.randomUUID(),
-        );
+      if (pending.key === active) choose(base + ":" + crypto.randomUUID());
       setFeedback("Draft deleted.");
     }
     setPending(null);
@@ -523,7 +557,11 @@ export function IntakeDraftPicker({
               row={row}
               current={row.key === active}
               busy={busy}
-              onSelect={() => choose(row.key)}
+              onSelect={() =>
+                row.editId
+                  ? openDialog({ kind: "intake-edit", id: row.editId })
+                  : choose(row.key)
+              }
               onDelete={() =>
                 setPending({
                   key: row.key,
@@ -615,32 +653,9 @@ export function EditDraftPicker({ intake }: { intake: Intake }) {
   const { data, busy } = useJournalState();
   const bases = useWorkspaceSnapshot(store, (s) => s.draftBases);
   const drafts = useWorkspaceSnapshot(store, (s) => s.drafts);
-  const rows = (data?.intakes ?? [])
-    .flatMap((entry) => {
-      const key = "intake:edit:" + entry.id;
-      const saved = drafts[key];
-      if (!saved || !isIntakeFormDraft(saved.value)) return [];
-      const value = saved.value;
-      const medication = data?.medications.find(
-        (m) => m.id === value.medicationId,
-      );
-      return [
-        {
-          entry,
-          updated: saved.updatedAt,
-          row: describeDraft(
-            key,
-            saved.value,
-            saved.updatedAt,
-            medication,
-            data!.settings.timezone,
-            revision(saved) === bases[key],
-            entry,
-          ),
-        },
-      ];
-    })
-    .sort((a, b) => b.updated - a.updated);
+  const rows = describeSavedEdits(drafts, bases, data).sort(
+    (a, b) => b.updated - a.updated,
+  );
   const currentId = intake.id;
   return (
     <IntakeShelf
@@ -656,20 +671,20 @@ export function EditDraftPicker({ intake }: { intake: Intake }) {
           <div className={styles.toolbar}>
             <SharedDraftStatus />
           </div>
-          {rows.map(({ entry, row }) => (
+          {rows.map(({ row }) => (
             <div
-              key={entry.id}
+              key={row.key}
               className={styles.editItem}
-              data-selected={entry.id === currentId}
+              data-selected={row.editId === currentId}
             >
               <button
                 className={styles.resume}
                 type="button"
                 disabled={busy}
-                aria-current={entry.id === currentId || undefined}
+                aria-current={row.editId === currentId || undefined}
                 onClick={(event) => {
-                  if (entry.id !== currentId)
-                    openDialog({ kind: "intake-edit", id: entry.id });
+                  if (row.editId && row.editId !== currentId)
+                    openDialog({ kind: "intake-edit", id: row.editId });
                   else {
                     const shelf = event.currentTarget.closest("details");
                     if (shelf) {
@@ -679,7 +694,7 @@ export function EditDraftPicker({ intake }: { intake: Intake }) {
                   }
                 }}
               >
-                <DraftContents row={row} current={entry.id === currentId} />
+                <DraftContents row={row} current={row.editId === currentId} />
               </button>
               <DraftDetails row={row} />
             </div>

@@ -12,6 +12,7 @@ import { IntakeAction } from "@/features/intakes/intake-action";
 import { TodayTopFade } from "@/components/layout/today-top-fade";
 import { dayIntakes, dayKey } from "@/lib/domain";
 import { CheckInTimeline } from "./day-timeline";
+import { freshIntakeDialog } from "@/features/intakes/lib/intake-form-draft";
 import { LogIntakeDialog } from "@/features/intakes/form/intake-entry-dialogs";
 
 export function TodayPage() {
@@ -22,7 +23,7 @@ export function TodayPage() {
   const today = dayKey(now, data.settings.timezone);
   const todayEntries = dayIntakes(data, today);
   const pillCounts = countPills(todayEntries, data.medications);
-  const openLog = () => openDialog({ kind: "intake-new" });
+  const openLog = () => openDialog(freshIntakeDialog());
   return (
     <div
       className="flex flex-1 flex-col"

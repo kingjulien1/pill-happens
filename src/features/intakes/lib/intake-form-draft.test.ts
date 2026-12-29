@@ -7,6 +7,8 @@ import {
   isIntakeFormDraft,
   newIntakeFormDraft,
   newIntakeDrafts,
+  savedIntakeEdits,
+  freshIntakeDialog,
 } from "./intake-form-draft";
 
 test("an unfinished intake keeps its original instant and repeated DST-hour offset", () => {
@@ -270,4 +272,24 @@ test("a launcher's draft count includes only resumable drafts for its day", () =
   };
   assert.deepEqual(newIntakeDrafts(drafts).map(({ key }) => key), ["intake:new:today", "intake:new:today:second"]);
   assert.deepEqual(newIntakeDrafts(drafts, "2026-12-24").map(({ key }) => key), ["intake:new:2026-12-24"]);
+});
+
+test("ordinary launches get independent slots and keep the requested tracking day", () => {
+  const first = freshIntakeDialog();
+  assert.notEqual(freshIntakeDialog().draftSlot, first.draftSlot);
+  assert.equal(first.kind, "intake-new");
+  assert.equal(freshIntakeDialog("2026-12-24").day, "2026-12-24");
+});
+
+test("saved edits resume their original record, excluding deleted or invalid entries", () => {
+  const original: Intake = {
+    id: "original", medicationId: "med", medicationName: "Sample", quantity: 1,
+    strengthMg: 10, takenAt: "2026-12-24T11:00:00Z", createdAt: "2026-12-24T11:00:00Z", note: "",
+  };
+  const draft = { value: newIntakeFormDraft({ intake: original, medications: [], timezone: "UTC" }), updatedAt: 123 };
+  const saved = savedIntakeEdits({
+    "intake:edit:original": draft, "intake:edit:deleted": draft,
+    "intake:edit:malformed": { ...draft, value: null }, "intake:new:today": draft,
+  }, [original, { ...original, id: "malformed" }]);
+  assert.deepEqual(saved, [{ key: "intake:edit:original", original, value: draft.value, updated: 123 }]);
 });

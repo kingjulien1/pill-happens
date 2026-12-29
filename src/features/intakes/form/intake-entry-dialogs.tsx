@@ -334,14 +334,7 @@ export function LogIntakeDialog({
   if (!data || !session) return null;
   return (
     <LogIntakeSheet
-      key={
-        session.draftSlot ??
-        (session.reminderId
-          ? reminderDraftKey(session.reminderId, session.day)
-          : session.historical
-            ? session.day
-            : "today")
-      }
+      key={session.day}
       {...session}
       data={data}
       open={open}

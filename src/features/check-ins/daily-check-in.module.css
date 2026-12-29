@@ -465,26 +465,8 @@
 }
 
 .timelineCard {
-  composes: frame from "../../components/buttons/inset-button-frame.module.css";
-  --frame-edge: var(--intake-launch-edge);
-  --frame-glow: var(--intake-launch-glow);
-  --frame-halo: var(--intake-launch-halo);
-  --card-foreground: var(--intake-launch-ink);
-  --frame-ink: var(--card-foreground);
-  container-type: inline-size;
-  display: block;
-  width: 100%;
-  margin-inline: auto;
-  backdrop-filter: blur(27px);
-  background: var(--intake-launch-face);
-  color: var(--card-foreground);
-  text-align: start;
-  cursor: pointer;
+  composes: face from "../../components/buttons/daily-action-face.module.css";
 }
-.timelineCard:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.timelineCard:disabled { opacity: .5; cursor: default; }
-.timelineCard[data-check-in-card] { width: min(100%, var(--intake-launch-width)); }
-.timelineCard[data-check-in-card] > :global(.intake-card-content) { padding-block-end: 15px; }
 .periodIcon:global(.intake-card-mark) {
   --mark-rim: color-mix(in oklab, currentColor 50%, var(--frame-edge));
   border: 3px solid var(--mark-rim);
@@ -550,7 +532,7 @@
   /* Include the space between the edge of the painted tile and its 56px slot. */
   column-gap: calc((var(--previous-gap) + (56px - 48px * 127 / 144) / 2) * 7 / 9 - (56px - 48px * var(--entry-artwork-scale)) / 2);
   align-items: center;
-  padding-block: 14.5px;
+  padding-block: var(--daily-action-top, 14.5px) var(--daily-action-bottom, 14.5px);
 }
 @media (max-width: 359px) {
   .timelineCard > :global(.intake-card-content) { --previous-gap: 7px; }

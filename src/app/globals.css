@@ -6,6 +6,7 @@
 /* Launch surfaces share lightness and chroma at each stop. The hue alone can
    be overridden on a check-in card without shifting the gradient's brightness. */
 [data-check-in-card],
+[data-daily-action-face],
 [data-check-in-save] {
   --intake-launch-hue: 277; /* Shared by the check-in trigger and its submit face. */
 }
@@ -13,6 +14,7 @@
 :root,
 .journal-notification,
 [data-check-in-card],
+[data-daily-action-face],
 [data-check-in-save] {
   --intake-launch-start: oklch(0.852039 0.084442 calc(var(--intake-launch-hue, 61.1305) + 8.0666));
   --intake-launch-peach: oklch(0.809081 0.075447 var(--intake-launch-hue, 61.1305));
@@ -1328,7 +1330,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   white-space: nowrap;
 }
 .intake-card-total[data-total-long="true"] .intake-card-total-value {
-  font-size: 13.5px;
+  font-size: var(--dose-total-size, 13.5px);
 }
 .intake-card-total-unit {
   flex-shrink: 0;
@@ -1368,19 +1370,23 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   --total-weight-scale: calc((1 - 1 / 5.75) * (1 + 1 / 4.75));
 }
 
+/* Share the displayed total's scale with the preceding calculation. */
+:is([data-intake-card], [data-medication-library-card], [data-check-in-card]) {
+  --dose-total-base: 15px;
+}
+.intake-card-dose-group:has([data-total-long="true"]) {
+  --dose-total-base: 13.5px;
+}
+.intake-card-dose-group, .intake-card-total-value {
+  --dose-total-size: calc(var(--dose-total-base, 15px) * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-size-scale, 1));
+}
 /* Grow the previously reduced total by exactly 5/12 (41 2/3%), the midpoint
    of one third and one half. Keep recorded-dose arithmetic unchanged. */
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-value {
   font-weight: calc(650 * var(--total-weight-scale, 1));
-  font-size: calc(15px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-size-scale, 1));
+  font-size: var(--dose-total-size);
   line-height: 20px;
-}
-:is([data-intake-card], [data-medication-library-card])
-  .intake-card-total[data-total-long="true"]
-  .intake-card-total-value {
-  font-weight: calc(650 * var(--total-weight-scale, 1));
-  font-size: calc(13.5px * 17 / 24 * 17 / 12 * var(--intake-badge-scale, 1) * var(--total-size-scale, 1));
 }
 :is([data-intake-card], [data-check-in-card], [data-medication-library-card])
   .intake-card-total-unit {
@@ -3813,7 +3819,7 @@ html[data-zoomed] [data-iridescence-field]::after {
 
 
 /* Paint below the glyphs and inset frame. The older launch face uses ::after for its rim. */
-:is([data-brand-refresh], [data-navigation-trigger], [data-intake-launch]:not([data-launch-face]))::after,
+:is([data-brand-refresh], [data-navigation-trigger], [data-intake-launch]:not([data-launch-face], [data-daily-action-face]))::after,
 [data-intake-launch][data-launch-face]::before {
   content: "";
   position: absolute;
@@ -3827,7 +3833,7 @@ html[data-zoomed] [data-iridescence-field]::after {
 
 
 /* Map the shelf's highlights into the shallow launcher, keeping all stops inside its bounds. */
-[data-intake-launch]:not([data-launch-face])::after,
+[data-intake-launch]:not([data-launch-face], [data-daily-action-face])::after,
 [data-intake-launch][data-launch-face]::before {
   background:
     linear-gradient(var(--journal-panel-overlay) 0 0),
