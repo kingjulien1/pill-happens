@@ -26,7 +26,7 @@ export function NotificationIntakeReceipt({
       // The frozen review may also include peers from the same category. A
       // medication-only total must reveal only the entries it actually counts.
       review?.entries
-        .filter((item) => groupReview || item.medicationId === "0")
+        .filter((item) => review.benzo || groupReview || item.medicationId === "0")
         .map((item, index) => ({
           ...item,
           id: String(index),
@@ -85,7 +85,7 @@ export function NotificationIntakeReceipt({
             after={after}
             editing={Boolean(before)}
             confirmed
-            groupReview={groupReview}
+            benzo={review.benzo} groupReview={groupReview || !!review.benzo}
             today={dayKey(new Date(), after.timeZone)}
             priorCount={totals.priorCount}
             priorMg={totals.priorMg}

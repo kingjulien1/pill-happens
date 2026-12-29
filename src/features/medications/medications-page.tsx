@@ -1,4 +1,5 @@
 "use client";
+import { StockLibrary } from "@/features/stock/stock-panel";
 
 import {
   claimMedicationHistoryNotice,
@@ -281,6 +282,7 @@ export function MedicationsPage() {
       <MedicationListHeading logged={usage.logged} activeCount={activeCount}
         archivedCount={data.medications.length - activeCount} filter={rotationFilter}
         onFilter={hasReference ? undefined : setRotationFilter} />
+      {now && !hasReference && <StockLibrary data={data} now={now} />}
       {hasReference ? (
         <section
           className={mentionStyles.filter}

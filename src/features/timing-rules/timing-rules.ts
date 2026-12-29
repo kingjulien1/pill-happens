@@ -1,3 +1,4 @@
+import { basisFor, captureBasis, referenceRange, type ComparisonBasis } from "@/features/comparisons/comparison";
 import { advanceLockTime, type LockTimes } from "./calculation/lock-time";
 import type { AppData, Intake, Medication } from "@/lib/domain";
 import {
@@ -20,6 +21,8 @@ export type TimingRule = {
   scope: TimingScope;
   target: string;
   minutes: number;
+  /** Optional per-intake trigger for a fixed journal reminder, in estimated oral diazepam mg. */
+  diazepamThresholdMg?: number;
 };
 export type TimingWindow = LockTimes & {
   rule: TimingRule;
@@ -58,12 +61,28 @@ export function intervalText(minutes: number) {
     .join(" ");
 }
 
+type DoseEstimate = { low: number; high: number } | null;
+export function benzoEstimate(basis: ComparisonBasis, quantity: number, route?: string) {
+  return referenceRange(basis, "benzodiazepine", quantity, route);
+}
+/** Crossing the threshold starts the chosen interval. Unknown doses prompt the same
+ * review. Equivalence is never used to estimate drug clearance or safe dosing time. */
+function advanceRule(previous: LockTimes | undefined, at: number, rule: TimingRule, quantity: number, estimate?: DoseEstimate) {
+  if (rule.diazepamThresholdMg === undefined) return advanceLockTime(previous, at, rule.minutes, quantity);
+  const triggered = !estimate || estimate.high >= rule.diazepamThresholdMg * (1 - 1e-10);
+  const clears = Math.max(previous?.clears ?? at, at + (triggered ? rule.minutes * 60_000 : 0));
+  return { at, clears, uncappedClears: clears };
+}
+
 /** Sorted once per journal snapshot. Every rule shares a clock across all its matching medications. */
 export function timingIndex(data: AppData, excludeId?: string) {
   const series = new Map<string, Series>();
   for (const rule of data.timingRules ?? [])
     series.set(rule.scope + ":" + rule.target, { rule, entries: [] });
 
+  const meds = new Map(data.medications.map(med => [med.id, med]));
+  const thresholdSeries = series.get("category:benzodiazepine");
+  const equivalent = thresholdSeries?.rule.diazepamThresholdMg !== undefined ? thresholdSeries : undefined;
   const matches = new Map<string, Series[]>();
   if (series.size) {
     for (const medication of data.medications) {
@@ -74,24 +93,29 @@ export function timingIndex(data: AppData, excludeId?: string) {
           (category) => "category:" + category,
         ),
       ];
+      if (equivalent && captureBasis(medication).groups.includes("benzodiazepine") && !keys.includes("category:benzodiazepine")) keys.push("category:benzodiazepine");
       matches.set(
         medication.id,
         keys.flatMap((key) => series.get(key) ?? []),
       );
     }
   }
-  function forMedication(id: string, form?: MedicationType) {
-    return (
+  function forMedication(id: string, form?: MedicationType, basis?: ComparisonBasis) {
+    const applicable = (
       matches.get(id) ??
       [series.get("medication:" + id), series.get("type:" + form)].filter(
         (item): item is Series => !!item,
       )
     );
+    if (!equivalent || !basis) return applicable;
+    const belongs = basis.groups.includes("benzodiazepine");
+    if (belongs === applicable.includes(equivalent)) return applicable;
+    return belongs ? [...applicable, equivalent] : applicable.filter(item => item !== equivalent);
   }
   if (series.size) {
     for (const entry of data.intakes) {
       if (entry.id === excludeId) continue;
-      const matching = forMedication(entry.medicationId, entry.medicationForm);
+      const matching = forMedication(entry.medicationId, entry.medicationForm, equivalent ? basisFor(entry, meds.get(entry.medicationId)) : undefined);
       if (!matching.length) continue;
       const at = Date.parse(entry.takenAt);
       if (Number.isFinite(at))
@@ -113,17 +137,13 @@ export function timingIndex(data: AppData, excludeId?: string) {
     for (const window of item.entries) {
       Object.assign(
         window,
-        advanceLockTime(
-          previous,
-          window.at,
-          item.rule.minutes,
-          window.entry.quantity,
-        ),
+        advanceRule(previous, window.at, item.rule, window.entry.quantity, item === equivalent
+          ? benzoEstimate(basisFor(window.entry, meds.get(window.entry.medicationId)), window.entry.quantity, window.entry.route) : undefined),
       );
       previous = window;
     }
   }
-  return { series, forMedication };
+  return { series, forMedication, forEntry: (entry: Intake) => forMedication(entry.medicationId, entry.medicationForm, equivalent ? basisFor(entry, meds.get(entry.medicationId)) : undefined) };
 }
 
 export function latestWindow(series?: Series): TimingWindow | undefined {
@@ -182,10 +202,7 @@ export function timingBadgeSchedule(
   // scope before painting it: another medication may have extended a shared rule.
   for (const entry of eligible.values()) {
     let governing: TimingWindow | undefined;
-    for (const series of index.forMedication(
-      entry.medicationId,
-      entry.medicationForm,
-    )) {
+    for (const series of index.forEntry(entry)) {
       const window = current.get(series);
       if (window && window.clears > (governing?.clears ?? -Infinity))
         governing = window;
@@ -220,7 +237,7 @@ export type LockPreview = {
   next?: TimingWindow;
 };
 
-export function assessTiming(series: Series[], at: number, quantity = 1) {
+export function assessTiming(series: Series[], at: number, quantity = 1, estimate?: DoseEstimate) {
   let prior: TimingWindow | undefined;
   let next: TimingWindow | undefined;
   let nextOverlap = 0;
@@ -233,9 +250,9 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
       const i = afterInstant(entries, at);
       const before = entries[i - 1],
         after = entries[i];
-      const proposed = advanceLockTime(before, at, rule.minutes, quantity);
+      const proposed = advanceRule(before, at, rule, quantity, estimate);
       // Show the longest capped lock this entry would create, even on a first log.
-      if (!projection || proposed.clears > projection.clears)
+      if (proposed.clears > at && (!projection || proposed.clears > projection.clears))
         projection = { rule, at, clears: proposed.clears, prior: before };
       // Identify the interval the user saw. Recheck inside the write so a new
       // matching log or a changed rule requires its own acknowledgement.
@@ -255,6 +272,8 @@ export function assessTiming(series: Series[], at: number, quantity = 1) {
               rule.scope,
               rule.target,
               rule.minutes,
+              rule.diazepamThresholdMg,
+              rule.diazepamThresholdMg ? [estimate?.low, estimate?.high] : null,
               side,
               neighbor.entry.id,
               neighbor.at,

@@ -142,3 +142,109 @@ test("create, edit, incomplete totals and concurrent changes are rechecked at wr
     [],
   );
 });
+
+test("the named oral preparations compare by ingredient and recorded strength across brands and tags", async () => {
+  const { benzoDayReview } = await import("./comparison");
+  const [ksalol, xanax, lexaurin, apaurin, valium] = [
+    ["Ksalol", "alprazolam", 1],
+    ["Xanax", "alprazolam", 1],
+    ["Lexaurin", "bromazepam", 6],
+    ["Apaurin", "diazepam", 10],
+    ["Valium", "diazepam", 10],
+  ].map(([name, ingredient, strength]) => ({
+    ...med,
+    id: String(name),
+    name: String(name),
+    activeIngredient: String(ingredient),
+    strengthMg: Number(strength),
+    categories: [],
+  }));
+  const meds = [ksalol, xanax, lexaurin, apaurin, valium];
+  const data = {
+    ...fixture(),
+    medications: meds,
+    intakes: meds.map((m) => ({
+      ...entry,
+      id: m.id,
+      medicationId: m.id,
+      strengthMg: m.strengthMg,
+      comparisonBasis: captureBasis(m),
+    })),
+  };
+  const rows = comparisonRows(data, "2026-03-28", "benzodiazepine");
+  assert.deepEqual(comparisonTotal(rows), { low: 70, high: 72, missing: 0 });
+  const replacement = benzoDayReview(
+    data,
+    "2026-03-28",
+    captureBasis(xanax),
+    0.5,
+    "oral",
+    xanax.id,
+  )!;
+  assert.equal(replacement.receipt.count, 5);
+  assert.deepEqual(replacement.receipt.total, {
+    low: 60,
+    high: 62,
+    missing: 0,
+  });
+});
+
+test("per-entry threshold starts a fixed journaling interval using the upper estimate; previews and replay agree", async () => {
+  const { timingIndex, assessTiming } =
+    await import("../timing-rules/timing-rules");
+  const { checkIntakeTiming } = await import("@/lib/server/timing-rules");
+  const m = {
+    ...med,
+    activeIngredient: "bromazepam",
+    strengthMg: 6,
+    categories: [],
+  };
+  const at = Date.parse(entry.takenAt);
+  const rule = {
+    id: "r",
+    scope: "category" as const,
+    target: "benzodiazepine",
+    minutes: 60,
+    diazepamThresholdMg: 11,
+  };
+  const saved = { ...entry, comparisonBasis: captureBasis(m), strengthMg: 6 };
+  const data = {
+    ...fixture(),
+    medications: [m],
+    intakes: [saved],
+    timingRules: [rule],
+  };
+  const index = timingIndex(data);
+  const series = index.forMedication(m.id);
+  assert.equal(series[0].entries[0].clears, at + 3600000);
+  const atLater = at + 600000;
+  const half = referenceRange(captureBasis(m), "benzodiazepine", 0.5, "oral");
+  const partial = assessTiming(series, atLater, 0.5, half);
+  assert.equal(partial.projection?.clears, at + 3600000);
+  const unknown = assessTiming(series, atLater, 0.5, null);
+  assert.equal(unknown.projection?.clears, atLater + 3600000);
+  assert.notDeepEqual(unknown.conflicts, partial.conflicts);
+  const input = {
+    ...saved,
+    takenAt: new Date(atLater).toISOString(),
+    quantity: 0.5,
+  };
+  assert.throws(() => checkIntakeTiming(data, input), /override/);
+  assert.doesNotThrow(() =>
+    checkIntakeTiming(data, input, undefined, partial.conflicts),
+  );
+  assert.throws(
+    () =>
+      checkIntakeTiming(
+        data,
+        { ...input, route: "injection" },
+        undefined,
+        partial.conflicts,
+      ),
+    /override/,
+  );
+  assert.equal(
+    assessTiming(series, at + 7200000, 0.5, half).projection,
+    undefined,
+  );
+});

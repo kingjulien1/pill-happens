@@ -23,12 +23,22 @@ export type ComparisonBasis = {
   groups: ComparisonGroup[];
   strengthMg: number;
 };
+/** An identified single ingredient can be compared even in an untagged library.
+ * Preserve the stored snapshot and leave unsupported mixtures unresolved. */
+function includeKnownBenzo(basis: ComparisonBasis): ComparisonBasis {
+  if (
+    !basis.groups.includes("benzodiazepine") &&
+    Object.hasOwn(references.benzodiazepine.amounts, basis.ingredient)
+  )
+    return { ...basis, groups: [...basis.groups, "benzodiazepine"] };
+  return basis;
+}
 export function captureBasis(med?: Medication): ComparisonBasis {
-  return {
+  return includeKnownBenzo({
     ingredient: ingredientKey(med?.activeIngredient),
     groups: getMedicationCategories(med).filter(isComparisonGroup),
     strengthMg: med?.strengthMg ?? 0,
-  };
+  });
 }
 type Range = { low: number; high: number };
 export function referenceRange(
@@ -60,11 +70,11 @@ export function basisFor(
   entry: Pick<Intake, "comparisonBasis" | "strengthMg">,
   med?: Medication,
 ) {
-  return (
+  return includeKnownBenzo(
     entry.comparisonBasis ?? {
       ...captureBasis(med),
       strengthMg: entry.strengthMg,
-    }
+    },
   );
 }
 export function comparisonRows(
@@ -98,6 +108,36 @@ export function comparisonTotal(rows: { amount: Range | null }[]) {
     }),
     { low: 0, high: 0, missing: 0 },
   );
+}
+export type BenzoReceipt = {
+  prior: ReturnType<typeof comparisonTotal>;
+  total: ReturnType<typeof comparisonTotal>;
+  count: number;
+};
+
+/** The same set of recorded entries drives the stack and both displayed estimates. */
+export function benzoDayReview(
+  data: AppData,
+  day: string,
+  basis: ComparisonBasis,
+  quantity: number,
+  route?: string,
+  omitId?: string,
+) {
+  if (!day || !basis.groups.includes("benzodiazepine")) return;
+  const rows = comparisonRows(data, day, "benzodiazepine", omitId);
+  const proposed = referenceRange(basis, "benzodiazepine", quantity, route);
+  const receipt: BenzoReceipt = {
+    prior: comparisonTotal(rows),
+    total: comparisonTotal([...rows, { amount: proposed }]),
+    count: rows.length + 1,
+  };
+  return {
+    receipt,
+    entries: rows
+      .map((r) => r.entry)
+      .sort((a, b) => Date.parse(b.takenAt) - Date.parse(a.takenAt)),
+  };
 }
 const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 4 });
 export function displayRange({ low, high }: Range) {

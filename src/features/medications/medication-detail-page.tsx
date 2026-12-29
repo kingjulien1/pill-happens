@@ -1,4 +1,5 @@
 "use client";
+import { StockPanel } from "@/features/stock/stock-panel";
 
 import { useMemo } from "react";
 import {
@@ -158,6 +159,7 @@ export function MedicationDetailPage({ id }: { id: string }) {
           ]}
         />
       </div>
+      <StockPanel key={id} med={medication} />
       <MedicationSectionLinks />
       {now && (
         <ReferenceGoals

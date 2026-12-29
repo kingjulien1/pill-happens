@@ -1,3 +1,4 @@
+import { basisFor, benzoDayReview } from "@/features/comparisons/comparison";
 import { intakeReviewScope } from "./intake-review-scope";
 import { dayIntakes, dayKey, type Intake, type AppData } from "@/lib/domain";
 import {
@@ -50,13 +51,14 @@ export function confirmedIntakeReview(
   const day = dayKey(entry.takenAt, data.settings.timezone);
   const badges =
     related || data.timingRules?.length ? timingBadges(index, now) : undefined;
-  const entries = reviewEntries(
+  const benzo = benzoDayReview(data, day, basisFor(entry, data.medications.find(m => m.id === entry.medicationId)), entry.quantity, entry.route, entry.id);
+  const entries = (benzo?.entries ?? reviewEntries(
     dayIntakes(data, day),
     entry.medicationId,
     entry.id,
     scope ? undefined : related?.entries,
     scope?.members,
-  ).map(
+  )).map(
     ({
       id,
       medicationId,
@@ -82,7 +84,8 @@ export function confirmedIntakeReview(
   );
   const review: SavedIntakeReview = {
     entries,
-    shared: !!scope || !!related,
+    shared: !!benzo || !!scope || !!related,
+    ...(benzo && {benzo:benzo.receipt}),
     medications: data.medications
       .filter((m) => keys.has(m.id))
       .map((m) => ({
@@ -90,10 +93,7 @@ export function confirmedIntakeReview(
         id: keys.get(m.id)!,
       })),
   };
-  const applicable = index.forMedication(
-    entry.medicationId,
-    entry.medicationForm,
-  );
+  const applicable = index.forEntry(entry);
   // A backdated save still has a receipt for its own window, even if it has cleared.
   // Never attribute another intake’s active lock to an unrelated historical dose.
   const ownWindow = applicable

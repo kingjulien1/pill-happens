@@ -1,4 +1,5 @@
 "use client";
+import { StockNotices } from "@/features/stock/stock-notices";
 
 import {
   createContext,
@@ -546,7 +547,7 @@ export function JournalProvider({
 
   return (
     <Context.Provider value={value}>
-      <JournalClock.Provider value={now}>{children}</JournalClock.Provider>
+      <JournalClock.Provider value={now}><StockNotices key={notificationScope} scope={notificationScope} data={data} now={now} />{children}</JournalClock.Provider>
     </Context.Provider>
   );
 }

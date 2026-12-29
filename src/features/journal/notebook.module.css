@@ -32,22 +32,6 @@
   display: none;
 }
 
-/* A single row owns the creation commands and the persistent view switch. */
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.55rem;
-  padding: 3px 5px;
-  min-width: 0;
-  scroll-margin-block-start: 5rem;
-  color: #f1eef9;
-  background: var(--library-filter-face, #303147);
-  border: 1px solid #aeb9d355;
-  border-radius: 14px;
-  box-shadow: inset 0 1px #e6deff16;
-}
-.createActions,
 .groupSwitch,
 .eventActions,
 .footerActions {
@@ -171,13 +155,6 @@
   gap: var(--entry-gap);
   margin-block-start: var(--period-gap);
 }
-.periodHead {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-width: 0;
-}
-.periodHead h3,
 .pinned h3,
 .empty h3,
 .writingTitle,
@@ -187,22 +164,6 @@
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.018em;
-}
-.periodHead h3 {
-  margin: 0;
-}
-.periodLine {
-  height: 1px;
-  min-width: 6px;
-  flex: 1;
-  background: var(--rule);
-}
-.periodHead small {
-  font-size: 0.6875rem;
-  font-weight: 590;
-  line-height: 1.25;
-  color: var(--quiet);
-  text-align: end;
 }
 .record {
   --tone: var(--event-tone, var(--writing));
@@ -551,38 +512,10 @@
   }
 }
 @container (max-width:23rem) {
-  .createActions button {
-    flex-direction: column;
-    gap: 2px;
-    min-width: 44px;
-    padding: 2px 0.4rem;
-    font-size: 0.6875rem;
-  }
-  .createActions button:last-child > span::first-letter {
-    text-transform: uppercase;
-  }
-  .createActions .from {
-    display: none;
-  }
-  .toolbar {
-    gap: 3px;
-  }
   .groupSwitch button {
     padding-inline: 4px;
   }
 }
-@container (max-width:18rem) {
-  .createActions button {
-    padding-inline: 3px;
-  }
-  .periodHead {
-    gap: 0.4rem;
-  }
-  .periodHead small span {
-    display: none;
-  }
-}
-
 @container (max-width:15rem) {
   .toolbar {
     flex-wrap: wrap;
@@ -595,3 +528,31 @@
     min-width: 0;
   }
 }
+
+
+.toolbar { display: grid; gap: .3rem; scroll-margin-block-start: 5rem; }
+.createActions { display: grid; gap: .5rem; }
+.createActions button.launch {
+  --accent: #9ce8da;
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  min-height: 64px; gap: .85rem; padding: .5rem .7rem; text-align: start;
+  border: 5px solid transparent; border-radius: 17px;
+  color: #f3f5ff; background: var(--journal-panel-content) padding-box, var(--draft-shelf-surface) border-box;
+}
+.createActions .launch:nth-child(2) { --accent: #efb9e8; }
+.launch strong, .launch small { display: block; white-space: normal; }
+.launch strong { font: 700 .94rem/1.3 var(--font-sans); }
+.launch small { color: #cfcee3; font: 500 .75rem/1.45 var(--font-sans); }
+.launchMark, .launch .launchArrow { color: var(--accent); background: #abbcff13; border: 1px solid #cbd9ff30; border-radius: 10px; }
+.launchMark { display: grid; place-items: center; width: 40px; height: 40px; }
+.launchMark svg { width: 20px; height: 20px; }
+.launch .launchArrow { width: 32px; height: 32px; padding: 6px; }
+.launch:hover, .launch:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
+.periodHead { display: grid; grid-template-columns: minmax(8px,1fr) auto minmax(8px,1fr); align-items: center; gap: .8rem; }
+.periodHead::before,.periodHead::after { content: ''; height: 1px; opacity: .55; background: linear-gradient(90deg, transparent, currentColor); }
+.periodHead::after { transform: rotate(180deg); }
+.periodHead h3 { margin: 0; font-size: .95rem; line-height: 1.4; font-weight: 700; text-align: center; }
+.record { color: #f4f2ff; --quiet: #cccee2; --ink: #f4f2ff; border: 3px solid transparent; border-radius: 15px; background: var(--journal-panel-content) padding-box, var(--draft-shelf-surface) border-box; }
+.record .tile { background: color-mix(in srgb,var(--tone) 13%,#30304f); border: 1px solid color-mix(in srgb,var(--tone) 33%,transparent); border-radius: 9px; }
+.record .metadata { color: #c9cbe0; }
+.eventBody { background: var(--draft-shelf-expanded); border-radius: 0 0 11px 11px; }

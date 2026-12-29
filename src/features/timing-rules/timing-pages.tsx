@@ -50,6 +50,10 @@ function ScopeIcon({ scope }: { scope: TimingScope }) {
   );
 }
 
+function ruleMode(rule: TimingRule) {
+  return rule.diazepamThresholdMg === undefined ? "Per logged unit" : "Per entry ≥ " + rule.diazepamThresholdMg + " mg diazepam eq.";
+}
+
 function RuleEditor({
   data,
   rule,
@@ -64,6 +68,9 @@ function RuleEditor({
   const { mutate, busy } = useJournalState();
   const [scope, setScope] = useState<TimingScope>(rule?.scope ?? "medication");
   const [target, setTarget] = useState(rule?.target ?? "");
+  const [useEquivalent, setUseEquivalent] = useState(!rule || rule.diazepamThresholdMg !== undefined);
+  const [threshold, setThreshold] = useState(rule?.diazepamThresholdMg?.toString() ?? "");
+  const benzo = scope === "category" && target === "benzodiazepine";
   const [hours, setHours] = useState(
     rule ? String(Math.floor(rule.minutes / 60)) : "",
   );
@@ -89,7 +96,7 @@ function RuleEditor({
       setError("");
       const result = await mutate(
         rule ? "timing-rules/" + rule.id : "timing-rules",
-        { scope, target, minutes: duration },
+        { scope, target, minutes: duration, ...(benzo && useEquivalent && {diazepamThresholdMg: Number(threshold)}) },
         rule ? "PATCH" : "POST",
         false,
       );
@@ -168,6 +175,18 @@ function RuleEditor({
             Open medications <ArrowUpRight />
           </Link>
         )}
+        {benzo && <div className={styles.field}>
+          <label htmlFor="rule-basis">Start the logging interval</label>
+          <select id="rule-basis" value={useEquivalent ? "equivalent" : "units"} onChange={e => setUseEquivalent(e.target.value === "equivalent")}>
+            <option value="equivalent">At an estimated diazepam threshold</option>
+            <option value="units">Per logged unit (tablet, capsule, etc.)</option>
+          </select>
+          {useEquivalent && <><label>Per-entry threshold (mg diazepam equivalent)
+            <input aria-describedby="rule-estimate-note" required type="number" step="any" min="0.00000001" value={threshold} onChange={e=>setThreshold(e.target.value)} />
+          </label>
+          <p id="rule-estimate-note" className={styles.helper}>Uses the upper end of a range. A matching entry that cannot be converted starts the full interval.</p></>}
+        </div>}
+        {benzo && useEquivalent && <strong>Fixed logging interval</strong>}
         <div className={styles.durationFields}>
           <label className={styles.field}>
             Hours
@@ -196,7 +215,7 @@ function RuleEditor({
           </label>
         </div>
         <p className={styles.helper}>
-          Each unit adds this much time from Time Taken. Unelapsed time carries forward, up to one full interval. When rules overlap, the latest deadline wins.
+          {benzo && useEquivalent ? "Each qualifying entry starts this journal reminder at its recorded time. Follow your prescribed dosing schedule." : "Each unit adds this much time from Time Taken. Unelapsed time carries forward, up to one full interval. When rules overlap, the latest deadline wins."}
         </p>
         {error && (
           <p role="alert" className={styles.error}>
@@ -280,7 +299,7 @@ export function TimingRulesPage() {
                     <h3>{ruleLabel(rule, data.medications)}</h3>
                     <span>
                       <Hourglass />
-                      {intervalText(rule.minutes)} limit
+                      {intervalText(rule.minutes)} · {ruleMode(rule)}
                     </span>
                   </div>
                   <ChevronRight className={styles.chevron} />
@@ -309,9 +328,12 @@ function Activity({
   if (!latest)
     return (
       <p className={styles.helper}>
-        The first matching entry starts this clock.
+        Matching entries appear here after logging.
       </p>
     );
+  if (latest.rule.diazepamThresholdMg && latest.clears === latest.at) return <p className={styles.helper}>
+    The latest matching entry was below the threshold. No logging interval started.
+  </p>;
   const active = clock < latest.clears;
   const stamp = (at: number) => {
     const local = toLocalInput(new Date(at), zone);
@@ -416,7 +438,7 @@ export function TimingRuleDetail({ id }: { id: string }) {
       <section className={styles.profile}>
         <div className={styles.interval}>
           <div>
-            <h2>Maximum logging interval</h2>
+            <h2>{ruleMode(rule)}</h2>
             <strong>{intervalText(rule.minutes)}</strong>
           </div>
           <TimerReset aria-hidden="true" />

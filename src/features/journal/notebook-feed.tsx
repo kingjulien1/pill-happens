@@ -7,7 +7,7 @@ import {
   AudioLines,
   BookOpen,
   ChevronDown,
-  FileInput,
+  ChevronRight,
   ListFilter,
   PenLine,
 } from "lucide-react";
@@ -150,25 +150,15 @@ export function NotebookFeed({
           role="group"
           aria-label="Create an entry"
         >
-          <button
-            type="button"
-            onClick={(e) => onDay(today, e.currentTarget, false)}
-          >
-            <PenLine /> Write
+          <button type="button" className={s.launch} onClick={(e) => onDay(today, e.currentTarget, false)}>
+            <span className={s.launchMark}><PenLine aria-hidden /></span>
+            <span><strong>Write a journal entry</strong><small>Open today’s page</small></span>
+            <ChevronRight className={s.launchArrow} aria-hidden />
           </button>
-          <button type="button" onClick={() => start("direct")}>
-            <AudioLines /> Log event
-          </button>
-          <button
-            type="button"
-            aria-label="Log an event from notes"
-            title="Log an event from notes"
-            onClick={() => start("notes")}
-          >
-            <FileInput />{" "}
-            <span>
-              <span className={s.from}>From </span>notes
-            </span>
+          <button type="button" className={s.launch} onClick={() => start("direct")}>
+            <span className={s.launchMark}><AudioLines aria-hidden /></span>
+            <span><strong>Log an event</strong><small>Record a moment or bring in a note</small></span>
+            <ChevronRight className={s.launchArrow} aria-hidden />
           </button>
         </div>
         <ToggleGroup<Grouping>
@@ -235,7 +225,6 @@ export function NotebookFeed({
       )}
       {groups.map(([key, items]) => {
         const label = periodLabel(key, by);
-        const current = key === periodStart(today, by);
         const partial =
           items.at(-1) === matching[limit - 1] &&
           limit < matching.length &&
@@ -243,13 +232,8 @@ export function NotebookFeed({
         return (
           <section className={s.period} key={key} aria-label={label}>
             <header className={s.periodHead}>
-              <h3>{label}</h3>
-              <span className={s.periodLine} aria-hidden="true" />
-              <small>
-                {current && <span>This {by} · </span>}
-                {count(items.length, "entry", "entries")}
-                {partial && " shown"}
-              </small>
+              <h3 className="intake-card-time">{label}</h3>
+              <span className="sr-only">{count(items.length, "entry", "entries")}{partial && " shown"}</span>
             </header>
             {items.map((item) =>
               item.kind === "event" ? (

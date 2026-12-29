@@ -1,3 +1,8 @@
+import {
+  displayRange,
+  type BenzoReceipt,
+} from "@/features/comparisons/comparison";
+import comparisonStyles from "@/features/comparisons/comparison.module.css";
 import { dayKey, doseMg, type Intake, type Medication } from "@/lib/domain";
 import type { IntakeSnapshot } from "../lib/intake-update-preview";
 import { IntakeReceiptCard } from "./intake-receipt-card";
@@ -11,6 +16,7 @@ import styles from "./receipt-day-preview.module.css";
 /** One reading order for the proposed edit and its confirmed, replayable receipt. */
 export function IntakeReviewBody({
   entry,
+  benzo,
   saved,
   medications,
   before,
@@ -25,6 +31,7 @@ export function IntakeReviewBody({
   today,
 }: {
   entry: Intake;
+  benzo?: BenzoReceipt;
   saved: Intake[];
   medications: Medication[];
   before?: IntakeSnapshot;
@@ -49,14 +56,26 @@ export function IntakeReviewBody({
       data-intake-review-body
       data-confirmed={confirmed || undefined}
     >
-      <ReceiptComparison
-        confirmed={confirmed}
-        editing={editing}
-        priorCount={groupReview ? saved.length : priorCount}
-        priorMg={scopedPriorMg}
-        projectedCount={scopedCount}
-        projectedMg={scopedMg}
-      />
+      {benzo ? (
+        <div className={comparisonStyles.entry}>
+          <span>Other entries this tracking day</span>
+          <strong>
+            {benzo.count > 1 && benzo.prior.missing === benzo.count - 1
+              ? "No comparable entries"
+              : "≈ " + displayRange(benzo.prior) + " mg diazepam eq."}
+            {benzo.prior.missing > 0 && " · partial"}
+          </strong>
+        </div>
+      ) : (
+        <ReceiptComparison
+          confirmed={confirmed}
+          editing={editing}
+          priorCount={groupReview ? saved.length : priorCount}
+          priorMg={scopedPriorMg}
+          projectedCount={scopedCount}
+          projectedMg={scopedMg}
+        />
+      )}
       <ReceiptHistory
         confirmed={confirmed}
         draft={entry}
@@ -72,14 +91,30 @@ export function IntakeReviewBody({
           showcase={confirmed ? "saved" : true}
         />
       </ReceiptHistory>
-      <ReceiptTotal
-        saved={saved}
-        medicationId={groupReview ? undefined : entry.medicationId}
-        quantity={entry.quantity}
-        strength={entry.strengthMg}
-        mg={scopedMg}
-        count={scopedCount}
-      />
+      {benzo ? (
+        <div className={comparisonStyles.entry}>
+          <span>
+            {benzo.total.missing
+              ? "Comparable subtotal"
+              : "Tracking-day estimate"}{" "}
+            · {benzo.count - benzo.total.missing}/{benzo.count} entries
+          </span>
+          <strong>
+            {benzo.count === benzo.total.missing
+              ? "No comparable oral doses"
+              : "≈ " + displayRange(benzo.total) + " mg diazepam eq."}
+          </strong>
+        </div>
+      ) : (
+        <ReceiptTotal
+          saved={saved}
+          medicationId={groupReview ? undefined : entry.medicationId}
+          quantity={entry.quantity}
+          strength={entry.strengthMg}
+          mg={scopedMg}
+          count={scopedCount}
+        />
+      )}
     </div>
   );
 }

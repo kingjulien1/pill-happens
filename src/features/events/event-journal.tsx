@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useJournalState } from "@/providers/journal-provider";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
@@ -52,6 +52,8 @@ export function EventEditor({
   saved: (message: string) => void;
 }) {
   const { data, mutate, busy } = useJournalState();
+  const focusNote = useRef(false);
+  const touched = useRef({day:false, time:false});
   const [fields, setFields] = useState(selection.fields);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -65,6 +67,8 @@ export function EventEditor({
         : 1,
   );
   function change<K extends keyof EventFields>(key: K, value: EventFields[K]) {
+    if (key === "day") touched.current.day = true;
+    if (key === "time") touched.current.time = true;
     setFields((previous) => ({ ...previous, [key]: value }));
   }
   function requestClose() {
@@ -122,6 +126,12 @@ export function EventEditor({
     <label>
       {fromNotes ? "Original note" : "Notes"}
       <textarea
+        ref={node => {
+          if (node && fromNotes && focusNote.current) {
+            focusNote.current = false;
+            node.focus();
+          }
+        }}
         rows={fromNotes ? 5 : 3}
         maxLength={16000}
         placeholder={
@@ -217,6 +227,14 @@ export function EventEditor({
               ))}
             </svg>
           </header>
+          {!fromNotes && !selection.original && (
+            <button type="button" className={s.quiet} onClick={() => {
+              focusNote.current = true;
+              setFields(current => ({...current, source:"notes", day:touched.current.day ? current.day : "", time:touched.current.time ? current.time : ""}));
+            }}>
+              Transcribe an event from notes
+            </button>
+          )}
           {fromNotes && (
             <div className={s.group}>
               {noteInput}

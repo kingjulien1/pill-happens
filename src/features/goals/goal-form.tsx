@@ -1,5 +1,7 @@
 "use client";
 
+import { GoalEditor } from "@/features/comparisons/comparison-panel";
+import comparisonStyles from "@/features/comparisons/comparison.module.css";
 import { checkpointConflict, nextCheckpointStart } from "./lib/checkpoint-dates";
 import { NoteReferenceLinks } from "@/features/journal/note-references";
 import {
@@ -127,11 +129,13 @@ function GoalFields({
 
 export function GoalForm({
   onSaved,
+  onComparisonSaved,
   draftKey,
   checkpointId,
   editingGoal,
 }: {
   onSaved: (planKey: string) => void;
+  onComparisonSaved?: () => void;
   draftKey: string;
   checkpointId?: string;
   editingGoal?: Goal;
@@ -187,6 +191,7 @@ export function GoalForm({
   const setStartsOn = (value: string) => setField("startsOn", value);
   const setEndsOn = (value: string) => setField("endsOn", value);
   const setNote = (value: string) => setField("note", value);
+  const [equivalentMode, setEquivalentMode] = useState(!source);
   const [error, setError] = useState<DialogIssue | null>(null);
   const selectedMedication = medications.find(
     (medication) => medication.id === medicationId,
@@ -394,6 +399,15 @@ export function GoalForm({
     }
   }
 
+  const benzoGoal = classGoal && category === "benzodiazepine";
+  if (benzoGoal && equivalentMode) return <section className={comparisonStyles.panel}>
+    <h2>Benzodiazepine comparison goal</h2>
+    <p>Compare oral intakes across brands and strengths in estimated diazepam milligrams. This daily target repeats from 06:00 in your journal timezone.</p>
+    {source && <p>Your existing dated checkpoint keeps its original unit. Set a separate comparison target here.</p>}
+    <GoalEditor inline group="benzodiazepine" goal={data?.comparisonGoals?.find(g => g.group === "benzodiazepine")}
+      onSaved={()=>{draft.resetDraft(freshGoal());onComparisonSaved?.();}} />
+    <button type="button" className={goalOptionClass} onClick={()=>setEquivalentMode(false)}>Other goal units or targets</button>
+  </section>;
   return (
     <form
       noValidate
@@ -413,6 +427,7 @@ export function GoalForm({
           {isValidDayKey(startsOn) && <span>From {formatDay(startsOn, { weekday: undefined, year: "numeric" })}</span>}
         </div>
       </div>
+      {benzoGoal && <button type="button" className={goalOptionClass} onClick={()=>setEquivalentMode(true)}>Use estimated diazepam equivalents</button>}
       {classGoal && unit === "mg" && <p className="text-sm">This goal adds recorded milligrams directly. To compare different medicines in shared units, use Dose comparisons on the Goals page.</p>}
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
         <GoalFields

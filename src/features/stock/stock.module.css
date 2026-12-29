@@ -1,0 +1,148 @@
+.panel,
+.library {
+  margin-block: 1rem;
+  padding: 0.45rem;
+  color: #f3f5ff;
+  background: var(--draft-shelf-surface);
+  border: 1px solid #adbdeb47;
+  border-radius: 17px;
+  scroll-margin-top: 6rem;
+}
+.header,
+.library summary,
+.actions,
+.actions button,
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.header {
+  padding: 0.65rem 0.7rem;
+}
+.header svg,
+.library svg {
+  color: #9ce8da;
+  width: 19px;
+}
+.header h2,
+.form legend {
+  font-weight: 710;
+}
+.face,
+.library > div {
+  background: var(--journal-panel-content);
+  border-radius: 11px;
+  padding: 0.85rem;
+}
+.reading {
+  align-items: baseline;
+  color: #b5eee6;
+}
+.reading strong {
+  font-size: 2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.reading[data-level="empty"],
+.reading[data-level="recount"] {
+  color: #ffc4d8;
+}
+.face p,
+.face summary,
+.library,
+.form {
+  font-size: 0.84rem;
+}
+.face p {
+  color: #d5d4e4;
+  margin-block: 0.45rem;
+}
+.face p:empty {
+  display: none;
+}
+.face summary,
+.library summary,
+.actions button,
+.form button {
+  cursor: pointer;
+}
+.face details {
+  margin-block: 0.6rem;
+}
+.face dl > div,
+.library a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.3rem;
+}
+.face dd {
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.actions {
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+}
+.actions button,
+.form button {
+  min-height: 40px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #bccaf458;
+  background: #b9c9fe13;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.actions svg {
+  width: 15px;
+}
+.form fieldset {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  min-width: 0;
+}
+.form label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.form input:not([type="checkbox"]) {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  background: #252139;
+  color: #fbf8ff;
+  border: 1px solid #b8aaca74;
+  border-radius: 8px;
+  color-scheme: dark;
+  font-size: 16px;
+}
+.form .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.65rem;
+}
+.library summary {
+  padding: 0.5rem;
+  min-height: 44px;
+}
+.library summary span,
+.library a span {
+  margin-left: auto;
+  color: #b6e4e6;
+}
+.library a {
+  min-height: 44px;
+  align-items: center;
+}

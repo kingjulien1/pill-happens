@@ -1262,3 +1262,9 @@
 .writingArea {font-family:var(--font-sans);font-size:clamp(1.04rem,2vw,1.15rem);line-height:1.75;max-width:78ch;margin-inline:auto;caret-color:var(--folio-ink)}
 .writingArea:focus-visible {box-shadow:inset 2px 0 var(--folio-ink)}
 @media(max-height:550px){.header .description{display:none}.header .title {font-size:1.45rem}}
+
+.controls, .workspace {
+  border: 1px solid #ad9fcb55; border-radius: 15px;
+  background: linear-gradient(color-mix(in srgb, var(--surface-reading) 86%, transparent) 0 0), var(--draft-shelf-surface);
+}
+.writingPane .writingArea { border-radius: 10px; border: 1px solid #b9aaca64; }

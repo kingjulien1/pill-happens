@@ -1,9 +1,11 @@
+import { basisFor, captureBasis } from "@/features/comparisons/comparison";
 import { z } from "zod";
 import type { AppData, Intake } from "@/lib/domain";
 import { MEDICATION_TYPE_VALUES } from "@/features/medications/lib/medication-types";
 import { MEDICATION_CATEGORY_VALUES } from "@/features/medications/lib/medication-categories";
 import {
   timingIndex,
+  benzoEstimate,
   sameIntakeTiming,
   assessTiming,
   timingConflictsAcknowledged,
@@ -32,6 +34,7 @@ export const timingRuleInput = z.discriminatedUnion("scope", [
   z.object({
     scope: z.literal("category"),
     target: z.enum(MEDICATION_CATEGORY_VALUES),
+    diazepamThresholdMg: z.number().positive().finite().optional(),
     minutes,
   }),
 ]);
@@ -41,6 +44,7 @@ export function saveTimingRule(
   rule: TimingRule,
   editing: boolean,
 ) {
+  if (rule.diazepamThresholdMg !== undefined && (rule.scope !== "category" || rule.target !== "benzodiazepine")) throw new ApiError(400, "Equivalent thresholds apply only to benzodiazepines.");
   const rules = state.timingRules ?? [];
   const original = rules.find((r) => r.id === rule.id);
   if (editing && !original)
@@ -68,24 +72,19 @@ export function saveTimingRule(
 
 export function checkIntakeTiming(
   state: AppData,
-  input: Pick<Intake, "medicationId" | "takenAt"> & Partial<Pick<Intake, "quantity">>,
+  input: Pick<Intake, "medicationId" | "takenAt"> & Partial<Pick<Intake, "quantity" | "route">>,
   original?: Intake,
   acknowledged?: string[],
 ) {
   if (!state.timingRules?.length) return;
   const at = Date.parse(input.takenAt);
-  if (sameIntakeTiming(original, input.medicationId, at)) return;
+  const med = state.medications.find(item => item.id === input.medicationId);
+  const same = original?.medicationId === input.medicationId ? original : undefined;
+  const basis = same ? basisFor(same, med) : captureBasis(med);
   const index = timingIndex(state, original?.id);
-  const check = assessTiming(
-    index.forMedication(
-      input.medicationId,
-      original?.medicationId === input.medicationId
-        ? original.medicationForm
-        : undefined,
-    ),
-    at,
-    input.quantity,
-  );
+  const applicable = index.forMedication(input.medicationId, same?.medicationForm, basis);
+  if (sameIntakeTiming(original, input.medicationId, at) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (input.quantity === same?.quantity && input.route === same?.route))) return;
+  const check = assessTiming(applicable, at, input.quantity, benzoEstimate(basis, input.quantity ?? 1, input.route));
   if (!timingConflictsAcknowledged(check.conflicts, acknowledged)) {
     const rule = (check.next ?? check.prior)!.rule;
     throw new ApiError(

@@ -28,6 +28,7 @@ export type NotificationMedicationSnapshot = {
 /** Local medication keys link the receipt rows without persisting journal IDs or notes. */
 export type ReceiptEntry = Pick<Intake, "medicationId" | "medicationName" | "quantity" | "strengthMg" | "medicationForm" | "route" | "takenAt"> & { lockedUntil?: number };
 export type SavedIntakeReview = {
+  benzo?: import("@/features/comparisons/comparison").BenzoReceipt;
   entries: ReceiptEntry[];
   medications: (NotificationMedicationSnapshot & { id: string })[];
   shared: boolean;

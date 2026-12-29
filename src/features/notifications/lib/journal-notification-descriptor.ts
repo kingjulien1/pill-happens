@@ -40,6 +40,7 @@ const medication = z.object({
   archived: z.boolean(),
   categories: z.array(z.enum(MEDICATION_CATEGORY_VALUES)),
 });
+const equivalentTotal = z.object({low: finite.nonnegative(), high: finite.nonnegative(), missing: z.number().int().nonnegative()});
 const previewRecord = z.union([
   z.object({
     kind: z.literal("intake"),
@@ -47,6 +48,7 @@ const previewRecord = z.union([
     lockLabel: text.optional(),
     review: z.object({
       shared: z.boolean(),
+      benzo: z.object({prior:equivalentTotal, total:equivalentTotal, count:z.number().int().positive()}).optional(),
       medications: z.array(medication.extend({ id: text })),
       entries: z.array(z.object({
         lockedUntil: finite.optional(), medicationId: text, medicationName: text, quantity: positive, strengthMg: positive,

@@ -223,6 +223,7 @@ export function GoalsPage({ planKey }: { planKey?: string }) {
               goalDialog?.kind === "goal-new" ? goalDialog.id : undefined
             }
             editingGoal={editingGoal}
+            onComparisonSaved={()=>{closeDialog(dialog ?? undefined); router.push("/goals#dose-comparisons");}}
             onSaved={(savedKey) => {
               closeDialog(dialog ?? undefined);
               const href = goalHref(

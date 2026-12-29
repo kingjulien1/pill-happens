@@ -1,6 +1,6 @@
 "use client";
 
-import { basisFor, captureBasis, comparisonLocks, displayRange, referenceRange } from "@/features/comparisons/comparison";
+import { benzoDayReview, basisFor, captureBasis, comparisonLocks, displayRange, referenceRange } from "@/features/comparisons/comparison";
 import { references } from "@/features/comparisons/references";
 import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
 import comparisonStyles from "@/features/comparisons/comparison.module.css";
@@ -276,14 +276,15 @@ export function IntakeForm({
       : undefined,
     medication?.decimalPrecision,
   );
+  const referenceBasis = fallbackIntake ? basisFor(fallbackIntake, medication) : captureBasis(medication);
+  const estimate = referenceRange(referenceBasis, "benzodiazepine", effectiveQuantity ?? 1, route);
   const logging = useIntakeRule(
-    data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1,
+    data!, medicationId, medicationForm, intake, contextTime, timing.followsClock, now, effectiveQuantity ?? 1, referenceBasis, estimate, route,
   );
   const [reviewedTotals, setReviewedTotals] = useState<string[]>([]);
   const comparisonWarnings = contextTime && validQuantity && effectiveQuantity !== null
     ? comparisonLocks(data!, { medicationId, takenAt: contextTime, quantity: effectiveQuantity, route }, intake)
     : [];
-  const referenceBasis = fallbackIntake ? basisFor(fallbackIntake, medication) : captureBasis(medication);
   const comparisonBlocked = comparisonWarnings.some(item => !reviewedTotals.includes(item.key));
   const reset = () => {
     setReviewedTotals([]);
@@ -410,8 +411,9 @@ export function IntakeForm({
   const savedSeries = timingRule && savedIndex?.series.get(timingRule.scope + ":" + timingRule.target);
   const savedWindows = (savedSeries ?? timingSeries)?.entries;
   const review = useMemo(() => data ? intakeReviewScope(data, medicationId) : undefined, [data, medicationId]);
-  const groupReview = Boolean(review);
-  const receiptEntries = reviewEntries(dayEntries, medicationId, intake?.id, undefined, review?.members);
+  const benzo = benzoDayReview(data!, belongsTo, referenceBasis, effectiveQuantity ?? 0, route, intake?.id);
+  const groupReview = !!benzo || Boolean(review);
+  const receiptEntries = benzo?.entries ?? reviewEntries(dayEntries, medicationId, intake?.id, undefined, review?.members);
   const currentLock = useCurrentLock(savedWindows, logging.clock);
   const footerActions = (
     <DraftResetFooter
@@ -554,9 +556,9 @@ export function IntakeForm({
         return;
       }
       const selectedAt = Date.parse(timestamp);
-      const conflicts = sameIntakeTiming(intake, medicationId, selectedAt)
+      const conflicts = sameIntakeTiming(intake, medicationId, selectedAt) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (amount === intake?.quantity && route === intake?.route))
         ? []
-        : assessTiming(applicable, selectedAt, amount).conflicts;
+        : assessTiming(applicable, selectedAt, amount, estimate).conflicts;
       if (!timingConflictsAcknowledged(conflicts, logging.acknowledged)) {
         if (!locked) void refresh();
         return;
@@ -825,7 +827,7 @@ export function IntakeForm({
           customHeader={
             <ReceiptHeading
               id={formId + "-receipt"}
-              name={review?.label ?? draftMedicationName}
+              name={benzo ? "Benzodiazepines" : review?.label ?? draftMedicationName}
               group={groupReview}
               count={belongsTo && medicationId ? (groupReview ? receiptEntries.length : otherIntakes.savedCount) : undefined}
               mg={groupReview ? receiptEntries.reduce((sum, item) => sum + doseMg(item), 0) : otherIntakes.savedMg}
@@ -871,7 +873,7 @@ export function IntakeForm({
                       medicationForm, route, strengthMg: strength, quantity: effectiveQuantity,
                       takenAt: previewTime, createdAt: previewTime, note: "",
                     }}
-                    groupReview={groupReview} medications={data!.medications} saved={receiptEntries}
+                    benzo={benzo?.receipt} groupReview={groupReview} medications={data!.medications} saved={receiptEntries}
                     today={now ? dayKey(now, timezone) : undefined}
                     priorCount={otherIntakes.savedCount} priorMg={otherIntakes.savedMg}
                     count={includingDraftCount} mg={includingDraftMg}

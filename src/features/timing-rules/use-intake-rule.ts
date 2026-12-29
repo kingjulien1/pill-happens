@@ -4,6 +4,7 @@ import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selecti
 
 import { useMemo, useState } from "react";
 import type { AppData, Intake } from "@/lib/domain";
+import type { ComparisonBasis } from "@/features/comparisons/comparison";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
 import {
   assessTiming,
@@ -22,20 +23,23 @@ export function useIntakeRule(
   followsClock: boolean,
   now: Date | null,
   quantity: number,
+  basis: ComparisonBasis,
+  estimate: {low:number; high:number} | null,
+  route?: string,
 ) {
   const index = useMemo(
     () => snapshotTimingIndex(data, original?.id),
     [data, original?.id],
   );
-  const applicable = index.forMedication(medicationId, form);
+  const applicable = index.forMedication(medicationId, form, basis);
   let until = 0;
   for (const series of applicable) {
     until = Math.max(until, latestWindow(series)?.clears ?? 0);
   }
   const clock = useRuleClock(until, now?.getTime() ?? 0);
   const proposed = followsClock ? clock : Date.parse(timestamp);
-  const check = assessTiming(applicable, proposed, quantity);
-  const unchanged = sameIntakeTiming(original, medicationId, proposed);
+  const check = assessTiming(applicable, proposed, quantity, estimate);
+  const unchanged = sameIntakeTiming(original, medicationId, proposed) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (quantity === original?.quantity && route === original?.route));
   const prior = check.prior;
   const blocked = !unchanged && check.blocked;
   const context = JSON.stringify([

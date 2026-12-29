@@ -38,6 +38,8 @@ export type Medication = {
 };
 
 export type Intake = {
+  /** Physical preparation recorded for stock reconciliation, independent of later library edits. */
+  stockForm?: MedicationType;
   /** Freeze the input to reference comparisons at logging time. */
   comparisonBasis?: import("@/features/comparisons/comparison").ComparisonBasis;
   id: string;
@@ -70,6 +72,7 @@ export type Goal = GoalTarget &
 export type Settings = { timezone: string };
 
 export type AppData = {
+  stock?: import("@/features/stock/stock").StockRecord[];
   comparisonGoals?: import("@/features/comparisons/comparison").ComparisonGoal[];
   events?: import("@/features/events/event").JournalEvent[];
   activeSubstances?: import("@/features/substances/library").Substance[];

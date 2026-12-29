@@ -12,6 +12,7 @@ import {
 import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
 import {
   comparisonRows,
+  referenceRange,
   comparisonTotal,
   displayRange,
   type ComparisonGoal,
@@ -100,7 +101,7 @@ export function ComparisonPanel({
       </div>
       <p>
         {group === "benzodiazepine"
-          ? "Approximate oral diazepam equivalents. Individual effects and duration vary."
+          ? "Approximate oral diazepam equivalents. Published estimates vary. These figures compare recorded use, not duration or a safe time to take another dose."
           : "Defined daily doses (DDD) measure recorded use. Equal DDD values can have different effects."}{" "}
         Use these figures for your journal. Follow your prescribed dose and
         timing.
@@ -141,10 +142,39 @@ export function ComparisonPanel({
       <details>
         <summary>Ingredients and sources</summary>
         <p>
-          Matches the recorded category, swallowed route and single active
-          ingredient. New entries keep their reference details. Older entries
-          use the linked library record.
+          Uses an oral route and matching single active ingredient. New entries
+          keep their reference details. Older entries use the linked library
+          record.
         </p>
+        {group === "benzodiazepine" && (
+          <ul aria-label="Oral reference examples">
+            {(
+              [
+                ["alprazolam", 1],
+                ["bromazepam", 6],
+                ["diazepam", 10],
+              ] as const
+            ).map(([ingredient, strengthMg]) => (
+              <li key={ingredient}>
+                <b>
+                  {strengthMg} mg {ingredient}
+                </b>
+                <span>
+                  ≈{" "}
+                  {displayRange(
+                    referenceRange(
+                      { ingredient, strengthMg, groups: [group] },
+                      group,
+                      1,
+                      "oral",
+                    )!,
+                  )}{" "}
+                  mg diazepam eq.
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p>{Object.keys(reference.amounts).sort().join(", ")}.</p>
         <a href={reference.source}>
           {group === "benzodiazepine"
@@ -163,14 +193,19 @@ export function ComparisonPanel({
   );
 }
 
-function GoalEditor({
+export function GoalEditor({
   group,
   goal,
+  inline = false,
+  onSaved,
 }: {
   group: ComparisonGroup;
   goal?: ComparisonGoal;
+  inline?: boolean;
+  onSaved?: () => void;
 }) {
   const { mutate, busy, refresh } = useJournal();
+  const [previous, setPrevious] = useState(goal ?? null);
   const [limit, setLimit] = useState(goal ? String(goal.limit) : "");
   const [reviewLock, setLock] = useState(goal?.reviewLock ?? false);
   const [message, setMessage] = useState("");
@@ -178,7 +213,7 @@ function GoalEditor({
     try {
       await mutate(
         "comparison-goals",
-        { group, previous: goal ?? null, next },
+        { group, previous, next },
         "POST",
         false,
       );
@@ -186,6 +221,8 @@ function GoalEditor({
         setLimit("");
         setLock(false);
       }
+      setPrevious(next ? { group, ...next } : null);
+      onSaved?.();
       setMessage(next ? "Goal saved." : "Goal removed.");
     } catch (reason) {
       setMessage(
@@ -198,50 +235,65 @@ function GoalEditor({
     e.preventDefault();
     void save({ limit: Number(limit), reviewLock });
   }
-  return (
+  const form = (
+    <form className={styles.editor} onSubmit={submit}>
+      <label>
+        Daily review threshold ({references[group].unit})
+        <input
+          type="number"
+          step="any"
+          required
+          value={limit}
+          onChange={(e) => setLimit(e.target.value)}
+        />
+      </label>
+      <label className={styles.check}>
+        <input
+          type="checkbox"
+          checked={reviewLock}
+          onChange={(e) => setLock(e.target.checked)}
+        />
+        <LockKeyhole size={15} /> Ask me to review before logging
+      </label>
+      <small>
+        Applies to this category when a tracking day reaches the threshold,
+        including the upper end of a range, or includes an entry without a
+        comparable value. You can always confirm a dose already taken.
+      </small>
+      <div>
+        <button disabled={busy || !(Number(limit) > 0)}>Save goal</button>{" "}
+        {goal && (
+          <button type="button" disabled={busy} onClick={() => void save(null)}>
+            Remove goal
+          </button>
+        )}
+      </div>
+      {message && <small role="status">{message}</small>}
+      {(previous?.limit !== goal?.limit ||
+        previous?.reviewLock !== goal?.reviewLock) && (
+        <button
+          type="button"
+          onClick={() => {
+            setPrevious(goal ?? null);
+            setLimit(goal ? String(goal.limit) : "");
+            setLock(goal?.reviewLock ?? false);
+            setMessage("Showing current saved settings.");
+          }}
+        >
+          Reload current goal
+        </button>
+      )}
+    </form>
+  );
+  return inline ? (
+    form
+  ) : (
     <details>
       <summary>
         <SlidersHorizontal size={16} />{" "}
         {goal ? "Edit comparison goal" : "Set a comparison goal"}
       </summary>
-      <form className={styles.editor} onSubmit={submit}>
-        <label>
-          Daily review threshold ({references[group].unit})
-          <input
-            type="number"
-            step="any"
-            required
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-          />
-        </label>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={reviewLock}
-            onChange={(e) => setLock(e.target.checked)}
-          />
-          <LockKeyhole size={15} /> Ask me to review before logging
-        </label>
-        <small>
-          Applies to this category when a tracking day reaches the threshold,
-          including the upper end of a range, or includes an entry without a
-          comparable value. You can always confirm a dose already taken.
-        </small>
-        <div>
-          <button disabled={busy || !(Number(limit) > 0)}>Save goal</button>{" "}
-          {goal && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void save(null)}
-            >
-              Remove goal
-            </button>
-          )}
-        </div>
-        {message && <small role="status">{message}</small>}
-      </form>
+      {form}
     </details>
   );
 }

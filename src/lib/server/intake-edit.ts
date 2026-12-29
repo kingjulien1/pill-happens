@@ -55,6 +55,7 @@ export function intakeEditMutation(
         takenAt,
         medicationName: medication.name,
         medicationForm: medication.form,
+        ...(state.stock?.some(record => record.medicationId === medication.id) && { stockForm: medication.form }),
         comparisonBasis: captureBasis(medication),
         strengthMg: medication.strengthMg,
       });
