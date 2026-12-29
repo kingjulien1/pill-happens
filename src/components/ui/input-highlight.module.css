@@ -1,20 +1,13 @@
-/* Keep the edge solid while compositing the translucent tint over its own base. */
+/* Use the pinned When Taken field recipe, tinted by the reading's provenance. */
 .highlight[data-highlight] {
-  --tone-300: var(--color-purple-300);
-  --tone-400: var(--color-purple-400);
-  --field-tint: color-mix(in srgb, var(--tone-300) 70%, var(--tone-400));
-  --field-base: color-mix(in srgb, var(--tone-400) 60%, var(--tone-300));
-  --field-glass: linear-gradient(color-mix(in srgb, var(--field-tint) 75%, transparent) 0 0), var(--field-base);
-  color: #201830;
-  color-scheme: light;
+  --field-glass: linear-gradient(color-mix(in srgb, var(--reading-ink) 12%, transparent) 0 0), var(--goal-trigger-glass);
+  color: var(--foreground);
 }
-.highlight[data-highlight="missing"] {
-  --tone-300: var(--color-emerald-300);
-  --tone-400: var(--color-emerald-400);
+.highlight[data-highlight]:not([aria-invalid="true"]) {
+  --field-edge: color-mix(in srgb, var(--reading-ink) 62%, var(--input));
 }
-.highlight[data-highlight]:not([aria-invalid="true"]) { --field-edge: var(--tone-300); }
-.highlight[data-highlight]::placeholder { color: #473957; opacity: .85; }
 .highlight[data-highlight]:focus-visible {
+  --field-edge: var(--reading-ink);
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }

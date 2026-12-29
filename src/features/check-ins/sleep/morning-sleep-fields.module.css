@@ -14,6 +14,7 @@
 }
 
 .section {
+  --sleep-personal-ink: color-mix(in srgb, var(--color-emerald-300) 75%, var(--color-emerald-200));
   position: relative;
   isolation: isolate;
   display: flex;
@@ -195,15 +196,23 @@
 .originNote {
   display: flex;
   align-items: center;
-  gap: .38em;
+  column-gap: 1em;
   color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 450;
   line-height: 16px;
   overflow-wrap: anywhere;
 }
-.originNote svg { flex: none; width: .818em; height: .818em; }
-.originNote[data-ink="missing"] { color: color-mix(in srgb, var(--color-emerald-300) 75%, var(--color-emerald-200)); }
-.originNote:is([data-ink="calculated"], [data-ink="partial"]) { color: color-mix(in srgb, var(--color-purple-300) 75%, var(--color-purple-200)); }
+.originNote svg { flex: none; width: 1.036em; height: 1.036em; }
+.field [data-highlight="missing"], .originNote[data-ink="missing"] {
+  --reading-ink: var(--sleep-personal-ink);
+}
+.field [data-highlight="read"], .originNote[data-ink="read"] {
+  --reading-ink: color-mix(in srgb, var(--color-purple-300) 75%, var(--color-purple-200));
+}
+.field :is([data-highlight="calculated"], [data-highlight="partial"]),
+.originNote:is([data-ink="calculated"], [data-ink="partial"]) {
+  --reading-ink: color-mix(in srgb, var(--color-blue-300) 75%, var(--color-blue-200));
+}
+.originNote[data-ink] { color: var(--reading-ink); }
 .ratings .originNote { font-weight: 625; }
-.inputWithUnit:has([data-highlight]) .inputUnit { color: #382944; }

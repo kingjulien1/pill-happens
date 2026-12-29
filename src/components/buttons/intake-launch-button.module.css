@@ -233,6 +233,19 @@
   font-size: 12.375px;
   line-height: 17px;
   font-weight: 646;
-  color: var(--intake-launch-peach);
-  opacity: 0.47;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  color: var(--color-violet-200);
+}
+.encouragement svg {
+  flex: none;
+  width: .778em;
+  height: .778em;
+}
+.encouragement span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

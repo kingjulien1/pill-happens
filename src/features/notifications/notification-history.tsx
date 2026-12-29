@@ -209,17 +209,11 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
           <h2>Notification history</h2>
           <p>
             {historyDuration(top - oldest)} in view
-            {latest !== undefined && (
-              <>
-                {" "}
-                <span>·</span> Latest <Time at={latest} zone={zone} />
-              </>
-            )}
           </p>
         </div>
         <div className={styles.tally}>
-          <b key={total}>{total}</b>
-          <small>{total === 1 ? "notice" : "notices"}</small>
+          <b key={total}>{total} {total === 1 ? "notice" : "notices"}</b>
+          <small>{latest === undefined ? "None in view" : <>Latest <Time at={latest} zone={zone} /></>}</small>
         </div>
       </header>
       <span className="sr-only" role="status">

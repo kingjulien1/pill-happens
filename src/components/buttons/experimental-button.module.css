@@ -27,6 +27,8 @@
 }
 .launch {
   composes: face from "./daily-action-face.module.css";
+}
+.launch[data-daily-action-face] {
   --ink: var(--frame-ink);
   --old-ink: var(--ink);
   --title-size: calc(clamp(.91rem, 3.75vw, 1.05rem) * (1 + 1 / 7.75));
@@ -35,8 +37,10 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: .6rem;
-  padding: var(--daily-action-top) clamp(1rem, 3.8vw, 1.25rem) var(--daily-action-bottom);
+  padding: var(--daily-action-top) clamp(1.5rem, 7vw, 2.4rem) var(--daily-action-bottom);
 }
+.launch .copy, .launch .arrow { grid-row: 1; align-self: center; }
+.launch .arrow { grid-column: 2; justify-self: end; }
 .launch .note { color: var(--ink); }
 .launch .note b {
   font-size: calc(var(--title-size) * (1 - 1 / 6.5));

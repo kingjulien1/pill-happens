@@ -13,37 +13,14 @@
   font-variant-numeric: tabular-nums;
 }
 .heading {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  --title-size: clamp(.85rem, 3.525vw, 1.2rem);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(0.65rem, 2.4vw, 1.1rem);
-  padding: clamp(0.85rem, 3vw, 1.25rem);
-  border: 1px solid #abb8e956;
-  border-radius: 20px;
-  background:
-    radial-gradient(ellipse at right bottom, #34497790, transparent 58%),
-    linear-gradient(112deg, #30223f, #1c203b 68%, #1a2e47);
-  box-shadow:
-    inset 0 1px #ffffff15,
-    0 6px 19px -14px #0e112bb0;
-  color: #f7f1ff;
-}
-.heading::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background: repeating-radial-gradient(
-    ellipse at 99% 155%,
-    transparent 0 14px,
-    #c3d6ff0b 15px,
-    transparent 16px 27px
-  );
-  mask-image: linear-gradient(90deg, transparent 35%, #000);
+  gap: clamp(.8rem, 3vw, 1.375rem);
+  padding: clamp(.85rem, 3vw, 1.25rem) 2px;
+  font-family: var(--font-sans);
+  color: var(--canvas-foreground, var(--ink));
 }
 .emblem {
   width: clamp(2.55rem, 9vw, 3rem);
@@ -56,41 +33,19 @@
   color: #e4ddff;
   box-shadow: inset 0 0 0 3px #312d47;
 }
-.title h2 {
+.title h2, .tally b {
   margin: 0;
-  font:
-    600 clamp(1.13rem, 4.7vw, 1.6rem)/1.07 var(--font-sans),
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.043em;
+  font: 520 var(--title-size)/1.15 var(--font-sans);
+  letter-spacing: -.025em;
 }
-.title p {
-  margin: 0.27rem 0 0;
-  color: #cbcde3;
-  font-size: clamp(0.7rem, 2.6vw, 0.8rem);
-  line-height: 1.4;
+.title p, .tally small {
+  margin: .25rem 0 0;
+  color: currentColor;
+  opacity: .8;
+  font: 450 clamp(.7rem, 2.6vw, .8rem)/1.4 var(--font-sans);
 }
-.title p span {
-  margin-inline: 0.18em;
-  color: #a6a4c9;
-}
-.tally {
-  display: grid;
-  justify-items: end;
-  line-height: 1;
-  gap: 0.22rem;
-}
-.tally b {
-  font:
-    500 clamp(1.5rem, 5vw, 2.15rem)/0.95 var(--font-sans);
-  color: #f1ddff;
-}
-.tally small,
-.kind {
-  font-size: 0.68rem;
-  color: #c4cce7;
-  font-weight: 580;
-}
+.tally { text-align: end; display: grid; align-self: start; }
+.tally b { font-size: calc(var(--title-size) * (1 - 1 / 6.5)); }
 .boundary {
   display: grid;
   grid-template-columns: minmax(8px, 1fr) auto minmax(8px, 1fr);
@@ -175,12 +130,20 @@
 .receipt :global(.journal-notification-header) {
   display: block;
 }
-.receipt :global(.notice-rail span) {
-  transform: scaleX(1);
-  transition: none;
+.history .receipt:global(.journal-notification[data-kind][data-phase]) {
+  padding-top: 0;
 }
-.receipt :global(.notice-meta) {
-  margin-inline-end: var(--notice-rail-inset);
+.receiptStamps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 8px 10px 0;
+  color: var(--notice-icon-ink);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 .receipt :global(.journal-notice-symbol),
 .receipt :global(.journal-notice-symbol *) {
@@ -200,7 +163,8 @@ button.receiptToggle {
 }
 .receipt .receiptToggle :global(.journal-notification-copy) {
   height: auto;
-  min-height: var(--notice-tile-size);
+  min-height: calc(var(--notice-tile-size) * (1 - 1 / 7.5));
+  align-content: space-between;
 }
 .receipt .receiptToggle :global(.journal-toast-heading-text),
 .receipt .receiptToggle :global(.journal-notification-description) {
@@ -210,14 +174,14 @@ button.receiptToggle {
   -webkit-line-clamp: unset;
 }
 .pastLock {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
+  margin-inline-start: auto;
   color: var(--color-fuchsia-300);
 }
-.receiptToggle :global(.journal-notification-summary-content) {
+.pastLock time { font-weight: 650; }
+.receipt .receiptToggle :global(.journal-notification-summary-content) {
   flex: 1;
   min-width: 0;
+  padding-block: 12px 6px;
 }
 .receiptToggle :global(.notice-icon svg) {
   width: 1.1rem;
@@ -226,11 +190,6 @@ button.receiptToggle {
 }
 .receipt[data-expanded="true"] .receiptToggle :global(.notice-icon svg) {
   transform: rotate(180deg);
-}
-.kind {
-  color: var(--notice-icon-ink);
-  padding-left: 0.6rem;
-  white-space: nowrap;
 }
 .receiptBody:not([hidden]) {
   display: grid;

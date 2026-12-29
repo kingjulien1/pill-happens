@@ -113,8 +113,8 @@ export function SleepCycleImport({
   const [message, setMessage] = useState("");
   const [exampleOpen, setExampleOpen] = useState(false);
   const counts = source && sleepReviewCounts(withSleepStageTotals(review?.values ?? value));
-  const reportLabel = source && "resume" in source ? "Saved report"
-    : source?.pasted ? "Pasted report" : "Sleep report";
+  const reportLabel = source && "resume" in source ? "Saved Report"
+    : source?.pasted ? "Pasted Report" : "Sleep Report";
 
   function openExample(trigger: HTMLElement) {
     exampleTrigger.current = trigger;
@@ -366,13 +366,14 @@ export function SleepCycleImport({
           surfaceClassName={reviewStyles.sheet}
           title={
             <>Review your sleep report{counts && (
-              <span className={reviewStyles.fieldCount}> · {counts.total} fields</span>
+              <span className={reviewStyles.fieldCount}> · {counts.total} Fields</span>
             )}</>
           }
           headerVariant="check-in"
           context={counts && (
             <span className={`${checkInStyles.headerDate} ${reviewStyles.coverage}`}>
-              {reportLabel} with {counts.readPercent}% read / {counts.withInferencePercent}% with inference
+              {reportLabel} with <span title="Share of fields read directly">{counts.readPercent}%</span>
+              {" / "}{counts.withInferencePercent}% using derived values
               <span className={reviewStyles.summaryDot} aria-hidden="true">·</span>{" "}
               <span className={reviewStyles.filled}>{counts.filled} filled</span> with{" "}
               <span className={reviewStyles.inferred}>{counts.derived} inferred</span> and{" "}

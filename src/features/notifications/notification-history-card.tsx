@@ -1,14 +1,28 @@
 "use client";
 import { memo, useId, useState } from "react";
-import { ChevronDown, ArrowUpRight, Target, LockKeyhole } from "lucide-react";
+import { ChevronDown, ArrowUpRight, Target } from "lucide-react";
 import { toLocalInput } from "@/lib/domain";
 import { receiptGoalHref } from "@/features/goals/lib/receipt-goal-check-in";
 import { NotificationFaceCopy, notificationLock } from "./notification-face";
 import { NotificationChangePreview } from "./notification-change-preview";
 import { NOTIFICATION_STATUS_REGISTRY } from "./notification-status-badge";
+import { useJournal } from "@/providers/journal-provider";
+import type { NoticeLock } from "./notification-lock-meta";
 import type { JournalNotificationDetails } from "./journal-notification";
 import type { RecentNotice } from "./lib/recent-notifications";
 import styles from "./notification-history.module.css";
+
+/** Reads the journal clock shared by the page, including updates on PWA resume. */
+function HistoryLockStamp({ lock }: { lock: NoticeLock }) {
+  const { now } = useJournal();
+  const end = new Date(lock.lockedUntil);
+  return (
+    <span className={styles.pastLock} title={lock.label}>
+      {now && now.getTime() >= lock.lockedUntil ? "locked and cleared at" : "locked until"}{" "}
+      <time dateTime={end.toISOString()}>{toLocalInput(end, lock.timeZone).slice(11)}</time>
+    </span>
+  );
+}
 
 /** Inline, read-only snapshot. This component never mounts the Sonner host, a clock, or an executable action. */
 export const HistoryCard = memo(function HistoryCard({
@@ -21,10 +35,6 @@ export const HistoryCard = memo(function HistoryCard({
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   const kind = notice.kind ?? "info";
-  const status =
-    NOTIFICATION_STATUS_REGISTRY[
-      notice.variant === "unchanged" ? "unchanged" : kind
-    ];
   const details = notice.details as JournalNotificationDetails | undefined;
   const after = details?.preview?.after;
   const intake = after?.kind === "intake" ? after : undefined;
@@ -54,41 +64,14 @@ export const HistoryCard = memo(function HistoryCard({
       }
       aria-labelledby={id + "-title"}
     >
-      <div className="notice-meta">
-        <div className="notice-stamps">
+      <div className="notice-content">
+        <div className={styles.receiptStamps}>
           <time className="notice-stamp" dateTime={date.toISOString()}>
+            <span className="sr-only">{notice.kind ? NOTIFICATION_STATUS_REGISTRY[notice.variant === "unchanged" ? "unchanged" : kind].label : "Notice"} · </span>
             {toLocalInput(date, zone).slice(11)}
           </time>
-          {lock && (
-            <span
-              className={styles.pastLock}
-              title={
-                lock.label +
-                " lock was set until " +
-                toLocalInput(new Date(lock.lockedUntil), lock.timeZone)
-              }
-            >
-              <LockKeyhole size={12} aria-hidden="true" />
-              <span>
-                Was set until{" "}
-                <time dateTime={new Date(lock.lockedUntil).toISOString()}>
-                  {toLocalInput(
-                    new Date(lock.lockedUntil),
-                    lock.timeZone,
-                  ).slice(11)}
-                </time>
-              </span>
-            </span>
-          )}
+          {lock && <HistoryLockStamp lock={lock} />}
         </div>
-        <span className={styles.kind}>
-          {notice.kind ? status.label : "Notice"}
-        </span>
-      </div>
-      <div className="notice-rail" aria-hidden="true">
-        <span />
-      </div>
-      <div className="notice-content">
         <div className="journal-notification-header">
           <Face
             className={styles.receiptToggle}

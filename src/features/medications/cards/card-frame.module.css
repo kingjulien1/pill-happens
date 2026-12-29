@@ -430,6 +430,13 @@
 }
 
 .card:global(.intake-log-card)[data-intake-card] {
+  /* The reference's pale paper sits behind the original medication washes.
+     Keep that face legible independently of the timeline or dialog behind it. */
+  background: #f3edf2;
+  --entry-intake-base: #f3edf2;
+  --card-foreground: #321f37;
+  --canvas-foreground: var(--card-foreground);
+  --canvas-muted-foreground: #64536a;
   --entry-rim-width: 2px;
   --entry-inner-rim-width: 1px;
   --entry-inner-rim-offset: calc(var(--entry-rim-width) + 1.5px);
@@ -454,12 +461,12 @@
   pointer-events: none;
 }
 
-/* Paint only the side gutters. The entry and its edge labels keep their own surface. */
+/* Direct previews use the same all-around frame as a standalone timeline item. */
 .singleRim {
   position: absolute;
   z-index: 3;
   pointer-events: none;
-  inset-block: calc(-1 * var(--entry-fine-rim-width));
+  inset-block: calc(-1 * (var(--intake-group-space, 8px) + var(--intake-group-border-outset)));
   inset-inline: calc(-1 * (var(--intake-group-space, 8px) + var(--intake-group-border-outset)));
   border-radius: calc(var(--intake-card-radius) + var(--intake-group-border-outset));
   box-shadow: inset 0 0 0 var(--intake-group-border-width) var(--intake-group-border);
@@ -469,7 +476,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding-inline: calc(var(--intake-group-space, 8px) + var(--intake-group-border-outset));
+  padding: calc(var(--intake-group-space, 8px) + var(--intake-group-border-outset));
   background: var(--goal-trigger-glass);
   opacity: .33;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);

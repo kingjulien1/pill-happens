@@ -128,6 +128,11 @@
   fill: none;
 }
 
+.card[data-intake-card] :global(.intake-card-indicator),
+.card[data-intake-card] :global(.intake-card-indicator svg) {
+  color: var(--card-foreground) !important;
+}
+
 /* The outline rail follows the dark reading ink on pale Light Mode cards. */
 @media (prefers-color-scheme: light) {
   .card:global(.intake-log-card)

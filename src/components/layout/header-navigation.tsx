@@ -16,8 +16,6 @@ import { Menu } from "@base-ui/react/menu";
 import {
   BookOpenText,
   BellRing,
-  ArrowRight,
-  ArrowUpRight,
   ArrowUpToLine,
   CalendarClock,
   CalendarDays,
@@ -41,8 +39,7 @@ import {
   ResponsiveDialogSurface,
 } from "@/components/dialogs/responsive-dialog";
 import { AppearanceDialog } from "./appearance-menu";
-import { CurrentPageMark, TodayMark } from "./navigation-card-marks";
-import marks from "./navigation-card-marks.module.css";
+import { TodayMark } from "./navigation-card-marks";
 import { NavigationMenuMark } from "./navigation-menu-mark";
 import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
@@ -147,7 +144,7 @@ const cardGroups = [
 const directoryLinks = [...library, ...tracking];
 
 function amount(value: number) {
-  return <b className={styles.amount}>{value.toLocaleString("en")}</b>;
+  return <b className="tabular-nums">{value.toLocaleString("en")}</b>;
 }
 
 function countCaption(value: number, singular: string, plural = singular) {
@@ -604,7 +601,7 @@ function NavigationContents({
               )}
             </span>
           </legend>
-          <div className={styles.directory}>
+          <div className={styles.footerControls}>
             {section === "daily" && (
               <NavigationLink
                 mobile={mobile}
@@ -612,53 +609,18 @@ function NavigationContents({
                 label="Today"
                 onFollow={followLink}
                 aria-current={pathname === "/" ? "page" : undefined}
-                className={styles.today}
+                className={cn(styles.footerLink, footerStyles.actionControl)}
                 data-navigation-link
                 data-page="today"
                 data-active={pathname === "/"}
               >
-                <span className={styles.tabIcon} aria-hidden="true">
+                <span className={cn(footerStyles.face, styles.toolFace)} aria-hidden="true">
                   <TodayMark />
                 </span>
-                <span className={styles.rowCopy}>
-                  <span className={styles.todayTitle}>
-                    <strong>Today</strong>
-                    {today && (
-                      <>
-                        <span
-                          className={styles.dateSeparator}
-                          aria-hidden="true"
-                        >
-                          ·
-                        </span>
-                        <time dateTime={today}>{formatDay(today)}</time>
-                      </>
-                    )}
-                  </span>
-                  <span className={styles.entryDetail}>
-                    <span>
-                      {summaries
-                        ? countCaption(summaries.intakes, "intake", "intakes")
-                        : "Intakes"}
-                    </span>
-                    <span>
-                      {summaries ? (
-                        <>
-                          {amount(summaries.checkIns)} of {amount(2)} check-ins
-                        </>
-                      ) : (
-                        "Daily check-ins"
-                      )}
-                    </span>
-                  </span>
-                </span>
-                <span className={styles.todayArrow} aria-hidden="true">
-                  {pathname === "/" ? (
-                    <CurrentPageMark />
-                  ) : (
-                    <ArrowRight className={marks.forward} />
-                  )}
-                </span>
+                <span>Today</span>
+                {today && <span className="sr-only">{formatDay(today)}
+                  {summaries && <>, {countCaption(summaries.intakes, "intake", "intakes")}, {summaries.checkIns} of 2 check-ins</>}
+                </span>}
               </NavigationLink>
             )}
             {links.map(({ href, label, page, icon: Icon, hint }) => {
@@ -687,26 +649,11 @@ function NavigationContents({
                   data-active={active}
                   data-page={page}
                   data-navigation-link
-                  className={styles.entry}
+                  className={cn(styles.footerLink, footerStyles.actionControl)}
                 >
-                  <span className={styles.tabIcon} aria-hidden="true">
-                    <Icon className={marks[page]} strokeWidth={1.8} />
-                  </span>
-                  <span className={styles.rowCopy}>
-                    <strong>{label}</strong>
-                    <span className={styles.entryDetail}>
-                      <span>{summary?.count ?? hint}</span>
-                      {summary?.detail && <span>{summary.detail}</span>}
-                    </span>
-                  </span>
-                  {active ? (
-                    <CurrentPageMark className={styles.direction} />
-                  ) : (
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className={cn(styles.direction, marks.diagonal)}
-                    />
-                  )}
+                  <ToolFace icon={Icon} />
+                  <span>{label}</span>
+                  <span className="sr-only">{summary?.count ?? hint} {summary?.detail}</span>
                 </NavigationLink>
               );
             })}
@@ -905,6 +852,7 @@ function NavigationMenu({
             finalFocus={returnFocus}
             className={cn(
               themed.themed,
+              themed.goalPalette,
               styles.popup,
               styles.navigation,
               styles.mobileDialog,
@@ -943,6 +891,7 @@ function NavigationMenu({
                 aria-label="Main navigation"
                 className={cn(
                   themed.themed,
+                  themed.goalPalette,
                   styles.popup,
                   styles.navigation,
                 )}

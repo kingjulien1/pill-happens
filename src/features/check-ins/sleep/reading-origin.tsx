@@ -1,4 +1,4 @@
-import { CloudBackup, DraftingCompass } from "lucide-react";
+import { CloudBackup, CloudCheck, CloudCog } from "lucide-react";
 import type { ReviewOrigin } from "./lib/sleep-review-fields";
 import styles from "./morning-sleep-fields.module.css";
 
@@ -14,9 +14,9 @@ const notes = {
 };
 
 export function readingHighlight(origin?: ReviewOrigin) {
-  if (origin === "missing" || origin === "personal" || origin === "entered")
+  if (origin === "missing" || origin === "personal" || origin === "entered" || origin === "kept")
     return "missing";
-  if (origin === "read") return "calculated";
+  if (origin === "read") return "read";
   if (origin === "calculated" || origin === "partial") return origin;
 }
 
@@ -29,10 +29,10 @@ export function ReadingNote({
 }) {
   if (!origin) return null;
   const highlight = readingHighlight(origin);
-  const Icon = highlight === "missing" ? CloudBackup : DraftingCompass;
+  const Icon = highlight === "missing" ? CloudBackup : highlight === "read" ? CloudCheck : CloudCog;
   return (
     <small className={styles.originNote} id={id} data-ink={highlight}>
-      {highlight && <Icon aria-hidden strokeWidth={2.4} />}
+      {highlight && <Icon aria-hidden strokeWidth={2.4 * (1 + 1 / 4.5)} />}
       {notes[origin]}
     </small>
   );

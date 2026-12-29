@@ -103,8 +103,8 @@
 }
 .summaryDot {
   display: inline-block;
-  margin-inline-start: .25em;
-  font-size: 2em;
+  margin-inline-start: .2em;
+  font-size: 1.6em;
   vertical-align: -.07em;
   line-height: 0;
 }
