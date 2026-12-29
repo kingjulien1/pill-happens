@@ -8,6 +8,8 @@ import {
   FlaskConical,
   NotebookPen,
 } from "lucide-react";
+import { EventMark } from "@/features/events/event-mark";
+import { eventOption, customEvent } from "@/features/events/event-catalog";
 import { MedicationGlyph } from "@/features/medications/medication-icon";
 import { MedicationChoiceIcon } from "@/features/medications/medication-choice-icon";
 import { MedicationIndicatorMark } from "@/features/medications/medication-indicator-mark";
@@ -490,6 +492,16 @@ export function ReflectionJournalReference(
 
 export function JournalReference(props: ReferenceProps) {
   switch (props.reference.kind) {
+    case "event": {
+      const event = props.catalog.events.get(props.reference.id);
+      const option = event ? eventOption(event) : customEvent;
+      const name = event?.title || (event ? option.name : "Unavailable event");
+      const date = event ? [shortDate(event.day),event.time].filter(Boolean).join(" · ") : "No longer in this journal";
+      return <ReferenceLink {...props} title={name+" · "+date} label={name+" · "+date} pigment="var(--color-violet-300)" unavailable={!event}>
+        <Symbol><EventMark option={option} size={16}/></Symbol>
+        <span className={styles.copy}><span className={styles.name} data-reference-name>{name}</span><span className={styles.detail} data-reference-detail>{date}</span></span>
+      </ReferenceLink>;
+    }
     case "type": {
       const label = getMedicationType(props.reference.form).label;
       return <ReferenceLink {...props} title={label} label={`Medication type: ${label}`} pigment="var(--color-violet-300)">{label}</ReferenceLink>;

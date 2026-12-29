@@ -6,6 +6,27 @@
   --intake-group-glass-opacity: 0.78;
 }
 
+/* The experimental timeline showed a plum-paper backdrop through its glass.
+   Paint it once under each timeline group so overlapping cards stay translucent. */
+:global([data-check-in-timeline]) .base {
+  --intake-paper: #f3edf2;
+  --intake-group-base: linear-gradient(142deg,
+    color-mix(in srgb, var(--intake-paper) 73%, transparent),
+    var(--intake-paper) 70%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global([data-check-in-timeline]) .base {
+    --intake-paper: #1a1421;
+  }
+}
+
+/* Single entries have no separate stack glass. Anchor their backing to the
+   card itself so it follows the actual face during entrance and press motion. */
+:global([data-check-in-timeline]) .base[data-grouped="false"] :global([data-intake-card]) {
+  background-image: var(--intake-group-base);
+}
+
 .group:global(.intake-group)[data-grouped="true"] {
   /* Extend only the frame so its cards retain the single-card alignment. */
   margin-inline: calc(-1 * var(--intake-group-space));

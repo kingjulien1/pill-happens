@@ -1,6 +1,6 @@
-import { EventJournal } from "@/features/events/event-journal";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Event journal" };
+/** Keep installed shortcuts and old bookmarks working after the two journals merged. */
 export default function Page() {
-  return <EventJournal />;
+  redirect("/journal");
 }

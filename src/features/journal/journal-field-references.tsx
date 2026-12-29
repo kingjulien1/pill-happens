@@ -11,6 +11,7 @@ function editable(target: EventTarget | null): target is Field {
     (target instanceof HTMLTextAreaElement ||
       (target instanceof HTMLInputElement &&
         ["text", "search"].includes(target.type))) &&
+    !target.closest('[role="combobox"], [data-no-journal-references]') &&
     !target.disabled &&
     !target.readOnly &&
     !["numeric", "decimal"].includes(target.inputMode) &&

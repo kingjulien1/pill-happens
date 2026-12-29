@@ -29,6 +29,7 @@ import {
   CloudAlert,
   CloudCheck,
   HardDrive,
+  Feather,
   FileDown,
   Bookmark,
   BookmarkCheck,
@@ -131,6 +132,7 @@ export function ReflectionDialog({
   launcherRef,
   launcherClassName,
   launcher,
+  onClosed,
   saving,
 }: {
   id: string;
@@ -147,7 +149,8 @@ export function ReflectionDialog({
   launcherRef: RefObject<HTMLButtonElement | null>;
   launcherClassName?: string;
   /** A complete button with its own content and the supplied launcherRef. */
-  launcher?: ReactElement<{ children?: ReactNode }>;
+  launcher?: ReactElement<{ children?: ReactNode }> | null;
+  onClosed?:()=>void;
   saving: ReflectionSaveControls;
 }) {
   const input = useRef<HTMLTextAreaElement>(null);
@@ -700,10 +703,11 @@ export function ReflectionDialog({
         if (!next && !open) {
           completing.current = false;
           setCompletionPhase("idle");
+          onClosed?.();
         }
       }}
     >
-      <DialogTrigger
+      {launcher !== null && <DialogTrigger
         disabled={disabled}
         render={
           launcher ?? (
@@ -726,7 +730,7 @@ export function ReflectionDialog({
             <ArrowUpRight size={15} aria-hidden="true" />
           </>
         )}
-      </DialogTrigger>
+      </DialogTrigger>}
       <ResponsiveDialogSurface
         ref={setDialogNode}
         id={`${id}-workspace`}
@@ -752,6 +756,7 @@ export function ReflectionDialog({
           <header className={styles.header} data-writing-header>
             <div className={styles.titleRow}>
               <p className={styles.context} data-writing-context>
+                <Feather size={17} aria-hidden="true"/>
                 <time dateTime={day} data-writing-date>
                   {formatDay(day, { weekday: "long", month: "short" })}
                 </time>
@@ -779,13 +784,7 @@ export function ReflectionDialog({
               className={styles.description}
               data-writing-description
             >
-              Write in Markdown and read it as a page. Give a passing thought a
-              line, or let a longer story take its time. Headings, lists and
-              emphasis help your words find their shape. Switch to preview
-              whenever you want a quieter view. Both check-ins open this day’s
-              journal. Save your writing with the bookmark, or let autosave
-              catch the next pause. Mood, sleep and the rest of your check-in
-              stay yours to finish when you’re ready.
+              Your words save as you write. Type / to link a day, page or event, or @ to mention a medication.
             </DialogDescription>
           </header>
           <div
@@ -795,10 +794,7 @@ export function ReflectionDialog({
           >
             <div className={styles.toolsCaption}>
               <span>
-                Writing Desk
-                <span className={styles.toolsAside}>
-                  <span aria-hidden="true"> · </span>Exhibit A
-                </span>
+                {stats.words ? `${stats.words.toLocaleString()} ${stats.words===1 ? "word" : "words"} on the page` : "A blank page"}
               </span>
               <span>{modeLabels[view]}</span>
             </div>

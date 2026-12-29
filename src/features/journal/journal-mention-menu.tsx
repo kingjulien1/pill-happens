@@ -20,9 +20,9 @@ import {
   ChevronRight,
   Clock3,
   FolderHeart,
-  MoonStar,
+  Stamp,
+  NotebookPen,
   Slash,
-  Sun,
   Check,
   FlaskConical,
   Pill,
@@ -552,8 +552,8 @@ export function useJournalMentionMenu({
     },
     help: (
       <span id={helpId} className="sr-only">
-        Type @ for medications, types, ingredients and categories, or / for days, weeks
-        and journals. Pause for suggestions. Up and Down browse; Right opens
+        Type @ for medications, types, ingredients and categories, or / for days, weeks, journal pages
+        and events. Pause for suggestions. Up and Down browse; Right opens
         linked intakes or journals, Left closes them. Enter or Tab inserts the
         highlighted link. A space after the trigger or Escape dismisses
         suggestions.
@@ -582,7 +582,7 @@ export function useJournalMentionMenu({
           <div>
             <strong>
               {token?.trigger === "/"
-                ? "A day, a week, a few words"
+                ? "Link a journal moment"
                 : "Link a little context"}
             </strong>
             <span role="status">
@@ -662,10 +662,8 @@ export function useJournalMentionMenu({
                     ? FlaskConical
                     : item.kind === "week"
                       ? CalendarRange
-                      : item.kind === "reflection"
-                        ? item.href.endsWith("/morning")
-                          ? Sun
-                          : MoonStar
+                      : item.kind === "event" ? Stamp
+                      : item.kind === "reflection" ? NotebookPen
                         : item.kind === "intake"
                           ? Clock3
                           : item.kind === "category"
@@ -682,6 +680,7 @@ export function useJournalMentionMenu({
                   day: "Day",
                   week: "Week",
                   reflection: "Journal",
+                  event:"Event",
                 }[item.kind];
                 return (
                   <div
@@ -802,7 +801,7 @@ export function useJournalMentionMenu({
               No matches yet.
               <span>
                 {token?.trigger === "/"
-                  ? "Try Today, Yesterday, ThisWeek, or a date."
+                  ? "Try an event name, a page title, Yesterday, or a date."
                   : "Try a medication name, active ingredient, or category."}
               </span>
             </div>
@@ -811,7 +810,7 @@ export function useJournalMentionMenu({
         <div className={styles.footer}>
           <span>
             {token?.trigger === "/"
-              ? "Days / weeks · expand for journals"
+              ? "Days, weeks, pages and events"
               : "Medications, types and categories · expand for intakes"}
           </span>
           <span>↵ link · → open</span>

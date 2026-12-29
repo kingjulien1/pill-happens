@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { JournalCalendar } from "./journal-calendar";
+import { NotebookFeed } from "./notebook-feed";
 import { useJournal } from "@/providers/journal-provider";
-import { JournalArchive } from "./journal-archive";
 import { ReflectionReaderDialog } from "./reflection-reader-dialog";
 import { dailyJournalPages } from "./lib/daily-journal";
 import { dayKey } from "@/lib/domain";
@@ -18,10 +17,10 @@ import styles from "./journal-library-page.module.css";
 /** A reading collection of saved pages; unfinished writing stays in its check-in. */
 export function JournalLibraryPage() {
   const { data, now } = useJournal();
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [readerOpen, setReaderOpen] = useState(false);
   const [checkInDay, setCheckInDay] = useState<string | null>(null);
+  const [directWriterOpen, setDirectWriterOpen] = useState(false);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const checkInOpener = useRef<HTMLButtonElement | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
@@ -32,7 +31,6 @@ export function JournalLibraryPage() {
   );
   const today = data && now ? dayKey(now, data.settings.timezone) : undefined;
   const dialogDay = checkInDay ?? today;
-  const month = selectedMonth ?? today?.slice(0, 7) ?? "";
   const summary = useMemo(
     () =>
       entries.reduce(
@@ -55,7 +53,7 @@ export function JournalLibraryPage() {
     } else {
       checkInOpener.current = opener;
       setCheckInDay(day);
-      setCheckInOpen(true);
+      setDirectWriterOpen(true);
     }
   }
   // Keep the open page in reach even if an edit takes it below the library’s word limit.
@@ -88,6 +86,11 @@ export function JournalLibraryPage() {
           day={dialogDay}
           libraryDialog={{
             open: checkInOpen,
+            directWriterActive: checkInDay !== null,
+            directWriterOpen,
+            writerOpener: checkInOpener,
+            closeWriter: () => setDirectWriterOpen(false),
+            writerClosed: () => setCheckInDay(null),
             onOpenChange: (next) => {
               if (next) checkInOpener.current = null;
               setCheckInOpen(next);
@@ -102,21 +105,15 @@ export function JournalLibraryPage() {
           }}
         />
       )}
-      {today && month && (
-        <JournalCalendar
-          month={month}
+      {today && (
+        <NotebookFeed
+          pages={entries}
+          events={data.events}
+          zone={data.settings.timezone}
           today={today}
-          writing={entries}
-          onMonthChange={setSelectedMonth}
           onDay={openDay}
         />
       )}
-      <JournalArchive
-        writing={entries}
-        month={month}
-        timezone={data.settings.timezone}
-        onDay={openDay}
-      />
       {selectedDay && (
         <ReflectionReaderDialog
           key={selectedDay}

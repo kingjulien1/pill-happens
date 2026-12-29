@@ -1,3 +1,5 @@
+import { eventOption } from "@/features/events/event-catalog";
+import { savedJournalWriting } from "./journal-library";
 import { MEDICATION_TYPES, MEDICATION_TYPE_VALUES, type MedicationType } from "@/features/medications/lib/medication-types";
 import { DAILY_JOURNAL_MAX_LENGTH, dailyJournalPages } from "./daily-journal";
 import {
@@ -50,6 +52,7 @@ export type JournalMention = {
 };
 
 export type JournalMentionReference =
+  | { kind: "event"; id: string }
   | { kind: "medication"; id: string }
   | { kind: "type"; form: MedicationType }
   | { kind: "ingredient"; ingredient: string }
@@ -254,6 +257,11 @@ export function parseJournalMentionHref(
   href: string,
 ): JournalMentionReference | null {
   if (/[\s\\#\p{Cc}\p{Cf}]/u.test(href)) return null;
+  const eventId = /^\/journal\?event=([^&/?#]+)$/.exec(href)?.[1];
+  if (eventId) {
+    const id = decodeJournalReferenceId(eventId);
+    return id ? {kind:"event",id} : null;
+  }
   const category = /^\/medications\/categories\/([a-z-]+)$/.exec(href)?.[1];
   if (category)
     return MEDICATION_CATEGORY_VALUES.includes(category as MedicationCategory)
@@ -703,6 +711,16 @@ export function searchJournalMentions(
   } else {
     if (!isValidDayKey(today)) return [];
     const catalog = createJournalReferenceCatalog(data, today);
+    for (const [order, event] of [...catalog.events.values()].sort((a,b)=>b.day.localeCompare(a.day) || b.time.localeCompare(a.time)).entries()) {
+      const option = eventOption(event);
+      const label = event.title || option.name;
+      const preview = (event.note || event.context || event.impact || "").replace(/\s+/g," ").slice(0,84);
+      add({kind:"event",key:"event:"+event.id,label,day:event.day,
+        detail:[event.day,event.time,preview || option.category].filter(Boolean).join(" · "),
+        href:"/journal?event="+encodeURIComponent(event.id)},
+        matchScore(search,label,option.name,event.day,option.category,"event",preview),order);
+    }
+    const writings = new Map(savedJournalWriting(data.dailyCheckIns).map(page=>[page.day,page]));
     const days = new Map([...catalog.days].filter(([key]) => key <= today));
     days.set(today, days.get(today) ?? { intakes: 0, checkIns: 0 });
     const exact = parseJournalCalendarReference(query, today, referenceDay);
@@ -740,7 +758,9 @@ export function searchJournalMentions(
         ]
           .filter(Boolean)
           .join(" · ") || "No entries";
-      const children = reflectionChildren(catalog.reflections.get(day), day);
+      const page = writings.get(day);
+      const children = reflectionChildren(catalog.reflections.get(day), day).map(child=>page ? {...child,
+        detail:[page.day, page.words+" words",page.excerpt.slice(0,72)].join(" · ")} : child);
       add(
         {
           key: `day:${day}`,
@@ -763,6 +783,7 @@ export function searchJournalMentions(
           day === exact.day
         )
           add(child, -3, order);
+        else if (search && page) add({...child,label:page.title},matchScore(search,page.title,page.excerpt,"journal page"),order);
       }
     }
     const weekKeys = new Set(
@@ -808,7 +829,7 @@ export function searchJournalMentions(
   const kinds =
     trigger === "@"
       ? ["medication", "ingredient", "category", "type"]
-      : ["day", "week", "reflection"];
+      : ["day", "week", "reflection", "event"];
   for (const kind of kinds)
     for (const item of candidates
       .filter((item) => item.mention.kind === kind)
@@ -943,6 +964,7 @@ export function createJournalReferenceCatalog(
     categories,
     intakes,
     reflections,
+    events: new Map((data?.events ?? []).map(event=>[event.id,event])),
     days,
     weeks,
     timezone,

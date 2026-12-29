@@ -1,3 +1,4 @@
+import { eventOption } from "@/features/events/event-catalog";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import { DAILY_JOURNAL_MAX_LENGTH } from "./daily-journal";
 import type { Definition, Root, RootContent } from "mdast";
@@ -60,6 +61,7 @@ const safeLabel = (value: string, fallback: string) => {
 /** Alternate local URLs for one entity produce one chip at its first occurrence. */
 function referenceKey(reference: JournalMentionReference) {
   switch (reference.kind) {
+    case "event": return "event:"+reference.id;
     case "medication":
       return `medication:${reference.id}`;
     case "ingredient":
@@ -83,6 +85,10 @@ function referenceLabel(
   catalog: JournalReferenceCatalog,
 ) {
   switch (reference.kind) {
+    case "event": {
+      const event=catalog.events.get(reference.id);
+      return event ? safeLabel(event.title || eventOption(event).name,"Journal event") : "Unavailable event";
+    }
     case "medication":
       return safeLabel(
         catalog.medications.get(reference.id)?.name ?? "",

@@ -6,6 +6,7 @@ import { ApiError } from "./api-error";
 const fields = z
   .object({
     kind: z.enum(eventKinds),
+    optionId: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/).optional(),
     day: z.iso.date(),
     time: z.union([
       z.literal(""),

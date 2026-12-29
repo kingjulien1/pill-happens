@@ -1,42 +1,17 @@
 "use client";
-
-import { useMemo, useState, type FormEvent } from "react";
-import {
-  Activity,
-  BookOpen,
-  Check,
-  ChevronDown,
-  CircleDot,
-  Feather,
-  FileText,
-  Plus,
-  Wind,
-  Waves,
-  CloudRain,
-  type LucideIcon,
-} from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Check, ChevronDown } from "lucide-react";
 import { useJournalState } from "@/providers/journal-provider";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { formatDay, toLocalInput } from "@/lib/domain";
-import {
-  chronological,
-  durationLabel,
-  eventKinds,
-  newEvent,
-  observations,
-  type EventFields,
-  type EventKind,
-  type JournalEvent,
-} from "./event";
+import { observations, type EventFields, type JournalEvent } from "./event";
+import { eventOption, eventKindFor } from "./event-catalog";
+import { EventMark, eventTone } from "./event-mark";
+import { eventTrackingDay } from "@/features/journal/lib/notebook";
+import { EventPicker } from "./event-picker";
 import s from "./events.module.css";
 
-const symbols: Record<EventKind, LucideIcon> = {
-  "Panic attack": Activity,
-  "Anxiety attack": Wind,
-  "Depressive episode": CloudRain,
-  "Other event": CircleDot,
-};
-const detailFields = [
+export const detailFields = [
   [
     "context",
     "What was happening?",
@@ -59,197 +34,13 @@ const detailFields = [
   ],
 ] as const;
 
-type Selection = { id: string; fields: EventFields; original?: JournalEvent };
+export type Selection = {
+  id: string;
+  fields: EventFields;
+  original?: JournalEvent;
+};
 
-export function EventJournal() {
-  const { data, error, refresh } = useJournalState();
-  const [selection, select] = useState<Selection | null>(null);
-  const [filter, setFilter] = useState("All events");
-  const [message, setMessage] = useState("");
-  const entries = useMemo(
-    () => [...(data?.events ?? [])].sort(chronological),
-    [data?.events],
-  );
-  if (!data)
-    return (
-      <div className={s.page} role="status">
-        {error ? (
-          <>
-            {error} <button onClick={() => void refresh()}>Try again</button>
-          </>
-        ) : (
-          "Opening your event journal…"
-        )}
-      </div>
-    );
-  const timezone = data.settings.timezone;
-  const visible = entries.filter(
-    (entry) => filter === "All events" || entry.kind === filter,
-  );
-  function start(source: EventFields["source"]) {
-    setMessage("");
-    select({
-      id: crypto.randomUUID(),
-      fields: newEvent(toLocalInput(new Date(), timezone), source),
-    });
-  }
-  return (
-    <section className={s.page} aria-label="Event journal">
-      <div className={s.intro}>
-        <div className={s.emblem}>
-          <Waves aria-hidden="true" />
-        </div>
-        <h2>Record an event</h2>
-        <p>
-          Capture how a moment felt, what was happening, and what helped. A date
-          and event type are enough to start.
-        </p>
-        <div className={s.actions}>
-          <button className={s.primary} onClick={() => start("direct")}>
-            <Plus /> Log event
-          </button>
-          <button onClick={() => start("notes")}>
-            <FileText /> From notes
-          </button>
-        </div>
-      </div>
-      <div className={s.timelineHead}>
-        <h2>Your timeline</h2>
-        <span>
-          {entries.length} {entries.length === 1 ? "event" : "events"}
-        </span>
-      </div>
-      {entries.length > 0 && (
-        <label className={s.filter}>
-          Show{" "}
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option>All events</option>
-            {eventKinds.map((kind) => (
-              <option key={kind}>{kind}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div role="status" className={s.status}>
-        {message}
-      </div>
-      {!visible.length && (
-        <div className={s.empty}>
-          <BookOpen />
-          <p>
-            {entries.length
-              ? "No events of this type yet."
-              : "Your first event will appear here, on the day it happened."}
-          </p>
-        </div>
-      )}
-      {visible.map((entry, index) => {
-        const Icon = symbols[entry.kind];
-        return (
-          <div key={entry.id}>
-            {visible[index - 1]?.day !== entry.day && (
-              <h3 className={s.date}>
-                {formatDay(entry.day, {
-                  weekday: "short",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </h3>
-            )}
-            <details className={s.record}>
-              <summary>
-                <span className={s.kindIcon} data-kind={entry.kind}>
-                  <Icon />
-                </span>
-                <span className={s.recordTitle}>
-                  <strong>{entry.title || entry.kind}</strong>
-                  <small>
-                    {[
-                      entry.title && entry.kind,
-                      entry.time || "Time unknown",
-                      entry.ongoing
-                        ? "Ongoing"
-                        : entry.durationMinutes &&
-                          durationLabel(entry.durationMinutes),
-                      entry.source === "notes" && "From notes",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </small>
-                </span>
-                <span
-                  className={s.score}
-                  aria-label={
-                    entry.intensity
-                      ? `Intensity ${entry.intensity} out of 10`
-                      : "Intensity unrated"
-                  }
-                >
-                  {entry.intensity ? (
-                    <>
-                      <b>{entry.intensity}</b>/10
-                    </>
-                  ) : (
-                    "Unrated"
-                  )}
-                </span>
-                <ChevronDown size={16} />
-              </summary>
-              <div className={s.recordBody}>
-                {entry.observations.length > 0 && (
-                  <p>
-                    <b>What you noticed</b>
-                    {entry.observations.join(" · ")}
-                  </p>
-                )}
-                {detailFields.map(
-                  ([key, label]) =>
-                    entry[key] && (
-                      <p key={key}>
-                        <b>{label}</b>
-                        {entry[key]}
-                      </p>
-                    ),
-                )}
-                {entry.note && (
-                  <p>
-                    <b>
-                      {entry.source === "notes" ? "Original note" : "Notes"}
-                    </b>
-                    {entry.note}
-                  </p>
-                )}
-                <button
-                  onClick={() => {
-                    setMessage("");
-                    select({ id: entry.id, fields: entry, original: entry });
-                  }}
-                >
-                  <Feather /> Edit event
-                </button>
-              </div>
-            </details>
-          </div>
-        );
-      })}
-      {selection && (
-        <EventEditor
-          key={selection.id}
-          selection={selection}
-          timezone={timezone}
-          close={() => select(null)}
-          saved={(msg) => {
-            setMessage(msg);
-            setFilter("All events");
-            select(null);
-          }}
-        />
-      )}
-    </section>
-  );
-}
-
-function EventEditor({
+export function EventEditor({
   selection,
   timezone,
   close,
@@ -260,7 +51,7 @@ function EventEditor({
   close: () => void;
   saved: (message: string) => void;
 }) {
-  const { mutate, busy } = useJournalState();
+  const { data, mutate, busy } = useJournalState();
   const [fields, setFields] = useState(selection.fields);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -325,6 +116,7 @@ function EventEditor({
       );
     }
   }
+  const option = eventOption(fields);
   const fromNotes = fields.source === "notes";
   const noteInput = (
     <label>
@@ -355,6 +147,18 @@ function EventEditor({
       onOpenChange={(open) => {
         if (!open) requestClose();
       }}
+      headerVariant="intake"
+      context={option.category}
+      contextDetail={
+        fields.day
+          ? formatDay(fields.day, {
+              weekday: "short",
+              month: "short",
+              year: "numeric",
+            })
+          : "Choose the date"
+      }
+      headerSeparator={false}
       showFooterNavigation={false}
       interactionLocked={busy || importing}
     >
@@ -371,7 +175,48 @@ function EventEditor({
           </div>
         </div>
       ) : (
-        <form className={s.form} onSubmit={submit}>
+        <form
+          className={s.form}
+          style={eventTone(option)}
+          onSubmit={submit}
+          data-reference-day={fields.day ? eventTrackingDay(fields) : undefined}
+        >
+          <header className={s.imprint}>
+            <span className={s.seal} key={option.id}>
+              <EventMark option={option} size={34} />
+            </span>
+            <div>
+              <small>
+                {fromNotes ? "Transcribed from notes" : "Event record"}
+              </small>
+              <h3>
+                {option.id === "custom"
+                  ? fields.title.trim() || "A moment to keep"
+                  : option.name}
+              </h3>
+              <span>
+                {[
+                  fields.time || "Time unspecified",
+                  fields.ongoing ? "Ongoing" : null,
+                  fields.intensity && `Intensity ${fields.intensity}/10`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </div>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 160 100"
+              preserveAspectRatio="xMaxYMid slice"
+            >
+              {Array.from({ length: 10 }, (_, i) => (
+                <path
+                  key={i}
+                  d={`M-12 ${94 - i * 4} C48 ${96 - i * 6},42 ${8 - i * 4},85 ${25 + i * 2} S140 ${94 - i * 4},175 ${8 + i * 2}`}
+                />
+              ))}
+            </svg>
+          </header>
           {fromNotes && (
             <div className={s.group}>
               {noteInput}
@@ -416,22 +261,18 @@ function EventEditor({
           )}
           <fieldset className={s.group}>
             <legend>What happened?</legend>
-            <div className={s.kindGrid}>
-              {eventKinds.map((kind) => {
-                const Icon = symbols[kind];
-                return (
-                  <button
-                    key={kind}
-                    type="button"
-                    aria-pressed={fields.kind === kind}
-                    onClick={() => change("kind", kind)}
-                  >
-                    <Icon />
-                    {kind}
-                  </button>
-                );
-              })}
-            </div>
+            <EventPicker
+              events={data?.events ?? []}
+              selected={option}
+              onSelect={(next, customTitle) =>
+                setFields((previous) => ({
+                  ...previous,
+                  optionId: next.id,
+                  kind: eventKindFor(next),
+                  ...(customTitle && { title: customTitle }),
+                }))
+              }
+            />
             <label>
               Short title <small>Optional</small>
               <input

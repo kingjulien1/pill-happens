@@ -20,6 +20,7 @@ export const observations = [
 
 export type EventFields = {
   kind: EventKind;
+  optionId?: string;
   day: string;
   time: string;
   intensity: number | null;

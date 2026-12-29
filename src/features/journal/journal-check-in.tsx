@@ -2,20 +2,18 @@
 
 import { JournalDayBrief } from "./journal-day-brief";
 import { JournalReviewPanel } from "./journal-review-panel";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, type RefObject } from "react";
 import {
   BookOpenText,
   Download,
   FileUp,
   Feather,
-  Rocket,
   CloudCheck,
 } from "lucide-react";
 import { CheckInSection } from "@/components/dialogs/dialog-subsection";
 import { CheckInTrigger } from "@/components/buttons/check-in-trigger";
 import { JournalWritingActivity } from "./journal-writing-activity";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
-import { DialogDivider } from "@/components/dialogs/dialog-divider";
 import themed from "@/components/dialogs/themed-dialog.module.css";
 import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
 import { intakeLaunchFace } from "@/lib/design/today-control-paint";
@@ -41,6 +39,11 @@ export function JournalCheckIn({
   day: string;
   libraryDialog?: {
     open: boolean;
+    directWriterActive: boolean;
+    directWriterOpen: boolean;
+    writerOpener: RefObject<HTMLButtonElement | null>;
+    closeWriter: () => void;
+    writerClosed: () => void;
     onOpenChange: (open: boolean) => void;
     onClosed: () => void;
     returnFocus: () => HTMLElement | null;
@@ -108,6 +111,17 @@ export function JournalCheckIn({
       );
     }
   };
+  const writerProps = {
+    id: `${id}-writing`,
+    value: writing.note,
+    onChange: writing.setNote,
+    disabled: busy,
+    day,
+    period: "morning" as const,
+    savedAt: writing.page?.updatedAt,
+    saving: save.controls,
+    stats,
+  };
   return (
     <>
       <CheckInTrigger
@@ -123,6 +137,18 @@ export function JournalCheckIn({
         open={open}
         onOpen={() => setOpen(true)}
       />
+      {libraryDialog?.directWriterActive && !open && (
+        <ReflectionDialog
+          {...writerProps}
+          launcher={null}
+          launcherRef={libraryDialog.writerOpener}
+          open={libraryDialog.directWriterOpen}
+          onOpenChange={(next) => {
+            if (!next) libraryDialog.closeWriter();
+          }}
+          onClosed={libraryDialog.writerClosed}
+        />
+      )}
       <ThemedDialog
         open={open}
         onOpenChange={setOpen}
@@ -141,33 +167,25 @@ export function JournalCheckIn({
         })}
       >
         <div className={styles.body} data-journal-sections>
-          <DialogDivider icon={Rocket} />
-          <CheckInSection caption="Day in brief">
-            <JournalDayBrief key={day} day={day} note={writing.note} />
-          </CheckInSection>
           <CheckInSection
             caption={pageLabel}
             detail={`${stats.words} ${stats.words === 1 ? "word" : "words"} · ${stats.paragraphs} ${stats.paragraphs === 1 ? "paragraph" : "paragraphs"}`}
-            description="Your writing saves automatically as you edit."
+            description="One page for the whole tracking day."
           >
             <div className={`${styles.panel} ${styles.writingPanel}`}>
+              <div className={styles.folioDate}>
+                <Feather size={16} aria-hidden="true" />
+                {formatDay(day, { weekday: "long", month: "long" })}
+              </div>
               <p className={styles.excerpt}>
                 {stats.excerpt ||
                   "What is one small thing you want to remember about this day?"}
               </p>
               <ReflectionDialog
+                {...writerProps}
                 launcherRef={writingTrigger}
-                id={`${id}-writing`}
-                value={writing.note}
-                onChange={writing.setNote}
-                disabled={busy}
-                day={day}
-                period="morning"
                 open={writingOpen}
                 onOpenChange={setWritingOpen}
-                savedAt={writing.page?.updatedAt}
-                saving={save.controls}
-                stats={stats}
                 launcher={
                   <SecondaryIntakeButton
                     ref={writingTrigger}
@@ -195,10 +213,11 @@ export function JournalCheckIn({
               />
             </div>
           </CheckInSection>
+          <CheckInSection caption="Day in brief">
+            <JournalDayBrief key={day} day={day} note={writing.note} />
+          </CheckInSection>
           {open && (
-            <CheckInSection
-              caption="Writing review"
-            >
+            <CheckInSection caption="Writing review">
               <JournalReviewPanel
                 key={day}
                 day={day}
