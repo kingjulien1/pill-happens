@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  historyIntakeDose,
   intakeNotificationText,
   receiptLineParts,
 } from "./intake-notification-text";
@@ -46,8 +47,14 @@ test("omit missing routes and show the lock deadline only while it is active", (
 });
 
 test("saved receipts use the current category label and preserve medication-specific locks", () => {
-  assert.equal(receiptLineParts({ ...record, lockLabel: "Opioid / Opiate" })?.lockLabel, "Opiate");
-  assert.equal(receiptLineParts({ ...record, lockLabel: record.name })?.lockLabel, record.name);
+  assert.equal(
+    receiptLineParts({ ...record, lockLabel: "Opioid / Opiate" })?.lockLabel,
+    "Opiate",
+  );
+  assert.equal(
+    receiptLineParts({ ...record, lockLabel: record.name })?.lockLabel,
+    record.name,
+  );
 });
 
 test("removals and other notification types keep their existing copy", () => {
@@ -78,4 +85,33 @@ test("display metadata errors fall back without interrupting a confirmed save", 
       intakeNotificationText({ after: { ...record, ...patch } }),
       undefined,
     );
+});
+
+test("history uses recorded strength and quantity, and preserves text-only archived totals", () => {
+  const title = "2.5 mg intake updated for Sample.";
+  assert.deepEqual(
+    historyIntakeDose(title, "", { quantity: 0.25, strengthMg: 10 }),
+    {
+      calculation: "0.25 × 10mg",
+      amount: "2.5mg",
+    },
+  );
+  assert.deepEqual(
+    historyIntakeDose(title, "Taken 16:00 · 0.25 × 10mg · swallowed"),
+    {
+      calculation: "0.25 × 10mg",
+      amount: "2.5mg",
+    },
+  );
+  assert.deepEqual(
+    historyIntakeDose(title, "Amount: 1 tablet → 0.25 tablets"),
+    {
+      calculation: undefined,
+      amount: "2.5mg",
+    },
+  );
+  assert.equal(
+    historyIntakeDose("Sample removed.", "Taken 16:00 · 1 × 10mg"),
+    undefined,
+  );
 });

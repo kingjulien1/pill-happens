@@ -3,23 +3,43 @@ import { memo, useId, useState } from "react";
 import { ChevronDown, ArrowUpRight, Target } from "lucide-react";
 import { toLocalInput } from "@/lib/domain";
 import { receiptGoalHref } from "@/features/goals/lib/receipt-goal-check-in";
-import { NotificationFaceCopy, notificationLock } from "./notification-face";
+import {
+  NotificationArt,
+  NotificationHeading,
+  notificationLock,
+} from "./notification-face";
 import { NotificationChangePreview } from "./notification-change-preview";
 import { NOTIFICATION_STATUS_REGISTRY } from "./notification-status-badge";
-import { useJournal } from "@/providers/journal-provider";
+import { intervalText } from "@/features/timing-rules/timing-rules";
 import type { NoticeLock } from "./notification-lock-meta";
 import type { JournalNotificationDetails } from "./journal-notification";
+import { historyIntakeDose } from "./lib/intake-notification-text";
 import type { RecentNotice } from "./lib/recent-notifications";
 import styles from "./notification-history.module.css";
 
-/** Reads the journal clock shared by the page, including updates on PWA resume. */
-function HistoryLockStamp({ lock }: { lock: NoticeLock }) {
-  const { now } = useJournal();
+/** Show the recorded interval even when the receipt is opened days later. Older
+ * notices without a dose timestamp can describe only the lock remaining at issue. */
+function HistoryLockStamp({
+  lock,
+  from,
+  full = false,
+}: {
+  lock: NoticeLock;
+  from: number;
+  full?: boolean;
+}) {
   const end = new Date(lock.lockedUntil);
+  const minutes = Math.ceil((lock.lockedUntil - from) / 60_000);
+  const prefix =
+    minutes > 0 ? "locked " + intervalText(minutes) + " until" : "cleared at";
+  const clock = toLocalInput(end, lock.timeZone).slice(11);
   return (
-    <span className={styles.pastLock} title={lock.label}>
-      {now && now.getTime() >= lock.lockedUntil ? "locked and cleared at" : "locked until"}{" "}
-      <time dateTime={end.toISOString()}>{toLocalInput(end, lock.timeZone).slice(11)}</time>
+    <span
+      className={full ? styles.fullLock : styles.pastLock}
+      title={lock.label + " · " + prefix + " " + clock}
+    >
+      {full && <b>{lock.label} · </b>}
+      <span>{prefix}</span> <time dateTime={end.toISOString()}>{clock}</time>
     </span>
   );
 }
@@ -43,15 +63,27 @@ export const HistoryCard = memo(function HistoryCard({
   const links = details?.links?.filter(
     (link) => link.label.trim().toLowerCase() !== "view entry",
   );
-  const expandable = Boolean(
-    details?.preview ||
-    details?.paragraphs?.length ||
-    details?.facts?.length ||
-    goal ||
-    links?.length ||
-    details?.footer,
+  const lockStart = intake?.lockedUntil
+    ? Date.parse(intake.takenAt)
+    : notice.createdAt;
+  const dose =
+    (kind === "success" || !notice.kind) && notice.variant !== "unchanged"
+      ? historyIntakeDose(notice.heading, notice.message, intake)
+      : undefined;
+  const status = notice.kind
+    ? NOTIFICATION_STATUS_REGISTRY[
+        notice.variant === "unchanged" ? "unchanged" : kind
+      ].label
+    : "Notice";
+  const title = (
+    <NotificationHeading
+      kind={kind}
+      variant={notice.variant}
+      heading={notice.heading}
+      intake={intake}
+      updated={!!details?.preview?.before}
+    />
   );
-  const Face = expandable ? "button" : "div";
   const date = new Date(notice.createdAt);
   return (
     <article
@@ -65,42 +97,49 @@ export const HistoryCard = memo(function HistoryCard({
       aria-labelledby={id + "-title"}
     >
       <div className="notice-content">
-        <div className={styles.receiptStamps}>
-          <time className="notice-stamp" dateTime={date.toISOString()}>
-            <span className="sr-only">{notice.kind ? NOTIFICATION_STATUS_REGISTRY[notice.variant === "unchanged" ? "unchanged" : kind].label : "Notice"} · </span>
-            {toLocalInput(date, zone).slice(11)}
-          </time>
-          {lock && <HistoryLockStamp lock={lock} />}
-        </div>
-        <div className="journal-notification-header">
-          <Face
-            className={styles.receiptToggle}
-            {...(expandable
-              ? {
-                  type: "button" as const,
-                  "aria-expanded": expanded,
-                  "aria-controls": id + "-details",
-                  onClick: () => setExpanded((open) => !open),
-                }
-              : {})}
-          >
-            <NotificationFaceCopy
-              heading={notice.heading}
-              message={notice.message}
-              variant={notice.variant}
-              kind={kind}
-              headingId={id + "-title"}
-              messageId={id + "-message"}
-              intake={intake}
-              updated={!!details?.preview?.before}
-            />
-            {expandable && (
-              <i className="notice-tile notice-icon" aria-hidden="true">
-                <ChevronDown size={18} />
-              </i>
-            )}
-          </Face>
-        </div>
+        <button
+          type="button"
+          className={styles.receiptToggle}
+          aria-expanded={expanded}
+          aria-controls={id + "-details"}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          <NotificationArt
+            kind={kind}
+            variant={notice.variant}
+            intake={intake}
+            badge={false}
+          />
+          <span className={styles.copy}>
+            <span className={styles.headline} id={id + "-title"}>
+              <span className="sr-only">{status} · </span>
+              <time dateTime={date.toISOString()}>
+                {toLocalInput(date, zone).slice(11)}
+              </time>
+              <i aria-hidden="true" />
+              <strong className={styles.clip}>{title}</strong>
+            </span>
+            <span className={styles.detailRow}>
+              {dose ? (
+                <span className={styles.dose}>
+                  {dose.calculation && (
+                    <>
+                      <span className={styles.clip}>{dose.calculation}</span>
+                      <span aria-hidden="true">·</span>
+                    </>
+                  )}
+                  <b>{dose.amount}</b>
+                </span>
+              ) : (
+                <span className={styles.clip}>{notice.message}</span>
+              )}
+              {lock && <HistoryLockStamp lock={lock} from={lockStart} />}
+            </span>
+          </span>
+          <i className="notice-tile notice-icon" aria-hidden="true">
+            <ChevronDown size={18} />
+          </i>
+        </button>
         <div
           id={id + "-details"}
           hidden={!expanded}
@@ -108,6 +147,11 @@ export const HistoryCard = memo(function HistoryCard({
         >
           {expanded && (
             <>
+              <div className={styles.fullSummary}>
+                <strong>{notice.heading}</strong>
+                <p>{notice.message}</p>
+                {lock && <HistoryLockStamp lock={lock} from={lockStart} full />}
+              </div>
               {details?.preview && (
                 <NotificationChangePreview
                   preview={details.preview}

@@ -22,6 +22,61 @@ export function notificationLock(intake?: Intake, fallback?: NoticeLock) {
     : fallback;
 }
 
+type FaceIdentity = {
+  kind: JournalToastKind;
+  variant?: "intake-saved" | "unchanged";
+  reversed?: boolean;
+  icon?: ReactNode;
+  intake?: Intake;
+};
+
+/** A history receipt keeps the same identifying glyph as its live notification. */
+export function NotificationArt({
+  kind,
+  variant,
+  reversed = false,
+  icon,
+  intake,
+  badge = true,
+}: FaceIdentity & { badge?: boolean }) {
+  const statusKey = variant === "unchanged" ? "unchanged" : kind;
+  const StatusIcon = NOTIFICATION_STATUS_REGISTRY[statusKey].Icon;
+  return (
+    <span className="journal-notification-art notice-tile" aria-hidden="true">
+      {intake || variant === "intake-saved" ? (
+        <CloudCheck />
+      ) : (
+        (icon ?? (
+          <ToastSymbol kind={kind} variant={variant} reversed={reversed} />
+        ))
+      )}
+      {badge && (
+        <span className="notice-status" data-status={statusKey}>
+          <StatusIcon />
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function NotificationHeading({
+  kind,
+  variant,
+  intake,
+  updated,
+  heading,
+}: FaceIdentity & { updated?: boolean; heading: ReactNode }) {
+  return intake && kind === "success" && variant !== "unchanged" ? (
+    <>
+      <b>{formatDose(intake.strengthMg * intake.quantity)} mg</b>
+      {updated ? " intake updated for " : " recorded for "}
+      <b>{intake.name}</b>.
+    </>
+  ) : (
+    <>{heading}</>
+  );
+}
+
 /** The live toast and historical receipt share the same face without sharing their lifecycles. */
 export function NotificationFaceCopy({
   kind,
@@ -46,41 +101,18 @@ export function NotificationFaceCopy({
   intake?: Intake;
   updated?: boolean;
 }) {
-  const status =
-    NOTIFICATION_STATUS_REGISTRY[variant === "unchanged" ? "unchanged" : kind];
-  const success = kind === "success" && variant !== "unchanged";
   return (
     <span className="journal-notification-summary-content">
-      <span className="journal-notification-art notice-tile" aria-hidden="true">
-        {intake || variant === "intake-saved" ? (
-          <CloudCheck />
-        ) : (
-          (icon ?? (
-            <ToastSymbol kind={kind} variant={variant} reversed={reversed} />
-          ))
-        )}
-        <span
-          className="notice-status"
-          data-status={variant === "unchanged" ? "unchanged" : kind}
-        >
-          <status.Icon />
-        </span>
-      </span>
+      <NotificationArt {...{ kind, variant, reversed, icon, intake }} />
       <span className="journal-notification-copy">
         <strong
           className="journal-toast-heading-text"
           id={headingId}
           title={typeof heading === "string" ? heading : undefined}
         >
-          {intake && success ? (
-            <>
-              <b>{formatDose(intake.strengthMg * intake.quantity)} mg</b>
-              {updated ? " intake updated for " : " recorded for "}
-              <b>{intake.name}</b>.
-            </>
-          ) : (
-            heading
-          )}
+          <NotificationHeading
+            {...{ kind, variant, intake, updated, heading }}
+          />
         </strong>
         <span
           className="journal-notification-description"

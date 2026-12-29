@@ -4,12 +4,13 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
   Fragment,
 } from "react";
-import { Bell, ChevronDown, History, Sunrise, TimerReset } from "lucide-react";
+import { ChevronDown, TimerReset } from "lucide-react";
 import { useJournal } from "@/providers/journal-provider";
 import { dayKey, toLocalInput } from "@/lib/domain";
 import { INTAKE_ACTION_GEOMETRY } from "@/lib/design/action-button-system";
@@ -24,6 +25,7 @@ import {
   historyDuration,
   historyIntervals,
   intervalNotices,
+  occupiedHistory,
 } from "./lib/notification-history-intervals";
 import { HistoryCard } from "./notification-history-card";
 import styles from "./notification-history.module.css";
@@ -105,8 +107,10 @@ function Boundary({
   );
 }
 
-/** An original bell suspended above two echo arcs. All artwork is decorative, including its motion. */
+/** The shell swings from its crown. The independently suspended clapper trails
+ * the shell and the two small sound waves follow the clapper’s strikes. */
 function QuietBell() {
+  const brass = useId();
   return (
     <svg
       className={styles.quietArt}
@@ -116,34 +120,53 @@ function QuietBell() {
       fill="none"
       aria-hidden="true"
     >
-      <g className={styles.echo} stroke="currentColor">
-        <path d="M37 68c17 21 81 21 100 0" />
-        <path d="M47 75c17 15 62 15 80 0" />
-      </g>
-      <g fill="currentColor" opacity=".65">
-        <circle cx="32" cy="33" r="1.5" />
-        <circle cx="145" cy="50" r="1.2" />
-        <path d="m122 14 1.2 3.8 3.8 1.2-3.8 1.2-1.2 3.8-1.2-3.8-3.8-1.2 3.8-1.2Z" />
-      </g>
-      <g
-        className={styles.bellSwing}
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      >
-        <path d="M82 28v-4a5 5 0 0 1 10 0v4" fill="var(--bell-crown)" />
+      <defs>
+        <linearGradient id={brass} x1="0" x2="1" y1=".15" y2=".3">
+          <stop stopColor="#925022" />
+          <stop offset=".23" stopColor="#e9a648" />
+          <stop offset=".4" stopColor="#fff0b0" />
+          <stop offset=".57" stopColor="#f4c769" />
+          <stop offset=".85" stopColor="#b77531" />
+          <stop offset="1" stopColor="#e7ad55" />
+        </linearGradient>
+      </defs>
+      <ellipse
+        cx="87"
+        cy="85"
+        rx="22"
+        ry="3"
+        fill="currentColor"
+        opacity=".09"
+      />
+      <g stroke="#d4a956" strokeWidth="1.7" strokeLinecap="round">
         <path
-          d="M61 65c7-8 7-13 8-22a18 18 0 0 1 36 0c1 9 2 14 8 22-11 5-40 5-52 0Z"
-          fill="var(--bell-fill)"
+          className={styles.waveLeft}
+          d="M56 59q-4-4-5-10m-3 15q-6-5-7-12"
         />
+        <path className={styles.waveRight} d="M118 59q4-4 5-10m3 15q6-5 7-12" />
+      </g>
+      <g className={styles.bellSwing}>
+        <g className={styles.clapper}>
+          <path d="M87 31v38" stroke="#996024" strokeWidth="3" />
+          <circle cx="87" cy="69" r="5" fill="#bc7e38" stroke="#6b421e" />
+        </g>
+        <g stroke="#74471e" strokeWidth="1.5" strokeLinejoin="round">
+          <path
+            d="M83 29v-7a4 4 0 0 1 8 0v7"
+            stroke="#d39a45"
+            strokeWidth="3.5"
+          />
+          <path
+            d="M60 64c7-8 8-12 9-22a18 18 0 0 1 36 0c1 10 2 14 9 22-10 5-44 5-54 0Z"
+            fill={`url(#${brass})`}
+          />
+          <path d="M60 64q27 7 54 0v3q-27 7-54 0Z" fill="#c59043" />
+        </g>
         <path
-          d="M81 71c2 6 10 6 12 0M75 43c0-5 3-10 7-11"
+          d="M75 44q1-9 7-12m-18 29q22 5 46 0"
+          stroke="#fff1bc"
           strokeLinecap="round"
-        />
-        <path
-          d="M60 59c-4-3-7-8-7-13m62 9c4-3 6-7 6-11"
-          strokeWidth="1.3"
-          opacity=".6"
+          opacity=".8"
         />
       </g>
     </svg>
@@ -168,16 +191,20 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
   const keyboardReveal = useRef(false);
   const newInterval = useRef<HTMLDivElement>(null);
   const groups = useMemo(
-    () => intervalNotices(notices, all.slice(0, depth), day.reset),
-    [notices, all, depth, day.reset],
+    () => intervalNotices(notices, all, day.reset),
+    [notices, all, day.reset],
   );
-  const latest =
-    groups[0][0]?.createdAt ??
-    groups.find((group) => group.length)?.[0].createdAt;
+  const { visible, next: nextIndex } = occupiedHistory(groups, depth);
+  const latest = groups[visible[0]]?.[0]?.createdAt;
   const top = Math.max(anchor, latest ?? anchor);
-  const next = all[depth];
-  const oldest = all[depth - 1].start;
-  const total = groups.reduce((sum, group) => sum + group.length, 0);
+  const next = nextIndex === undefined ? undefined : all[nextIndex];
+  const historyStart = all[all.length - 1].start;
+  const oldest = visible.length
+    ? all[visible[visible.length - 1]].start
+    : historyStart;
+  const total = visible.reduce((sum, i) => sum + groups[i].length, 0);
+  const firstUpper =
+    visible.length && visible[0] !== 0 ? all[visible[0]].end : top;
   useEffect(() => {
     refreshRecent();
     const refresh = () => {
@@ -199,29 +226,51 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
       keyboardReveal.current = false;
     }
   }, [depth]);
+  // Store the first occupied window as the reveal cursor so later arrivals
+  // can appear above it without hiding receipts that were already visible.
+  if (!visible.length && nextIndex !== undefined) setDepth(nextIndex + 1);
   return (
     <section className={styles.history} aria-label="Notification history">
       <header className={styles.heading}>
-        <div className={styles.emblem} aria-hidden="true">
-          <History size={27} />
-        </div>
         <div className={styles.title}>
           <h2>Notification history</h2>
-          <p>
-            {historyDuration(top - oldest)} in view
-          </p>
+          <p>{historyDuration(top - oldest)} in view</p>
         </div>
         <div className={styles.tally}>
-          <b key={total}>{total} {total === 1 ? "notice" : "notices"}</b>
-          <small>{latest === undefined ? "None in view" : <>Latest <Time at={latest} zone={zone} /></>}</small>
+          <b key={total}>
+            {total} {total === 1 ? "notice" : "notices"}
+          </b>
+          <small>
+            {latest === undefined ? (
+              "None in view"
+            ) : (
+              <>
+                Latest <Time at={latest} zone={zone} />
+              </>
+            )}
+          </small>
         </div>
       </header>
       <span className="sr-only" role="status">
         {total} {total === 1 ? "notification" : "notifications"} shown.{" "}
         {next ? "" : "End of available history."}
       </span>
-      <Boundary start={top} zone={zone} />
-      {groups.map((group, index) => {
+      <Boundary start={firstUpper} zone={zone} />
+      {!visible.length && (
+        <>
+          <div className={styles.empty}>
+            <QuietBell />
+            <h3>The bell’s off duty.</h3>
+            <p>
+              No notifications from <Time at={oldest} zone={zone} /> to{" "}
+              <Time at={top} zone={zone} />.
+            </p>
+          </div>
+          {oldest !== top && <Boundary start={oldest} end={top} zone={zone} />}
+        </>
+      )}
+      {visible.map((index) => {
+        const group = groups[index];
         const range = all[index];
         const upper = index === 0 ? top : range.end;
         return (
@@ -233,29 +282,13 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
               role="group"
               aria-label={`Notifications from ${clock(range.start, zone)} to ${clock(upper, zone)}`}
             >
-              {group.length ? (
-                <ol data-history-list>
-                  {group.map((notice) => (
-                    <li key={notice.key}>
-                      <HistoryCard notice={notice} zone={zone} />
-                    </li>
-                  ))}
-                </ol>
-              ) : index === 0 ? (
-                <div className={styles.empty}>
-                  <QuietBell />
-                  <h3>The bell’s off duty.</h3>
-                  <p>
-                    No notifications from <Time at={range.start} zone={zone} />{" "}
-                    to <Time at={upper} zone={zone} />.
-                  </p>
-                </div>
-              ) : (
-                <p className={styles.quiet}>
-                  <Bell size={13} aria-hidden="true" /> A quiet stretch. No
-                  notifications.
-                </p>
-              )}
+              <ol data-history-list>
+                {group.map((notice) => (
+                  <li key={notice.key}>
+                    <HistoryCard notice={notice} zone={zone} />
+                  </li>
+                ))}
+              </ol>
             </div>
             {range.start !== upper && (
               <Boundary start={range.start} end={upper} zone={zone} />
@@ -263,7 +296,7 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
           </Fragment>
         );
       })}
-      {next ? (
+      {next && nextIndex !== undefined ? (
         <button
           type="button"
           className={styles.earlier}
@@ -276,7 +309,7 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
             if (now - lastPress.current < 350) return;
             lastPress.current = now;
             keyboardReveal.current = event.detail === 0;
-            setDepth(Math.min(depth + 1, all.length));
+            setDepth(nextIndex + 1);
           }}
         >
           <TimerReset aria-hidden="true" />
@@ -290,17 +323,17 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
           <ChevronDown aria-hidden="true" />
         </button>
       ) : (
-        <footer className={styles.dawn}>
-          <Sunrise aria-hidden="true" />
+        <footer className={styles.dawn} data-history-dawn>
+          <span className={styles.sun} aria-hidden="true" />
           <div>
             <strong>
-              {oldest === day.start
-                ? "Daybreak. Back to the beginning."
+              {historyStart === day.start
+                ? "The start of your tracking day"
                 : "You’ve reached 24 hours."}
             </strong>
             <p>
-              {oldest === day.start
-                ? "Your tracking day began at 06:00."
+              {historyStart === day.start
+                ? "06:00 · Daybreak"
                 : "The clocks changed during this tracking day."}
             </p>
           </div>

@@ -11,6 +11,7 @@ import {
   historyDay,
   historyIntervals,
   intervalNotices,
+  occupiedHistory,
 } from "./notification-history-intervals";
 
 test("receipts survive reload, retain legacy text, isolate journals and expire", (t) => {
@@ -114,4 +115,23 @@ test("local midnight and both clock changes respect the tracking day and 24-hour
     );
     assert.equal(historyDay(bounds.reset, zone).start, bounds.reset);
   }
+});
+
+test("one press reveals the next occupied window across gaps; empty tails end immediately", () => {
+  const groups = [[], [], ["first"], [], ["second"], [], []];
+  assert.deepEqual(occupiedHistory(groups, 1), { visible: [], next: 2 });
+  assert.deepEqual(occupiedHistory(groups, 3), { visible: [2], next: 4 });
+  assert.deepEqual(occupiedHistory(groups, 5), {
+    visible: [2, 4],
+    next: undefined,
+  });
+  // An incoming notification appears above earlier windows already revealed.
+  assert.deepEqual(occupiedHistory([["new"], ...groups.slice(1)], 5), {
+    visible: [0, 2, 4],
+    next: undefined,
+  });
+  assert.deepEqual(occupiedHistory([[], []], 1), {
+    visible: [],
+    next: undefined,
+  });
 });

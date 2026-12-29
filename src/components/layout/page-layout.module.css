@@ -9,6 +9,12 @@
   padding-inline: max(24px, env(safe-area-inset-left))
     max(24px, env(safe-area-inset-right));
 }
+.shell.noticeHistory {
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.shell.noticeHistory:has(footer[data-history-dawn]) {
+  padding-bottom: 0;
+}
 /* The fixed intake dock owns its measured mobile bottom reserve. */
 .shell:not(:global(.with-intake-dock)) {
   padding-bottom: max(28px, env(safe-area-inset-bottom));
@@ -148,6 +154,9 @@
   text-wrap: pretty;
 }
 @media (min-width: 640px) {
+  .shell.noticeHistory {
+    padding-inline: max(21.33px, env(safe-area-inset-left)) max(21.33px, env(safe-area-inset-right));
+  }
   .shell {
     padding-inline: max(32px, env(safe-area-inset-left))
       max(32px, env(safe-area-inset-right));

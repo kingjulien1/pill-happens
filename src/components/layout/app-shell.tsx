@@ -23,6 +23,7 @@ export function AppShell({
   const path = usePathname();
   const intakePage =
     path === "/" || /^\/history\/\d{4}-\d{2}-\d{2}$/.test(path);
+  const historyPage = path === "/notifications";
   const guidePage = path === "/guide" || path === "/developer-guide";
   const dockedPage = path === "/" || path === "/medications";
   const { data, error, refresh } = useJournalState();
@@ -33,7 +34,7 @@ export function AppShell({
       className={
         guidePage
           ? guideStyles.shell
-          : `${layoutStyles.shell} ${intakePage ? layoutStyles.timeline : ""} ${dockedPage ? "with-intake-dock" : ""}`
+          : `${layoutStyles.shell} ${historyPage ? layoutStyles.noticeHistory : ""} ${intakePage ? layoutStyles.timeline : ""} ${dockedPage ? "with-intake-dock" : ""}`
       }
       data-guide-shell={guidePage || undefined}
       data-page-layout={
@@ -82,7 +83,7 @@ export function AppShell({
           <CardEntrySequence
             hidden={reloading}
             key={path}
-            className={`min-w-0 flex-1 ${intakePage ? "" : "page-enter"} ${path === "/" ? "flex flex-col" : ""}`}
+            className={`min-w-0 flex-1 ${intakePage ? "" : "page-enter"} ${path === "/" || historyPage ? "flex flex-col" : ""}`}
           >
             <JournalReferenceArrival />
             <JournalFieldReferences />

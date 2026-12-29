@@ -53,3 +53,22 @@ export function intervalNotices<T extends { createdAt: number }>(
   }
   return groups;
 }
+
+/** The reveal cursor is a real interval index. Empty windows take neither a
+ * button press nor a separator, even when several consecutive windows are empty. */
+export function occupiedHistory(
+  groups: readonly (readonly unknown[])[],
+  depth: number,
+) {
+  const visible: number[] = [];
+  let next: number | undefined;
+  for (let i = 0; i < groups.length; i++) {
+    if (!groups[i].length) continue;
+    if (i >= depth) {
+      next = i;
+      break;
+    }
+    visible.push(i);
+  }
+  return { visible, next };
+}
