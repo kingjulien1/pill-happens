@@ -40,7 +40,7 @@ test("receipts survive reload, retain legacy text, isolate journals and expire",
       heading: "Saved",
       message: "Entry saved.",
     };
-    const legacy = { ...item, key: "legacy", createdAt: now - 3600000 };
+    const legacy = { ...item, key: "legacy", createdAt: now - 3600000, heading: "5 mg daily max saved.", message: "Opiate · Nov 30 → Open-ended" };
     storage.setItem(
       "journal-recent:v1:A:legacy",
       JSON.stringify({ ...legacy, undo: { token: "fixture" } }),
@@ -53,6 +53,7 @@ test("receipts survive reload, retain legacy text, isolate journals and expire",
       ["receipt", "legacy"],
     );
     assert.equal("undo" in recentSnapshot("A")[1], false);
+    assert.equal(recentSnapshot("A")[1].message, "Opiods · Nov 30 → Open-ended");
     assert.deepEqual(recentSnapshot("B"), []);
     bindRecent("B");
     recordRecent({ ...item, heading: "Other journal" });

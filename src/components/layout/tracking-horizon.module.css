@@ -52,39 +52,59 @@
   top: 0;
   transform: rotate(180deg);
 }
+.top .sky {
+  /* A warm central corona dissolves sideways into peach, then dusty rose. */
+  background:
+    radial-gradient(ellipse 42% 100% at 50% 116%, #ffe6a5a3, #ffbd7242 64%, transparent),
+    linear-gradient(to top, #ec8c727d, #e8948547 33%, #d288a62b 64%, transparent);
+}
+.top .sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 16% 2.5% at 31% 83%, #fff1c642, transparent),
+    radial-gradient(ellipse 23% 2.2% at 73% 71%, #ffdaf140, transparent),
+    radial-gradient(ellipse 12% 1.4% at 80% 75%, #ffdeb835, transparent);
+}
 .top .orb {
   bottom: calc(var(--sun-size) * -0.74);
+  background: radial-gradient(circle at 50% 28%, #fff9db, #ffe9a4 40%, #ffc169 76%, #f69c72);
+  box-shadow: inset 0 1px 3px #fff7cc, 0 0 11px #ffecad, 0 0 32px #ffc87cc7, 0 0 62px 9px #f8ad9459;
 }
 .bottom {
-  height: calc(var(--edge-height) * (1 + 1 / 7.75));
+  --night-clearance: 0px;
+  --moon-size: clamp(2.85rem, 11vw, 4.2rem);
+  --moon-x: max(16%, calc(50% - 13rem));
   bottom: 0;
+  height: calc(var(--edge-height) * (1 + 1 / 7.75) + var(--night-clearance));
+}
+@media (max-width: 767px) {
+  :global(html[data-intake-docked="true"]) .bottom {
+    --night-clearance: var(--intake-dock-height, 0px);
+  }
 }
 .sky[data-sky="night"] {
   --low: #9fa4ef;
   --high: #5657b1;
+  background:
+    radial-gradient(ellipse 32% 38% at var(--moon-x) calc(100% - var(--night-clearance) - var(--moon-size) / 2),
+      #c4bdee38, transparent),
+    linear-gradient(to top, #5358a567, #555ba52c 50%, transparent);
 }
 .sky[data-sky="night"] .orb {
-  bottom: calc(var(--sun-size) * -0.48);
-  background: none;
-  box-shadow: none;
-  filter: drop-shadow(0 0 0.45rem #e3dcffbd) drop-shadow(0 0 1.1rem #b0afff80);
+  left: var(--moon-x);
+  bottom: calc(var(--night-clearance) + .5rem);
+  width: var(--moon-size);
+  overflow: hidden;
+  background: radial-gradient(circle at 33% 29%, #fff9e9, #e5e0dc 49%, #c1bdcc 74%, #9998b3 97%);
+  box-shadow: inset 1px 1px 2px #fff8ebcc, inset -2px -1px 4px #8785a887,
+    0 0 7px #f9edd194, 0 0 22px 4px #c7c9fb63, 0 0 42px 10px #b5b7f42b;
 }
-.sky[data-sky="night"] .orb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 18%,
-    #f9f2ff,
-    #d6d1fa 45%,
-    #9096cf 80%
-  );
-  mask-image: radial-gradient(circle at 73% 10%, transparent 42%, #000 43%);
-}
+.orb svg { display: block; width: 100%; height: 100%; }
 .stars {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--night-clearance);
   margin: auto;
   max-width: 46rem;
 }

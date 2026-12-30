@@ -45,6 +45,9 @@
   --intake-rim-overlay: linear-gradient(color-mix(in srgb, var(--color-indigo-800) 30%, transparent) 0 0);
   --action-frame-inset: 4.77px;
   --action-frame-stroke: 3.8px;
+  --intake-draft-paint: linear-gradient(105deg, #312454, #372876 65%, #29356b);
+  --intake-rim-stroke: calc(var(--action-frame-stroke) * (1 - 1 / 5.75));
+  --intake-rim-inset: calc(var(--action-frame-inset) * (1 + 1 / 5.75) + var(--action-frame-stroke) / 5.75);
   --log-clock-size: calc(13.5px * (1 + 1 / 7.75) * 5 / 6);
   --log-clock-weight: calc(822 * (1 - 1 / 8.5));
   --log-clock-font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;

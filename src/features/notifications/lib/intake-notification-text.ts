@@ -1,5 +1,5 @@
 import { formatDose, toLocalInput } from "@/lib/domain";
-import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
+import { currentCategoryLabel } from "@/features/medications/lib/medication-categories";
 import { INTAKE_ROUTES } from "@/features/intakes/lib/intake-routes";
 import {
   intakeUpdatePreview,
@@ -16,7 +16,7 @@ export type ReceiptLineFields = Pick<
   | "route"
   | "lockedUntil"
   | "lockLabel"
->;
+> & Partial<Pick<IntakeSnapshot, "name">>;
 
 /** The visible line and plain-text history use the same readings and journal timezone. */
 export function receiptLineParts(record: ReceiptLineFields, now = Date.now()) {
@@ -28,10 +28,7 @@ export function receiptLineParts(record: ReceiptLineFields, now = Date.now()) {
     return {
       time: clock(record.takenAt),
       // Older save receipts kept the display label, rather than a category ID.
-      lockLabel:
-        record.lockLabel === "Opioid / Opiate"
-          ? getMedicationCategory("opioid").label
-          : record.lockLabel,
+      lockLabel: record.lockLabel && record.lockLabel !== record.name ? currentCategoryLabel(record.lockLabel) : record.lockLabel,
       quantity: formatDose(record.quantity),
       strength: formatDose(record.strengthMg) + "mg",
       route:

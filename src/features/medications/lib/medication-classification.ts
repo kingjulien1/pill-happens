@@ -1,4 +1,5 @@
 import {
+  OPIOID_CATEGORY_LABEL,
   getMedicationCategories,
   type MedicationCategoryMetadata,
 } from "./medication-categories";
@@ -23,12 +24,12 @@ export const MEDICATION_CLASSIFICATIONS = [
   },
   {
     value: "opioid",
-    label: "Opiate",
-    description: "Marked as an opiate in your journal.",
+    label: OPIOID_CATEGORY_LABEL,
+    description: `Marked in the ${OPIOID_CATEGORY_LABEL} category.`,
   },
   {
     value: "both",
-    label: "Benzo + Opiate",
+    label: `Benzo + ${OPIOID_CATEGORY_LABEL}`,
     description: "Both labels are marked independently in your journal.",
   },
 ] as const satisfies readonly {

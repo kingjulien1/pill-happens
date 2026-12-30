@@ -8,6 +8,7 @@ import {
 import { useCallback, useId, useRef } from "react";
 import { MedicationIndicatorMark } from "@/features/medications/medication-indicator-mark";
 import type { AppThemeHex } from "@/lib/app-theme";
+import { OPIOID_CATEGORY_LABEL } from "@/features/medications/lib/medication-categories";
 import type { PillCounts } from "./lib/pill-counts";
 import { formatDose } from "@/lib/domain";
 import { IntakeDraftBadge } from "./intake-draft-badge";
@@ -233,7 +234,7 @@ export function IntakeAction({
               <ActionCount
                 kind="opioid"
                 quantity={opioidCount}
-                name="Opiate"
+                name={OPIOID_CATEGORY_LABEL}
               />
             </span>
             <span className="intake-action-category">

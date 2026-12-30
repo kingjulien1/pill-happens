@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  currentNotificationCategoryLabels,
   isPersistedNotificationDescriptor,
   journalNotificationDescriptor,
 } from "./journal-notification-descriptor";
@@ -25,7 +26,7 @@ const notice = {
         route: "oral",
       },
     },
-    goalCheckIn: { scope: "category", target: "opioid", label: "Opiate", day: "2026-11-17" },
+    goalCheckIn: { scope: "category", target: "opioid", label: "Opiods", day: "2026-11-17" },
     links: [
       { label: "View entry", href: "/history/2026-11-17?intake=synthetic" },
     ],
@@ -42,6 +43,25 @@ test("a confirmed intake, links and original Undo expiry round-trip as data", ()
   const value = JSON.parse(JSON.stringify(notice));
   assert.equal(isPersistedNotificationDescriptor(value), true);
   assert.deepEqual(journalNotificationDescriptor.parse(value), notice);
+});
+
+test("historic category receipts and goal copy adopt the current label, including the oldest spelling", () => {
+  for (const label of ["Opiate", "Opioid / Opiate"]) {
+    const details = {
+      ...notice.details,
+      goalCheckIn: { ...notice.details.goalCheckIn, label },
+      facts: [{ label: "Medication class", value: label }, { label: "Medication", value: label }],
+      paragraphs: [`Your daily goal for ${label} is 3 units.`],
+    };
+    const restored = currentNotificationCategoryLabels(journalNotificationDescriptor.parse({
+      ...notice, details, message: label + " · Wed, Dec 30 → Open-ended",
+    }));
+    assert.equal(restored.message, "Opiods · Wed, Dec 30 → Open-ended");
+    const saved = restored.details!;
+    assert.equal(saved.goalCheckIn?.label, "Opiods");
+    assert.deepEqual(saved.facts?.map(fact => fact.value), ["Opiods", label]);
+    assert.deepEqual(saved.paragraphs, ["Your daily goal for Opiods is 3 units."]);
+  }
 });
 
 test("unchanged notices retain their informational treatment and destinations after restoring", () => {

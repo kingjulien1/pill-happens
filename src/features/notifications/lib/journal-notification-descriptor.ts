@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MEDICATION_TYPE_VALUES } from "@/features/medications/lib/medication-types";
-import { MEDICATION_CATEGORY_VALUES } from "@/features/medications/lib/medication-categories";
+import { currentCategoryLabel, MEDICATION_CATEGORY_VALUES, OPIOID_CATEGORY_LABEL } from "@/features/medications/lib/medication-categories";
 import { INTAKE_ROUTE_VALUES } from "@/features/intakes/lib/intake-routes";
 import { MEDICATION_COLORS, isMedicationIcon } from "@/features/medications/lib/medication-appearance";
 import { DAILY_MOODS } from "@/features/check-ins/lib/daily-check-in";
@@ -170,6 +170,50 @@ export const journalNotificationDescriptor = z.object({
 export type PersistedNotificationDescriptor = z.infer<
   typeof journalNotificationDescriptor
 >;
+
+/** Refresh generated category copy in both queued and archived receipts. The
+ * category ID, signed undo receipt, medication names and authored text stay intact. */
+export function currentNotificationCategoryLabels<
+  T extends Pick<PersistedNotificationDescriptor, "heading" | "message" | "details">,
+>(notice: T): T {
+  const { details } = notice;
+  const record = details?.preview?.after ?? details?.preview?.before;
+  const subject = details?.goalCheckIn;
+  const classFact = details?.facts?.find(fact => fact.label === "Medication class");
+  const categoryGoal = record?.kind === "goal"
+    ? record.category === "opioid"
+    : classFact && currentCategoryLabel(classFact.value) === OPIOID_CATEGORY_LABEL;
+
+  // Quota-limited history records can contain just the generated two-line summary.
+  const textOnlyGoal = !details && / daily max (saved|updated|removed)\.$/.test(notice.heading);
+  let message = notice.message;
+  if (categoryGoal || textOnlyGoal) {
+    message = message.replace(/^(.+?)( · )/, (_, name, dot) => currentCategoryLabel(name) + dot);
+  } else if (message.startsWith("Categories: ")) {
+    const sides = message.slice("Categories: ".length).split(" → ");
+    message = "Categories: " + sides.map(side =>
+      side.split(", ").map(currentCategoryLabel).join(", ")
+    ).join(" → ");
+  }
+
+  const relabelSubject = subject?.scope === "category" && subject.target === "opioid" &&
+    subject.label !== OPIOID_CATEGORY_LABEL;
+  if (!details || (!relabelSubject && !categoryGoal))
+    return message === notice.message ? notice : { ...notice, message };
+
+  const updated = { ...details };
+  if (relabelSubject) updated.goalCheckIn = { ...subject, label: OPIOID_CATEGORY_LABEL };
+  if (categoryGoal) {
+    if (classFact) updated.facts = details.facts?.map(fact =>
+      fact === classFact ? { ...fact, value: currentCategoryLabel(fact.value) } : fact
+    );
+    if (details.paragraphs) updated.paragraphs = details.paragraphs.map(line =>
+      line.replace(/^(Your daily goal for )(.+?)( is )/, (_, start, name, end) =>
+        start + currentCategoryLabel(name) + end)
+    );
+  }
+  return { ...notice, message, details: updated };
+}
 
 export function isPersistedNotificationDescriptor(
   value: unknown,

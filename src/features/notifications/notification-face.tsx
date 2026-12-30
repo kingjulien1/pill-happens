@@ -1,5 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
+import { currentCategoryLabel } from "@/features/medications/lib/medication-categories";
 import { CloudCheck } from "lucide-react";
 import { formatDose } from "@/lib/domain";
 import { ToastSymbol } from "./sonner";
@@ -14,12 +15,9 @@ export function notificationLock(intake?: Intake, fallback?: NoticeLock) {
     ? {
         lockedUntil: intake.lockedUntil,
         timeZone: intake.timeZone,
-        label:
-          intake.lockLabel === "Opioid / Opiate"
-            ? "Opiate"
-            : intake.lockLabel || intake.name,
+        label: intake.lockLabel && intake.lockLabel !== intake.name ? currentCategoryLabel(intake.lockLabel) : intake.name,
       }
-    : fallback;
+    : fallback && { ...fallback, label: currentCategoryLabel(fallback.label) };
 }
 
 type FaceIdentity = {

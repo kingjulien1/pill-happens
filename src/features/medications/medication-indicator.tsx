@@ -1,6 +1,7 @@
 import type { SVGProps } from "react";
 import { Zap, Brain, Skull } from "lucide-react";
 import {
+  OPIOID_CATEGORY_LABEL,
   getMedicationCategories,
   type MedicationCategoryMetadata,
 } from "./lib/medication-categories";
@@ -13,7 +14,7 @@ export const MEDICATION_INDICATORS = {
     label: "Benzo",
     accessibleLabel: "Benzodiazepine",
   },
-  opioid: { icon: Skull, label: "Opiate", accessibleLabel: "Opiate" },
+  opioid: { icon: Skull, label: OPIOID_CATEGORY_LABEL, accessibleLabel: OPIOID_CATEGORY_LABEL },
   stimulant: {
     icon: Zap,
     label: "Stimulant",

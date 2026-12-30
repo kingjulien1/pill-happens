@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { journalNotificationDescriptor } from "./journal-notification-descriptor";
+import { currentNotificationCategoryLabels, journalNotificationDescriptor } from "./journal-notification-descriptor";
 
 /** Only presentation is archived. Undo receipts, callbacks, live clocks and action commands never enter this schema. */
 const historyRecord = journalNotificationDescriptor
@@ -11,7 +11,8 @@ const historyRecord = journalNotificationDescriptor
     details: true,
   })
   .partial({ kind: true })
-  .extend({ key: z.string(), createdAt: z.number().int().nonnegative() });
+  .extend({ key: z.string(), createdAt: z.number().int().nonnegative() })
+  .transform(currentNotificationCategoryLabels);
 export type RecentNotice = z.infer<typeof historyRecord>;
 // Allow an open page to keep its frozen lower edge throughout even a 25-hour DST day.
 const retention = 26 * 60 * 60_000;

@@ -46,3 +46,23 @@
   background-position: center, center, 75% center;
 }
 .face[data-intake-launch] > svg:last-child { color: var(--launcher-secondary); }
+
+.face[data-intake-launch]::before {
+  inset: var(--intake-rim-inset);
+  border-radius: calc(23px - var(--intake-rim-inset));
+  padding: var(--intake-rim-stroke);
+  background: linear-gradient(rgb(0 0 0 / 30.77%) 0 0), var(--intake-draft-paint);
+  box-shadow: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+@media (forced-colors: active) {
+  .face[data-intake-launch]::before {
+    -webkit-mask: none;
+    mask: none;
+    padding: 0;
+    border: var(--intake-rim-stroke) solid ButtonText;
+  }
+}

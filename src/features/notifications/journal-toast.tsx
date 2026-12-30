@@ -35,6 +35,7 @@ import {
   type PersistedJournalNotification,
 } from "./lib/journal-notification-persistence";
 import {
+  currentNotificationCategoryLabels,
   isPersistedNotificationDescriptor,
   notificationHref,
   journalNotificationDescriptor,
@@ -614,7 +615,7 @@ export function bindJournalNotifications(
       return;
     }
     const descriptor = updateTramalNotification(
-      updateCompensanNotification(record.descriptor, record.createdAt),
+      updateCompensanNotification(currentNotificationCategoryLabels(record.descriptor), record.createdAt),
       record.createdAt,
     );
 

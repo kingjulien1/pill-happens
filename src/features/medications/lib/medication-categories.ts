@@ -1,3 +1,13 @@
+/** Display name only. The stable "opioid" ID also identifies historical records. */
+export const OPIOID_CATEGORY_LABEL = "Opiods";
+
+/** Old lock receipts stored a display label without its category ID. */
+export function currentCategoryLabel(label: string) {
+  return /^(?:opioid\s*\/\s*opiate|opiates?|opioids?)$/i.test(label.trim())
+    ? OPIOID_CATEGORY_LABEL
+    : label;
+}
+
 /** Manual journal labels, independent of dosage form and never inferred. */
 export const MEDICATION_CATEGORIES = [
   {
@@ -8,9 +18,9 @@ export const MEDICATION_CATEGORIES = [
   },
   {
     value: "opioid",
-    label: "Opiate",
-    shortLabel: "Opiate",
-    aliases: ["opioids", "opiates", "opiate", "opioide"],
+    label: OPIOID_CATEGORY_LABEL,
+    shortLabel: OPIOID_CATEGORY_LABEL,
+    aliases: ["opioids", "opiates", "opiate", "opioide", "opioid / opiate"],
   },
   {
     value: "antidepressant",

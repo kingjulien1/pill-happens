@@ -3,7 +3,7 @@
   --badge-scale: calc(1 - 1 / 8.25);
   --content-scale: calc(var(--badge-scale) * 7 / 8);
   position: absolute;
-  inset-block-start: calc(var(--action-frame-inset) + var(--action-frame-stroke) / 2);
+  inset-block-start: calc(var(--intake-rim-inset) + var(--intake-rim-stroke) / 2);
   inset-inline-end: 1.45rem;
   transform: translateY(-50%);
   display: inline-flex;
@@ -12,7 +12,7 @@
   padding: calc(.26rem * var(--badge-scale)) calc(.64rem * var(--badge-scale));
   border: 2px solid currentColor;
   border-radius: 999px;
-  background: linear-gradient(105deg, #312454, #372876 65%, #29356b);
+  background: var(--intake-draft-paint);
   color: var(--color-violet-200);
   font-family: inherit;
   font-weight: 600;
