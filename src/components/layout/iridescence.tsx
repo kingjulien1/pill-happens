@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type Ref } from "react";
 import { APP_IRIDESCENCE } from "@/lib/app-theme";
 import styles from "./iridescence.module.css";
 
@@ -40,13 +40,25 @@ export function Iridescence({
       reduced.removeEventListener("change", sync);
     };
   }, [scope]);
+  return <IridescencePaint scope={scope} field={field} />;
+}
+
+/** The intro borrows the same CSS light planes. A closed native dialog never
+ * paints them, so its copy needs no observers or visibility subscriptions. */
+export function IridescencePaint({
+  scope,
+  field,
+}: {
+  scope: "page" | "surface" | "intro";
+  field?: Ref<HTMLDivElement>;
+}) {
   return (
     <div
       ref={field}
       className={styles.field}
       data-iridescence-field
       data-iridescence-scope={scope}
-      data-active="false"
+      data-active={scope === "intro" ? "true" : "false"}
       style={
         {
           "--iridescence-flow-duration": `${18 / APP_IRIDESCENCE.speed}s`,

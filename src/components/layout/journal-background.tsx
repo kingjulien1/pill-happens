@@ -2,9 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import { IntroAtmosphere } from "@/components/intro/intro-atmosphere";
-import { Iridescence } from "./iridescence";
+import { Iridescence, IridescencePaint } from "./iridescence";
 
-export function JournalBackground() {
+export function JournalBackground({ intro = false }: { intro?: boolean }) {
   const today = usePathname() === "/";
   return (
     <div
@@ -13,10 +13,13 @@ export function JournalBackground() {
       data-motion-profile="compositor"
       aria-hidden="true"
     >
-      {today && <IntroAtmosphere ambient />}
+      {today && <IntroAtmosphere />}
       <div className="ambient-iridescence">
-        <Iridescence />
-        <div className="ambient-mauve-overlay" data-background-layer="mauve-glaze" />
+        {intro ? <IridescencePaint scope="intro" /> : <Iridescence />}
+        <div
+          className="ambient-mauve-overlay"
+          data-background-layer="mauve-glaze"
+        />
       </div>
     </div>
   );

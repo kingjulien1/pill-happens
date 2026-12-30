@@ -1,72 +1,86 @@
 "use client";
 
-import { IntroAtmosphere } from "./intro-atmosphere";
 import { HeartHandshake } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import {
   BrandingOutlined,
   headerBrandIconProps,
 } from "@/components/icons/branding-outlined";
-import { INTRO_DURATION_MS, INTRO_ENTRY_MS, INTRO_EXIT_MS, INTRO_EXIT_START_MS, INTRO_WEAVE_MS } from "./refresh-intro-boot";
+import { JournalBackground } from "@/components/layout/journal-background";
+import { animateCapsule, CapsuleSculpture } from "./capsule-sculpture";
+import { INTRO_DURATION_MS, INTRO_FADE_MS } from "./refresh-intro-boot";
 import styles from "./refresh-intro.module.css";
 
-/** The poster is available with the first document paint. Three.js is fetched
- * only when this document is actually playing its refresh introduction. */
 export function RefreshIntro() {
   const panel = useRef<HTMLDialogElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const sculpture = useRef<SVGSVGElement>(null);
   const dismiss = useRef<() => void>(() => {});
   useEffect(() => {
     const dialog = panel.current;
-    const host = stage.current;
+    const svg = sculpture.current;
     const root = document.documentElement;
-    if (!dialog || !host || !root.hasAttribute("data-refresh-intro")) return;
+    const stamp = root.getAttribute("data-refresh-intro");
+    if (!dialog || !svg || stamp === null) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const start = Number(stamp);
+    const mounted = performance.now();
+    const elapsed = Math.max(0, mounted - start);
+    if (
+      !Number.isFinite(elapsed) ||
+      elapsed >= INTRO_DURATION_MS ||
+      motion.matches ||
+      document.hidden ||
+      root.hasAttribute("data-zoomed")
+    ) {
+      root.removeAttribute("data-refresh-intro");
+      return;
+    }
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
-    let stopped = false;
-    let disposeScene: (() => void) | undefined;
-    const start = performance.now();
-    const timer = setTimeout(finish, INTRO_DURATION_MS);
+    let frame = 0;
+    const timer = setTimeout(finish, INTRO_DURATION_MS - elapsed);
     function cleanup() {
-      if (stopped) return;
-      stopped = true;
       listeners.abort();
+      cancelAnimationFrame(frame);
       clearTimeout(timer);
-      disposeScene?.();
-      disposeScene = undefined;
       dialog?.close();
       dialog?.removeAttribute("data-playing");
-      host?.removeAttribute("data-rendered");
     }
     function finish() {
       root.removeAttribute("data-refresh-intro");
       cleanup();
     }
     dismiss.current = finish;
-    if (motion.matches || document.hidden) {
-      finish();
-      return;
-    }
+    const draw = animateCapsule(svg);
+    // Keep the first painted pose on late hydration. Shorten the turn's arc
+    // rather than rushing it to a finish before the fixed document deadline.
+    const turnDuration = Math.max(
+      INTRO_DURATION_MS * 0.8,
+      INTRO_DURATION_MS - elapsed,
+    );
+    const tick = (time: number) => {
+      if (time - start >= INTRO_DURATION_MS) return finish();
+      draw((time - mounted) / turnDuration);
+      frame = requestAnimationFrame(tick);
+    };
+
+    // Budget from the document boot. Slow hydration plays only the remainder.
+    dialog.style.setProperty("--intro-offset", `-${elapsed}ms`);
+    draw(0);
     dialog.showModal();
     dialog.focus({ preventScroll: true });
     dialog.setAttribute("data-playing", "");
     window.dispatchEvent(new Event("pill:intro-mounted"));
-    const onVisibility = () => {
-      if (document.hidden) finish();
-    };
+    frame = requestAnimationFrame(tick);
     motion.addEventListener("change", finish, options);
     window.addEventListener("pill:intro-release", finish, options);
-    document.addEventListener("visibilitychange", onVisibility, options);
-    void import("./capsule-bloom")
-      .then(({ playCapsuleBloom }) => {
-        if (!stopped && performance.now() - start < INTRO_DURATION_MS - 1200) {
-          disposeScene = playCapsuleBloom(host, start);
-        }
-      })
-      .catch(() => {
-        /* The animated poster uses the same exit and deadline. */
-      });
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) finish();
+      },
+      options,
+    );
     return cleanup;
   }, []);
   return (
@@ -75,23 +89,20 @@ export function RefreshIntro() {
       tabIndex={-1}
       className={styles.screen}
       aria-label="Pill Happens introduction"
-      style={{
-        "--intro-duration": `${INTRO_DURATION_MS}ms`,
-        "--intro-entry": `${INTRO_ENTRY_MS}ms`,
-        "--intro-weave": `${INTRO_WEAVE_MS}ms`,
-        "--intro-exit-start": `${INTRO_EXIT_START_MS}ms`,
-        "--intro-exit": `${INTRO_EXIT_MS}ms`,
-      } as CSSProperties}
+      style={
+        {
+          "--intro-duration": `${INTRO_DURATION_MS}ms`,
+          "--intro-fade": `${INTRO_FADE_MS}ms`,
+        } as CSSProperties
+      }
       onCancel={(event) => {
         event.preventDefault();
         dismiss.current();
       }}
     >
-      <IntroAtmosphere />
-      <div ref={stage} className={styles.stage} aria-hidden="true">
-        <div className={styles.poster}>
-          <div className={styles.capsule} />
-        </div>
+      <JournalBackground intro />
+      <div className={styles.stage} aria-hidden="true">
+        <CapsuleSculpture svgRef={sculpture} />
       </div>
       <p className={styles.signature}>
         <BrandingOutlined
@@ -100,12 +111,16 @@ export function RefreshIntro() {
         />
         Pill Happens
       </p>
-      <button className={styles.skip} onClick={() => dismiss.current()}>
+      <button
+        type="button"
+        className={styles.skip}
+        onClick={() => dismiss.current()}
+      >
         Skip intro <span aria-hidden="true">→</span>
       </button>
       <p className={styles.welcome}>
-        <HeartHandshake aria-hidden="true" strokeWidth={2.4} />
-        So glad you’re here.
+        <HeartHandshake aria-hidden="true" strokeWidth={2.4} /> So glad you’re
+        here.
       </p>
     </dialog>
   );

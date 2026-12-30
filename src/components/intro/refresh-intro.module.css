@@ -1,222 +1,137 @@
 .screen {
   --skip-bottom: max(7%, calc(env(safe-area-inset-bottom) + 18px));
+  --intro-ink: var(--app-canvas-foreground);
   display: none;
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
   margin: 0;
   padding: 0;
   border: 0;
   outline: 0;
   overflow: hidden;
   isolation: isolate;
-  color-scheme: dark;
-  color: #e7e6ff;
-  background: transparent;
   z-index: 2147483647;
-}
-.atmosphere, .todayAtmosphere {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background-color: #100e26;
-  background-image:
-    var(
-      --goal-trigger-glass,
-      linear-gradient(110deg, #312e8160, #581c8730, #0369a140)
-    ),
-    radial-gradient(ellipse at 18% 72%, #402268 0%, transparent 49%),
-    radial-gradient(ellipse at 82% 25%, #182f56 0%, transparent 58%),
-    linear-gradient(165deg, #120f25, #16152d 60%, #0d1327);
+  color: var(--intro-ink);
+  background: var(--app-canvas-background);
+  font-family: inherit;
 }
 :global(html[data-refresh-intro]) .screen {
   display: block;
 }
-.screen:not([data-playing]) :is(.stage, .signature, .skip, .welcome) {
-  opacity: 0;
-}
-.screen:not([data-playing]) .atmosphere {
-  filter: brightness(.52);
-}
 .screen::backdrop {
   background: transparent;
 }
-/* Reveal Today through the face of the last passing disc. */
-.screen[data-playing] .atmosphere {
-  animation: room-arrives var(--intro-entry) ease-out,
-    finish 180ms ease-out calc(var(--intro-duration) - 320ms) forwards;
-}
-.screen[data-playing] .stage {
-  animation: stack-emerges 420ms ease-out,
-    finish 140ms cubic-bezier(.55,.02,.28,1) calc(var(--intro-duration) - 140ms) forwards;
-}
-.screen[data-playing] .signature,
-.screen[data-playing] .skip,
-.screen[data-playing] .welcome {
-  animation: caption-arrives 460ms ease-out var(--arrival-delay, 80ms) backwards,
-    finish 360ms ease-in var(--intro-exit-start) forwards;
-}
-.nebula {
-  position: absolute;
-  inset: -10%;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 25% 60%, #834de56b, transparent 29%),
-    radial-gradient(ellipse at 72% 36%, #387cd874, transparent 28%),
-    radial-gradient(ellipse at 51% 49%, #b5a7ff21, transparent 18%);
-}
-.screen[data-playing] .nebula {
-  animation: nebula var(--intro-weave) ease-in-out var(--intro-entry) both;
-}
-.stage,
-.stage canvas,
-.poster {
+.screen > :global(.ambient) {
   position: absolute;
   inset: 0;
-  width: 100%;
   height: 100%;
-  pointer-events: none;
 }
-.stage canvas {
-  filter: drop-shadow(0 0 5px rgb(171 86 255 / 28%));
+.screen[data-playing] {
+  animation: handoff var(--intro-fade) cubic-bezier(0.45, 0, 0.4, 1)
+    calc(var(--intro-duration) - var(--intro-fade) + var(--intro-offset))
+    forwards;
 }
-.poster {
+.stage {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  perspective: 700px;
+  pointer-events: none;
 }
-.stage[data-rendered] .poster {
-  visibility: hidden;
+.stage svg {
+  display: block;
+  width: clamp(150px, 52vmin, 266px);
+  height: auto;
 }
-.capsule {
-  width: min(24vmin, 145px);
-  aspect-ratio: 1 / 2.42;
-  border-radius: 999px;
-  transform: rotate(-32deg);
-  background:
-    repeating-linear-gradient(0deg, transparent 0 3%, #31285670 3.2% 3.8%, #ffffff59 4%, transparent 4.5%),
-    linear-gradient(90deg, #423681, transparent 22%, #ffffff50 36%, transparent 48%, #56448e40 85%, #f9f4ff58),
-    linear-gradient(0deg, #ff9726, #fd217e 24%, #ae36ff 43%, #416aff 65%, #30efd0);
-  box-shadow: inset 0 0 12px #29225180, 0 0 16px #ab56ff52;
-}
-.screen[data-playing] .capsule {
-  animation: roll var(--intro-weave) ease-in-out var(--intro-entry) both;
-}
-.screen[data-playing] .poster {
-  animation: poster-arrives var(--intro-entry) cubic-bezier(.2,.6,.25,1),
-    poster-leaves var(--intro-exit) cubic-bezier(.65,.02,.28,1) var(--intro-exit-start) forwards;
+:global(html[data-refresh-intro]) .stage {
+  /* The first paint owns the reveal. Hydration only starts the gentle turn. */
+  animation: arrive 470ms cubic-bezier(0.24, 0.62, 0.34, 1) both;
 }
 .signature {
   position: absolute;
-  top: max(8%, calc(env(safe-area-inset-top) + 38px));
+  top: max(9%, calc(env(safe-area-inset-top) + 36px));
   width: 100%;
   margin: 0;
   text-align: center;
-  font-family: inherit;
-  font-size: clamp(21.4px, calc(15.4px + 1.5vw), 24.1px);
-  font-weight: 746;
-  line-height: 1.5;
-  letter-spacing: -.025em;
-  color: #e3ddfe;
+  font-size: clamp(20px, 4.5vmin, 24px);
+  font-weight: 735;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
 }
 .brandIcon {
   position: absolute;
-  bottom: calc(100% + 5px);
+  bottom: calc(100% + 6px);
   left: 50%;
   translate: -50% 0;
 }
 .skip {
   position: absolute;
-  --arrival-delay: 160ms;
   bottom: var(--skip-bottom);
   left: 50%;
   translate: -50% 0;
-  cursor: pointer;
   min-height: 44px;
-  padding: 0 16px;
-  color: #d8d9f9;
-  background: var(--goal-trigger-glass, #252648);
-  border: 1px solid var(--goal-trigger-edge, #8180af66);
-  border-radius: 99px;
-  font:
-    550 13px system-ui,
-    sans-serif;
+  padding: 0 17px;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  background: color-mix(in srgb, var(--app-canvas-base) 58%, transparent);
+  color: var(--intro-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 610;
 }
-.welcome {
-  --arrival-delay: 220ms;
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--skip-bottom) * .4);
-  translate: -50% 50%;
-  display: flex;
-  align-items: center;
-  gap: .45em;
-  margin: 0;
-  white-space: nowrap;
-  font: 550 clamp(10px, 2.5vw, 11px)/1.2 system-ui, sans-serif;
-  color: color-mix(in srgb, #e3ddfe 75%, var(--color-rose-500, #f43f5e));
-  opacity: .47;
-  pointer-events: none;
-}
-.welcome svg { width: .818em; height: .818em; }
 .skip span {
-  margin-left: 7px;
-  color: #bae6fd;
+  margin-inline-start: 5px;
 }
 .skip:focus-visible {
-  outline: 2px solid #c9c4ff;
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 .screen:not([open]) .skip {
   visibility: hidden;
 }
-@keyframes room-arrives {
-  from { filter: brightness(.52); transform: scale(1.05); }
+.welcome {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--skip-bottom) * 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  margin: 0;
+  color: color-mix(in srgb, var(--intro-ink) 88%, #bf699b);
+  opacity: 0.76;
+  font-size: clamp(10px, 2.5vmin, 11px);
+  font-weight: 550;
+  line-height: 1.25;
+  pointer-events: none;
 }
-@keyframes stack-emerges { from { opacity: 0; } }
-@keyframes caption-arrives {
-  from { opacity: 0; transform: translateY(5px); }
+.welcome svg {
+  width: 0.86em;
+  height: 0.86em;
 }
-@keyframes poster-arrives {
-  from { transform: translate(-3%, 14%) scale(.18) rotateX(-62deg); }
-}
-@keyframes poster-leaves {
-  to { width: 150vmax; aspect-ratio: 1; transform: rotate(12deg); border-radius: 50%; }
-}
-@keyframes finish {
-  100% {
+@keyframes arrive {
+  from {
     opacity: 0;
   }
-}
-@keyframes nebula {
-  0% {
-    transform: scale(0.88) rotate(-8deg);
-    opacity: 0.62;
-  }
-  74% {
-    transform: translate(4%, -3%) scale(1.13) rotate(16deg);
+  to {
     opacity: 1;
   }
-  100% {
-    transform: scale(1.5) rotate(8deg);
-    opacity: 0.24;
-  }
 }
-@keyframes roll {
-  0% { transform: perspective(600px) rotateZ(-32deg) rotateY(-12deg); }
-  100% { transform: perspective(600px) rotateZ(32deg) rotateY(12deg); }
-  50% { transform: perspective(600px) rotateZ(-26deg) rotateY(28deg); }
+@keyframes handoff {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-refresh-intro]) .screen {
     display: none;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .todayAtmosphere .nebula { animation: nebula 24s ease-in-out infinite alternate; }
 }

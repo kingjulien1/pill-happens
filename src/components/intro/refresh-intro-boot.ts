@@ -1,19 +1,5 @@
-export const INTRO_ENTRY_MS = 840;
-export const INTRO_WEAVE_MS = 8200;
-export const INTRO_EXIT_MS = 1240;
-export const INTRO_EXIT_START_MS = INTRO_ENTRY_MS + INTRO_WEAVE_MS;
-export const INTRO_DURATION_MS = INTRO_EXIT_START_MS + INTRO_EXIT_MS;
-
-const unit = (value: number) => Math.min(1, Math.max(0, value));
-
-/** CSS, WebGL and the projected canvas all use the mount as their time origin. */
-export function introPlayback(elapsed: number) {
-  return {
-    entry: unit(elapsed / INTRO_ENTRY_MS),
-    weave: unit((elapsed - INTRO_ENTRY_MS) / INTRO_WEAVE_MS),
-    exit: unit((elapsed - INTRO_EXIT_START_MS) / INTRO_EXIT_MS),
-  };
-}
+export const INTRO_DURATION_MS = 2400;
+export const INTRO_FADE_MS = 480;
 
 /** Decide before first paint. Fresh links and history traversals stay immediate. */
 export const REFRESH_INTRO_BOOT = `(() => {
@@ -23,13 +9,13 @@ export const REFRESH_INTRO_BOOT = `(() => {
     const reload = nav ? nav.type === "reload" : performance.navigation?.type === 1;
     if ((!reload && root.getAttribute("data-page-refresh-active") !== "restoring")
       || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    root.setAttribute("data-refresh-intro", "");
+    root.setAttribute("data-refresh-intro", String(performance.now()));
     const release = () => {
       root.removeAttribute("data-refresh-intro");
       window.dispatchEvent(new Event("pill:intro-release"));
     };
     // A delayed or failed hydration must never leave the first paint covering the app.
-    const deadline = setTimeout(release, 10000);
+    const deadline = setTimeout(release, ${INTRO_DURATION_MS});
     window.addEventListener("pill:intro-mounted", () => clearTimeout(deadline), { once: true });
     window.addEventListener("pagehide", release, { once: true });
   } catch { /* Navigation timing is optional. */ }

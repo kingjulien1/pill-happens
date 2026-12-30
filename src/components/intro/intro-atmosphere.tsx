@@ -1,12 +1,9 @@
-import styles from "./refresh-intro.module.css";
+import styles from "./intro-atmosphere.module.css";
 
-/** Both the launch animation and Today paint the same two light fields. */
-export function IntroAtmosphere({ ambient = false }: { ambient?: boolean }) {
+/** The lowest light fields in the Today canvas. */
+export function IntroAtmosphere() {
   return (
-    <div
-      className={ambient ? styles.todayAtmosphere : styles.atmosphere}
-      aria-hidden="true"
-    >
+    <div className={styles.todayAtmosphere} aria-hidden="true">
       <div className={styles.nebula} />
     </div>
   );
