@@ -176,7 +176,7 @@ export function ResponsiveModal({
             </DialogResetSweep.Provider>
           </div>
         </ExitContent>
-        {phase && <DialogSweepVeil phase={phase} />}
+        {phase && <DialogSweepVeil />}
       </ResponsiveDialogSurface>
     </ResponsiveDialog>
   );

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { IntroAtmosphere } from "@/components/intro/intro-atmosphere";
+import { TodayHorizons } from "./tracking-horizon";
 import { Iridescence, IridescencePaint } from "./iridescence";
 
 export function JournalBackground({ intro = false }: { intro?: boolean }) {
@@ -21,6 +22,7 @@ export function JournalBackground({ intro = false }: { intro?: boolean }) {
           data-background-layer="mauve-glaze"
         />
       </div>
+      {today && <TodayHorizons />}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import {
   headerBrandIconProps,
 } from "@/components/icons/branding-outlined";
 import { JournalBackground } from "@/components/layout/journal-background";
-import { animateCapsule, CapsuleSculpture } from "./capsule-sculpture";
+import { animateBottle, BottleSculpture } from "./bottle-sculpture";
 import { INTRO_DURATION_MS, INTRO_FADE_MS } from "./refresh-intro-boot";
 import styles from "./refresh-intro.module.css";
 
@@ -51,16 +51,14 @@ export function RefreshIntro() {
       cleanup();
     }
     dismiss.current = finish;
-    const draw = animateCapsule(svg);
-    // Keep the first painted pose on late hydration. Shorten the turn's arc
-    // rather than rushing it to a finish before the fixed document deadline.
-    const turnDuration = Math.max(
-      INTRO_DURATION_MS * 0.8,
-      INTRO_DURATION_MS - elapsed,
-    );
+    const draw = animateBottle(svg);
+    // Give the label its entrance even on slower hydration, while keeping
+    // the original end deadline. Boot releases entirely if mounting stalls.
+    const progress = (time: number) =>
+      (time - mounted) / (INTRO_DURATION_MS - elapsed);
     const tick = (time: number) => {
       if (time - start >= INTRO_DURATION_MS) return finish();
-      draw((time - mounted) / turnDuration);
+      draw(progress(time));
       frame = requestAnimationFrame(tick);
     };
 
@@ -102,7 +100,7 @@ export function RefreshIntro() {
     >
       <JournalBackground intro />
       <div className={styles.stage} aria-hidden="true">
-        <CapsuleSculpture svgRef={sculpture} />
+        <BottleSculpture svgRef={sculpture} />
       </div>
       <p className={styles.signature}>
         <BrandingOutlined

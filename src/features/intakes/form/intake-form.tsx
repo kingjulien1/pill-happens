@@ -11,6 +11,7 @@ import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selecti
  * The dialog shells own navigation and deletion; this form owns save receipts.
  */
 
+import { DialogResetSweep } from "@/components/dialogs/dialog-reset-sweep";
 import { DialogFooterButton } from "@/components/dialogs/dialog-footer-navigation";
 import { Eye, PillBottle } from "lucide-react";
 import { getMedicationColor } from "@/features/medications/lib/medication-appearance";
@@ -80,6 +81,7 @@ import {
   intakeDraftTimestamp,
   isIntakeFormDraft,
   newIntakeFormDraft,
+  freshIntakeDialog,
 } from "../lib/intake-form-draft";
 import {
   dayKey,
@@ -148,7 +150,8 @@ export function IntakeForm({
   const reminderMedication = reminder
     ? medications.find((m) => m.id === reminder.medicationId)
     : undefined;
-  const { store } = useJournalWorkspace();
+  const { store, openDialog } = useJournalWorkspace();
+  const sweep = useContext(DialogResetSweep);
   const key = draftKey ?? (intake ? `intake:edit:${intake.id}` : reminder
     ? reminderDraftKey(reminder.medicationId, reminder.day) : `intake:new:${initialDay ?? "today"}`);
   const draft = usePersistentDraft(
@@ -302,7 +305,11 @@ export function IntakeForm({
     );
     setError(null);
   };
-  useImperativeHandle(resetControl, () => reset);
+  const startFresh = () => openDialog(freshIntakeDialog(initialDay ?? (intake ? dayKey(new Date(intake.takenAt), timezone) : reminder?.day)));
+  useImperativeHandle(resetControl, () => () => {
+    if (sweep) sweep.begin(reset, startFresh);
+    else { reset(); startFresh(); }
+  });
   const { applicable, preview } = logging;
   const locked = logging.blocked && !logging.unlocked;
   const rawDose = validQuantity ? strength * effectiveQuantity! : null;
@@ -420,21 +427,7 @@ export function IntakeForm({
       initialReview={initialReview}
       saveLabel={intake ? "Save Edits" : "Save Intake"}
       resetTitle={draftMedicationName ? `Reset the intake draft for ${draftMedicationName}?` : "Reset this new intake draft?"}
-      resetDescription={intake
-        ? "Discard your edits and reopen the saved intake in the form. Keep Editing lets you continue with the changes you’ve made."
-        : "Clear this unfinished dose and start a fresh intake. Keep Editing lets you continue from the current draft."}
-      resetDetail={[
-        intake
-          ? "The medication, amount, route and time return to the values on the saved intake."
-          : reminderMedication
-            ? `The form returns to ${reminderMedication.name} with its usual amount selected.`
-            : "The medication, amount and route clear so you can start a new intake.",
-        timing.pinned &&
-          "Reset also releases the date and time pinned across both intake forms.",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      keptDetail="Previously logged doses still count toward your daily totals. Your medication settings stay saved."
+      resetDetail={(intake ? "Discard these edits and start a new intake. The logged dose stays saved." : "Discard this dose and start fresh.") + (timing.pinned ? " Its pinned time will also clear." : "")}
       draft={draftFeedback}
       renderDraftStatus={() => (
           <IntakeDraftStatus
@@ -452,6 +445,7 @@ export function IntakeForm({
       canReset={draftFeedback.hasDraft || timing.followingCurrentTime}
       busy={busy}
       onReset={reset}
+      afterReset={startFresh}
       fadeActionsUntilBottom
       deletion={
         intake && onDelete ? { ...onDelete, intake, timezone } : undefined

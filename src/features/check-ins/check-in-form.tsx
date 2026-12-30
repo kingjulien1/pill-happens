@@ -453,9 +453,7 @@ export function CheckInForm({
             }}
             saveLabel="Save Check-In"
             resetTitle={`Reset your ${morning ? "morning" : "evening"} check-in draft?`}
-            resetDescription={`Discard your unfinished check-in edits for ${formatDay(day)}. Choose Keep Editing to carry on with this draft.`}
             resetDetail={`${morning ? "Sleep readings and ratings" : "Feelings, ratings and reminders"} ${checkIn ? "return to their saved values" : "return to their starting values"}.`}
-            keptDetail="Your journal page, saved check-ins and logged doses stay on this day."
             canReset={draft.hasDraft}
             busy={locked}
             prepareReset={reflectionSave.pauseAndDrain}

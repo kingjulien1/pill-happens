@@ -172,22 +172,11 @@ export function MedicationDialogActions({
           onOpenChange={(next) => {
             if (!pendingRef.current) setOpen(next);
           }}
-          onOpenChangeComplete={(next) => {
-            if (!next && focusClose.current) sweep?.reveal();
-          }}
-          returnFocus={returnFocus}
+          anchor={activeTrigger}
           title={draftName?.trim() || onArchive
             ? `Reset the medication draft for ${draftName?.trim() || name}?`
             : "Reset this new medication draft?"}
-          description={onArchive
-            ? "Discard your unfinished changes and return to the medication’s saved settings. Choose Keep Editing to continue with your draft."
-            : "Clear the details you’ve entered and return to a fresh medication form. Choose Keep Editing to keep your work."}
-          resetDetail={
-            onArchive
-              ? "The name, strength, usual amount and appearance return to the saved medication’s settings."
-              : "The name clears and the strength, usual amount and appearance return to their starting values."
-          }
-          keptDetail="Your medication list and the doses already recorded in your journal stay as saved."
+          detail={onArchive ? "Return to the saved medication settings." : "Clear the form and start fresh."}
           disabled={resetDisabled}
           pending={pending}
           error={error}

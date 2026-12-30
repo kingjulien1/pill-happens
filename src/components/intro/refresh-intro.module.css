@@ -42,13 +42,13 @@
   place-items: center;
   pointer-events: none;
 }
-.stage svg {
+.stage > svg {
   display: block;
-  width: clamp(150px, 52vmin, 266px);
+  width: min(100%, 69dvh, 590px);
+  overflow: visible;
   height: auto;
 }
 :global(html[data-refresh-intro]) .stage {
-  /* The first paint owns the reveal. Hydration only starts the gentle turn. */
   animation: arrive 470ms cubic-bezier(0.24, 0.62, 0.34, 1) both;
 }
 .signature {

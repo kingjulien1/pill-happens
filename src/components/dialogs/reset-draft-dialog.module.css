@@ -1,142 +1,60 @@
-.palette {
-  /* The rim pigment is brighter than the old teal, so use less of it in
-     each paint stop to keep the highlights and shadows at the same depth. */
-  --reset-pigment: var(--intake-section-pigment);
-  --themed-dialog-highlight: color-mix(
-    in srgb,
-    var(--reset-pigment) 32%,
-    var(--color-mauve-950)
-  );
-  --themed-dialog-base: color-mix(
-    in srgb,
-    var(--reset-pigment) 20%,
-    var(--color-mauve-950)
-  );
-  --themed-dialog-shade: color-mix(
-    in srgb,
-    var(--reset-pigment) 12%,
-    var(--color-mauve-950)
-  );
-  --reset-ink: color-mix(
-    in srgb,
-    var(--intake-section-pigment) 42%,
-    var(--color-mist-100)
-  );
-  --foreground: var(--color-mist-50);
-  --muted-foreground: var(--color-mist-300);
+.positioner {
+  z-index: 1800;
 }
-.palette [data-slot="dialog-header"] {
-  padding-bottom: 4px;
+.bubble {
+  width: max-content;
+  max-width: min(16rem, var(--available-width), calc(100vw - 24px));
+  border: 1px solid #aa96cb;
+  border-radius: 13px;
+  padding: 0.68rem 0.78rem 0.56rem;
+  color: #f7f1ff;
+  background: linear-gradient(118deg, #39304c, #29283f);
+  box-shadow: 0 5px 16px #100c2840;
+  font: inherit;
+  text-align: left;
 }
-.palette [data-modal-header] {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 5px 12px;
-  padding-inline-end: max(
-    42px,
-    calc(var(--dialog-corner-inset) + 48px - var(--dialog-scroll-gutter))
-  );
-}
-.palette [data-modal-header]::after {
-  content: none;
-}
-.palette [data-modal-header] > :has(> [data-slot="dialog-title"]) {
-  grid-area: 1 / 1;
-  min-height: 0;
-}
-.palette [data-modal-header] [data-slot="dialog-title"] {
-  color: var(--foreground);
-  font-size: calc(var(--check-in-title-size) * 7.6 / 8.6);
-  line-height: 1.18;
-}
-.palette [data-modal-header] [data-slot="dialog-description"] {
-  grid-area: 2 / 1;
+.bubble strong {
   display: block;
-  padding: 0;
-  line-height: 1.45;
+  font-size: 0.85rem;
+  line-height: 1.25;
 }
-.palette [data-modal-header] [data-header-artwork] {
-  grid-area: 1 / 2 / span 2;
-  align-self: center;
+.bubble p {
+  margin: 0.28rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: #e6dcef;
 }
-.palette [data-slot="dialog-header"] hr {
-  margin-block: 18px 10px;
-}
-.content {
-  display: grid;
-  gap: 2rem;
-  margin-inline: 5px;
-}
-.outcome {
-  border: 2px solid;
-  border-color: color-mix(in srgb, var(--reset-pigment) 34%, transparent);
-  border-radius: var(--dialog-radius-surface);
-  background: color-mix(
-    in srgb,
-    var(--reset-pigment) 7%,
-    var(--color-mauve-950)
-  );
-  padding: 1rem;
-}
-.outcomeHeading {
+.actions {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-bottom: 4px;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  margin-top: 0.48rem;
 }
-.outcomeHeading svg {
-  width: 18px;
-  height: 18px;
-  color: var(--reset-ink);
+.actions button {
+  min-height: 34px;
+  padding: 0 0.58rem;
+  border-radius: 7px;
+  color: inherit;
+  font: 600 0.77rem/1 var(--font-sans);
+  cursor: pointer;
 }
-.outcomeHeading h3 {
-  color: var(--foreground);
-  font-size: 1rem;
-  font-weight: 680;
+.actions button:last-child {
+  background: #e2d3ff;
+  color: #322745;
 }
-.outcomeHeading > span {
-  margin-inline-start: auto;
-  color: var(--reset-ink);
-  font-size: 0.7rem;
+.actions button:focus-visible {
+  outline: 2px solid #c1e9ff;
+  outline-offset: 2px;
 }
-.preview {
-  margin: 0;
+.arrow {
+  width: 7px;
+  height: 7px;
+  background: #312c43;
+  transform: rotate(45deg);
 }
-.preview > div {
-  padding-block: 0.75rem;
+.positioner[data-side="top"] .arrow {
+  bottom: -3px;
 }
-.preview > div:last-child {
-  padding-bottom: 0;
-}
-.preview > div + div {
-  border-block-start: 1px solid
-    color-mix(in srgb, var(--reset-ink) 18%, transparent);
-}
-.preview dt {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-.preview dt svg {
-  color: var(--reset-ink);
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-}
-.preview dd {
-  margin: 0.25rem 0 0 1.55rem;
-  color: var(--muted-foreground);
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-.separator {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-block-start: 1px solid
-    color-mix(in srgb, var(--reset-ink) 18%, transparent);
+.positioner[data-side="bottom"] .arrow {
+  top: -3px;
 }

@@ -696,9 +696,7 @@ export function GoalForm({
             draft={draft}
             saveLabel={editingGoal ? "Save Changes" : "Save Goal"}
             resetTitle="Reset this goal draft?"
-            resetDescription={editingGoal ? "Restore the last saved checkpoint." : "Clear the entries in this goal draft."}
             resetDetail={editingGoal ? "Restore the saved target, daily maximum, dates and note." : "Start again with the original target and date."}
-            keptDetail="Your saved goals and intake history stay in your journal."
             canReset={draft.hasDraft}
             busy={busy}
             onReset={reset}

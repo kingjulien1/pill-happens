@@ -9,7 +9,7 @@ import styles from "./intake-deletion-exit.module.css";
 // The cutting edge is outside the popup's clip so the strips can fall past it.
 export function IntakeDeletionExit() {
   const marker = useRef<HTMLSpanElement>(null);
-  const frame = useDialogSweepFrame(marker, true, "up");
+  const frame = useDialogSweepFrame(marker, true);
   return (
     <>
       <span hidden ref={marker} />

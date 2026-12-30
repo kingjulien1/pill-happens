@@ -314,11 +314,9 @@
   padding: 1.7rem 1rem max(calc(var(--sun-size) * .43 + .5rem), env(safe-area-inset-bottom));
   text-align: center;
   color: var(--ink);
-  background: linear-gradient(to top,
-    color-mix(in srgb, var(--amber-high) 49%, transparent),
-    color-mix(in srgb, var(--amber-mid) 21%, transparent) 35%,
-    color-mix(in srgb, var(--amber-low) 7%, transparent) 72%, transparent);
+
 }
+.dawn > span { z-index: -2; }
 .dawn::before {
   position: absolute;
   content: "";
@@ -327,18 +325,6 @@
   border: 1px solid color-mix(in srgb, var(--amber-mid) 78%, transparent);
   border-radius: 45% 45% .7rem .7rem / .9rem .9rem .7rem .7rem;
   mask-image: linear-gradient(to top, #000, #0008 40%, transparent);
-}
-.sun {
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  bottom: calc(var(--sun-size) * -.6);
-  width: var(--sun-size);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #fff2bd, var(--amber-low) 52%, var(--amber-high) 85%);
-  box-shadow: 0 0 .7rem #ffe6aa, 0 0 2rem var(--amber-mid), 0 0 4.5rem 1rem #ffac0063;
 }
 .dawn strong { font: 745 clamp(.86rem, 3vw, 1rem)/1.25 var(--font-sans); }
 .dawn p { color: inherit; margin: .2rem 0 0; font-size: .74rem; opacity: .82; }

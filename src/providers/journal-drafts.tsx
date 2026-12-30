@@ -15,6 +15,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useJournalState } from "./journal-provider";
+import { ResetDraftDialog } from "@/components/dialogs/reset-draft-dialog";
 import { DialogResetSweep } from "@/components/dialogs/dialog-reset-sweep";
 import { History } from "lucide-react";
 import { DraftResetTarget } from "@/components/dialogs/draft-reset-target";
@@ -490,6 +491,8 @@ export function DraftStatus({
   copy?: { idle?: string; saved?: string; restored?: string };
 }) {
   const sweep = useContext(DialogResetSweep);
+  const resetAnchor = useRef<HTMLButtonElement>(null);
+  const [review, setReview] = useState(false);
   const durable = status === "saved";
   const restoredDraft = durable && hasDraft && restored;
   const draftTone = restoredDraft ? "restored" : hasDraft ? "saved" : "normal";
@@ -525,20 +528,21 @@ export function DraftStatus({
       ) : <SaveStatusLine text={text} tone={durable ? draftTone : "warning"} />}
       {hasDraft && (syncNotice ?? <small className="block text-center text-xs opacity-75"><SharedDraftStatus /></small>)}
       {hasDraft && onReset && (
-        <DraftResetTarget><Button
+        <><DraftResetTarget><Button ref={resetAnchor}
           variant="ghost"
           size="sm"
           type="button"
           data-dialog-corner="compact"
           className="shrink-0 rounded px-1 py-0.5 text-foreground/70 underline-offset-2 focus-visible:underline h-auto min-h-0 text-[10px] font-normal"
-          onClick={() => {
-            if (!sweep) return onReset();
-            sweep.begin(onReset);
-            sweep.reveal();
-          }}
+          onClick={() => setReview(true)}
         >
           Reset Draft
         </Button></DraftResetTarget>
+        <ResetDraftDialog open={review} onOpenChange={setReview} anchor={resetAnchor} title="Reset this draft?" onConfirm={() => {
+          setReview(false);
+          if (sweep) sweep.begin(onReset);
+          else onReset();
+        }} /></>
       )}
     </div>
   );

@@ -55,6 +55,7 @@ import {
   shelfCoverage,
   type ShelfMedication,
 } from "../lib/intake-shelf-coverage";
+import { ResetDraftDialog } from "@/components/dialogs/reset-draft-dialog";
 import styles from "./intake-draft-picker.module.css";
 
 type DraftRow = {
@@ -452,6 +453,7 @@ export function IntakeDraftPicker({
   const [feedback, setFeedback] = useState("");
   const trigger = useRef<HTMLElement>(null);
   const shelf = useRef<HTMLDetailsElement>(null);
+  const resetTrigger = useRef<HTMLButtonElement>(null);
   const reset = useRef<(() => void) | null>(null);
   function choose(key: string) {
     if (key === reminderKey) {
@@ -494,6 +496,7 @@ export function IntakeDraftPicker({
       setFeedback("This draft changed. Review it before trying again.");
     } else if (pending.action === "reset") {
       reset.current?.();
+      if (shelf.current) shelf.current.open = false;
       setFeedback("Draft reset.");
     } else {
       store.clearDraft(pending.key);
@@ -533,6 +536,7 @@ export function IntakeDraftPicker({
                 type="button"
                 className={styles.icon}
                 disabled={busy || (!drafts[active] && !hasPin)}
+                ref={resetTrigger}
                 title="Reset current draft"
                 aria-label="Reset current draft"
                 onClick={() =>
@@ -595,7 +599,11 @@ export function IntakeDraftPicker({
               )}
             </div>
           )}
-          {pending && (
+          {pending?.action === "reset" && <ResetDraftDialog
+            open anchor={resetTrigger} title={`Reset the draft for ${pending.name}?`}
+            detail="Clear this dose and release its pinned time." onOpenChange={(next) => { if (!next) setPending(null); }}
+            disabled={busy} onConfirm={confirm} />}
+          {pending?.action === "delete" && (
             <div
               className={styles.confirm}
               role="group"
@@ -610,13 +618,11 @@ export function IntakeDraftPicker({
               }}
             >
               <strong>
-                {pending.action === "delete" ? "Delete" : "Reset"} the draft for{" "}
+                Delete the draft for{" "}
                 {pending.name}?
               </strong>
               <small>
-                {pending.action === "reset"
-                  ? "Clear the form and release its pinned time."
-                  : "Remove this unfinished intake from your saved drafts."}
+                Remove this unfinished intake from your saved drafts.
               </small>
               <div>
                 <button
@@ -630,7 +636,7 @@ export function IntakeDraftPicker({
                   Keep draft
                 </button>
                 <button type="button" disabled={busy} onClick={confirm}>
-                  {pending.action === "delete" ? "Delete draft" : "Reset draft"}
+                  Delete draft
                 </button>
               </div>
             </div>

@@ -3,6 +3,7 @@
 import {
   useContext,
   useRef,
+  useEffect,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -39,14 +40,13 @@ export function DraftResetFooter({
   renderDraftStatus,
   additionalAction,
   resetTitle,
-  resetDescription,
   resetDetail,
-  keptDetail,
   draft,
   canReset,
   busy,
   onReset,
   prepareReset,
+  afterReset,
   onReviewChange,
   deletion,
   fadeActionsUntilBottom = false,
@@ -56,9 +56,7 @@ export function DraftResetFooter({
   renderDraftStatus?: () => ReactNode;
   additionalAction?: ReactNode;
   resetTitle: string;
-  resetDescription: string;
   resetDetail: string;
-  keptDetail: string;
   draft: Pick<
     ComponentProps<typeof DraftStatus>,
     "hasDraft" | "restored" | "status" | "copy"
@@ -66,6 +64,7 @@ export function DraftResetFooter({
   canReset: boolean;
   busy: boolean;
   onReset: () => void;
+  afterReset?: () => void;
   prepareReset?: () => Promise<unknown>;
   onReviewChange?: (reviewing: boolean) => void;
   deletion?: IntakeDeletionActions & { intake: Intake; timezone: string };
@@ -90,6 +89,18 @@ export function DraftResetFooter({
   const sweep = useContext(DialogResetSweep);
   const removing = selected === "delete" && Boolean(deletion);
   const button = removing ? deleteGuide.button : resetGuide.button;
+  const directReview = useRef(initialReview === "reset" && canReset);
+  useEffect(() => {
+    if (!directReview.current) return;
+    const frame = requestAnimationFrame(() => {
+      directReview.current = false;
+      resetGuide.button.current?.scrollIntoView({
+        block: "center",
+        behavior: "instant",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [resetGuide.button]);
   const unavailable = busy || (!removing && !canReset);
   const resetProps = {
     action: "reset" as const,
@@ -139,8 +150,12 @@ export function DraftResetFooter({
           onReset();
           onReviewChange?.(false);
         };
-        if (sweep && button.current?.isConnected) sweep.begin(clear);
-        else clear();
+        if (sweep && button.current?.isConnected)
+          sweep.begin(clear, afterReset);
+        else {
+          clear();
+          afterReset?.();
+        }
       }
       confirmed.current = true;
       setReview(false);
@@ -166,7 +181,6 @@ export function DraftResetFooter({
       if (open || !confirmed.current) return;
       confirmed.current = false;
       if (removing) deletion?.afterReview();
-      else sweep?.reveal();
     },
     returnFocus: () =>
       button.current?.disabled
@@ -186,7 +200,7 @@ export function DraftResetFooter({
             if (busy || !canReset) return;
             resetGuide.button.current?.focus({ preventScroll: true });
             resetGuide.button.current?.scrollIntoView({ block: "nearest" });
-            resetGuide.handle.open(resetGuide.id);
+            openReview("reset");
           }}
         />
       )}
@@ -265,11 +279,11 @@ export function DraftResetFooter({
           </ResponsiveModal>
         ) : (
           <ResetDraftDialog
-            {...reviewDialog}
+            open={review}
+            onOpenChange={reviewDialog.onOpenChange}
+            anchor={resetGuide.button}
             title={resetTitle}
-            description={resetDescription}
-            resetDetail={resetDetail}
-            keptDetail={keptDetail}
+            detail={resetDetail}
             disabled={unavailable}
             pending={applying}
             error={error}

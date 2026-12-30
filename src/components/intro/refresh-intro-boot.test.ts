@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { INTRO_DURATION_MS, REFRESH_INTRO_BOOT } from "./refresh-intro-boot";
+import { INTRO_MOUNT_GRACE_MS, REFRESH_INTRO_BOOT } from "./refresh-intro-boot";
 
 function incoming(type: string, handoff = false, reduced = false) {
   const attributes = new Map<string, string>();
@@ -21,7 +21,7 @@ function incoming(type: string, handoff = false, reduced = false) {
     window,
     Event,
     setTimeout: (callback: () => void, delay: number) => {
-      assert.equal(delay, INTRO_DURATION_MS);
+      assert.equal(delay, INTRO_MOUNT_GRACE_MS);
       deadline = callback;
       return 1;
     },

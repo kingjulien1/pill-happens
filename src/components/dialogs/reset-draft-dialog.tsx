@@ -1,109 +1,84 @@
 "use client";
 
-import { useId, useRef, type ComponentProps } from "react";
-import { BookCheck, CornerUpLeft, ListRestart, RotateCcw } from "lucide-react";
-import { SecondaryIntakeButton } from "@/components/buttons/secondary-intake-button";
-import {
-  DialogFooterButton,
-  DialogFooterNavigation,
-} from "./dialog-footer-navigation";
-import { DraftMop } from "./draft-mop";
-import { DialogErrorPanel } from "./dialog-error-panel";
-import { ThemedDialog } from "./themed-dialog";
+import { Popover } from "@base-ui/react/popover";
+import { useId, useRef, type RefObject } from "react";
 import styles from "./reset-draft-dialog.module.css";
 
-type ResetDraftDialogProps = Pick<
-  ComponentProps<typeof ThemedDialog>,
-  "id" | "open" | "onOpenChange" | "onOpenChangeComplete" | "returnFocus"
-> & {
-  title: string;
-  description: string;
-  resetDetail: string;
-  keptDetail: string;
-  pending: boolean;
-  disabled: boolean;
-  error?: string | null;
-  onConfirm: () => void;
-};
-
-/** A preview of the owning form's reset. The form controls persistence and the
- * transition back to editing. Opening or dismissing the preview changes no data. */
+/** An anchored confirmation within the owning editor's focus scope. */
 export function ResetDraftDialog({
+  id,
+  open,
+  onOpenChange,
+  anchor,
   title,
-  description,
-  resetDetail,
-  keptDetail,
-  pending,
-  disabled,
+  detail,
+  pending = false,
+  disabled = false,
   error,
   onConfirm,
-  onOpenChange,
-  ...dialog
-}: ResetDraftDialogProps) {
-  const sectionId = useId();
-  const keepEditing = useRef<HTMLButtonElement>(null);
-
+}: {
+  id?: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  anchor: RefObject<HTMLElement | null>;
+  title: string;
+  detail?: string;
+  pending?: boolean;
+  disabled?: boolean;
+  error?: string | null;
+  onConfirm: () => void;
+}) {
+  const titleId = useId();
+  const cancel = useRef<HTMLButtonElement>(null);
   return (
-    <ThemedDialog
-      {...dialog}
-      onOpenChange={onOpenChange}
-      role="alertdialog"
-      paletteClassName={styles.palette}
-      headerVariant="check-in"
-      headerSeparator
-      headerIcon={<DraftMop />}
-      title={title}
-      description={description}
-      closeLabel="Close reset confirmation"
-      initialFocus={keepEditing}
-      interactionLocked={pending}
-      showFooterNavigation={false}
+    <Popover.Root
+      open={open}
+      modal="trap-focus"
+      onOpenChange={(next) => {
+        if (!pending) onOpenChange(next);
+      }}
     >
-      <div className={styles.content} data-reset-review>
-        <section className={styles.outcome} aria-labelledby={sectionId}>
-          <div className={styles.outcomeHeading}>
-            <ListRestart aria-hidden="true" />
-            <h3 id={sectionId}>After the reset</h3>
-            <span>Form &amp; journal</span>
-          </div>
-          <dl className={styles.preview}>
-            <div>
-              <dt>
-                <RotateCcw aria-hidden="true" /> Back in the form
-              </dt>
-              <dd>{resetDetail}</dd>
-            </div>
-            <div>
-              <dt>
-                <BookCheck aria-hidden="true" /> Kept in your journal
-              </dt>
-              <dd>{keptDetail}</dd>
-            </div>
-          </dl>
-        </section>
-        {error && (
-          <DialogErrorPanel title="Couldn’t reset the draft" message={error} />
-        )}
-        <hr className={styles.separator} />
-        <DialogFooterNavigation disabled={pending}>
-          <DialogFooterButton
-            ref={keepEditing}
-            icon={CornerUpLeft}
-            label="Keep Editing"
-            disabled={pending}
-            onClick={() => onOpenChange(false)}
-          />
-        </DialogFooterNavigation>
-        <SecondaryIntakeButton
-          leadingIcon={<DraftMop compact />}
-          detail="Clear edits"
-          pending={pending}
-          disabled={disabled}
-          onClick={onConfirm}
+      <Popover.Portal>
+        <Popover.Positioner
+          anchor={anchor}
+          side="top"
+          sideOffset={7}
+          collisionPadding={10}
+          className={styles.positioner}
         >
-          {pending ? "Resetting…" : "Reset Draft"}
-        </SecondaryIntakeButton>
-      </div>
-    </ThemedDialog>
+          <Popover.Popup
+            id={id}
+            role="alertdialog"
+            aria-labelledby={titleId}
+            initialFocus={cancel}
+            finalFocus={() =>
+              anchor.current?.isConnected &&
+              !anchor.current.matches(":disabled")
+                ? anchor.current
+                : false
+            }
+            className={styles.bubble}
+            data-reset-review
+          >
+            <strong id={titleId}>{title}</strong>
+            {detail && <p>{detail}</p>}
+            {error && <p role="alert">{error}</p>}
+            <div className={styles.actions}>
+              <Popover.Close ref={cancel} disabled={pending}>
+                Keep editing
+              </Popover.Close>
+              <button
+                type="button"
+                disabled={disabled || pending}
+                onClick={onConfirm}
+              >
+                {pending ? "Resetting…" : "Reset draft"}
+              </button>
+            </div>
+            <Popover.Arrow className={styles.arrow} />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

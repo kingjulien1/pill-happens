@@ -28,6 +28,7 @@ import {
   occupiedHistory,
 } from "./lib/notification-history-intervals";
 import { HistoryCard } from "./notification-history-card";
+import { TrackingHorizon } from "@/components/layout/tracking-horizon";
 import styles from "./notification-history.module.css";
 
 function clock(at: number, zone: string) {
@@ -324,7 +325,7 @@ function Timeline({ scope, zone }: { scope: string; zone: string }) {
         </button>
       ) : (
         <footer className={styles.dawn} data-history-dawn>
-          <span className={styles.sun} aria-hidden="true" />
+          <TrackingHorizon />
           <div>
             <strong>
               {historyStart === day.start
