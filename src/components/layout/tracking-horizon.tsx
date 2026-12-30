@@ -22,7 +22,7 @@ export function TrackingHorizon({ night = false }: { night?: boolean }) {
 
 export function TodayHorizons() {
   return (
-    <div aria-hidden="true" className={styles.edges}>
+    <div aria-hidden="true" data-today-horizons="" className={styles.edges}>
       <div className={styles.top}>
         <TrackingHorizon />
       </div>

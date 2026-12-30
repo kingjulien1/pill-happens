@@ -376,7 +376,7 @@
 .imprint {
   isolation:isolate; position:relative; display:flex; align-items:center; gap:1rem;
   padding:1.15rem clamp(1rem,4vw,1.65rem); border-radius:1.15rem;
-  background:linear-gradient(108deg,#312e81,#4c1d95 35%,#581c87 65%,#1e3a8a);
+  background:var(--event-imprint-surface);
 }
 .imprint::before { content:""; position:absolute; inset:-1px; border:2.75px solid #c4b5fd; opacity:.5; filter:blur(1.7px); border-radius:inherit; pointer-events:none; }
 .imprint h3 {font:625 clamp(1.1rem,3.57vw,1.72rem)/1.12 var(--font-sans);letter-spacing:-.03em;margin:.22rem 0;overflow-wrap:anywhere}

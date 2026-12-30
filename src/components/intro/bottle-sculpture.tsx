@@ -1,11 +1,11 @@
 import { useId, type Ref } from "react";
 import { BrandingOutlined } from "@/components/icons/branding-outlined";
-import { bottlePose, capPose, tabletPose, TABLETS } from "./bottle-motion";
+import { bottlePose, tabletPose, TABLETS } from "./bottle-motion";
 
 const ink = ["#c1a8ff", "#9de8d3", "#ffc9a5"];
 const edge = ["#7358a1", "#52978d", "#bf805f"];
 const bands = Array.from({ length: 11 }, (_, i) => -77 + i * 14);
-const reeds = Array.from({ length: 38 }, (_, i) => (i * 2 * Math.PI) / 38);
+const reeds = Array.from({ length: 19 }, (_, i) => ((i - 9) * Math.PI) / 19);
 const r = (v: number) => v.toFixed(3);
 const place = (x: number, y: number, a: number) =>
   `translate(${r(x)} ${r(y)}) rotate(${r(a)})`;
@@ -26,8 +26,7 @@ function labelMatrix(start: number, yaw: number, pitch: number) {
 export function BottleSculpture({ svgRef }: { svgRef: Ref<SVGSVGElement> }) {
   const id = useId();
   const paint = (name: string) => `url(#${id}-${name})`;
-  const bottle = bottlePose(0),
-    cap = capPose(0);
+  const bottle = bottlePose(0);
   return (
     <svg
       ref={svgRef}
@@ -106,7 +105,7 @@ export function BottleSculpture({ svgRef }: { svgRef: Ref<SVGSVGElement> }) {
       <ellipse
         data-shadow=""
         cx="0"
-        cy="127"
+        cy="84"
         rx="75"
         ry="9"
         fill={paint("shade")}
@@ -185,7 +184,7 @@ export function BottleSculpture({ svgRef }: { svgRef: Ref<SVGSVGElement> }) {
           />
         </g>
       </g>
-      <g data-lid="" transform={place(cap.x, cap.y, cap.angle)}>
+      <g data-lid="" transform="translate(-138 88) scale(.8)">
         <path
           data-lid-wall=""
           d="M-39 -8H39V7A39 8 0 0 1 -39 7Z"
@@ -195,18 +194,14 @@ export function BottleSculpture({ svgRef }: { svgRef: Ref<SVGSVGElement> }) {
         {reeds.map((a, i) => (
           <path
             key={i}
-            data-reed=""
-            d="M0 0v12"
+            d={`M${r(38.2 * Math.sin(a))} ${r(-7 + 7.8 * Math.cos(a))}v12`}
             fill="none"
             stroke="#4b8c81"
             strokeWidth="1.4"
-            opacity={0}
+            opacity={0.35 + 0.45 * Math.cos(a)}
           />
         ))}
-        <g
-          data-lid-face=""
-          transform={`translate(0 -8) scale(1 ${Math.sin(cap.pitch)})`}
-        >
+        <g data-lid-face="" transform="translate(0 -8) scale(1 .21)">
           <ellipse
             rx="39"
             ry="39"
@@ -228,7 +223,7 @@ export function BottleSculpture({ svgRef }: { svgRef: Ref<SVGSVGElement> }) {
             strokeWidth="2"
             strokeLinecap="round"
           >
-            <path d="M-15 -8A17 17 0 0 1 13 -10l3 5m0 0 1-7m-1 7-7-2M15 8A17 17 0 0 1-13 10l-3-5m0 0-1 7m1-7 7 2" />
+            <path d="M-12 0h24M0 -12v24" />
           </g>
         </g>
       </g>
@@ -251,7 +246,7 @@ export function BottleSculpture({ svgRef }: { svgRef: Ref<SVGSVGElement> }) {
   );
 }
 
-/** Analytic cylinders, an independently spinning closure and projected solid
+/** A tipping cylinder, a parked closure and projected solid
  * tablets. One RAF drives the scene, without a WebGL context or texture fetch. */
 export function animateBottle(svg: SVGSVGElement) {
   const one = (q: string) => svg.querySelector<SVGElement>(q)!;
@@ -260,13 +255,8 @@ export function animateBottle(svg: SVGSVGElement) {
     wall = one("[data-body-wall]"),
     neck = one("[data-neck]"),
     mouth = one("[data-mouth]"),
-    lid = one("[data-lid]"),
-    face = one("[data-lid-face]"),
-    stamp = one("[data-lid-stamp]"),
     shadow = one("[data-shadow]");
-  const strips = all("[data-label-strip]"),
-    ribs = all("[data-reed]");
-  const capWall = one("[data-lid-wall]");
+  const strips = all("[data-label-strip]");
   const tablets = all("[data-tablet]").map((node, i) => ({
     node,
     i,
@@ -279,7 +269,6 @@ export function animateBottle(svg: SVGSVGElement) {
   let order = "";
   return (time: number) => {
     const b = bottlePose(time),
-      c = capPose(time),
       pitch = Math.cos(b.pitch);
     body.setAttribute("transform", place(b.x, b.y, b.angle));
     wall.setAttribute("transform", `scale(1 ${r(pitch)})`);
@@ -293,21 +282,6 @@ export function animateBottle(svg: SVGSVGElement) {
     );
     shadow.setAttribute("cx", r(b.x * 0.5));
     shadow.setAttribute("rx", r(65 + Math.abs(b.angle) * 0.25));
-    lid.setAttribute("transform", place(c.x, c.y, c.angle));
-    const depth = Math.sin(c.pitch);
-    capWall.setAttribute("d", `M-39 -8H39V7A39 ${r(39 * depth)} 0 0 1 -39 7Z`);
-    face.setAttribute("transform", `translate(0 -8) scale(1 ${r(depth)})`);
-    stamp.setAttribute("transform", `rotate(${r((-c.spin * 180) / Math.PI)})`);
-    ribs.forEach((rib, i) => {
-      const a = reeds[i] + c.spin,
-        z = Math.cos(a);
-      rib.setAttribute("opacity", z > 0 ? r(0.35 + 0.45 * z) : "0");
-      if (z > 0)
-        rib.setAttribute(
-          "d",
-          `M${r(38.2 * Math.sin(a))} ${r(-7 + 38 * depth * z)}v12`,
-        );
-    });
     const visible: { node: SVGElement; i: number; z: number }[] = [];
     for (const { node, i, base, face, score } of tablets) {
       const p = tabletPose(i, time);

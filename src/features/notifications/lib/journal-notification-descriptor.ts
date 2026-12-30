@@ -48,7 +48,9 @@ const previewRecord = z.union([
     lockLabel: text.optional(),
     review: z.object({
       shared: z.boolean(),
-      benzo: z.object({prior:equivalentTotal, total:equivalentTotal, count:z.number().int().positive()}).optional(),
+      benzo: z.object({prior:equivalentTotal, total:equivalentTotal, count:z.number().int().positive(),
+        currentReason: z.string().max(160).optional(),
+        exclusions: z.array(z.object({name: text, takenAt: timestamp, mg: positive, reason: z.string().max(160)})).optional()}).optional(),
       medications: z.array(medication.extend({ id: text })),
       entries: z.array(z.object({
         lockedUntil: finite.optional(), medicationId: text, medicationName: text, quantity: positive, strengthMg: positive,

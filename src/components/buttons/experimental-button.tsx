@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import {
   BrandingOutlined,
@@ -18,62 +18,8 @@ export function ExperimentalButton({
   describedBy?: string;
   onClick: () => void;
 }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const button = ref.current;
-    const timeline = document.querySelector(
-      "[data-today-layout] [data-check-in-timeline]",
-    );
-    const surface = button?.closest<HTMLElement>(
-      ".intake-dock, .page-action-desktop",
-    );
-    if (!button || !timeline || !surface) return;
-    const docked = surface.classList.contains("intake-dock");
-
-    // Measure both stops at the end of the timeline. Keeping these distances on
-    // the dock lets it carry its wash up the page without scroll-time reads.
-    const measure = () => {
-      const bedtime = timeline.querySelector(
-        '[data-day-time-marker="end"] time',
-      );
-      const lastCheckIn = timeline.querySelector(
-        ':scope > [data-check-in-trigger]:has(+ [data-day-time-marker="end"])',
-      );
-      if (!bedtime) return;
-      const bottom = surface.getBoundingClientRect().bottom;
-      const scrollLeftToEnd = docked
-        ? Math.max(
-            0,
-            document.documentElement.scrollHeight -
-              window.innerHeight -
-              window.scrollY,
-          )
-        : 0;
-      const heightTo = (element: Element) =>
-        bottom - element.getBoundingClientRect().bottom + scrollLeftToEnd;
-      const buttonTop = bottom - button.getBoundingClientRect().top;
-      surface.style.setProperty(
-        "--launch-near-stop",
-        Math.max(buttonTop, (buttonTop + heightTo(lastCheckIn ?? bedtime)) / 2) + "px",
-      );
-      surface.style.setProperty(
-        "--launch-far-stop",
-        Math.max(buttonTop, heightTo(bedtime)) + "px",
-      );
-    };
-    const observer = new ResizeObserver(measure);
-    for (const element of [surface, timeline, document.body])
-      observer.observe(element);
-    measure();
-    return () => {
-      observer.disconnect();
-      surface.style.removeProperty("--launch-near-stop");
-      surface.style.removeProperty("--launch-far-stop");
-    };
-  }, [ref]);
   return (
     <IntakeActionButton
-      ref={ref}
       launcher
       type="button"
       data-intake-launch
@@ -87,7 +33,7 @@ export function ExperimentalButton({
   );
 }
 
-/** Shared launch and submit face. Only the Today launcher measures the timeline. */
+/** Shared launch and submit face. */
 export function IntakeActionButton({
   children,
   detail,

@@ -12,8 +12,8 @@
   padding: calc(.26rem * var(--badge-scale)) calc(.64rem * var(--badge-scale));
   border: 2px solid currentColor;
   border-radius: 999px;
-  background: var(--draft-shelf-expanded);
-  color: var(--launch-control-ink);
+  background: linear-gradient(105deg, #312454, #372876 65%, #29356b);
+  color: var(--color-violet-200);
   font-family: inherit;
   font-weight: 600;
   font-size: calc(.74rem * var(--content-scale));
@@ -26,6 +26,7 @@
   height: calc(15px * var(--content-scale));
 }
 .badge b {
+  color: var(--color-violet-50);
   font-variant-numeric: tabular-nums;
   font-size: 1.08em;
   font-weight: 800;

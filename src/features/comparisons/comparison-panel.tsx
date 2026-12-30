@@ -110,7 +110,7 @@ export function ComparisonPanel({
         <details>
           <summary>Review recorded intakes ({rows.length})</summary>
           <ul>
-            {rows.map(({ entry, amount, mg, legacy }) => (
+            {rows.map(({ entry, amount, mg, legacy, reason }) => (
               <li key={entry.id}>
                 <span>
                   {entry.medicationName} · {formatDose(mg)} mg
@@ -130,9 +130,7 @@ export function ComparisonPanel({
                 <span>
                   {amount
                     ? displayRange(amount) + " " + reference.unit
-                    : entry.route !== "oral"
-                      ? "Needs a recorded oral route"
-                      : "No reference for this ingredient"}
+                    : reason}
                 </span>
               </li>
             ))}

@@ -28,7 +28,8 @@ export const references = {
       flurazepam: [7.5, 15],
       loprazolam: [0.5, 1],
       lormetazepam: [0.5, 1],
-      bromazepam: [2.5, 3], // HSE oral equivalence table.
+      bromazepam: [2.5, 3], // HSE, Table 7 (oral).
+      triazolam: 0.25, // Same table, per 5 mg oral diazepam.
     } as Amounts,
   },
   opioid: ddd("N02AA", { morphine: 100, hydromorphone: 20, oxycodone: 75 }),
@@ -72,6 +73,7 @@ export const groups = Object.keys(references) as ComparisonGroup[];
 export const isComparisonGroup = (key: string): key is ComparisonGroup =>
   Object.hasOwn(references, key);
 const aliases: Record<string, string> = {
+  bromazepan: "bromazepam", // Historical spelling found in saved single-ingredient records.
   morphium: "morphine",
   methylphenidat: "methylphenidate",
   quetiapin: "quetiapine",

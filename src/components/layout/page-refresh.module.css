@@ -5,29 +5,3 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .tile [data-brand-mark] {
-    transform-origin: center;
-    animation: wind-and-release 12s linear infinite;
-  }
-  .tile:is(:active, :disabled) [data-brand-mark] { animation-play-state: paused; }
-}
-/* Each six-second turn has the same wind-up, release, rebound and pause.
-   The second starts at 360 degrees so the artwork never jumps at the seam. */
-@keyframes wind-and-release {
-  0%, 50% { animation-timing-function: cubic-bezier(.08,.75,.19,1); }
-  27.5%, 77.5% { animation-timing-function: cubic-bezier(.48,0,.24,1); }
-  34.5%, 40%, 84.5%, 90% { animation-timing-function: ease-out; }
-  37.5%, 87.5% { animation-timing-function: ease-in-out; }
-  0%, 91.6667%, 100% { transform: rotate(0deg) scale(1); }
-  27.5% { transform: rotate(-75deg) scale(.91); }
-  34.5% { transform: rotate(386deg) scale(1.055); }
-  37.5% { transform: rotate(351deg) scale(.985); }
-  40% { transform: rotate(363deg) scale(1.005); }
-  41.6667%, 50% { transform: rotate(360deg) scale(1); }
-  77.5% { transform: rotate(435deg) scale(.91); }
-  84.5% { transform: rotate(-26deg) scale(1.055); }
-  87.5% { transform: rotate(9deg) scale(.985); }
-  90% { transform: rotate(-3deg) scale(1.005); }
-}

@@ -2,12 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { emptyData, type Intake, type Medication } from "@/lib/domain";
 import {
+  basisFor,
+  benzoDayReview,
   captureBasis,
   comparisonRows,
   comparisonTotal,
   comparisonLocks,
   referenceRange,
 } from "./comparison";
+import { journalNotificationDescriptor } from "@/features/notifications/lib/journal-notification-descriptor";
 import { checkComparisonLock } from "@/lib/server/comparison-lock";
 
 const med = {
@@ -247,4 +250,111 @@ test("per-entry threshold starts a fixed journaling interval using the upper est
     assessTiming(series, at + 7200000, 0.5, half).projection,
     undefined,
   );
+});
+
+test("historical spelling and recorded routes agree across the receipt, goal, and write-time lock", () => {
+  const meds = [
+    {
+      ...med,
+      id: "l",
+      name: "Lexaurin",
+      activeIngredient: "Bromazepan",
+      strengthMg: 6,
+    },
+    {
+      ...med,
+      id: "k",
+      name: "Ksalol",
+      activeIngredient: "Alprazolam",
+      strengthMg: 1,
+    },
+    {
+      ...med,
+      id: "d",
+      name: "Apaurin",
+      activeIngredient: "Diazepam",
+      strengthMg: 10,
+    },
+  ];
+  for (const route of ["nasal", "oral"] as const) {
+    const intakes = meds.map((m, i) => ({
+      ...entry,
+      id: m.id,
+      medicationId: m.id,
+      medicationName: m.name,
+      route,
+      quantity: i === 2 ? 0.85 : 1,
+      strengthMg: m.strengthMg,
+      comparisonBasis: {
+        ...captureBasis(m),
+        ingredient: m.activeIngredient.toLowerCase(),
+      },
+    }));
+    const data = { ...fixture(), medications: meds, intakes };
+    const edited = intakes[0];
+    const basis = basisFor(edited, meds[0]);
+    assert.equal(basis.ingredient, "bromazepam");
+    assert.equal(edited.comparisonBasis.ingredient, "bromazepan");
+    const result = benzoDayReview(
+      data,
+      "2026-03-28",
+      basis,
+      1,
+      route,
+      edited.id,
+    )!;
+    const expected =
+      route === "oral"
+        ? { low: 38.5, high: 40.5, missing: 0 }
+        : { low: 0, high: 0, missing: 3 };
+    assert.deepEqual(result.receipt.total, expected);
+    assert.deepEqual(
+      comparisonTotal(comparisonRows(data, "2026-03-28", "benzodiazepine")),
+      expected,
+    );
+    assert.equal(result.receipt.count, 3);
+    const descriptor = journalNotificationDescriptor.parse({
+      version: 1,
+      kind: "success",
+      heading: "Intake saved",
+      message: "",
+      dismissible: true,
+      details: {
+        preview: {
+          after: {
+            kind: "intake",
+            name: edited.medicationName,
+            quantity: edited.quantity,
+            strengthMg: edited.strengthMg,
+            takenAt: edited.takenAt,
+            timeZone: data.settings.timezone,
+            review: {
+              shared: true,
+              entries: [],
+              medications: [],
+              benzo: result.receipt,
+            },
+          },
+        },
+      },
+    });
+    const after = descriptor.details?.preview?.after;
+    assert.ok(after?.kind === "intake");
+    assert.deepEqual(after.review?.benzo, result.receipt);
+    const [warning] = comparisonLocks(data, edited, edited);
+    assert.deepEqual(warning.total, expected);
+    if (route === "nasal") {
+      assert.match(warning.reason!, /Nasal route/);
+      assert.equal(result.receipt.exclusions?.length, 2);
+    }
+    assert.throws(() => checkComparisonLock(data, edited, edited), /Review/);
+    assert.doesNotThrow(() =>
+      checkComparisonLock(data, edited, edited, [warning.key]),
+    );
+    data.comparisonGoals[0].limit = 50;
+    assert.equal(
+      comparisonLocks(data, edited, edited).length,
+      route === "nasal" ? 1 : 0,
+    );
+  }
 });

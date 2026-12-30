@@ -30,7 +30,19 @@
   padding-block: var(--daily-action-top) var(--daily-action-bottom);
 }
 
-/* Only the Today launcher carries this horizontal rose-to-periwinkle wash. */
+/* Keep the event imprint's full spectrum visible on the shallow launcher. */
 .face[data-intake-launch] {
-  background: linear-gradient(90deg, var(--intake-launch-start), var(--intake-launch-peach) 42%, color-mix(in oklab, var(--intake-launch-end) 42%, #9995df));
+  --card-foreground: var(--color-violet-50);
+  --launcher-secondary: color-mix(in srgb, var(--color-violet-200) 75%, var(--color-violet-300));
+  --frame-ink: var(--card-foreground);
+  --frame-edge: var(--card-foreground);
+  --frame-glow: rgb(196 181 253 / 32%);
+  --frame-halo: rgb(76 29 149 / 22%);
+  background:
+    radial-gradient(ellipse at left top, rgb(55 48 163 / 18%), transparent 48%),
+    radial-gradient(ellipse at left bottom, rgb(147 51 234 / 22%), transparent 48%),
+    var(--event-imprint-surface);
+  background-size: 100% 100%, 100% 100%, 103% 100%;
+  background-position: center, center, 75% center;
 }
+.face[data-intake-launch] > svg:last-child { color: var(--launcher-secondary); }

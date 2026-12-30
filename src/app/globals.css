@@ -34,6 +34,7 @@
 /* Rotate the launch gradient to pink while retaining each stop’s OKLCH
    lightness and chroma. Check-ins and notifications still set their own hue. */
 :root {
+  --event-imprint-surface: linear-gradient(108deg, #312e81, #4c1d95 35%, #581c87 65%, #1e3a8a);
   --intake-launch-hue: 354;
   --launch-wash-color: color-mix(in srgb, color-mix(in srgb, var(--color-purple-900) 70%, var(--color-fuchsia-800)) 33%, transparent);
   --launch-wash: linear-gradient(var(--launch-wash-color) 0 0);
@@ -3168,8 +3169,8 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
 
   /* Two soft, theme-colored veils replace the former near-opaque layer stack.
      Neither layer changes the dock's measured height or intercepts gestures. */
-  .intake-dock::before,
-  .intake-dock::after {
+  .intake-dock:not(:has([data-intake-launch]))::before,
+  .intake-dock:not(:has([data-intake-launch]))::after {
     content: "";
     position: absolute;
     inset-inline: 0;
@@ -3237,26 +3238,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
       --intake-dock-fade-strength: 0.86;
     }
   }
-}
-/* The desktop wash follows the in-flow button. On mobile its containing
-   block is the fixed dock, so both tints stay behind the action on scroll. */
-.page-action-desktop:has([data-intake-launch]) {
-  position: relative;
-  isolation: isolate;
-}
-.page-action-desktop:has([data-intake-launch])::before,
-.intake-dock:has([data-intake-launch]) > .intake-dock-inner::before {
-  --launch-wash: color-mix(in oklab, var(--intake-launch-ink) 65%, var(--intake-launch-peach));
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  inset-inline: 0;
-  bottom: 0;
-  height: max(var(--launch-far-stop, 155%), var(--launch-near-stop, 115%));
-  background:
-    linear-gradient(to top, color-mix(in oklab, var(--launch-wash) 14%, transparent), transparent var(--launch-near-stop, 75%)),
-    linear-gradient(to top, color-mix(in oklab, var(--launch-wash) 6%, transparent), transparent var(--launch-far-stop, 100%));
 }
 /* Short landscape windows need reading room more than an empty halo gutter. */
 @media (max-width: 767px) and (max-height: 420px) {

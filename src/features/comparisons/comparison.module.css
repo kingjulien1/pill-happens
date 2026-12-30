@@ -125,3 +125,24 @@
   background: color-mix(in srgb, #9a86ce 13%, transparent);
   border-radius: 0.5rem;
 }
+
+.exclusions {
+  flex-basis: 100%;
+}
+.exclusions summary {
+  cursor: pointer;
+  padding-block: 0.4rem;
+}
+.exclusions li {
+  padding-block: 0.35rem;
+  line-height: 1.4;
+}
+.exclusions b {
+  display: block;
+}
+.routeLink {
+  min-height: 2rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bottlePose, capPose, tabletPose, TABLETS } from "./bottle-motion";
+import { bottlePose, tabletPose, TABLETS } from "./bottle-motion";
 import { INTRO_DURATION_MS } from "./refresh-intro-boot";
 
-test("the cap clears the rim before the first tablet leaves and seats again", () => {
-  const gap = (t: number) => {
-    const b = bottlePose(t),
-      c = capPose(t);
-    return Math.hypot(c.x - b.mouthX, c.y - b.mouthY);
-  };
-  assert.ok(gap(0) < 10 && gap(1) < 10 && gap(TABLETS[0].release) > 80);
+test("the bottle tips from upright and stays on its side as the tablets roll", () => {
+  assert.equal(bottlePose(0).angle, 0);
+  assert.ok(bottlePose(TABLETS[0].release).angle > 60);
+  assert.ok(bottlePose(1).angle > 90);
+  assert.ok(TABLETS.length >= 30);
+  const { release } = TABLETS[0];
+  const landing = tabletPose(0, release + 0.13)!;
+  const rolling = tabletPose(0, release + 0.29)!;
+  assert.ok(rolling.angle > landing.angle && rolling.x > landing.x);
   assert.equal(INTRO_DURATION_MS, 10280 / 1.6);
 });
 test("each tablet starts at the current mouth and remains continuous at impact", () => {

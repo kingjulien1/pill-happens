@@ -41,7 +41,7 @@
 }
 .launch .copy, .launch .arrow { grid-row: 1; align-self: center; }
 .launch .arrow { grid-column: 2; justify-self: end; }
-.launch .note { color: var(--ink); }
+.launch .note, .launch .note b, .launch .arrow { color: var(--launcher-secondary); }
 .launch .note b {
   font-size: calc(var(--title-size) * (1 - 1 / 6.5));
   font-weight: calc(var(--title-weight) * (1 + 1 / 6.75));

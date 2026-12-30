@@ -3,7 +3,13 @@ import {
   type BenzoReceipt,
 } from "@/features/comparisons/comparison";
 import comparisonStyles from "@/features/comparisons/comparison.module.css";
-import { dayKey, doseMg, type Intake, type Medication } from "@/lib/domain";
+import {
+  dayKey,
+  doseMg,
+  formatDose,
+  type Intake,
+  type Medication,
+} from "@/lib/domain";
 import type { IntakeSnapshot } from "../lib/intake-update-preview";
 import { IntakeReceiptCard } from "./intake-receipt-card";
 import {
@@ -60,11 +66,41 @@ export function IntakeReviewBody({
         <div className={comparisonStyles.entry}>
           <span>Other entries this tracking day</span>
           <strong>
-            {benzo.count > 1 && benzo.prior.missing === benzo.count - 1
-              ? "No comparable entries"
-              : "≈ " + displayRange(benzo.prior) + " mg diazepam eq."}
-            {benzo.prior.missing > 0 && " · partial"}
+            {benzo.count === 1
+              ? "No other entries"
+              : benzo.prior.missing === benzo.count - 1
+                ? "No oral estimate for these entries"
+                : "≈ " + displayRange(benzo.prior) + " mg diazepam eq."}
+            {benzo.prior.missing > 0 &&
+              benzo.prior.missing < benzo.count - 1 &&
+              " · partial"}
           </strong>
+          {benzo.exclusions && benzo.exclusions.length > 0 && (
+            <details className={comparisonStyles.exclusions}>
+              <summary>
+                Why {benzo.exclusions.length} other{" "}
+                {benzo.exclusions.length === 1 ? "entry was" : "entries were"}{" "}
+                excluded
+              </summary>
+              <ul>
+                {benzo.exclusions.map(
+                  ({ name, takenAt, mg, reason }, index) => (
+                    <li key={index}>
+                      <b>
+                        {name} · {formatDose(mg)} mg ·{" "}
+                        {new Date(takenAt).toLocaleTimeString("en-GB", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          timeZone: after.timeZone,
+                        })}
+                      </b>{" "}
+                      {reason}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </details>
+          )}
         </div>
       ) : (
         <ReceiptComparison
@@ -104,6 +140,9 @@ export function IntakeReviewBody({
               ? "No comparable oral doses"
               : "≈ " + displayRange(benzo.total) + " mg diazepam eq."}
           </strong>
+          {confirmed && benzo.currentReason && (
+            <span>This entry · {benzo.currentReason}</span>
+          )}
         </div>
       ) : (
         <ReceiptTotal

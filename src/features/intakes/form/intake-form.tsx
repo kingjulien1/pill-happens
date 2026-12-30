@@ -1,6 +1,6 @@
 "use client";
 
-import { benzoDayReview, basisFor, captureBasis, comparisonLocks, displayRange, referenceRange } from "@/features/comparisons/comparison";
+import { assessReference, benzoDayReview, basisFor, captureBasis, comparisonLocks, displayRange, referenceRange } from "@/features/comparisons/comparison";
 import { references } from "@/features/comparisons/references";
 import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
 import comparisonStyles from "@/features/comparisons/comparison.module.css";
@@ -833,11 +833,15 @@ export function IntakeForm({
             style={{ "--medication-frame-pigment": getMedicationFramePigment(medication?.color) } as CSSProperties}
           >
             {hasPreview && referenceBasis.groups.map(group => {
-              const amount = referenceRange(referenceBasis, group, effectiveQuantity!, route);
-              return <p className={comparisonStyles.entry} key={group}>
+              const { amount, reason } = assessReference(referenceBasis, group, effectiveQuantity!, route);
+              return <div className={comparisonStyles.entry} key={group}>
                 <span>{getMedicationCategory(group).label} · This entry</span>
-                <strong>{amount ? "≈ " + displayRange(amount) + " " + references[group].unit : "No comparable oral reference"}</strong>
-              </p>;
+                <strong>{amount ? "≈ " + displayRange(amount) + " " + references[group].unit : reason}</strong>
+                {!amount && route !== "oral" && <button type="button" className={comparisonStyles.routeLink}
+                  onClick={event => event.currentTarget.closest("form")?.querySelector<HTMLElement>("#intake-route")?.focus()}>
+                  Review recorded route
+                </button>}
+              </div>;
             })}
             <section
               className={styles.preview}
@@ -925,10 +929,10 @@ export function IntakeForm({
           )}
           {comparisonWarnings.length > 0 && <div id="comparison-lock" className={comparisonStyles.lock} tabIndex={-1}>
             <strong>Daily comparison review</strong>
-            {comparisonWarnings.map(({goal, total, proposed, comparable}) => <div key={goal.group}>
+            {comparisonWarnings.map(({goal, total, proposed, comparable, reason}) => <div key={goal.group}>
               <strong>{getMedicationCategory(goal.group).label}</strong>
-              <p>{comparable ? displayRange(total) + " " + references[goal.group].unit : "No comparable amount"} · Goal {goal.limit} {references[goal.group].unit}</p>
-              <small>{proposed ? "Includes this intake." : "This intake could not be converted."} {total.missing > 0 && `${total.missing} unmatched ${total.missing === 1 ? "entry" : "entries"} excluded from the subtotal.`}</small>
+              <p>{comparable ? displayRange(total) + " " + references[goal.group].unit : "Day estimate unavailable"} · Goal {goal.limit} {references[goal.group].unit}</p>
+              <small>{proposed ? "Includes this intake." : reason} {total.missing > 0 && `${total.missing} ${total.missing === 1 ? "entry has" : "entries have"} no estimate. Goal progress is incomplete.`}</small>
             </div>)}
             <label><input type="checkbox" checked={!comparisonBlocked} onChange={e => setReviewedTotals(e.target.checked ? comparisonWarnings.map(item => item.key) : [])}/> I reviewed this entry and want to record it.</label>
           </div>}

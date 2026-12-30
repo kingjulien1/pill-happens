@@ -5,6 +5,7 @@ import {
   type Intake,
   type Medication,
 } from "@/lib/domain";
+import { INTAKE_ROUTES } from "@/features/intakes/lib/intake-routes";
 import { getMedicationCategories } from "@/features/medications/lib/medication-categories";
 import {
   ingredientKey,
@@ -26,12 +27,15 @@ export type ComparisonBasis = {
 /** An identified single ingredient can be compared even in an untagged library.
  * Preserve the stored snapshot and leave unsupported mixtures unresolved. */
 function includeKnownBenzo(basis: ComparisonBasis): ComparisonBasis {
-  if (
+  const ingredient = ingredientKey(basis.ingredient);
+  const groups =
     !basis.groups.includes("benzodiazepine") &&
-    Object.hasOwn(references.benzodiazepine.amounts, basis.ingredient)
-  )
-    return { ...basis, groups: [...basis.groups, "benzodiazepine"] };
-  return basis;
+    Object.hasOwn(references.benzodiazepine.amounts, ingredient)
+      ? [...basis.groups, "benzodiazepine" as const]
+      : basis.groups;
+  return ingredient === basis.ingredient && groups === basis.groups
+    ? basis
+    : { ...basis, ingredient, groups };
 }
 export function captureBasis(med?: Medication): ComparisonBasis {
   return includeKnownBenzo({
@@ -41,25 +45,54 @@ export function captureBasis(med?: Medication): ComparisonBasis {
   });
 }
 type Range = { low: number; high: number };
+/** One eligibility decision supplies both the estimate and its explanation. */
+export function assessReference(
+  basis: ComparisonBasis,
+  group: ComparisonGroup,
+  quantity: number,
+  route?: string,
+): { amount: Range; reason?: undefined } | { amount: null; reason: string } {
+  if (!route || route === "unspecified")
+    return { amount: null, reason: "Intake route wasn’t recorded." };
+  if (route !== "oral") {
+    const label =
+      INTAKE_ROUTES.find((item) => item.value === route)?.label ?? route;
+    return {
+      amount: null,
+      reason:
+        label + " route recorded. The reference covers swallowed doses only.",
+    };
+  }
+  const { amounts, reference } = references[group];
+  const ingredient = ingredientKey(basis.ingredient);
+  if (
+    !ingredient ||
+    !basis.groups.includes(group) ||
+    !Object.hasOwn(amounts, ingredient)
+  )
+    return {
+      amount: null,
+      reason: ingredient
+        ? "No oral reference for this recorded ingredient."
+        : "Active ingredient wasn’t recorded.",
+    };
+  const mg = basis.strengthMg * quantity;
+  if (!Number.isFinite(mg) || mg <= 0)
+    return { amount: null, reason: "A positive recorded dose is needed." };
+  const dose = amounts[ingredient];
+  const [min, max] = typeof dose === "number" ? [dose, dose] : dose;
+  return {
+    amount: { low: (mg * reference) / max, high: (mg * reference) / min },
+  };
+}
+
 export function referenceRange(
   basis: ComparisonBasis,
   group: ComparisonGroup,
   quantity: number,
   route?: string,
-): Range | null {
-  const { amounts, reference } = references[group];
-  if (
-    route !== "oral" ||
-    !Object.hasOwn(amounts, basis.ingredient) ||
-    !basis.groups.includes(group)
-  )
-    return null;
-  const amount = amounts[basis.ingredient];
-  const [min, max] = typeof amount === "number" ? [amount, amount] : amount;
-  const mg = basis.strengthMg * quantity;
-  return Number.isFinite(mg) && mg > 0
-    ? { low: (mg * reference) / max, high: (mg * reference) / min }
-    : null;
+) {
+  return assessReference(basis, group, quantity, route).amount;
 }
 
 type Candidate = Pick<
@@ -88,11 +121,11 @@ export function comparisonRows(
     if (entry.id === omitId) return [];
     const basis = basisFor(entry, meds.get(entry.medicationId));
     if (!basis.groups.includes(group)) return [];
-    const amount = referenceRange(basis, group, entry.quantity, entry.route);
+    const result = assessReference(basis, group, entry.quantity, entry.route);
     return [
       {
         entry,
-        amount,
+        ...result,
         legacy: !entry.comparisonBasis,
         mg: basis.strengthMg * entry.quantity,
       },
@@ -110,6 +143,8 @@ export function comparisonTotal(rows: { amount: Range | null }[]) {
   );
 }
 export type BenzoReceipt = {
+  exclusions?: { name: string; takenAt: string; mg: number; reason: string }[];
+  currentReason?: string;
   prior: ReturnType<typeof comparisonTotal>;
   total: ReturnType<typeof comparisonTotal>;
   count: number;
@@ -126,10 +161,17 @@ export function benzoDayReview(
 ) {
   if (!day || !basis.groups.includes("benzodiazepine")) return;
   const rows = comparisonRows(data, day, "benzodiazepine", omitId);
-  const proposed = referenceRange(basis, "benzodiazepine", quantity, route);
+  const proposed = assessReference(basis, "benzodiazepine", quantity, route);
+  const exclusions = rows.flatMap(({ entry, reason, mg }) =>
+    reason
+      ? [{ name: entry.medicationName, takenAt: entry.takenAt, mg, reason }]
+      : [],
+  );
   const receipt: BenzoReceipt = {
     prior: comparisonTotal(rows),
-    total: comparisonTotal([...rows, { amount: proposed }]),
+    total: comparisonTotal([...rows, proposed]),
+    ...(exclusions.length > 0 && { exclusions }),
+    ...(proposed.reason && { currentReason: proposed.reason }),
     count: rows.length + 1,
   };
   return {
@@ -161,7 +203,7 @@ export function comparisonLocks(
   const day = dayKey(input.takenAt, data.settings.timezone);
   return data.comparisonGoals.flatMap((goal) => {
     if (!goal.reviewLock || !basis.groups.includes(goal.group)) return [];
-    const amount = referenceRange(
+    const { amount, reason } = assessReference(
       basis,
       goal.group,
       input.quantity,
@@ -188,6 +230,7 @@ export function comparisonLocks(
         goal,
         total,
         proposed: amount,
+        reason,
         comparable: rows.length + 1 - total.missing,
       },
     ];
