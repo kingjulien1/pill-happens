@@ -114,6 +114,7 @@ function GoalCheckInDialog({
   const paint = journalDashboardPaint(data.medications);
   const trigger = (
     <CheckInTrigger
+      kind="goal"
       id={id}
       icon={Target}
       label="Open Goal Check-In"

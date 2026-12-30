@@ -4,6 +4,7 @@ import styles from "./check-in-trigger.module.css";
 
 type CheckInTriggerProps = {
   id?: string;
+  kind?: "goal" | "journal";
   ref?: Ref<HTMLButtonElement>;
   className?: string;
   icon: LucideIcon;
@@ -16,6 +17,7 @@ type CheckInTriggerProps = {
 
 export function CheckInTrigger({
   id,
+  kind,
   ref,
   className,
   icon: Icon,
@@ -30,7 +32,7 @@ export function CheckInTrigger({
       id={id}
       ref={ref}
       className={[styles.trigger, className].filter(Boolean).join(" ")}
-      data-check-in-trigger
+      data-check-in-trigger={kind ?? ""}
       type="button"
       aria-haspopup="dialog"
       aria-expanded={open}

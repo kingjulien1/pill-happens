@@ -1,0 +1,164 @@
+.edges {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+}
+.band {
+  opacity: 0.75;
+  position: absolute;
+  width: 100%;
+  height: calc(var(--diameter, 62px) * 2.85);
+  translate: 0 -50%;
+  contain: layout style;
+  isolation: isolate;
+}
+.band::before {
+  content: "";
+  position: absolute;
+  inset: -15% 0;
+  background: radial-gradient(
+    ellipse 75% 48% at var(--orbit-x) 50%,
+    #f5ac8759,
+    #cf749433 52%,
+    transparent
+  );
+}
+.band[data-sky="moon"]::before {
+  background: radial-gradient(
+    ellipse 75% 48% at var(--orbit-x) 50%,
+    #a5a2e73e,
+    #6061af2d 52%,
+    transparent
+  );
+}
+.actor {
+  position: absolute;
+  top: 50%;
+  left: var(--orbit-x);
+  width: var(--diameter);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff1ad,
+    #ffd074 55%,
+    #f2a055 79%,
+    #c77155
+  );
+}
+[data-sky="moon"] .disc {
+  background: radial-gradient(
+    circle at 33% 29%,
+    #fff9e9,
+    #e5e0dc 49%,
+    #c1bdcc 74%,
+    #9998b3 97%
+  );
+}
+.disc > svg,
+.disc > div {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.actor[data-rendered] .disc {
+  background: transparent;
+}
+.actor[data-rendered] .disc > svg {
+  visibility: hidden;
+}
+.halo {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 6px 2px #ffc277b8,
+    0 0 19px 6px #f4a87176,
+    0 0 40px 12px #e9867959;
+}
+[data-sky="moon"] .halo {
+  box-shadow:
+    0 0 5px 2px #34283fbb,
+    0 4px 13px 3px #241d39a1,
+    0 0 23px 6px #b4bbf785,
+    0 0 44px 12px #aaa9f038;
+}
+.corona {
+  position: absolute;
+  inset: -78%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 13deg,
+    transparent 0deg 8deg,
+    #ffe5ad66 11deg,
+    transparent 16deg 29deg
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent 20%,
+    #000 29%,
+    #0005 46%,
+    transparent 69%
+  );
+}
+.corona::after {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse 16% 12% at 76% 18%,
+      transparent 56%,
+      #ffc17aab 65%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 12% 21% at 13% 64%,
+      transparent 55%,
+      #f2a079a8 62%,
+      transparent 76%
+    );
+}
+.stars {
+  position: absolute;
+  inset: 8% 0 0;
+  opacity: 0.68;
+  background:
+    radial-gradient(circle at 9% 62%, #efecff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 27% 29%, #b4bbde 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 44% 72%, #d7d2f6 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 67% 36%, #e8dffc 0 1px, transparent 1.6px),
+    radial-gradient(circle at 82% 55%, #c4c6ff 0 0.8px, transparent 1.5px),
+    radial-gradient(circle at 93% 25%, #eeebff 0 0.7px, transparent 1.4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .disc > svg {
+    transform: rotate(var(--poster-turn, 0deg));
+  }
+  .band[data-active] .actor[data-rendered] .corona {
+    animation: flare 54s linear infinite;
+  }
+  .band[data-active] .stars {
+    animation: glint 8s ease-in-out infinite alternate;
+  }
+}
+@keyframes flare {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes glint {
+  to {
+    opacity: 0.36;
+  }
+}

@@ -125,6 +125,7 @@ export function JournalCheckIn({
   return (
     <>
       <CheckInTrigger
+        kind="journal"
         ref={trigger}
         className={styles.triggerSpacing}
         icon={BookOpenText}

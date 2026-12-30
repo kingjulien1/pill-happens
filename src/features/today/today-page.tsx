@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useJournal } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { intakeLaunchFace } from "@/lib/design/today-control-paint";
@@ -13,6 +14,8 @@ import { dayIntakes, dayKey } from "@/lib/domain";
 import { CheckInTimeline } from "./day-timeline";
 import { freshIntakeDialog } from "@/features/intakes/lib/intake-form-draft";
 import { LogIntakeDialog } from "@/features/intakes/form/intake-entry-dialogs";
+
+const TodayHorizons = dynamic(() => import("@/components/layout/today-horizons"), { ssr: false });
 
 export function TodayPage() {
   const { data, now } = useJournal();
@@ -29,6 +32,7 @@ export function TodayPage() {
       data-today-layout
       data-empty-day={!todayEntries.length || undefined}
     >
+      <TodayHorizons empty={!todayEntries.length} />
       <h1 className="sr-only">Daily Log</h1>
       <CheckInTimeline
         todayView

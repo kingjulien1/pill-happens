@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { IntroAtmosphere } from "@/components/intro/intro-atmosphere";
-import { TodayHorizons } from "./tracking-horizon";
 import { Iridescence, IridescencePaint } from "./iridescence";
 
 export function JournalBackground({ intro = false }: { intro?: boolean }) {
@@ -24,7 +23,6 @@ export function JournalBackground({ intro = false }: { intro?: boolean }) {
           />
         </div>
       </div>
-      {today && !intro && <TodayHorizons />}
     </>
   );
 }
