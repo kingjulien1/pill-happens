@@ -101,9 +101,9 @@ export function recentStorageChanged(key: string | null) {
     refreshRecent();
   } else if (key.startsWith(prefix)) refreshRecent();
 }
-export function recordRecent(item: RecentNotice) {
+export function recordRecent(item: RecentNotice, scope?: string) {
   if (
-    !prefix ||
+    !prefix || (scope !== undefined && prefix !== storagePrefix(scope)) ||
     item.createdAt <= Date.now() - retention ||
     entries.some((prior) => prior.key === item.key)
   )

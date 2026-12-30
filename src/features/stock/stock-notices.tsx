@@ -1,4 +1,6 @@
 "use client";
+import { usePathname } from "next/navigation";
+import { recordRecent } from "@/features/notifications/lib/recent-notifications";
 import { useEffect, useRef } from "react";
 import { formatDose, type AppData } from "@/lib/domain";
 import { toast } from "@/features/notifications/journal-toast";
@@ -15,6 +17,7 @@ export function StockNotices({
   scope: string;
   now: Date | null;
 }) {
+  const pathname = usePathname();
   const memory = useRef<Record<string, string>>({});
   const storageAvailable = useRef(true);
   useEffect(() => {
@@ -41,26 +44,40 @@ export function StockNotices({
         level === "recount"
           ? "Strength or unit changed · recount stock"
           : stockWarningTitle(row);
-      toast.warning(
+      const message =
         level === "recount"
           ? "Update your physical count for this preparation."
           : formatDose(Math.max(0, remaining)) +
-              " " +
-              (remaining === 1 ? unit.unit : unit.units) +
-              " remaining",
-        {
-          journalScope: scope,
-          heading: med.name + " · " + label,
-          details: {
-            links: [
-              {
-                label: "Manage stock",
-                href: "/medications/" + encodeURIComponent(med.id) + "#stock",
-              },
-            ],
+            " " +
+            (remaining === 1 ? unit.unit : unit.units) +
+            " remaining";
+      const heading = med.name + " · " + label;
+      const details = {
+        links: [
+          {
+            label: "Manage stock",
+            href: "/medications/" + encodeURIComponent(med.id) + "#stock",
           },
-        },
-      );
+        ],
+      };
+      // The visible warning bay already presents the alert. Keep its journal history
+      // receipt without stacking a second, transient presentation over the same crate.
+      if (pathname === "/stock") {
+        const createdAt = Date.now();
+        recordRecent(
+          {
+            key: JSON.stringify(["stock", med.id, signature, createdAt]),
+            createdAt,
+            kind: "warning",
+            heading,
+            message,
+            details,
+          },
+          scope,
+        );
+      } else {
+        toast.warning(message, { journalScope: scope, heading, details });
+      }
     }
     memory.current = next;
     if (JSON.stringify(previous) !== JSON.stringify(next)) {
@@ -71,6 +88,6 @@ export function StockNotices({
         storageAvailable.current = false;
       }
     }
-  }, [scope, data, now]);
+  }, [scope, data, now, pathname]);
   return null;
 }

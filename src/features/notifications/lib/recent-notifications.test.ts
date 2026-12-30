@@ -48,6 +48,7 @@ test("receipts survive reload, retain legacy text, isolate journals and expire",
     bindRecent("A");
     recordRecent({ ...item, kind: "success" });
     recordRecent({ ...item, message: "Duplicate" });
+    recordRecent({ ...item, key: "other-stock", kind: "warning" }, "B");
     assert.deepEqual(
       recentSnapshot("A").map((row) => row.key),
       ["receipt", "legacy"],

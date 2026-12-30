@@ -268,3 +268,45 @@ test("older clients preserve the priority and refill lead when saving a recount"
   assert.equal(state.stock[0].priority, "high");
   assert.equal(state.stock[0].leadDays, 4);
 });
+
+test("crate fill reflects fractional stock against count plus deliveries; a recount has unknown fill", async () => {
+  const { crateFill } = await import("./stockroom-readings");
+  const row = stockList(
+    { ...emptyData(), medications: [med], stock: [count] },
+    now,
+  )[0];
+  assert.equal(crateFill({ ...row, remaining: 1.25 }), 0.25);
+  assert.equal(crateFill({ ...row, remaining: -1 }), 0);
+  assert.equal(crateFill({ ...row, level: "recount" }), null);
+});
+
+test("warehouse usage ranks entries independently of units and respects the Vienna 06:00 DST boundary", async () => {
+  const { usageLedger } = await import("./stockroom-readings");
+  const other = { ...med, id: "other", name: "Other", form: "drops" as const };
+  const meds = [{ ...med, name: "Sample" }, other];
+  const entry = (m: Medication, takenAt: string, quantity: number) => ({
+    ...log("12:00:00", quantity),
+    medicationId: m.id,
+    stockForm: m.form,
+    takenAt,
+  });
+  const logs = [
+    entry(med, "2026-03-23T04:59:59Z", 1),
+    entry(med, "2026-03-23T05:00:00Z", 0.25),
+    entry(med, "2026-03-30T03:59:59Z", 1),
+    entry(med, "2026-03-30T04:00:00Z", 4),
+    entry(other, "2026-03-27T13:00:00Z", 35),
+    { ...entry(med, "2026-03-27T13:00:00Z", 3), strengthMg: 25 },
+  ];
+  assert.deepEqual(
+    usageLedger(meds, logs, "2026-03-30", "Europe/Vienna", 7).map((r) => [
+      r.med.id,
+      r.entries,
+      r.quantity,
+    ]),
+    [
+      ["m", 2, 1.25],
+      ["other", 1, 35],
+    ],
+  );
+});

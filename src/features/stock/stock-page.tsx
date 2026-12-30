@@ -1,33 +1,45 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDownToLine,
   ArrowUpRight,
-  BellRing,
   Boxes,
-  ChevronRight,
-  Flag,
-  PackageCheck,
+  CirclePlus,
   PackageOpen,
-  Plus,
   Search,
+  Siren,
+  Warehouse,
 } from "lucide-react";
+import { PageEmptyState, PageHeading } from "@/components/layout/page-heading";
+import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
+import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
 import { useJournal } from "@/providers/journal-provider";
-import { formatDay, formatDose, type Medication } from "@/lib/domain";
+import { dayKey, formatDose, type Medication } from "@/lib/domain";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import { InlineMedicationMark } from "@/features/medications/cards/medication-card-icon";
-import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
-import {
-  dailyUsageText,
-  isStockWarning,
-  runwayText,
-  stockList,
-  stockWarningTitle,
-  type StockReading,
-} from "./stock";
+import { isStockWarning, stockList, type StockReading } from "./stock";
 import { StockPanel } from "./stock-panel";
+import { StockBackroom } from "./stock-backroom";
+import { StockCrate } from "./stock-crate";
 import s from "./stock-page.module.css";
 
 const ranks = { high: 0, standard: 1, low: 2 };
@@ -40,98 +52,27 @@ function compareRows(a: StockReading, b: StockReading) {
     a.med.name.localeCompare(b.med.name)
   );
 }
-
-function amount(row: StockReading) {
-  const count = Math.max(0, row.remaining);
-  const type = getMedicationType(row.med.form);
-  return formatDose(count) + " " + (count === 1 ? type.unit : type.units);
-}
-
-function ShelfRow({ row, onOpen }: { row: StockReading; onOpen: () => void }) {
-  const id = useId();
-  const { med, forecast, record } = row;
-  const type = getMedicationType(med.form);
-  const days = forecast.daysLeft;
-  const runway =
-    row.level === "recount"
-      ? "Recount needed"
-      : days === null && forecast.observed && forecast.average === 0
-        ? "No recent usage"
-        : runwayText(days);
-  return (
-    <li>
-      <button
-        className={s.shelfRow}
-        onClick={onOpen}
-        aria-labelledby={id}
-        aria-describedby={id + "-balance " + id + "-forecast"}
-      >
-        <span className={s.identity} id={id}>
-          <InlineMedicationMark
-            color={med.color}
-            icon={med.icon}
-            iconRotation={med.iconRotation}
-          />
-          <span>
-            <strong>{med.name}</strong>
-            <small>
-              {formatDose(med.strengthMg)} mg · {type.label}
-              {med.archived && " · Benched"}
-            </small>
-          </span>
-        </span>
-        <span className={s.balance} id={id + "-balance"}>
-          {row.level === "recount" ? "Check count" : amount(row)}
-          <small>
-            {row.level === "recount" ? "Review" : "on hand"}{" "}
-            <ChevronRight size={12} />
-          </small>
-        </span>
-        <span className={s.forecast} id={id + "-forecast"}>
-          <span>
-            <b>{runway}</b>
-            <small>{dailyUsageText(forecast.average, type.units)}</small>
-          </span>
-          {days !== null && (
-            <span className={s.ruler} aria-hidden="true">
-              <i style={{ width: Math.min(100, (days / 28) * 100) + "%" }} />
-            </span>
-          )}
-        </span>
-        {(record.priority === "high" || record.refillOn || record.location) && (
-          <span className={s.metadata}>
-            {record.priority === "high" && (
-              <span>
-                <Flag size={12} /> High priority
-              </span>
-            )}
-            {record.refillOn && (
-              <span>
-                <ArrowDownToLine size={12} /> Refill{" "}
-                {formatDay(record.refillOn, {
-                  weekday: undefined,
-                  month: "short",
-                })}
-              </span>
-            )}
-            {record.location && <span>{record.location}</span>}
-          </span>
-        )}
-      </button>
-    </li>
-  );
+function prep(med: Medication) {
+  return `${formatDose(med.strengthMg)} mg · ${getMedicationType(med.form).label}${med.archived ? " · Benched" : ""}`;
 }
 
 export function StockPage() {
   const { data, now, busy } = useJournal();
-  const [dialog, setDialog] = useState(false);
-  const [startWithCount, setStartWithCount] = useState(false);
-  const [selected, setSelected] = useState("");
-  const [editing, setEditing] = useState(false);
-  const [query, setQuery] = useState("");
-  const [includeBenched, setIncludeBenched] = useState(false);
+  const [dialog, setDialog] = useState(false),
+    [selected, setSelected] = useState(""),
+    [editing, setEditing] = useState(false),
+    [startWithCount, setStartWithCount] = useState(false);
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [beaconsPaused, setBeaconsPaused] = useState(false);
+  const [query, setQuery] = useState(""),
+    [includeBenched, setIncludeBenched] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
-  const stamps = data && now ? stockList(data, now.getTime(), true) : null;
+  const readings =
+    data && now ? stockList(data, now.getTime(), true) : undefined;
+  const rows = useMemo(
+    () => (readings ?? []).slice().sort(compareRows),
+    [readings],
+  );
   const medications = useMemo(
     () =>
       (data?.medications ?? [])
@@ -141,26 +82,29 @@ export function StockPage() {
         ),
     [data?.medications],
   );
-  const rows = useMemo(
-    () => (stamps ?? []).slice().sort(compareRows),
-    [stamps],
-  );
   if (!data || !now) return null;
-  const visible = (med: Medication) => includeBenched || !med.archived;
-  const matches = (med: Medication) =>
-    (med.name + " " + (med.activeIngredient ?? ""))
-      .toLowerCase()
-      .includes(query.trim().toLowerCase());
   const tracked = new Set(rows.map((r) => r.med.id));
+  const visible = (med: Medication) => includeBenched || !med.archived;
+  const needle = query.trim().toLocaleLowerCase();
+  const matches = (med: Medication, location = "") =>
+    [med.name, med.activeIngredient, location].some((v) =>
+      v?.toLocaleLowerCase().includes(needle),
+    );
+  const isFlagged = (r: StockReading) => !r.med.archived && isStockWarning(r);
   const warnings = rows
-    .filter((r) => !r.med.archived && isStockWarning(r))
+    .filter(isFlagged)
     .sort((a, b) => severity[a.level] - severity[b.level] || compareRows(a, b));
-  const shelf = rows.filter((r) => visible(r.med) && matches(r.med));
-  const untracked = medications.filter(
-    (med) => visible(med) && !tracked.has(med.id) && matches(med),
+  const shelf = rows.filter(
+    (r) => visible(r.med) && matches(r.med, r.record.location),
   );
-  const current = medications.find((med) => med.id === selected);
-  const total = medications.filter(visible).length;
+  const regular = shelf.filter((r) => !isFlagged(r));
+  const untracked = medications.filter(
+    (m) => visible(m) && !tracked.has(m.id) && matches(m),
+  );
+  const current = medications.find((m) => m.id === selected);
+  const awaiting = medications.filter(
+    (m) => visible(m) && !tracked.has(m.id),
+  ).length;
   function open(id = "", count = false) {
     opener.current =
       document.activeElement instanceof HTMLElement
@@ -171,151 +115,209 @@ export function StockPage() {
     setStartWithCount(count);
     setDialog(true);
   }
+  const options = medications.map((m) => ({
+    value: m.id,
+    label: `${m.name} · ${prep(m)}`,
+  }));
   return (
-    <div className={s.page}>
-      <header className={s.header}>
-        <div>
-          <h1>Medication stock</h1>
-          <p>
-            {rows.filter((r) => visible(r.med)).length} tracked <span>·</span>{" "}
-            {total} in {includeBenched ? "library" : "rotation"}
-          </p>
-        </div>
-        <Boxes aria-hidden="true" size={38} strokeWidth={1.35} />
-      </header>
-      {warnings.length > 0 && (
-        <section className={s.warnings} aria-labelledby="stock-warnings">
-          <h2 id="stock-warnings">
-            <BellRing size={17} aria-hidden /> Stock warnings{" "}
-            <span>{warnings.length}</span>
-          </h2>
-          <ul>
-            {warnings.map((row) => (
-              <li key={row.med.id}>
-                <button onClick={() => open(row.med.id)}>
-                  <span>
-                    <strong>{row.med.name}</strong>
-                    <small>
-                      {formatDose(row.med.strengthMg)} mg ·{" "}
-                      {stockWarningTitle(row)}
-                    </small>
-                  </span>
-                  <span className={s.warningFigure}>
-                    {row.level === "recount" ? "Check" : amount(row)}
-                    <ChevronRight size={15} />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <div className={s.toolbar}>
-        <h2>Your shelf</h2>
+    <ItemContent
+      className={s.page}
+      data-beacons-paused={beaconsPaused || undefined}
+    >
+      <PageHeading
+        className={s.hero}
+        title="Medication stock"
+        titleClassName={s.heroTitle}
+        subtitle={
+          <ItemDescription className={s.heroStats}>
+            {rows.filter((r) => visible(r.med)).length} tracked · {awaiting}{" "}
+            awaiting a count
+          </ItemDescription>
+        }
+      >
         {medications.length > 0 && (
-          <button className={s.primary} onClick={() => open()}>
-            <Plus size={16} /> Update stock
-          </button>
+          <Button
+            variant="secondary"
+            className={s.heroAction}
+            onClick={() => open()}
+          >
+            <CirclePlus aria-hidden />
+            Update stock
+          </Button>
         )}
-      </div>
-      {medications.length > 0 && (
-        <div className={s.filters}>
-          <label>
-            <Search size={16} />
-            <input
-              aria-label="Filter medications"
-              placeholder="Find medication"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          {medications.some((med) => med.archived) && (
-            <label className={s.benched}>
-              <input
-                type="checkbox"
-                checked={includeBenched}
-                onChange={(e) => setIncludeBenched(e.target.checked)}
-              />{" "}
-              Include benched
-            </label>
-          )}
-        </div>
-      )}
-      {shelf.length > 0 && (
-        <>
-          <ul className={s.list}>
-            {shelf.map((row) => (
-              <ShelfRow
+      </PageHeading>
+      {warnings.length > 0 && (
+        <ItemContent
+          className={s.warningBay}
+          role="region"
+          aria-labelledby="warning-title"
+        >
+          <ItemContent className={s.sectionHead}>
+            <ItemTitle id="warning-title" role="heading" aria-level={2}>
+              <Siren aria-hidden />
+              Stock warnings
+            </ItemTitle>
+            <ItemDescription>{warnings.length} to check</ItemDescription>
+          </ItemContent>
+          <ItemGroup className={s.bins} aria-label="Stock warnings">
+            {warnings.map((row) => (
+              <StockCrate
                 key={row.med.id}
                 row={row}
-                onOpen={() => open(row.med.id)}
+                onManage={() => open(row.med.id)}
               />
             ))}
-          </ul>
-          <p className={s.legend}>
-            Each bar shows up to four weeks of estimated supply, based on saved
-            intakes.
-          </p>
-        </>
+          </ItemGroup>
+        </ItemContent>
       )}
-      {!medications.length ? (
-        <div className={s.empty}>
-          <PackageOpen size={35} />
-          <h3>Your shelf is empty</h3>
-          <p>
-            Add a medication to your library, then record how much you have.
-          </p>
-          <Link href="/medications">
-            Open medications <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      ) : !shelf.length && !query && untracked.length > 0 ? (
-        <div className={s.empty}>
-          <PackageCheck size={30} />
-          <h3>Start with a count</h3>
-          <p>
-            Choose a medication below and enter what’s on hand. Saved intakes
-            and deliveries will update its balance.
-          </p>
-        </div>
-      ) : !shelf.length && !untracked.length ? (
-        <p className={s.empty}>
-          {query
-            ? "No medications match your search."
-            : "No medications in rotation."}
-        </p>
-      ) : null}
-      {untracked.length > 0 && (
-        <section className={s.without}>
-          <h2>
-            Awaiting a count <span>{untracked.length}</span>
-          </h2>
-          <ul>
-            {untracked.map((med) => (
-              <li key={med.id}>
-                <button onClick={() => open(med.id, true)}>
-                  <InlineMedicationMark
-                    color={med.color}
-                    icon={med.icon}
-                    iconRotation={med.iconRotation}
-                  />
-                  <span>
-                    <strong>{med.name}</strong>
-                    <small>
-                      {formatDose(med.strengthMg)} mg ·{" "}
-                      {getMedicationType(med.form).label}
-                      {med.archived && " · Benched"}
-                    </small>
-                  </span>
-                  <Plus size={17} aria-label="Set up stock" />
-                </button>
-              </li>
+      <ItemContent
+        className={s.shelf}
+        role="region"
+        aria-labelledby="shelf-title"
+      >
+        <ItemContent className={s.sectionHead}>
+          <ItemTitle role="heading" aria-level={2} id="shelf-title">
+            <Warehouse aria-hidden />
+            Storage shelves
+          </ItemTitle>
+          <Button
+            className={s.keyButton}
+            variant="ghost"
+            aria-expanded={keyOpen}
+            aria-controls="stock-key"
+            onClick={() => setKeyOpen((v) => !v)}
+          >
+            Shelf key
+          </Button>
+        </ItemContent>
+        {keyOpen && (
+          <ItemContent id="stock-key" className={s.keyText}>
+            <ItemDescription>
+              Cartons show the share left from your last count and deliveries. A
+              beacon marks more than seven units on hand. Tap a crate, or hold
+              and release, to read its inventory slip.
+            </ItemDescription>
+            <Toggle
+              className={s.bench}
+              aria-label="Pause beacon motion"
+              pressed={beaconsPaused}
+              onPressedChange={setBeaconsPaused}
+            >
+              Pause beacon motion
+            </Toggle>
+          </ItemContent>
+        )}
+        {medications.length > 0 && (
+          <ItemActions className={s.controls}>
+            <ItemContent className={s.search}>
+              <Search aria-hidden />
+              <Input
+                name="stock-search"
+                type="search"
+                aria-label="Find medication or storage location"
+                placeholder="Find medication or location…"
+                autoComplete="off"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </ItemContent>
+            {medications.some((m) => m.archived) && (
+              <Toggle
+                className={s.bench}
+                pressed={includeBenched}
+                onPressedChange={setIncludeBenched}
+              >
+                Include benched
+              </Toggle>
+            )}
+          </ItemActions>
+        )}
+        {regular.length > 0 && (
+          <ItemGroup className={s.bins} aria-label="Stocked medications">
+            {regular.map((row) => (
+              <StockCrate
+                key={row.med.id}
+                row={row}
+                onManage={() => open(row.med.id)}
+              />
             ))}
-          </ul>
-        </section>
-      )}
-
+          </ItemGroup>
+        )}
+        {!medications.length ? (
+          <PageEmptyState
+            className={s.empty}
+            icon={<PackageOpen />}
+            title="Your first shelf"
+          >
+            <ItemDescription>
+              Add a medication, then count what you have on hand.
+            </ItemDescription>
+            <Button
+              navigation
+              render={<Link href="/medications" />}
+              variant="outline"
+            >
+              Open medications <ArrowUpRight aria-hidden />
+            </Button>
+          </PageEmptyState>
+        ) : !regular.length && !untracked.length ? (
+          <ItemDescription className={s.emptyLine}>
+            {shelf.length
+              ? "Matching crates are in Stock warnings above."
+              : needle
+                ? "No medications or locations match this search."
+                : "No medications in rotation."}
+            {needle && (
+              <Button
+                className={s.smallAction}
+                variant="ghost"
+                onClick={() => setQuery("")}
+              >
+                Clear search
+              </Button>
+            )}
+          </ItemDescription>
+        ) : null}
+        {untracked.length > 0 && (
+          <ItemContent className={s.receiving}>
+            <ItemContent className={s.sectionHead}>
+              <ItemTitle role="heading" aria-level={3}>
+                <Boxes aria-hidden />
+                Awaiting a count
+              </ItemTitle>
+              <ItemDescription>{untracked.length}</ItemDescription>
+            </ItemContent>
+            <ItemDescription className={s.receivingHint}>
+              Set a starting balance to open a crate.
+            </ItemDescription>
+            <ItemGroup>
+              {untracked.map((m) => (
+                <Item key={m.id} className={s.receivingRow}>
+                  <InlineMedicationMark
+                    color={m.color}
+                    icon={m.icon}
+                    iconRotation={m.iconRotation}
+                  />
+                  <ItemContent>
+                    <ItemTitle>{m.name}</ItemTitle>
+                    <ItemDescription>{prep(m)}</ItemDescription>
+                  </ItemContent>
+                  <Button
+                    variant="outline"
+                    className={s.countButton}
+                    aria-label={`Count ${m.name}`}
+                    onClick={() => open(m.id, true)}
+                  >
+                    <CirclePlus aria-hidden />
+                    Count
+                  </Button>
+                </Item>
+              ))}
+            </ItemGroup>
+          </ItemContent>
+        )}
+      </ItemContent>
+      <StockBackroom data={data} today={dayKey(now, data.settings.timezone)} />
       <ResponsiveModal
         open={dialog}
         onOpenChange={setDialog}
@@ -333,41 +335,51 @@ export function StockPage() {
             : undefined
         }
         returnFocus={() =>
-          opener.current?.isConnected ? opener.current : false
+          opener.current?.isConnected
+            ? opener.current
+            : (document.querySelector<HTMLButtonElement>(`.${s.heroAction}`) ??
+              false)
         }
       >
-        <div className={s.dialog}>
-          <div className={s.selector}>
-            <label htmlFor="stock-medication">Medication</label>
-            <select
-              id="stock-medication"
-              value={selected}
+        <ItemContent className={s.dialog}>
+          <DialogSubsection
+            caption="Medication"
+            detail={current ? getMedicationType(current.form).label : undefined}
+            abbreviate={false}
+          >
+            <Select
+              items={options}
+              value={selected || null}
               disabled={editing || busy}
-              onChange={(e) => {
-                setSelected(e.target.value);
+              onValueChange={(v) => {
+                setSelected(v ?? "");
                 setStartWithCount(false);
               }}
             >
-              <option value="">Choose a medication</option>
-              {medications.map((med) => (
-                <option key={med.id} value={med.id}>
-                  {med.name} · {formatDose(med.strengthMg)} mg ·{" "}
-                  {getMedicationType(med.form).label}
-                  {med.archived && " · Benched"}
-                </option>
-              ))}
-            </select>
-          </div>
+              <SelectTrigger className={s.select} aria-label="Medication">
+                <SelectValue placeholder="Choose a medication" />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                {() =>
+                  options.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))
+                }
+              </SelectContent>
+            </Select>
+          </DialogSubsection>
           {current && (
             <StockPanel
               key={current.id}
               med={current}
-              onEditing={setEditing}
               initialCount={startWithCount}
+              onEditing={setEditing}
             />
           )}
-        </div>
+        </ItemContent>
       </ResponsiveModal>
-    </div>
+    </ItemContent>
   );
 }

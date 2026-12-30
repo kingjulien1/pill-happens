@@ -1,6 +1,17 @@
 "use client";
 import { useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Archive,
   ChevronRight,
@@ -187,17 +198,29 @@ export function StockPanel({
         {!mode && (
           <div className={s.actions}>
             {record && reading?.level !== "recount" && (
-              <button type="button" onClick={() => setAction("receive")}>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => setAction("receive")}
+              >
                 <Plus /> Add delivery
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={() => setAction("count")}>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => setAction("count")}
+            >
               <Archive /> {record ? "Recount" : "Set up stock"}
-            </button>
+            </Button>
             {record && (
-              <button type="button" onClick={() => setAction("settings")}>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => setAction("settings")}
+              >
                 <SlidersHorizontal /> Settings
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -238,6 +261,7 @@ function StockForm({
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
+  const fieldId = useId();
   const units = getMedicationType(med.form).units;
   async function save(action: object) {
     if (submitting.current) return;
@@ -295,9 +319,9 @@ function StockForm({
               : "Stock settings"}
         </legend>
         {mode !== "settings" && (
-          <label>
+          <Label>
             {mode === "receive" ? "Received" : "On hand now"} ({units})
-            <input
+            <Input
               type="number"
               step="any"
               min={mode === "receive" ? "0.00000001" : "0"}
@@ -305,34 +329,51 @@ function StockForm({
               name="quantity"
               required
             />
-          </label>
+          </Label>
         )}
         {mode !== "receive" && (
           <>
-            <label>
-              Stock importance
-              <select
+            <div className={s.optionField}>
+              <Label htmlFor={fieldId + "-priority"}>Stock importance</Label>
+              <Select
                 name="priority"
                 defaultValue={record?.priority ?? "standard"}
+                disabled={busy}
+                items={[
+                  { value: "high", label: "High priority" },
+                  { value: "standard", label: "Standard priority" },
+                  { value: "low", label: "Low priority" },
+                ]}
               >
-                <option value="high">High priority</option>
-                <option value="standard">Standard priority</option>
-                <option value="low">Low priority</option>
-              </select>
-            </label>
-            <label className={s.check}>
-              <input
-                type="checkbox"
+                <SelectTrigger id={fieldId + "-priority"}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent alignItemWithTrigger={false}>
+                  {(["high", "standard", "low"] as const).map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {value[0].toUpperCase() + value.slice(1)} priority
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className={s.check}>
+              <Switch
+                id={fieldId + "-warnings"}
+                className={s.warningSwitch}
                 checked={warnings}
-                onChange={(e) => setWarnings(e.target.checked)}
-              />{" "}
-              Warn me when stock is low
-            </label>
+                disabled={busy}
+                onCheckedChange={setWarnings}
+              />
+              <Label htmlFor={fieldId + "-warnings"}>
+                Warn me when stock is low
+              </Label>
+            </div>
             {warnings && (
               <div className={s.dates}>
-                <label>
+                <Label>
                   Warn at or below ({units})
-                  <input
+                  <Input
                     name="threshold"
                     type="number"
                     step="any"
@@ -341,10 +382,10 @@ function StockForm({
                     defaultValue={record?.threshold ?? 0}
                     required
                   />
-                </label>
-                <label>
+                </Label>
+                <Label>
                   Refill lead (days)
-                  <input
+                  <Input
                     type="number"
                     name="leadDays"
                     min="0"
@@ -352,7 +393,7 @@ function StockForm({
                     step="1"
                     defaultValue={record?.leadDays ?? 0}
                   />
-                </label>
+                </Label>
                 <small className={s.fullLine}>
                   Set lead time to 0 for quantity-only warnings.
                 </small>
@@ -360,70 +401,78 @@ function StockForm({
             )}
             <details className={s.supply}>
               <summary>Refill, storage and notes</summary>
-              <label>
+              <Label>
                 Storage location
-                <input
+                <Input
                   name="location"
                   maxLength={120}
                   defaultValue={record?.location}
                   placeholder="e.g. Hall cabinet"
                 />
-              </label>
+              </Label>
               <div className={s.dates}>
-                <label>
+                <Label>
                   Next refill
-                  <input
+                  <Input
                     type="date"
                     name="refillOn"
                     defaultValue={record?.refillOn}
                   />
-                </label>
-                <label>
+                </Label>
+                <Label>
                   Expiry date
-                  <input
+                  <Input
                     type="date"
                     name="expiresOn"
                     defaultValue={record?.expiresOn}
                   />
-                </label>
+                </Label>
               </div>
-              <label>
+              <Label>
                 Supply note
-                <input
+                <Input
                   name="note"
                   maxLength={500}
                   defaultValue={record?.note}
                   placeholder="Pack size, pharmacy or collection details"
                 />
-              </label>
+              </Label>
             </details>
           </>
         )}
         {error && <p role="alert">{error}</p>}
         <div className={s.actions}>
-          <button type="submit">
+          <Button variant="outline" type="submit">
             {mode === "receive"
               ? "Save delivery"
               : mode === "count"
                 ? "Save count"
                 : "Save settings"}
-          </button>
-          <button type="button" onClick={() => close("")}>
+          </Button>
+          <Button variant="outline" type="button" onClick={() => close("")}>
             Cancel
-          </button>
+          </Button>
         </div>
         {mode === "settings" &&
           (confirm ? (
             <p>
               Remove this count and turn off warnings?{" "}
-              <button type="button" onClick={() => void save({ kind: "stop" })}>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => void save({ kind: "stop" })}
+              >
                 Confirm removal
-              </button>
+              </Button>
             </p>
           ) : (
-            <button type="button" onClick={() => setConfirm(true)}>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => setConfirm(true)}
+            >
               Stop tracking stock
-            </button>
+            </Button>
           ))}
       </fieldset>
     </form>
