@@ -174,7 +174,7 @@ export function SurfaceReference() {
             removed; a screen-reader-only Daily Log heading preserves the page
             hierarchy. The action row above Log Intake keeps the recorded
             tablet/capsule quantities, including fractions, rather than doses or
-            distinct medication counts. Benzo, Opiods and Stimulant quantities
+            distinct medication counts. Benzo, Opioids and Stimulant quantities
             follow manual categories independently, so overlapping labels may
             count the same quantity in more than one category. Explicit
             categories override legacy flags; names never infer classification.
@@ -185,7 +185,7 @@ export function SurfaceReference() {
           </p>
           <p>
             Directly above Log Intake, one compact strip shows icons and exact
-            values only: the total stays at the far left, while Benzo, Opiods
+            values only: the total stays at the far left, while Benzo, Opioids
             and Stimulant quantities form a right-aligned group. The total uses
             the shared Tablets frame; categories use Brain, Skull and Zap. All
             four retain full names and quantities in accessible labels and
@@ -702,7 +702,7 @@ export function SurfaceReference() {
           </p>
           <p>
             Benzo retains the Categories selector’s #fda4af tile with a pink-700
-            Brain. Opiods uses rose-400 with rose-700 Skull; Antidepressant uses
+            Brain. Opioids uses rose-400 with rose-700 Skull; Antidepressant uses
             orange-300 with yellow-600 HeartHandshake; Antipsychotic keeps Brain
             in purple-700 on violet-300; Sleep Aid keeps MoonStars in indigo-700
             on indigo-300. Stimulant now uses Zap in cyan-700 on cyan-300. Mood
@@ -806,7 +806,7 @@ export function SurfaceReference() {
             closed value use the shared Brain, Skull and Zap indicators. The
             menus share 38px minimum rows with 11px text and softened 23px
             colored icon tiles: 28% tile backgrounds in light mode and 22% in
-            dark mode. Benzo, Opiods and Stimulant markers retain their
+            dark mode. Benzo, Opioids and Stimulant markers retain their
             canonical opaque pink, orange and cyan tiles in both themes,
             matching cards and summaries without a second tinted wrapper.
             Selected rows keep the “· selected” caption, stronger warm fill and

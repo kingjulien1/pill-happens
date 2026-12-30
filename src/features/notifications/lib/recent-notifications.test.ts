@@ -53,7 +53,7 @@ test("receipts survive reload, retain legacy text, isolate journals and expire",
       ["receipt", "legacy"],
     );
     assert.equal("undo" in recentSnapshot("A")[1], false);
-    assert.equal(recentSnapshot("A")[1].message, "Opiods · Nov 30 → Open-ended");
+    assert.equal(recentSnapshot("A")[1].message, "Opioids · Nov 30 → Open-ended");
     assert.deepEqual(recentSnapshot("B"), []);
     bindRecent("B");
     recordRecent({ ...item, heading: "Other journal" });

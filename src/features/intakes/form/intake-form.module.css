@@ -167,11 +167,9 @@
   --preview-empty-surface: var(--color-mauve-600, #594c5b);
   --preview-empty-copy: var(--color-mauve-100, #f3f1f3);
   --preview-empty-muted: var(--color-mauve-200, #e8e3e8);
-  /* Reduce the entire empty section by 7/18, keeping its internal hierarchy. */
-  opacity: calc(11 / 18);
 }
 .preview
-  > :is([data-notification-snapshot-card], [data-intake-change-stage], [data-intake-preview-skeleton]) {
+  > :is([data-notification-snapshot-card], [data-intake-change-stage], [data-intake-preview-layout]) {
   min-width: 0;
   width: auto;
   max-width: none;

@@ -47,8 +47,8 @@ test("omit missing routes and show the lock deadline only while it is active", (
 });
 
 test("saved receipts use the current category label and preserve medication-specific locks", () => {
-  for (const lockLabel of ["Opiate", "Opioid / Opiate", "Opiods"]) {
-    assert.equal(receiptLineParts({ ...record, lockLabel })?.lockLabel, "Opiods");
+  for (const lockLabel of ["Opiate", "Opioid / Opiate", "Opiods", "Opitate", "Opioids"]) {
+    assert.equal(receiptLineParts({ ...record, lockLabel })?.lockLabel, "Opioids");
   }
   assert.equal(receiptLineParts({ ...record, name: "Opiate", lockLabel: "Opiate" })?.lockLabel, "Opiate");
   assert.equal(

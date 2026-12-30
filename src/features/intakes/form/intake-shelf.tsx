@@ -1,7 +1,9 @@
 import {
   ChevronDown,
   CirclePause,
-  Files,
+  CloudCheck,
+  CloudDownload,
+  Layers,
   LockKeyhole,
   LockKeyholeOpen,
 } from "lucide-react";
@@ -25,6 +27,7 @@ function quantity(value: number, singular: string, plural = singular + "s") {
 export function IntakeShelf({
   kind,
   count,
+  syncedCount,
   coverage,
   detail,
   children,
@@ -36,6 +39,7 @@ export function IntakeShelf({
 }: {
   kind: "drafts" | "locks";
   count: number;
+  syncedCount: number;
   coverage: ReturnType<typeof shelfCoverage>;
   detail?: ReactNode;
   children: ReactNode;
@@ -49,7 +53,7 @@ export function IntakeShelf({
   const id = panelId ?? generatedId;
   const drafts = kind === "drafts";
   const label = drafts ? "Saved Drafts" : "Active Locks";
-  const Icon = drafts ? Files : count ? LockKeyhole : LockKeyholeOpen;
+  const Icon = drafts ? Layers : count ? LockKeyhole : LockKeyholeOpen;
   const summary = (
     <>
       {quantity(count, drafts ? "draft" : "lock")}
@@ -90,20 +94,15 @@ export function IntakeShelf({
               ·
             </span>
             <span className={styles.faceCount}>
-              <b>{count}</b> {drafts ? "saved" : "active"}
+              <CloudDownload aria-hidden /><b>{count}</b> {drafts ? "saved" : "active"}
             </span>
-            {!count && (
-              <>
-                <span className={styles.separator} aria-hidden>
-                  ·
-                </span>
-                <span className={styles.inactive}>
-                  <CirclePause aria-hidden /> inactive
-                </span>
-              </>
-            )}
+            <span className={styles.separator} aria-hidden>·</span>
+            <span className={styles.faceCount}>
+              <CloudCheck aria-hidden /><b>{syncedCount}</b> synced
+            </span>
           </span>
           <span className={styles.faceDetail}>
+            {!count && <span className={styles.inactive}><CirclePause aria-hidden /> Inactive · </span>}
             <span className={styles.subject}>{summary}</span>
             {detail && (
               <>

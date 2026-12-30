@@ -83,7 +83,8 @@
   background: var(--draft-shelf-surface);
   color: #f3f5ff;
 }
-.shelf[data-inactive] {
+.shelf[data-inactive]:not([open]),
+.shelf[data-inactive][open] > .toggle {
   opacity: 0.4;
 }
 .shelf[data-intake-active-locks] {
@@ -144,27 +145,28 @@
 }
 .faceTitle {
   align-items: center;
-  gap: 12.5px;
-  font-size: 13px;
+  gap: clamp(4px, 2cqi, 9px);
+  font-size: clamp(10px, 5cqi, 13px);
   font-weight: 680;
 }
 .faceCount,
 .inactive {
-  font-size: 13.32px;
-  font-weight: 732;
+  display: inline-flex;
+  align-items: center;
+  gap: .24em;
 }
 .faceCount {
+  flex: none;
   color: var(--accent);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
-.inactive {
-  display: inline-flex;
-  gap: 0.25em;
-  align-items: center;
-}
+.faceCount svg,
 .inactive svg {
-  width: 0.95em;
-  height: 0.95em;
-  stroke-width: 2.2;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.25;
 }
 .separator {
   flex: none;
@@ -179,7 +181,8 @@
   font-weight: 640;
 }
 .faceCount b {
-  font-weight: 940;
+  font-size: inherit;
+  font-weight: 745;
 }
 .faceDetail {
   gap: 5px;
@@ -192,45 +195,31 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.synced,
 .clearTime {
-  flex: none;
-  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  flex: 0 0 auto;
+  max-width: 100%;
   color: var(--accent);
-}
-.synced svg {
-  display: inline-block;
-  vertical-align: -0.16em;
-  width: 1.14em;
-  height: 1.14em;
-  margin-right: 0.25em;
+  font-variant-numeric: tabular-nums;
 }
 .fullCoverage {
+  text-align: center;
   color: #d3d9e8;
   font-size: 11px;
   line-height: 1.35;
 }
-/* Shrink only where the extra inactive status would crowd the trailing control. */
-@container (max-width: 270px) {
-  .shelf[data-inactive] .faceTitle {
-    gap: clamp(2px, calc((100cqi - 222px) / 4), 12.5px);
-    font-size: clamp(8.5px, 5.3cqi, 13px);
-    letter-spacing: -0.015em;
-  }
-  .shelf[data-inactive] .faceTitle :is(.faceCount, .inactive) {
-    font-size: 1.02em;
-  }
+@container (max-width: 230px) {
+  .faceTitle { gap: 2px; font-size: clamp(9px, 4.7cqi, 10.8px); }
+  .faceDetail { font-size: 9.5px; gap: 3px; }
 }
-@container (max-width: 200px) {
-  .faceTitle {
-    gap: 5px;
-  }
-  .faceDetail {
-    font-size: 9.5px;
-    gap: 3px;
-  }
+@media (max-width: 370px) {
+  .toggle { column-gap: 6px; padding-inline: 5px; }
+  .emblem { width: 31px; height: 31px; }
 }
 .faceTitle strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: inherit;
 }
 .chevron {
@@ -311,15 +300,17 @@
   overflow: hidden;
   position: relative;
   border-radius: 13px;
-  background: #543248;
 }
+.swipe[data-swiping] { background: #543248; }
 .reveal {
   position: absolute;
   width: 18px;
+  visibility: hidden;
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
 }
+.swipe[data-swiping] > .reveal { visibility: visible; }
 .item,
 .editItem,
 .lockRow {
@@ -328,32 +319,19 @@
   min-width: 0;
   min-height: 72px;
   align-content: center;
-  border: 0;
+  border: 3px solid var(--intake-section-rim);
   border-radius: 12px;
-  background: var(--draft-shelf-surface);
-  padding: 6px 9px;
-}
-.item::after,
-.editItem::after,
-.lockRow::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: 3px;
-  border-radius: 9px;
   background:
-    var(--entry-accent, linear-gradient(transparent 0 0)),
-    var(--journal-panel-content);
+    linear-gradient(var(--journal-panel-overlay) 0 0),
+    var(--journal-panel-content),
+    var(--draft-shelf-surface);
+  background-clip: padding-box;
+  padding: 5px 7px;
 }
 .item[data-selected="true"],
 .editItem[data-selected="true"],
 .lockRow[data-current-lock] {
-  --entry-accent: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--accent) 10%, transparent),
-    transparent 72%
-  );
+  box-shadow: inset 3px 0 color-mix(in srgb, var(--accent) 64%, transparent);
 }
 .item,
 .editItem {
@@ -602,7 +580,7 @@
 .timeline progress {
   display: block;
   width: 100%;
-  height: 4px;
+  height: calc(4px * (1 + 1 / 5.25));
   appearance: none;
   border: 0;
   overflow: hidden;
@@ -613,11 +591,11 @@
   background: #a8b7e22b;
 }
 .timeline progress::-webkit-progress-value {
-  background: linear-gradient(90deg, #9b98d6, var(--accent));
+  background: var(--countdown-spectrum);
   border-radius: 5px;
 }
 .timeline progress::-moz-progress-bar {
-  background: var(--accent);
+  background: var(--countdown-spectrum);
 }
 .entryDetails .clockSummary {
   display: grid;

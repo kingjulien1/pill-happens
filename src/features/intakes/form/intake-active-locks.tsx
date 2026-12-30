@@ -55,6 +55,7 @@ export function IntakeActiveLocks({
   entryId?: string;
   schedule: ReturnType<typeof useActiveIntakeLocks>;
 }) {
+  // This schedule only contains rules and entries from the confirmed journal snapshot.
   const { active, now } = schedule;
   const details = useRef<HTMLDetailsElement>(null);
   const panelId = useId();
@@ -77,6 +78,7 @@ export function IntakeActiveLocks({
       form: entry.medicationForm,
     })),
   ]);
+  const earliestStart = active.reduce((first, lock) => Math.min(first, lock.at), Infinity);
   const stamp = (value: number) =>
     shelfTimestamp(value, data.settings.timezone, now);
   const clock = (instant: number) => (
@@ -91,6 +93,8 @@ export function IntakeActiveLocks({
   const rows = active.map(({ rule, entry, at, clears }) => {
     const current = entry.id === entryId;
     const unit = getMedicationType(entry.medicationForm);
+    const target = rule.scope === "medication" ? entry.medicationName : ruleLabel(rule);
+    const context = rule.scope === "medication" ? timingScopes.medication : entry.medicationName;
     return (
       <li
         key={rule.id}
@@ -100,13 +104,9 @@ export function IntakeActiveLocks({
       >
         <div className={styles.lockHeadline}>
           <div className={styles.lockIdentity}>
-            <strong title={entry.medicationName}>{entry.medicationName}</strong>
+            <strong title={target}>{target}</strong>
             <span aria-hidden>·</span>
-            <span title={ruleLabel(rule)}>
-              {rule.scope === "medication"
-                ? timingScopes[rule.scope]
-                : ruleLabel(rule)}
-            </span>
+            <span title={context}>{context}</span>
           </div>
           <span className={styles.timeLeft}>
             {intervalText(Math.ceil((clears - now) / 60_000))}{" "}
@@ -195,14 +195,15 @@ export function IntakeActiveLocks({
       <IntakeShelf
         kind="locks"
         count={active.length}
+        syncedCount={active.length}
         coverage={coverage}
         rootRef={details}
         panelId={panelId}
         matching={Boolean(matching)}
         detail={
           active.length > 0 && (
-            <span className={styles.clearTime}>
-              earliest clears {clock(active[0].clears)}, last{" "}
+            <span className={styles.clearTime} title={`First lock started ${stamp(earliestStart)} · Last lock clears ${stamp(active[active.length - 1].clears)}`}>
+              locks active between {clock(earliestStart)} –{" "}
               {clock(active[active.length - 1].clears)}
             </span>
           )

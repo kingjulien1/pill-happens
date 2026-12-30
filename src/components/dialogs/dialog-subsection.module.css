@@ -184,7 +184,7 @@
   box-sizing: border-box;
   --section-edge: var(
     --checkin-section-edge,
-    color-mix(in srgb, var(--checkin-line, var(--intake-section-pigment)) 14%, transparent)
+    var(--intake-section-rim)
   );
   border: 7.81px solid var(--section-edge);
   opacity: var(--subsection-rim-strength);

@@ -358,6 +358,7 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     var(--color-violet-400)
   );
   --intake-section-edge-opacity: 14%;
+  --intake-section-rim: color-mix(in srgb, var(--intake-section-pigment) var(--intake-section-edge-opacity), transparent);
   --intake-frame-color: color-mix(
     in srgb,
     var(--color-purple-400, #c084fc) 78%,

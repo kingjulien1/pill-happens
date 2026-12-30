@@ -127,10 +127,8 @@
   --intake-tint-factor: calc(31 / 24);
 }
 
-/* Use the frame pigment for the wash, leaving empty previews neutral. */
-.card:is([data-intake-card], [data-medication-library-card]):not(
-    [data-intake-preview-skeleton]
-  ) {
+/* The real frame and its preview share the same medication pigment. */
+.card:is([data-intake-card], [data-medication-library-card]) {
   --entry-wash-pigment: var(--entry-frame-pigment);
   --entry-right-alpha: .18;
   --entry-tint-right: color-mix(
@@ -157,14 +155,14 @@
   --entry-surface-paint: var(--entry-horizontal-wash);
 }
 
-.card[data-intake-card]:not([data-intake-preview-skeleton]) {
+.card[data-intake-card] {
   /* The glass keeps its blur and base. Its pseudo-element composites the fades
      together so the opacity adjustment never touches text, rims or badges. */
   --entry-surface-paint: linear-gradient(transparent, transparent);
   --entry-diagonal-alpha: .2394;
   --entry-uphill-alpha: calc(var(--entry-diagonal-alpha) * 17 / 13);
 }
-.card[data-intake-card]:not([data-intake-preview-skeleton]) :global(.intake-card-glass)::before {
+.card[data-intake-card] :global(.intake-card-glass)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -476,5 +474,4 @@
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
-:global([data-intake-group]) .singleRim,
-.card[data-intake-preview-skeleton] .singleRim { display: none; }
+:global([data-intake-group]) .singleRim { display: none; }

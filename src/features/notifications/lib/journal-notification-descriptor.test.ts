@@ -26,7 +26,7 @@ const notice = {
         route: "oral",
       },
     },
-    goalCheckIn: { scope: "category", target: "opioid", label: "Opiods", day: "2026-11-17" },
+    goalCheckIn: { scope: "category", target: "opioid", label: "Opioids", day: "2026-11-17" },
     links: [
       { label: "View entry", href: "/history/2026-11-17?intake=synthetic" },
     ],
@@ -46,7 +46,7 @@ test("a confirmed intake, links and original Undo expiry round-trip as data", ()
 });
 
 test("historic category receipts and goal copy adopt the current label, including the oldest spelling", () => {
-  for (const label of ["Opiate", "Opioid / Opiate"]) {
+  for (const label of ["Opiate", "Opioid / Opiate", "Opiods", "Opitate"]) {
     const details = {
       ...notice.details,
       goalCheckIn: { ...notice.details.goalCheckIn, label },
@@ -56,11 +56,11 @@ test("historic category receipts and goal copy adopt the current label, includin
     const restored = currentNotificationCategoryLabels(journalNotificationDescriptor.parse({
       ...notice, details, message: label + " · Wed, Dec 30 → Open-ended",
     }));
-    assert.equal(restored.message, "Opiods · Wed, Dec 30 → Open-ended");
+    assert.equal(restored.message, "Opioids · Wed, Dec 30 → Open-ended");
     const saved = restored.details!;
-    assert.equal(saved.goalCheckIn?.label, "Opiods");
-    assert.deepEqual(saved.facts?.map(fact => fact.value), ["Opiods", label]);
-    assert.deepEqual(saved.paragraphs, ["Your daily goal for Opiods is 3 units."]);
+    assert.equal(saved.goalCheckIn?.label, "Opioids");
+    assert.deepEqual(saved.facts?.map(fact => fact.value), ["Opioids", label]);
+    assert.deepEqual(saved.paragraphs, ["Your daily goal for Opioids is 3 units."]);
   }
 });
 

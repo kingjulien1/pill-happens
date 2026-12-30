@@ -39,11 +39,13 @@
   --frame-glow: rgb(196 181 253 / 32%);
   --frame-halo: rgb(76 29 149 / 22%);
   background:
+    radial-gradient(ellipse 44% 108% at 4% 0%, #c4b5fd44, transparent 74%),
+    radial-gradient(ellipse 38% 92% at 98% 100%, #f0abfc37, transparent 76%),
     radial-gradient(ellipse at left top, rgb(55 48 163 / 18%), transparent 48%),
     radial-gradient(ellipse at left bottom, rgb(147 51 234 / 22%), transparent 48%),
     var(--event-imprint-surface);
-  background-size: 100% 100%, 100% 100%, 103% 100%;
-  background-position: center, center, 75% center;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 103% 100%;
+  background-position: center, center, center, center, 75% center;
 }
 .face[data-intake-launch] > svg:last-child { color: var(--launcher-secondary); }
 

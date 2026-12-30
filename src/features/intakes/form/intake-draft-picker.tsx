@@ -209,15 +209,6 @@ function describeSavedEdits(
   );
 }
 
-function SyncedCount({ count }: { count: number }) {
-  return (
-    <span className={styles.synced}>
-      <CloudCheck aria-hidden />
-      <b>{count}</b> saved and synced
-    </span>
-  );
-}
-
 function DraftDetails({ row }: { row: DraftRow }) {
   return (
     <details className={styles.entryDetails}>
@@ -319,7 +310,7 @@ function DraftItem({
   const consumed = useRef(false);
   const [offset, setOffset] = useState(0);
   return (
-    <div className={styles.swipe}>
+    <div className={styles.swipe} data-swiping={offset < 0 || undefined}>
       <Shredder className={styles.reveal} aria-hidden />
       <div
         className={styles.item}
@@ -511,7 +502,7 @@ export function IntakeDraftPicker({
       kind="drafts"
       count={rows.length}
       coverage={shelfCoverage(rows.map((row) => row.scope))}
-      detail={<SyncedCount count={rows.filter((row) => row.synced).length} />}
+      syncedCount={rows.filter((row) => row.synced).length}
       rootRef={shelf}
       triggerRef={trigger}
       onOpenChange={(next) => {
@@ -668,9 +659,7 @@ export function EditDraftPicker({ intake }: { intake: Intake }) {
       kind="drafts"
       count={rows.length}
       coverage={shelfCoverage(rows.map(({ row }) => row.scope))}
-      detail={
-        <SyncedCount count={rows.filter(({ row }) => row.synced).length} />
-      }
+      syncedCount={rows.filter(({ row }) => row.synced).length}
     >
       {rows.length ? (
         <>

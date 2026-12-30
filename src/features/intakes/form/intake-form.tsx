@@ -879,7 +879,7 @@ export function IntakeForm({
                   />
                 </TimelineTimingRules>
               ) : (
-                <IntakePreviewSkeleton hint={previewHint} id={previewHintId} onChoose={() => {
+                <IntakePreviewSkeleton hint={previewHint} id={previewHintId} color={medication?.color} icon={medication?.icon} onChoose={() => {
                   if (previewField) document.getElementById(formId)?.querySelector<HTMLElement>(previewField)?.focus();
                 }} />
               )}

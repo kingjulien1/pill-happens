@@ -35,6 +35,8 @@
     0 0 4.5rem 1rem #ffac0063;
 }
 .edges {
+  --disc-size: calc(clamp(2.85rem, 11vw, 4.2rem) * (1 + 1 / 3.75));
+  --orb-offset: max(clamp(6.6rem, 25vw, 8rem), calc(50% - 13rem));
   --edge-height: min(25vh, calc(4.3rem + clamp(5rem, 22vw, 7rem) * 0.43));
   z-index: -1;
   position: absolute;
@@ -50,34 +52,57 @@
 }
 .top {
   top: 0;
-  transform: rotate(180deg);
+  --sun-x: calc(100% - var(--orb-offset));
+  --sun-top: .5rem;
+  --sun-y: calc(var(--sun-top) + var(--disc-size) / 2);
 }
 .top .sky {
-  /* A warm central corona dissolves sideways into peach, then dusty rose. */
   background:
-    radial-gradient(ellipse 42% 100% at 50% 116%, #ffe6a5a3, #ffbd7242 64%, transparent),
-    linear-gradient(to top, #ec8c727d, #e8948547 33%, #d288a62b 64%, transparent);
+    radial-gradient(ellipse 42% 100% at var(--sun-x) 0%, #ffdfa58f, #f8ae7942 53%, transparent),
+    linear-gradient(to bottom, #e9947e72, #ec948a45 36%, #d57f9f23 68%, transparent);
 }
 .top .sky::before {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 16% 2.5% at 31% 83%, #fff1c642, transparent),
-    radial-gradient(ellipse 23% 2.2% at 73% 71%, #ffdaf140, transparent),
-    radial-gradient(ellipse 12% 1.4% at 80% 75%, #ffdeb835, transparent);
+    radial-gradient(ellipse 24% 2.8% at 51% 38%, #fff1c642, transparent),
+    radial-gradient(ellipse 18% 2.2% at 83% 72%, #ffdaf140, transparent),
+    radial-gradient(ellipse 13% 1.4% at 72% 77%, #ffdeb835, transparent);
+}
+.rays {
+  position: absolute;
+  left: var(--sun-x);
+  top: var(--sun-y);
+  width: calc(var(--disc-size) * 3.6);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 13deg, transparent 0deg 8deg, #ffeab640 11deg, transparent 16deg 29deg);
+  mask-image: radial-gradient(circle, transparent 16%, #000 25%, #0007 43%, transparent 70%);
 }
 .top .orb {
-  bottom: calc(var(--sun-size) * -0.74);
-  background: radial-gradient(circle at 50% 28%, #fff9db, #ffe9a4 40%, #ffc169 76%, #f69c72);
-  box-shadow: inset 0 1px 3px #fff7cc, 0 0 11px #ffecad, 0 0 32px #ffc87cc7, 0 0 62px 9px #f8ad9459;
+  left: var(--sun-x);
+  top: var(--sun-top);
+  bottom: auto;
+  width: var(--disc-size);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 29% 33%, #fff8cc91, transparent 43%),
+    radial-gradient(ellipse at 65% 58%, #e897485c, transparent 34%),
+    radial-gradient(circle at 42% 40%, #ffe497, #ffd074 55%, #f9a452 77%, #dd7952);
+  box-shadow: inset 1px 1px 3px #fff3bb, inset -2px -2px 6px #b25d4678,
+    0 2px 9px 2px #5d344277, 0 0 19px 4px #ffcc83c4, 0 0 39px 9px #f4a4787a;
 }
 .bottom {
   --night-clearance: 0px;
-  --moon-size: clamp(2.85rem, 11vw, 4.2rem);
-  --moon-x: max(16%, calc(50% - 13rem));
   bottom: 0;
   height: calc(var(--edge-height) * (1 + 1 / 7.75) + var(--night-clearance));
+}
+/* Beneath the narrow header, the disc clears both the weekday and menu button. */
+@media (max-width: 390px) {
+  .edges { --orb-offset: 18%; }
+  .top { --sun-top: 3.75rem; height: calc(var(--edge-height) + 2.5rem); }
 }
 @media (max-width: 767px) {
   :global(html[data-intake-docked="true"]) .bottom {
@@ -88,18 +113,19 @@
   --low: #9fa4ef;
   --high: #5657b1;
   background:
-    radial-gradient(ellipse 32% 38% at var(--moon-x) calc(100% - var(--night-clearance) - var(--moon-size) / 2),
+    radial-gradient(ellipse 32% 38% at var(--orb-offset) calc(100% - var(--night-clearance) - var(--disc-size) / 2),
       #c4bdee38, transparent),
     linear-gradient(to top, #5358a567, #555ba52c 50%, transparent);
 }
 .sky[data-sky="night"] .orb {
-  left: var(--moon-x);
+  left: var(--orb-offset);
   bottom: calc(var(--night-clearance) + .5rem);
-  width: var(--moon-size);
+  width: var(--disc-size);
   overflow: hidden;
   background: radial-gradient(circle at 33% 29%, #fff9e9, #e5e0dc 49%, #c1bdcc 74%, #9998b3 97%);
   box-shadow: inset 1px 1px 2px #fff8ebcc, inset -2px -1px 4px #8785a887,
-    0 0 7px #f9edd194, 0 0 22px 4px #c7c9fb63, 0 0 42px 10px #b5b7f42b;
+    0 0 7px 2px #27203eab, 0 3px 15px 4px #29223f8f,
+    0 0 23px 5px #c7c9fb8a, 0 0 46px 12px #b5b7f43d;
 }
 .orb svg { display: block; width: 100%; height: 100%; }
 .stars {
@@ -157,10 +183,8 @@
   .edges .orb {
     animation: drift 13s ease-in-out infinite alternate;
   }
-  .bottom .orb {
-    animation-duration: 17s;
-    animation-direction: alternate-reverse;
-  }
+  .bottom .orb { animation: libration 12s ease-in-out infinite alternate; }
+  .rays { animation: corona 48s linear infinite; }
   .stars i {
     animation: glint 5s ease-in-out infinite alternate;
   }
@@ -189,3 +213,9 @@
     opacity: 0.85;
   }
 }
+
+@keyframes libration {
+  from { transform: translate(-4px, 1px) rotate(-4deg); }
+  to { transform: translate(4px, -4px) rotate(3deg); }
+}
+@keyframes corona { to { transform: rotate(360deg); } }

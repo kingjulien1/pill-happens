@@ -30,15 +30,34 @@ function LunarSurface() {
   );
 }
 
-/** Notification history and Today share the same daybreak paint and sun crop. */
-export function TrackingHorizon({ night = false }: { night?: boolean }) {
+/** Short irregular arcs suggest filaments at the limb; the brighter core is CSS paint. */
+function SolarSurface() {
+  return (
+    <svg viewBox="0 0 100 100" focusable="false" aria-hidden="true">
+      <g fill="none" strokeLinecap="round">
+        <path stroke="#fff4ba" strokeWidth="1.8" opacity=".58"
+          d="M12 48q8-11 13-9t12-5m5 28q6 1 11-4t11-3m5-28q6 0 9 5m-8 43q7-3 10-10"/>
+        <path stroke="#d45a38" strokeWidth="1.3" opacity=".44"
+          d="M18 60q5 11 15 11m14-46q7 1 10-4m-2 26q5-4 9-3m7 16q5-2 6-7"/>
+      </g>
+      <g fill="#ae5034" opacity=".44">
+        <ellipse cx="57" cy="48" rx="2.1" ry="1.4"/><circle cx="61" cy="46" r=".8"/>
+        <ellipse cx="30" cy="65" rx="1.3" ry=".8"/>
+      </g>
+    </svg>
+  );
+}
+
+/** The history marker keeps its original horizon crop; Today shows the whole disc. */
+export function TrackingHorizon({ night = false, sunrise = false }: { night?: boolean; sunrise?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={styles.sky}
       data-sky={night ? "night" : "day"}
     >
-      <i className={styles.orb}>{night && <LunarSurface />}</i>
+      {sunrise && <span className={styles.rays} />}
+      <i className={styles.orb}>{night ? <LunarSurface /> : sunrise ? <SolarSurface /> : null}</i>
       {night && (
         <span className={styles.stars}>
           {Array.from({ length: 7 }, (_, i) => (
@@ -54,7 +73,7 @@ export function TodayHorizons() {
   return (
     <div aria-hidden="true" data-today-horizons="" data-drawn="" className={styles.edges}>
       <div className={styles.top}>
-        <TrackingHorizon />
+        <TrackingHorizon sunrise />
       </div>
       <div className={styles.bottom}>
         <TrackingHorizon night />
