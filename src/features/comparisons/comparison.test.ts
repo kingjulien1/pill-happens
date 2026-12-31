@@ -303,10 +303,7 @@ test("historical spelling and recorded routes agree across the receipt, goal, an
       route,
       edited.id,
     )!;
-    const expected =
-      route === "oral"
-        ? { low: 38.5, high: 40.5, missing: 0 }
-        : { low: 0, high: 0, missing: 3 };
+    const expected = { low: 38.5, high: 40.5, missing: 0 };
     assert.deepEqual(result.receipt.total, expected);
     assert.deepEqual(
       comparisonTotal(comparisonRows(data, "2026-03-28", "benzodiazepine")),
@@ -343,18 +340,129 @@ test("historical spelling and recorded routes agree across the receipt, goal, an
     assert.deepEqual(after.review?.benzo, result.receipt);
     const [warning] = comparisonLocks(data, edited, edited);
     assert.deepEqual(warning.total, expected);
-    if (route === "nasal") {
-      assert.match(warning.reason!, /Nasal route/);
-      assert.equal(result.receipt.exclusions?.length, 2);
-    }
+    assert.equal(warning.reason, undefined);
+    assert.equal(result.receipt.exclusions, undefined);
+    assert.deepEqual(
+      data.intakes.map((item) => item.route),
+      [route, route, route],
+    );
     assert.throws(() => checkComparisonLock(data, edited, edited), /Review/);
     assert.doesNotThrow(() =>
       checkComparisonLock(data, edited, edited, [warning.key]),
     );
     data.comparisonGoals[0].limit = 50;
-    assert.equal(
-      comparisonLocks(data, edited, edited).length,
-      route === "nasal" ? 1 : 0,
+    assert.equal(comparisonLocks(data, edited, edited).length, 0);
+  }
+});
+
+test("every supported ingredient counts the same recorded quantity by nasal or swallowed route", async () => {
+  const { groups, references } = await import("./references");
+  for (const group of groups) {
+    for (const ingredient of Object.keys(references[group].amounts)) {
+      const basis = { ingredient, groups: [group], strengthMg: 2 };
+      const oral = referenceRange(basis, group, 0.75, "oral");
+      assert.ok(oral);
+      assert.deepEqual(referenceRange(basis, group, 0.75, "nasal"), oral);
+      assert.equal(referenceRange(basis, group, 0.75, "unspecified"), null);
+    }
+  }
+});
+
+test("replayed and proposed nasal entries have the same threshold timing as swallowed entries", async () => {
+  const { timingIndex } = await import("../timing-rules/timing-rules");
+  const { checkIntakeTiming } = await import("@/lib/server/timing-rules");
+  const rule = {
+    id: "r",
+    scope: "category" as const,
+    target: "benzodiazepine",
+    minutes: 60,
+    diazepamThresholdMg: 5,
+  };
+  const time = Date.parse(entry.takenAt);
+  for (const route of ["oral", "nasal"] as const) {
+    // Includes legacy records without a stored comparison basis.
+    const state = {
+      ...fixture(),
+      timingRules: [rule],
+      intakes: [{ ...entry, quantity: 0.5, route }],
+    };
+    const window = () => timingIndex(state).forMedication(med.id)[0].entries[0];
+    assert.equal(window().clears, time);
+    state.intakes[0].quantity = 1;
+    assert.equal(window().clears, time + 3_600_000);
+    const proposed = {
+      ...entry,
+      route,
+      takenAt: new Date(time + 60000).toISOString(),
+    };
+    assert.throws(() => checkIntakeTiming(state, proposed), /override/);
+    const old = { ...proposed, id: "edit", route: "oral" as const };
+    assert.doesNotThrow(() =>
+      checkIntakeTiming(
+        { ...state, intakes: [...state.intakes, old] },
+        proposed,
+        old,
+      ),
     );
   }
+});
+
+test("frozen receipts restore missing nasal contributions once from saved facts and retain other exclusions", async () => {
+  const { receiptComparison } =
+    await import("../notifications/lib/receipt-comparison");
+  const { intakeNotificationSnapshot, medicationNotificationSnapshot } =
+    await import("../notifications/lib/notification-change-preview");
+  const reason =
+    "Nasal route recorded. The reference covers swallowed doses only.";
+  const other = {
+    name: "Other",
+    takenAt: entry.takenAt,
+    mg: 1,
+    reason: "Intake route wasn’t recorded.",
+  };
+  const snapshot = intakeNotificationSnapshot(
+    { ...entry, route: "nasal" },
+    med,
+    "Europe/Vienna",
+  );
+  const review = {
+    shared: true,
+    medications: [{ ...medicationNotificationSnapshot(med), id: "0" }],
+    entries: [
+      { ...entry, route: "nasal" as const, medicationId: "0" },
+      { ...entry, route: undefined, medicationName: "Other" },
+    ],
+    benzo: {
+      count: 4,
+      prior: { low: 3, high: 4, missing: 2 },
+      total: { low: 3, high: 4, missing: 3 },
+      currentReason: reason,
+      exclusions: [
+        {
+          name: entry.medicationName,
+          takenAt: entry.takenAt,
+          mg: entry.strengthMg,
+          reason,
+        },
+        other,
+      ],
+    },
+  };
+  const updated = receiptComparison({ ...snapshot, review })!;
+  assert.deepEqual(updated.prior, { low: 8, high: 9, missing: 1 });
+  assert.deepEqual(updated.total, { low: 13, high: 14, missing: 1 });
+  assert.deepEqual(updated.exclusions, [other]);
+  assert.equal(updated.currentReason, undefined);
+  assert.equal(review.benzo.total.missing, 3);
+  assert.strictEqual(
+    receiptComparison({ ...snapshot, review: { ...review, benzo: updated } }),
+    updated,
+  );
+  const unknown = receiptComparison({
+    ...snapshot,
+    medication: undefined,
+    review: { ...review, medications: [] },
+  })!;
+  assert.equal(unknown.total.missing, 3);
+  assert.match(unknown.currentReason!, /ingredient/);
 });

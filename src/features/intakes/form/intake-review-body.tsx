@@ -2,6 +2,7 @@ import {
   displayRange,
   type BenzoReceipt,
 } from "@/features/comparisons/comparison";
+import { references, routeCountingNote } from "@/features/comparisons/references";
 import comparisonStyles from "@/features/comparisons/comparison.module.css";
 import {
   dayKey,
@@ -69,8 +70,8 @@ export function IntakeReviewBody({
             {benzo.count === 1
               ? "No other entries"
               : benzo.prior.missing === benzo.count - 1
-                ? "No oral estimate for these entries"
-                : "≈ " + displayRange(benzo.prior) + " mg diazepam eq."}
+                ? "No journal estimate for these entries"
+                : "≈ " + displayRange(benzo.prior) + " " + references.benzodiazepine.unit}
             {benzo.prior.missing > 0 &&
               benzo.prior.missing < benzo.count - 1 &&
               " · partial"}
@@ -137,9 +138,12 @@ export function IntakeReviewBody({
           </span>
           <strong>
             {benzo.count === benzo.total.missing
-              ? "No comparable oral doses"
-              : "≈ " + displayRange(benzo.total) + " mg diazepam eq."}
+              ? "No comparable entries"
+              : "≈ " + displayRange(benzo.total) + " " + references.benzodiazepine.unit}
           </strong>
+          {(entry.route === "nasal" || saved.some(item => item.route === "nasal")) && (
+            <small>{routeCountingNote}</small>
+          )}
           {confirmed && benzo.currentReason && (
             <span>This entry · {benzo.currentReason}</span>
           )}

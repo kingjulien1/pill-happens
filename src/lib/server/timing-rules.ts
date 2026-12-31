@@ -1,4 +1,4 @@
-import { basisFor, captureBasis } from "@/features/comparisons/comparison";
+import { basisFor, captureBasis, journalRouteBasis } from "@/features/comparisons/comparison";
 import { z } from "zod";
 import type { AppData, Intake } from "@/lib/domain";
 import { MEDICATION_TYPE_VALUES } from "@/features/medications/lib/medication-types";
@@ -83,7 +83,7 @@ export function checkIntakeTiming(
   const basis = same ? basisFor(same, med) : captureBasis(med);
   const index = timingIndex(state, original?.id);
   const applicable = index.forMedication(input.medicationId, same?.medicationForm, basis);
-  if (sameIntakeTiming(original, input.medicationId, at) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (input.quantity === same?.quantity && input.route === same?.route))) return;
+  if (sameIntakeTiming(original, input.medicationId, at) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (input.quantity === same?.quantity && journalRouteBasis(input.route) === journalRouteBasis(same?.route)))) return;
   const check = assessTiming(applicable, at, input.quantity, benzoEstimate(basis, input.quantity ?? 1, input.route));
   if (!timingConflictsAcknowledged(check.conflicts, acknowledged)) {
     const rule = (check.next ?? check.prior)!.rule;

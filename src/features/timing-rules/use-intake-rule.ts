@@ -4,7 +4,7 @@ import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selecti
 
 import { useMemo, useState } from "react";
 import type { AppData, Intake } from "@/lib/domain";
-import type { ComparisonBasis } from "@/features/comparisons/comparison";
+import { journalRouteBasis, type ComparisonBasis } from "@/features/comparisons/comparison";
 import type { MedicationType } from "@/features/medications/lib/medication-types";
 import {
   assessTiming,
@@ -39,7 +39,7 @@ export function useIntakeRule(
   const clock = useRuleClock(until, now?.getTime() ?? 0);
   const proposed = followsClock ? clock : Date.parse(timestamp);
   const check = assessTiming(applicable, proposed, quantity, estimate);
-  const unchanged = sameIntakeTiming(original, medicationId, proposed) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (quantity === original?.quantity && route === original?.route));
+  const unchanged = sameIntakeTiming(original, medicationId, proposed) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (quantity === original?.quantity && journalRouteBasis(route) === journalRouteBasis(original?.route)));
   const prior = check.prior;
   const blocked = !unchanged && check.blocked;
   const context = JSON.stringify([

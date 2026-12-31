@@ -51,7 +51,7 @@ function ScopeIcon({ scope }: { scope: TimingScope }) {
 }
 
 function ruleMode(rule: TimingRule) {
-  return rule.diazepamThresholdMg === undefined ? "Per logged unit" : "Per entry ≥ " + rule.diazepamThresholdMg + " mg diazepam eq.";
+  return rule.diazepamThresholdMg === undefined ? "Per logged unit" : "Per entry ≥ " + rule.diazepamThresholdMg + " mg diazepam reference";
 }
 
 function RuleEditor({
@@ -178,13 +178,13 @@ function RuleEditor({
         {benzo && <div className={styles.field}>
           <label htmlFor="rule-basis">Start the logging interval</label>
           <select id="rule-basis" value={useEquivalent ? "equivalent" : "units"} onChange={e => setUseEquivalent(e.target.value === "equivalent")}>
-            <option value="equivalent">At an estimated diazepam threshold</option>
+            <option value="equivalent">At a diazepam reference threshold</option>
             <option value="units">Per logged unit (tablet, capsule, etc.)</option>
           </select>
-          {useEquivalent && <><label>Per-entry threshold (mg diazepam equivalent)
+          {useEquivalent && <><label>Per-entry threshold (mg diazepam reference)
             <input aria-describedby="rule-estimate-note" required type="number" step="any" min="0.00000001" value={threshold} onChange={e=>setThreshold(e.target.value)} />
           </label>
-          <p id="rule-estimate-note" className={styles.helper}>Uses the upper end of a range. A matching entry that cannot be converted starts the full interval.</p></>}
+          <p id="rule-estimate-note" className={styles.helper}>Nasal and swallowed entries count equally. This journaling interval uses the upper end of the oral reference range. A matching entry that cannot be converted starts the full interval.</p></>}
         </div>}
         {benzo && useEquivalent && <strong>Fixed logging interval</strong>}
         <div className={styles.durationFields}>

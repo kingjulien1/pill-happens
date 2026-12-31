@@ -6,13 +6,16 @@ export const hse =
   "https://assets.hse.ie/media/documents/MMP_Guidance_on_appropriate_prescribing_and_deprescribing_of_BZRA_for_anxiety__oHMEpT5.pdf#page=41";
 const atc = "https://atcddd.fhi.no/atc_ddd_index/?code=";
 type Amounts = Record<string, number | readonly [number, number]>;
+export const routeCountingNote =
+  "Nasal and swallowed entries use the same oral reference for journal totals. This score does not estimate nasal potency or when another dose is safe.";
+
 function ddd(group: string, amounts: Amounts) {
-  return { unit: "DDD", reference: 1, source: atc + group, amounts };
+  return { unit: "oral DDD units", reference: 1, source: atc + group, amounts };
 }
 
 export const references = {
   benzodiazepine: {
-    unit: "mg diazepam eq.",
+    unit: "mg diazepam reference",
     reference: 5,
     source: sps,
     amounts: {

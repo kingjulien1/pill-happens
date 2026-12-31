@@ -17,7 +17,7 @@ import {
   displayRange,
   type ComparisonGoal,
 } from "./comparison";
-import { references, hse, groups, type ComparisonGroup } from "./references";
+import { references, hse, groups, routeCountingNote, type ComparisonGroup } from "./references";
 import styles from "./comparison.module.css";
 
 export function ComparisonPanel({
@@ -101,10 +101,9 @@ export function ComparisonPanel({
       </div>
       <p>
         {group === "benzodiazepine"
-          ? "Approximate oral diazepam equivalents. Published estimates vary. These figures compare recorded use, not duration or a safe time to take another dose."
+          ? "Benzodiazepine totals use an approximate oral diazepam scale. Published estimates vary."
           : "Defined daily doses (DDD) measure recorded use. Equal DDD values can have different effects."}{" "}
-        Use these figures for your journal. Follow your prescribed dose and
-        timing.
+        {routeCountingNote}
       </p>
       {rows.length > 0 && (
         <details>
@@ -124,6 +123,7 @@ export function ComparisonPanel({
                       0,
                       10,
                     ) !== day && " · following morning"}
+                    {entry.route === "nasal" && " · Nasal"}
                     {legacy && " · Based on current library details"}
                   </small>
                 </span>
@@ -140,7 +140,7 @@ export function ComparisonPanel({
       <details>
         <summary>Ingredients and sources</summary>
         <p>
-          Uses an oral route and matching single active ingredient. New entries
+          Uses the recorded strength and a matching single active ingredient. New entries
           keep their reference details. Older entries use the linked library
           record.
         </p>

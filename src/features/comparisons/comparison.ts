@@ -45,6 +45,11 @@ export function captureBasis(med?: Medication): ComparisonBasis {
   });
 }
 type Range = { low: number; high: number };
+/** Accounting only: both recorded routes use the published oral scale. The
+ * original route remains part of the intake, exports and clinical history. */
+export function journalRouteBasis(route?: string) {
+  return route === "nasal" ? "oral" : route;
+}
 /** One eligibility decision supplies both the estimate and its explanation. */
 export function assessReference(
   basis: ComparisonBasis,
@@ -54,13 +59,13 @@ export function assessReference(
 ): { amount: Range; reason?: undefined } | { amount: null; reason: string } {
   if (!route || route === "unspecified")
     return { amount: null, reason: "Intake route wasn’t recorded." };
-  if (route !== "oral") {
+  if (journalRouteBasis(route) !== "oral") {
     const label =
       INTAKE_ROUTES.find((item) => item.value === route)?.label ?? route;
     return {
       amount: null,
       reason:
-        label + " route recorded. The reference covers swallowed doses only.",
+        label + " route is outside the oral/nasal journal comparison.",
     };
   }
   const { amounts, reference } = references[group];
@@ -143,6 +148,8 @@ export function comparisonTotal(rows: { amount: Range | null }[]) {
   );
 }
 export type BenzoReceipt = {
+  /** Older frozen receipts excluded recorded nasal intakes. */
+  includesNasal?: true;
   exclusions?: { name: string; takenAt: string; mg: number; reason: string }[];
   currentReason?: string;
   prior: ReturnType<typeof comparisonTotal>;
@@ -168,6 +175,7 @@ export function benzoDayReview(
       : [],
   );
   const receipt: BenzoReceipt = {
+    includesNasal: true,
     prior: comparisonTotal(rows),
     total: comparisonTotal([...rows, proposed]),
     ...(exclusions.length > 0 && { exclusions }),
@@ -218,7 +226,7 @@ export function comparisonLocks(
       goal.limit,
       day,
       input.medicationId,
-      input.route,
+      journalRouteBasis(input.route),
       input.quantity,
       total.low,
       total.high,

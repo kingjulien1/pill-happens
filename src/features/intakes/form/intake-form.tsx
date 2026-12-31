@@ -1,7 +1,7 @@
 "use client";
 
-import { assessReference, benzoDayReview, basisFor, captureBasis, comparisonLocks, displayRange, referenceRange } from "@/features/comparisons/comparison";
-import { references } from "@/features/comparisons/references";
+import { journalRouteBasis, assessReference, benzoDayReview, basisFor, captureBasis, comparisonLocks, displayRange, referenceRange } from "@/features/comparisons/comparison";
+import { references, routeCountingNote } from "@/features/comparisons/references";
 import { getMedicationCategory } from "@/features/medications/lib/medication-categories";
 import comparisonStyles from "@/features/comparisons/comparison.module.css";
 import { snapshotTimingIndex } from "@/features/timing-rules/calculation/selection-locks";
@@ -550,7 +550,7 @@ export function IntakeForm({
         return;
       }
       const selectedAt = Date.parse(timestamp);
-      const conflicts = sameIntakeTiming(intake, medicationId, selectedAt) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (amount === intake?.quantity && route === intake?.route))
+      const conflicts = sameIntakeTiming(intake, medicationId, selectedAt) && (!applicable.some(s => s.rule.diazepamThresholdMg) || (amount === intake?.quantity && journalRouteBasis(route) === journalRouteBasis(intake?.route)))
         ? []
         : assessTiming(applicable, selectedAt, amount, estimate).conflicts;
       if (!timingConflictsAcknowledged(conflicts, logging.acknowledged)) {
@@ -837,12 +837,14 @@ export function IntakeForm({
               return <div className={comparisonStyles.entry} key={group}>
                 <span>{getMedicationCategory(group).label} · This entry</span>
                 <strong>{amount ? "≈ " + displayRange(amount) + " " + references[group].unit : reason}</strong>
-                {!amount && route !== "oral" && <button type="button" className={comparisonStyles.routeLink}
+                {!amount && journalRouteBasis(route) !== "oral" && <button type="button" className={comparisonStyles.routeLink}
                   onClick={event => event.currentTarget.closest("form")?.querySelector<HTMLElement>("#intake-route")?.focus()}>
                   Review recorded route
                 </button>}
               </div>;
             })}
+            {hasPreview && !benzo && route === "nasal" && referenceBasis.groups.length > 0 &&
+              <small className={comparisonStyles.entry}>{routeCountingNote}</small>}
             <section
               className={styles.preview}
               data-final-look-section

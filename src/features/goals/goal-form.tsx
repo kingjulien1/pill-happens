@@ -402,7 +402,7 @@ export function GoalForm({
   const benzoGoal = classGoal && category === "benzodiazepine";
   if (benzoGoal && equivalentMode) return <section className={comparisonStyles.panel}>
     <h2>Benzodiazepine comparison goal</h2>
-    <p>Compare oral intakes across brands and strengths in estimated diazepam milligrams. This daily target repeats from 06:00 in your journal timezone.</p>
+    <p>Nasal and swallowed entries count equally toward this journal goal on the oral diazepam reference scale. This daily target repeats from 06:00 in your journal timezone.</p>
     {source && <p>Your existing dated checkpoint keeps its original unit. Set a separate comparison target here.</p>}
     <GoalEditor inline group="benzodiazepine" goal={data?.comparisonGoals?.find(g => g.group === "benzodiazepine")}
       onSaved={()=>{draft.resetDraft(freshGoal());onComparisonSaved?.();}} />
@@ -427,7 +427,7 @@ export function GoalForm({
           {isValidDayKey(startsOn) && <span>From {formatDay(startsOn, { weekday: undefined, year: "numeric" })}</span>}
         </div>
       </div>
-      {benzoGoal && <button type="button" className={goalOptionClass} onClick={()=>setEquivalentMode(true)}>Use estimated diazepam equivalents</button>}
+      {benzoGoal && <button type="button" className={goalOptionClass} onClick={()=>setEquivalentMode(true)}>Use the diazepam reference scale</button>}
       {classGoal && unit === "mg" && <p className="text-sm">This goal adds recorded milligrams directly. To compare different medicines in shared units, use Dose comparisons on the Goals page.</p>}
       <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
         <GoalFields

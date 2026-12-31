@@ -7,6 +7,7 @@ import { IntakeReceiptCard } from "@/features/intakes/form/intake-receipt-card";
 import type { IntakeSnapshot } from "@/features/intakes/lib/intake-update-preview";
 import { ReceiptComparison } from "@/features/intakes/form/receipt-day-preview";
 import { dayKey, doseMg, type Intake } from "@/lib/domain";
+import { receiptComparison } from "./lib/receipt-comparison";
 import styles from "./notification-intake-receipt.module.css";
 
 export function NotificationIntakeReceipt({
@@ -21,6 +22,7 @@ export function NotificationIntakeReceipt({
   groupReview: boolean;
 }) {
   const { dayTotal, review } = after;
+  const benzo = useMemo(() => receiptComparison(after), [after]);
   const rows = useMemo(
     () =>
       // The frozen review may also include peers from the same category. A
@@ -85,7 +87,7 @@ export function NotificationIntakeReceipt({
             after={after}
             editing={Boolean(before)}
             confirmed
-            benzo={review.benzo} groupReview={groupReview || !!review.benzo}
+            benzo={benzo} groupReview={groupReview || !!benzo}
             today={dayKey(new Date(), after.timeZone)}
             priorCount={totals.priorCount}
             priorMg={totals.priorMg}
