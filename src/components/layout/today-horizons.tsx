@@ -13,8 +13,15 @@ import { createPortal } from "react-dom";
 import { StaticSkyFallback } from "./static-sky-fallback";
 import { useReducedMotion } from "@/hooks/use-media-query";
 import { INTAKE_DOCK_RESIZE_EVENT } from "@/features/intakes/use-intake-dock";
-import { LunarSurface, SolarSurface } from "./tracking-horizon";
-import { orbitPose, type BodyKind, type OrbitBounds } from "./horizon-motion";
+import { CelestialArt } from "./celestial-art";
+import { HANDOFF_EVENT, takeHandoff } from "./horizon-handoff";
+import {
+  BODY_SIZE,
+  orbitPose,
+  type OrbitPose,
+  type BodyKind,
+  type OrbitBounds,
+} from "./horizon-motion";
 import type { OrbitClock } from "./horizon-choreography";
 import styles from "./today-horizons.module.css";
 
@@ -24,6 +31,9 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
   const band = useRef<HTMLDivElement>(null);
   const actor = useRef<HTMLDivElement>(null);
   const bounds = useRef<OrbitBounds>({ width: 0, x: 0, diameter: 0 });
+  const origin = useRef<OrbitPose | undefined>(undefined);
+  const [continuing, setContinuing] = useState(false);
+  const arrived = useCallback(() => setContinuing(false), []);
   const clock = useRef<OrbitClock>({ elapsed: 0, turn: 0 });
   const bindPaint = useCallback((paint: NonNullable<OrbitClock["paint"]>) => {
     const time = clock.current;
@@ -125,22 +135,52 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
       const diameter = paired
         ? Math.min(preferredSize, Math.max(26, b - a - 10))
         : preferredSize;
-      bounds.current = { width: w, x, diameter };
-      if (reduced) actor.current?.style.removeProperty("transform");
-      else if (!clock.current.elapsed && actor.current) {
+      target = offset = scrollOffset();
+      const seed = origin.current;
+      bounds.current = {
+        width: w,
+        x,
+        diameter,
+        start: seed && {
+          x: seed.x - x,
+          y: seed.y - y - offset,
+          scale: seed.scale,
+        },
+      };
+      el.style.setProperty("--rest-scale", String(diameter / BODY_SIZE));
+      if (reduced) {
+        actor.current?.style.removeProperty("transform");
+        actor.current?.style.removeProperty("--sunrise-tint");
+      } else if (!clock.current.elapsed && actor.current) {
         const pose = orbitPose(kind, 0, bounds.current);
         actor.current.style.transform = `translate3d(${pose.x}px,${pose.y}px,0) scale(${pose.scale})`;
       }
       el.style.setProperty("--orbit-x", x + "px");
       el.style.setProperty("--diameter", diameter + "px");
       el.style.top = y + "px";
-      target = offset = scrollOffset();
       el.style.transform = `translate3d(0,${offset}px,0)`;
     }
     const schedule = () => {
       if (!layoutFrame) layoutFrame = requestAnimationFrame(measure);
     };
+    function receive() {
+      if (reduced) {
+        // The media-query hook also starts conservatively during hydration.
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+          takeHandoff(kind);
+        return;
+      }
+      const pose = takeHandoff(kind);
+      if (!pose) return;
+      origin.current = { ...pose, y: pose.y + window.scrollY };
+      clock.current.elapsed = 0;
+      clock.current.turn = 0;
+      measure();
+      setContinuing(true);
+    }
     measure();
+    receive();
+    window.addEventListener(HANDOFF_EVENT, receive);
     const observer = new ResizeObserver(schedule);
     observer.observe(page);
     observer.observe(document.body);
@@ -158,6 +198,7 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(layoutFrame);
+      window.removeEventListener(HANDOFF_EVENT, receive);
       observer.disconnect();
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", schedule);
@@ -170,7 +211,7 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
     let visible = false;
     const sync = () => {
       const active =
-        visible &&
+        (visible || continuing) &&
         !reduced &&
         !document.hidden &&
         !root.hasAttribute("data-refresh-intro") &&
@@ -220,7 +261,7 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
       document.removeEventListener("focusin", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [reduced]);
+  }, [reduced, continuing]);
   const { active, started } = playback;
   useEffect(() => {
     if (!active || reduced) return;
@@ -229,7 +270,7 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
     void import("./horizon-choreography")
       .then(({ playOrbit }) => {
         if (!cancelled && actor.current)
-          stop = playOrbit(kind, actor.current, bounds, clock.current);
+          stop = playOrbit(kind, actor.current, bounds, clock.current, arrived);
       })
       .catch(() => {
         if (!cancelled) actor.current?.style.removeProperty("transform");
@@ -238,7 +279,7 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
       cancelled = true;
       stop?.();
     };
-  }, [active, kind, reduced]);
+  }, [active, kind, reduced, arrived]);
   return (
     <div
       ref={band}
@@ -247,13 +288,8 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
       data-active={active || undefined}
     >
       {kind === "moon" && <span className={styles.stars} />}
-      <div ref={actor} className={styles.actor}>
-        <span className={styles.halo} />
-        <span className={styles.atmosphere} />
-        <span className={styles.limb} />
-        {kind === "sun" && <span className={styles.corona} />}
-        <div className={styles.disc}>
-          {kind === "sun" ? <SolarSurface /> : <LunarSurface />}
+      <div ref={actor} className={styles.actor} data-horizon-actor={kind}>
+        <CelestialArt kind={kind}>
           {started && !reduced && (
             <StaticSkyFallback>
               <Suspense fallback={null}>
@@ -265,7 +301,7 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
               </Suspense>
             </StaticSkyFallback>
           )}
-        </div>
+        </CelestialArt>
       </div>
     </div>
   );

@@ -38,11 +38,11 @@ function Globe({
     const draw = (elapsed: number, turn: number) => {
       const spin = elapsed * (moon ? 0.055 : 0.04);
       object.rotation.set(
-        -0.12 + 0.75 * spin + (1 - turn) * 0.66,
-        -0.1 + spin - (1 - turn) * (moon ? 1.65 : 1.05),
+        -0.12 + 0.75 * spin + turn * 0.29,
+        -0.1 + spin + turn * (moon ? 0.72 : 0.46),
         moon ? -0.11 : 0.18,
       );
-      surface.uniforms.flow.value = elapsed;
+      surface.uniforms.flow.value = 1.75 + elapsed;
       invalidate();
     };
     const release = bindPaint(draw);

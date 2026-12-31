@@ -1,13 +1,11 @@
 .screen {
-  --skip-bottom: max(7%, calc(env(safe-area-inset-bottom) + 18px));
-  --intro-ink: var(--app-canvas-foreground);
   display: none;
   position: fixed;
   inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  max-inline-size: none;
-  max-block-size: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
@@ -15,8 +13,11 @@
   overflow: hidden;
   isolation: isolate;
   z-index: 2147483647;
-  color: var(--intro-ink);
-  background: var(--app-canvas-background);
+  --veil: 1;
+  --mouth-open: 0;
+  --mouth-width: clamp(380px, 105vmin, 820px);
+  color: var(--app-canvas-foreground);
+  background: transparent;
   font-family: inherit;
 }
 :global(html[data-refresh-intro]) .screen {
@@ -25,67 +26,143 @@
 .screen::backdrop {
   background: transparent;
 }
-.screen > :global(.ambient) {
+.veil,
+.stage,
+.veil > :global(.ambient) {
   position: absolute;
   inset: 0;
+  width: 100%;
   height: 100%;
 }
-.screen[data-playing] {
-  animation: handoff var(--intro-fade) cubic-bezier(0.45, 0, 0.4, 1)
-    calc(var(--intro-duration) - var(--intro-fade) + var(--intro-offset))
-    forwards;
+.veil {
+  background: var(--app-canvas-background);
+  opacity: var(--veil);
 }
 .stage {
+  pointer-events: none;
+  isolation: isolate;
+}
+.diver,
+.companion {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  will-change: transform;
+}
+.diver {
+  width: clamp(126px, 35vmin, 205px);
+  aspect-ratio: 1;
+  z-index: 3;
+  transform: translate(50vw, 50dvh);
+  background: url("/tablet-sleep.webp") center / contain no-repeat;
+}
+.diver[data-pose="awake"] {
+  background-image: url("/tablet-awake.webp");
+}
+.diver[data-pose="dive"] {
+  background-image: url("/tablet-dive.webp");
+}
+.diver[data-rendered] {
+  background: none;
+}
+.diver canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.diver[data-rendered] canvas {
+  opacity: 1;
+}
+.companion {
+  width: 72px;
+  height: 72px;
+  opacity: 0;
+  --sunrise-tint: 1;
   pointer-events: none;
 }
-.stage > svg {
-  display: block;
-  width: min(100%, 69dvh, 590px);
-  overflow: visible;
-  height: auto;
-}
-:global(html[data-refresh-intro]) .stage {
-  animation: arrive 470ms cubic-bezier(0.24, 0.62, 0.34, 1) both;
-}
-.signature {
+.ground {
   position: absolute;
-  top: max(9%, calc(env(safe-area-inset-top) + 36px));
-  width: 100%;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(20px, 4.5vmin, 24px);
-  font-weight: 735;
-  line-height: 1.4;
-  letter-spacing: -0.025em;
-}
-.brandIcon {
-  position: absolute;
-  bottom: calc(100% + 6px);
   left: 50%;
-  translate: -50% 0;
+  top: calc(50% + clamp(43px, 11.8vmin, 70px));
+  translate: -50% -50%;
+  width: clamp(82px, 23vmin, 150px);
+  height: 12px;
+  opacity: calc(0.48 * (1 - var(--mouth-open)));
+  background: radial-gradient(ellipse, #27172eaa, transparent 71%);
 }
+.farLip,
+.nearLip {
+  position: absolute;
+  width: var(--mouth-width);
+  height: auto;
+  left: calc(97.2% - var(--mouth-width) * 0.18);
+  top: calc(95.2% - var(--mouth-width) * 0.234);
+  transform-origin: 30% 66%;
+  rotate: -11deg;
+  opacity: var(--mouth-open);
+}
+.farLip {
+  z-index: 1;
+}
+.nearLip {
+  z-index: 5;
+}
+.stage svg[data-mouth] {
+  filter: opacity(var(--veil));
+}
+.ripple {
+  z-index: 5;
+  position: absolute;
+  left: 97%;
+  top: 95%;
+  width: clamp(22px, 6.6vmin, 50px);
+  height: 10px;
+  border: 2px solid #fff1ed;
+  border-radius: 50%;
+  box-shadow: 0 3px 0 -2px #ecadd1;
+  rotate: -13deg;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.signature,
 .skip {
   position: absolute;
-  bottom: var(--skip-bottom);
   left: 50%;
   translate: -50% 0;
-  min-height: 44px;
-  padding: 0 17px;
-  cursor: pointer;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-  background: color-mix(in srgb, var(--app-canvas-base) 58%, transparent);
-  color: var(--intro-ink);
+  opacity: var(--veil);
+}
+.signature {
+  top: max(9%, calc(env(safe-area-inset-top) + 32px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
   font: inherit;
-  font-size: 13px;
+  font-weight: 710;
+  letter-spacing: -0.025em;
+  font-size: clamp(16px, 3.8vmin, 23px);
+}
+.signature svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+.skip {
+  bottom: max(6%, calc(env(safe-area-inset-bottom) + 16px));
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 100px;
+  background: color-mix(in srgb, var(--app-canvas-base) 58%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.81rem;
   font-weight: 610;
+  cursor: pointer;
 }
 .skip span {
-  margin-inline-start: 5px;
+  margin-inline-start: 0.35em;
 }
 .skip:focus-visible {
   outline: 2px solid currentColor;
@@ -93,42 +170,6 @@
 }
 .screen:not([open]) .skip {
   visibility: hidden;
-}
-.welcome {
-  position: absolute;
-  inset-inline: 0;
-  bottom: calc(var(--skip-bottom) * 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45em;
-  margin: 0;
-  color: color-mix(in srgb, var(--intro-ink) 88%, #bf699b);
-  opacity: 0.76;
-  font-size: clamp(10px, 2.5vmin, 11px);
-  font-weight: 550;
-  line-height: 1.25;
-  pointer-events: none;
-}
-.welcome svg {
-  width: 0.86em;
-  height: 0.86em;
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes handoff {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-refresh-intro]) .screen {

@@ -26,11 +26,19 @@
     transparent
   );
 }
+@media (prefers-reduced-motion: no-preference) {
+  .band[data-sky="sun"] .actor:not([data-phase]) {
+    --sunrise-tint: 1;
+  }
+}
+:global(html[data-refresh-intro]) .edges .actor {
+  visibility: hidden;
+}
 .band[data-sky="moon"]::before {
   background: radial-gradient(
     ellipse 75% 48% at var(--orbit-x) 50%,
-    #a5a2e73e,
-    #6061af2d 52%,
+    #a6c8ef43,
+    #668dd536 52%,
     transparent
   );
 }
@@ -38,7 +46,8 @@
   position: absolute;
   top: 50%;
   left: var(--orbit-x);
-  width: var(--diameter);
+  width: 72px;
+  transform: scale(var(--rest-scale, 1));
   aspect-ratio: 1;
   translate: -50% -50%;
 }
@@ -46,35 +55,36 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 30%,
-    #fff1ad,
-    #ffd074 55%,
-    #f2a055 79%,
-    #c77155
-  );
+  background: url("/journal-sun.webp") center / cover;
 }
 [data-sky="moon"] .disc {
-  background: radial-gradient(
-    circle at 33% 29%,
-    #fff9e9,
-    #e5e0dc 49%,
-    #c1bdcc 74%,
-    #9998b3 97%
-  );
+  background-image: url("/journal-moon.webp");
 }
-.disc > svg,
 .disc > div {
   position: absolute !important;
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0;
+  transition: opacity 0.32s ease;
 }
-.actor[data-rendered] .disc {
-  background: transparent;
+.actor[data-rendered] .disc > div {
+  opacity: 1;
 }
-.actor[data-rendered] .disc > svg {
-  visibility: hidden;
+[data-sky="sun"] .disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 30% 25%,
+    #ffb66655,
+    #ff662ba8 50%,
+    #ee3957e0 86%,
+    #bb324fdb
+  );
+  opacity: var(--sunrise-tint, 0);
 }
 .halo {
   position: absolute;
@@ -87,10 +97,10 @@
 }
 [data-sky="moon"] .halo {
   box-shadow:
-    0 0 5px 2px #34283fbb,
-    0 4px 13px 3px #241d39a1,
-    0 0 23px 6px #b4bbf785,
-    0 0 44px 12px #aaa9f038;
+    0 0 5px 2px #657e9c70,
+    0 4px 13px 3px #38496b86,
+    0 0 19px 6px #c5eaffbd,
+    0 0 44px 12px #a5ccff75;
 }
 .corona {
   position: absolute;
@@ -142,9 +152,6 @@
     radial-gradient(circle at 93% 25%, #eeebff 0 0.7px, transparent 1.4px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .disc > svg {
-    transform: rotate(var(--poster-turn, 0deg));
-  }
   .band[data-active] .actor[data-rendered] .corona {
     animation: flare 54s linear infinite;
   }
@@ -232,7 +239,7 @@
 [data-sky="moon"] .limb::before {
   inset: -2%;
   border-radius: 50%;
-  border-left: 1.5px solid #f6f1eab5;
+  border-left: 1.5px solid #e7f6ffca;
   transform: rotate(30deg);
 }
 [data-sky="moon"] .limb::after {
@@ -240,7 +247,7 @@
   top: 13%;
   width: 5%;
   height: 4%;
-  border: 1px solid #eae8ed99;
+  border: 1px solid #e6f4ff99;
   border-radius: 50%;
   z-index: 1;
 }

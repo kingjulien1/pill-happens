@@ -1,35 +1,54 @@
 export type BodyKind = "moon" | "sun";
-export type OrbitBounds = { width: number; x: number; diameter: number };
+export type OrbitPose = { x: number; y: number; scale: number };
+export type OrbitBounds = {
+  width: number;
+  x: number;
+  diameter: number;
+  start?: OrbitPose;
+};
 
 export const ENTRY_SECONDS = 3.75;
+export const SUN_AFTERGLOW_SECONDS = 0.25;
+// All three stages scale the same 72px artwork, including its corona and halo.
+export const BODY_SIZE = 72;
 
-/** Coordinates are relative to the resting centre. The moon rounds the far
- * apsis before returning along the near half of the same inclined ellipse. */
+export function introAnchor(
+  kind: BodyKind,
+  width: number,
+  height: number,
+): OrbitPose {
+  const sun = kind === "sun";
+  const diameter = Math.min(51, Math.max(29, width * 0.086)) * (sun ? 1 : 0.9);
+  return {
+    x: width * (sun ? 0.82 : 0.17),
+    y: height * (sun ? 0.28 : 0.7),
+    scale: diameter / BODY_SIZE,
+  };
+}
+
+/** One inclined ellipse for both entries. A captured viewport pose replaces
+ * the ordinary offstage start, including its depth (apparent diameter). */
 export function orbitPose(
   kind: BodyKind,
   t: number,
-  { width, x, diameter }: OrbitBounds,
-) {
-  const r = diameter / 2;
-  if (kind === "sun") {
-    const approach = 1 - t;
-    const arc = Math.PI * 1.65 * t;
-    return {
-      x: (width - x + r * 2.4) * approach - r * 0.34 * Math.sin(arc) * approach,
-      y: -r * approach * (1.1 + 1.4 * Math.sin(arc)),
-      scale: 1 - 0.86 * approach + 0.07 * Math.sin(Math.PI * t),
-    };
-  }
-  const start = -r * 2.4;
-  const radius = (width * 0.8 - start) / 2;
-  const end =
-    2 * Math.PI -
-    Math.acos(Math.max(-1, Math.min(1, 1 - (x - start) / radius)));
-  const angle = end * t;
-  const depth = Math.sin(angle);
+  bounds: OrbitBounds,
+): OrbitPose {
+  const { width, x, diameter } = bounds,
+    side = kind === "sun" ? 1 : -1;
+  const start = bounds.start ?? {
+    x: (side === 1 ? width + diameter : -diameter) - x,
+    y: -diameter * 0.96,
+    scale: (diameter / BODY_SIZE) * 0.14,
+  };
+  const angle = Math.PI * t;
+  const mix = (1 - Math.cos(angle)) * 0.5;
+  const swing = Math.sin(angle);
+  const reach = width * (bounds.start ? 0.21 : 0.48);
   return {
-    x: start + radius * (1 - Math.cos(angle)) - x,
-    y: r * 0.94 * (Math.sin(end) - depth),
-    scale: 0.13 + 0.87 * t + 0.13 * Math.sin(Math.PI * t) * (1 - depth),
+    x: start.x * (1 - mix) - side * reach * swing * swing,
+    y: start.y * (1 - mix) - swing * diameter * (1.15 + 0.62 * Math.cos(angle)),
+    scale:
+      start.scale * (1 - mix) +
+      (diameter / BODY_SIZE) * (mix + 0.13 * swing * swing),
   };
 }

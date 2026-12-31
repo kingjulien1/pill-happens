@@ -1,6 +1,5 @@
-export const INTRO_DURATION_MS = 6425;
+export const INTRO_DURATION_MS = 5100;
 export const INTRO_MOUNT_GRACE_MS = 2200;
-export const INTRO_FADE_MS = 480;
 
 /** Decide before first paint. Fresh links and history traversals stay immediate. */
 export const REFRESH_INTRO_BOOT = `(() => {

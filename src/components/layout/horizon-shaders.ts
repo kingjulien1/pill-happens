@@ -34,7 +34,7 @@ float basin(vec3 p, vec3 centre, float radius) {
   float q = length(d)/radius;
   float floorMask = 1.-smoothstep(.72,1.,q);
   float rim = smoothstep(.72,.93,q)*(1.-smoothstep(.95,1.14,q));
-  return -.20*floorMask + rim*(.12 + .25*dot(d,vec3(.6,-.7,.0))/radius);
+  return -.115*floorMask + rim*(.17 + .24*dot(d,vec3(.6,-.7,.0))/radius);
 }
 void main() {
   vec3 p=normalize(surface), n=normalize(facing);
@@ -43,15 +43,17 @@ void main() {
   float relief=basin(p,vec3(-.38,.22,.91),.22)+basin(p,vec3(.27,.49,.82),.18)
     +basin(p,vec3(.57,-.31,.76),.13)+basin(p,vec3(-.28,-.48,.84),.14)
     +basin(p,vec3(-.64,.52,.57),.085)+basin(p,vec3(.24,-.62,.73),.068)
+    +basin(p,vec3(-.14,.68,.72),.048)+basin(p,vec3(.41,.10,.9),.056)
+    +basin(p,vec3(.02,-.26,.96),.043)+basin(p,vec3(-.52,-.22,.82),.074)
     +basin(p,vec3(.72,.20,-.63),.19)+basin(p,vec3(-.71,-.42,-.57),.23);
   vec2 ejecta=p.xy-vec2(-.28,-.48);
   float streak=pow(.5+.5*cos(17.*atan(ejecta.y,ejecta.x)+3.*terrain),12.)
     *exp(-7.*length(ejecta))*smoothstep(.25,.68,p.z);
-  vec3 pigment=mix(vec3(.33,.32,.39),vec3(.82,.80,.74),maria)
-    + relief + .13*streak + .073*(noise3(79.*p)-.5);
+  vec3 pigment=mix(vec3(.47,.57,.69),vec3(.91,.955,.99),maria)
+    + relief + .19*streak + .057*(noise3(79.*p)-.5);
   float key=clamp(dot(n,normalize(vec3(-.43,.57,.83))),0.,1.);
-  vec3 light=mix(vec3(.34,.32,.47),vec3(1.,.96,.89),smoothstep(-.15,.88,key));
-  vec3 rim=vec3(.10,.12,.19)*pow(1.-max(n.z,0.),3.);
+  vec3 light=mix(vec3(.51,.61,.76),vec3(.97,1.,1.02),smoothstep(-.15,.88,key));
+  vec3 rim=vec3(.13,.18,.24)*pow(1.-max(n.z,0.),3.);
   gl_FragColor=vec4(max(pigment*light+rim,vec3(.015)),1.);
   #include <colorspace_fragment>
 }

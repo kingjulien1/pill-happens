@@ -68,8 +68,8 @@
 [data-bookend="evening"] .globe {
   background-image: url("/journal-moon.webp");
   box-shadow:
-    0 0 6px #dce5fe59,
-    0 0 24px #a5bbee45;
+    0 0 9px #d8f1ff9c,
+    0 0 28px #a2c7fc69;
 }
 .intro {
   padding-right: 26%;

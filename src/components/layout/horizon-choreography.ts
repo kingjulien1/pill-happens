@@ -1,7 +1,9 @@
 import { gsap } from "gsap";
 import type { RefObject } from "react";
 import {
+  BODY_SIZE,
   ENTRY_SECONDS,
+  SUN_AFTERGLOW_SECONDS,
   orbitPose,
   type BodyKind,
   type OrbitBounds,
@@ -20,9 +22,12 @@ export function playOrbit(
   actor: HTMLDivElement,
   bounds: RefObject<OrbitBounds>,
   clock: OrbitClock,
+  onArrival: () => void,
 ) {
   const values = { travel: 0, turn: 0 };
-  const arcSeconds = kind === "moon" ? ENTRY_SECONDS : 1.65;
+  const arcSeconds = ENTRY_SECONDS;
+  const end = arcSeconds + (kind === "sun" ? SUN_AFTERGLOW_SECONDS : 0);
+  let arrived = clock.elapsed >= end;
   const sequence = gsap
     .timeline({ paused: true })
     .addLabel("emerge", 0)
@@ -31,7 +36,7 @@ export function playOrbit(
       {
         travel: 1,
         duration: arcSeconds,
-        ease: kind === "moon" ? "sine.inOut" : "power2.out",
+        ease: "none",
       },
       "emerge",
     )
@@ -53,21 +58,25 @@ export function playOrbit(
     if (clock.elapsed < arcSeconds) {
       const { x, y, scale } = orbitPose(kind, values.travel, bounds.current);
       actor.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
-    } else if (actor.style.transform) actor.style.removeProperty("transform");
+    } else
+      actor.style.transform =
+        "scale(" + bounds.current.diameter / BODY_SIZE + ")";
+    if (kind === "sun") {
+      const remaining = Math.max(0, 1 - clock.elapsed / end);
+      actor.style.setProperty(
+        "--sunrise-tint",
+        String(Math.pow(remaining, 0.76)),
+      );
+    }
+    if (!arrived && clock.elapsed >= end) {
+      arrived = true;
+      onArrival();
+    }
     const phase = clock.elapsed < ENTRY_SECONDS ? "entering" : "settled";
     if (actor.dataset.phase !== phase) actor.dataset.phase = phase;
     clock.paint?.(clock.elapsed, clock.turn);
-    if (!actor.hasAttribute("data-rendered"))
-      actor.style.setProperty(
-        "--poster-turn",
-        (10 * values.turn + clock.elapsed * 0.65).toFixed(2) + "deg",
-      );
-    if (clock.elapsed < arcSeconds) frame = requestAnimationFrame(draw);
-    else
-      timer = setTimeout(
-        draw,
-        1000 / (clock.elapsed < ENTRY_SECONDS ? 30 : 15),
-      );
+    if (clock.elapsed < end) frame = requestAnimationFrame(draw);
+    else timer = setTimeout(draw, 1000 / (clock.paint ? 15 : 2));
   }
   draw();
   return () => {
