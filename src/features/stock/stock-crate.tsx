@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -13,13 +14,13 @@ import {
   CircleHelp,
   PackageOpen,
   Rotate3d,
+  Timer,
   TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Item,
-  ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
@@ -34,7 +35,8 @@ import {
   type StockReading,
 } from "./stock";
 import { crateFill, stockAmount } from "./stockroom-readings";
-import s from "./stock-page.module.css";
+import poses from "./crate-poses.json";
+import s from "./stock-crate.module.css";
 
 function shelfDate(day: string) {
   return formatDay(day, { weekday: undefined, month: "short", day: "numeric" });
@@ -86,7 +88,8 @@ export function StockCrate({
     stage = fill === null ? 0 : Math.ceil(fill * 6);
   const [back, setBack] = useState(false),
     [armed, setArmed] = useState(false);
-  const image = useRef<HTMLSpanElement>(null),
+  const descriptionId = useId();
+  const image = useRef<HTMLButtonElement>(null),
     pose = useRef({ frame: 0 });
   const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const gesture = useRef<{
@@ -108,13 +111,20 @@ export function StockCrate({
         : runwayText(forecast.daysLeft);
   useEffect(() => {
     const paint = () => {
-      const n = Math.round(pose.current.frame);
-      image.current?.style.setProperty(
-        "background-position",
-        `${((n % 4) * 100) / 3}% ${(Math.floor(n / 4) * 100) / 3}%`,
+      const n = Math.round(pose.current.frame),
+        actor = image.current;
+      if (!actor) return;
+      const p = poses[n];
+      actor.style.setProperty(
+        "--angle",
+        `${(n % 5) * 25}% ${(Math.floor(n / 5) * 100) / 3}%`,
       );
+      actor.style.setProperty("--tag-x", `${p.x}%`);
+      actor.style.setProperty("--tag-y", `${p.y}%`);
+      actor.style.setProperty("--project", `matrix(${p.matrix.join(",")},0,0)`);
+      actor.dataset.face = p.front ? "front" : "back";
     };
-    const target = back ? 12 : 0;
+    const target = back ? poses.length - 1 : 0;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       pose.current.frame = target;
       paint();
@@ -124,14 +134,12 @@ export function StockCrate({
       paint();
       return;
     }
-    const timeline = gsap
-      .timeline()
-      .to(pose.current, {
-        frame: target,
-        duration: 0.52,
-        ease: "power2.inOut",
-        onUpdate: paint,
-      });
+    const timeline = gsap.timeline().to(pose.current, {
+      frame: target,
+      duration: 0.52,
+      ease: "power2.inOut",
+      onUpdate: paint,
+    });
     return () => {
       timeline.kill();
     };
@@ -185,6 +193,13 @@ export function StockCrate({
         : `Warning at ${stockAmount(record.threshold, med)}`
       : null;
   const turnText = back ? "View front" : "Turn crate";
+  const available = record.capacity ?? record.counted + record.received;
+  const over =
+    record.capacity != null && fill !== null && remaining > record.capacity;
+  const days = forecast.daysLeft;
+  const initial = poses[0];
+  const runway =
+    days === null ? supply : days === 0 ? "No stock left" : `${supply} left`;
   return (
     <Item
       className={s.crate}
@@ -192,107 +207,163 @@ export function StockCrate({
       data-armed={armed || undefined}
       aria-label={`${med.name} stock crate`}
     >
-      <ItemContent className={s.crateDeck}>
-        <Button
-          variant="ghost"
-          className={s.turnSurface}
-          aria-label={`${turnText} for ${med.name}`}
-          aria-pressed={back}
-          onPointerDown={press}
-          onPointerMove={move}
-          onPointerUp={release}
-          onPointerLeave={clearHold}
-          onPointerCancel={() => {
-            skipClick.current = true;
-            clearHold();
-          }}
-          onContextMenu={(e) => e.preventDefault()}
-          onClick={(e) => {
-            if (e.detail === 0 || !skipClick.current) setBack((b) => !b);
-            skipClick.current = false;
-          }}
-        >
-          <ItemMedia
-            ref={image}
-            aria-hidden="true"
-            className={s.crateImage}
-            data-unknown={fill === null || undefined}
-            style={
-              {
-                "--crate-image": `url('/stockroom/crate-${stage}.webp')`,
-              } as CSSProperties
-            }
-          />
-          <Rotate3d className={s.turnGlyph} aria-hidden />
-        </Button>
-        <ItemContent className={s.labelPlate}>
-          <ItemActions className={s.prep}>
-            {formatDose(med.strengthMg)} mg · {unit.label}
-            {med.archived ? " · Benched" : ""}
-            {aboveSeven && (
-              <Badge
-                className={s.beacon}
-                data-warning={warning || undefined}
-                aria-label="Above seven units on hand"
-                title="Above seven units on hand"
+      <Button
+        ref={image}
+        variant="ghost"
+        data-crate-actor
+        className={s.actor}
+        aria-label={`${turnText} for ${med.name}`}
+        aria-pressed={back}
+        aria-describedby={descriptionId}
+        style={
+          {
+            "--art": `url('/stockroom/crate-${stage}.webp')`,
+            "--tag-x": `${initial.x}%`,
+            "--tag-y": `${initial.y}%`,
+            "--tag-width": `${initial.width}%`,
+            "--tag-height": `${initial.height}%`,
+            "--project": `matrix(${initial.matrix.join(",")},0,0)`,
+          } as CSSProperties
+        }
+        onPointerDown={press}
+        onPointerMove={move}
+        onPointerUp={release}
+        onPointerLeave={clearHold}
+        onPointerCancel={() => {
+          skipClick.current = true;
+          clearHold();
+        }}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => {
+          if (e.detail === 0 || !skipClick.current) setBack((b) => !b);
+          skipClick.current = false;
+        }}
+      >
+        <ItemMedia aria-hidden="true" className={s.art} />
+        <ItemMedia aria-hidden="true" className={s.tag}>
+          <ItemMedia className={s.faceFront}>
+            <ItemMedia className={s.prepRow}>
+              <ItemMedia className={s.prep}>
+                {formatDose(med.strengthMg)} mg · {unit.label}
+                {med.archived ? " · Benched" : ""}
+              </ItemMedia>
+              {fill !== null && (
+                <ItemMedia className={s.stamp}>
+                  {over ? ">100" : Math.round(fill * 100)}%
+                </ItemMedia>
+              )}
+            </ItemMedia>
+            <ItemMedia className={s.name}>{med.name}</ItemMedia>
+            <ItemMedia className={s.runway}>
+              <Timer aria-hidden />
+              {runway}
+            </ItemMedia>
+            <ItemMedia className={s.weekScale}>
+              <ItemMedia
+                className={s.week}
+                data-unknown={days === null || undefined}
+                style={
+                  {
+                    "--week": `${Math.min(1, (days ?? 0) / 7) * 100}%`,
+                  } as CSSProperties
+                }
               />
-            )}
-          </ItemActions>
-          <ItemTitle className={s.medName} role="heading" aria-level={3}>
-            {med.name}
-          </ItemTitle>
-          {!back ? (
-            <>
-              <ItemTitle className={s.onHand}>
-                {fill === null ? "Count needed" : stockAmount(remaining, med)}
-              </ItemTitle>
-              <ItemDescription className={s.subline}>
-                {supply}
-                {forecast.daysLeft !== null && forecast.daysLeft > 0
-                  ? " left"
-                  : ""}
-                {reason && ` · ${reason}`}
-              </ItemDescription>
-              <CrateSignal row={row} warning={warning} />
-            </>
-          ) : (
-            <ItemContent className={s.manifest}>
-              <ItemDescription>
-                Counted {formatDose(record.counted)} · Received{" "}
-                {formatDose(record.received)}
-              </ItemDescription>
-              <ItemDescription>
-                Logged since count · {stockAmount(row.logged, med)}
-              </ItemDescription>
-              <ItemDescription>
-                {record.location ||
-                  dailyUsageText(forecast.average, unit.units)}
-                {record.refillOn && ` · Refill ${shelfDate(record.refillOn)}`}
-              </ItemDescription>
-            </ItemContent>
+              <ItemMedia>7 days</ItemMedia>
+            </ItemMedia>
+          </ItemMedia>
+          <ItemMedia className={s.faceBack}>
+            <ItemMedia className={s.prep}>Inventory slip</ItemMedia>
+            <ItemMedia className={s.name}>{med.name}</ItemMedia>
+            <ItemMedia className={s.manifest}>
+              Counted {formatDose(record.counted)} · In{" "}
+              {formatDose(record.received)}
+            </ItemMedia>
+            <ItemMedia className={s.manifest}>
+              Logged {stockAmount(row.logged, med)}
+            </ItemMedia>
+          </ItemMedia>
+        </ItemMedia>
+        <ItemMedia className={s.turnHint} aria-hidden="true">
+          <Rotate3d />
+          {back ? "View front" : "Turn"}
+        </ItemMedia>
+      </Button>
+      <ItemContent className={s.instrument}>
+        <ItemDescription className={s.kicker}>
+          {back ? "Recorded use" : "On hand"}
+          {aboveSeven && (
+            <Badge
+              className={s.beacon}
+              data-warning={warning || undefined}
+              role="img"
+              title="More than seven units on hand"
+              aria-label="Above seven units on hand"
+            />
           )}
-        </ItemContent>
-      </ItemContent>
-      <ItemActions className={s.crateFoot}>
+        </ItemDescription>
+        {back ? (
+          <>
+            <ItemTitle className={s.rate}>
+              {dailyUsageText(forecast.average, unit.units)}
+            </ItemTitle>
+            <ItemDescription className={s.meta}>
+              {forecast.loggedDays} logged days · {forecast.observed} observed
+            </ItemDescription>
+            {record.location && (
+              <ItemDescription className={s.meta}>
+                {record.location}
+              </ItemDescription>
+            )}
+            {record.refillOn && (
+              <ItemDescription className={s.meta}>
+                Refill {shelfDate(record.refillOn)}
+              </ItemDescription>
+            )}
+          </>
+        ) : (
+          <>
+            <ItemTitle className={s.amount}>
+              {fill === null ? "—" : formatDose(remaining)}
+            </ItemTitle>
+            <ItemDescription className={s.units}>
+              {remaining === 1 ? unit.unit : unit.units}
+            </ItemDescription>
+            {fill !== null && (
+              <>
+                <ItemMedia
+                  aria-hidden="true"
+                  className={s.gauge}
+                  style={{ "--fill": `${fill * 100}%` } as CSSProperties}
+                />
+                <ItemDescription className={s.meta}>
+                  {record.capacity != null
+                    ? `Capacity ${formatDose(available)}`
+                    : `of ${formatDose(available)} recorded`}
+                  {over ? " · Above capacity" : ""}
+                </ItemDescription>
+              </>
+            )}
+            <CrateSignal row={row} warning={warning} />
+            {reason && (
+              <ItemDescription className={s.meta}>{reason}</ItemDescription>
+            )}
+          </>
+        )}
         <Button
+          className={s.manage}
           variant="ghost"
-          className={s.smallAction}
-          aria-label={`${turnText} for ${med.name}, details`}
-          aria-pressed={back}
-          onClick={() => setBack((b) => !b)}
-        >
-          <Rotate3d aria-hidden />
-          {turnText}
-        </Button>
-        <Button
-          variant="ghost"
-          className={s.smallAction}
           onClick={onManage}
           aria-label={`Manage stock for ${med.name}`}
         >
-          Manage stock <ArrowUpRight aria-hidden />
+          Manage <ArrowUpRight aria-hidden />
         </Button>
-      </ItemActions>
+      </ItemContent>
+      <ItemDescription className="sr-only" id={descriptionId}>
+        {med.name} · {formatDose(med.strengthMg)} mg · {unit.label}.{" "}
+        {back
+          ? `Counted ${record.counted}, received ${record.received}, logged ${row.logged}.`
+          : runway}
+      </ItemDescription>
     </Item>
   );
 }

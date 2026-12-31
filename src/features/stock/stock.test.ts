@@ -236,13 +236,13 @@ test("stock projections refresh at local 06:00 and allow opt-in warnings ahead o
   );
 });
 
-test("older clients preserve the priority and refill lead when saving a recount", async () => {
+test("older clients preserve capacity, priority and refill lead when saving a recount", async () => {
   const { applyStockCommand, stockCommand } =
     await import("@/lib/server/medication-stock");
   const state = {
     ...emptyData(),
     medications: [med],
-    stock: [{ ...count, priority: "high" as const, leadDays: 4 }],
+    stock: [{ ...count, priority: "high" as const, leadDays: 4, capacity: 24 }],
   };
   applyStockCommand(
     state,
@@ -267,6 +267,7 @@ test("older clients preserve the priority and refill lead when saving a recount"
   );
   assert.equal(state.stock[0].priority, "high");
   assert.equal(state.stock[0].leadDays, 4);
+  assert.equal(state.stock[0].capacity, 24);
 });
 
 test("crate fill reflects fractional stock against count plus deliveries; a recount has unknown fill", async () => {
@@ -277,11 +278,23 @@ test("crate fill reflects fractional stock against count plus deliveries; a reco
   )[0];
   assert.equal(crateFill({ ...row, remaining: 1.25 }), 0.25);
   assert.equal(crateFill({ ...row, remaining: -1 }), 0);
+  assert.equal(
+    crateFill({
+      ...row,
+      record: { ...row.record, capacity: 10 },
+      remaining: 1.25,
+    }),
+    0.125,
+  );
+  assert.equal(
+    crateFill({ ...row, record: { ...row.record, capacity: 3 }, remaining: 4 }),
+    1,
+  );
   assert.equal(crateFill({ ...row, level: "recount" }), null);
 });
 
 test("warehouse usage ranks entries independently of units and respects the Vienna 06:00 DST boundary", async () => {
-  const { usageLedger } = await import("./stockroom-readings");
+  const { usageReport } = await import("./stockroom-readings");
   const other = { ...med, id: "other", name: "Other", form: "drops" as const };
   const meds = [{ ...med, name: "Sample" }, other];
   const entry = (m: Medication, takenAt: string, quantity: number) => ({
@@ -298,15 +311,40 @@ test("warehouse usage ranks entries independently of units and respects the Vien
     entry(other, "2026-03-27T13:00:00Z", 35),
     { ...entry(med, "2026-03-27T13:00:00Z", 3), strengthMg: 25 },
   ];
+  const report = usageReport(meds, logs, "2026-03-30", "Europe/Vienna", 7);
   assert.deepEqual(
-    usageLedger(meds, logs, "2026-03-30", "Europe/Vienna", 7).map((r) => [
-      r.med.id,
-      r.entries,
-      r.quantity,
-    ]),
+    report.activity.map((d) => d.entries),
+    [1, 0, 0, 0, 1, 0, 1],
+  );
+  assert.deepEqual(
+    report.ranked.map((r) => [r.med.id, r.entries, r.quantity]),
     [
       ["m", 2, 1.25],
       ["other", 1, 35],
+    ],
+  );
+});
+
+test("category lines place each multi-category crate once and honor historical labels", async () => {
+  const { productionLines } = await import("./stockroom-readings");
+  const [base] = stockList(
+    { ...emptyData(), medications: [med], stock: [count] },
+    now,
+  );
+  const lines = productionLines([
+    {
+      ...base,
+      med: { ...med, id: "both", categories: ["opioid", "benzodiazepine"] },
+    },
+    { ...base, med: { ...med, id: "old", isOpioid: true } },
+    { ...base, med: { ...med, id: "none", isOpioid: true, categories: [] } },
+  ]);
+  assert.deepEqual(
+    lines.map(([label, rows]) => [label, rows.map((r) => r.med.id)]),
+    [
+      ["Benzodiazepine", ["both"]],
+      ["Opioids", ["old"]],
+      ["Uncategorized", ["none"]],
     ],
   );
 });

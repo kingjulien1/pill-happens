@@ -27,6 +27,8 @@ export type StockRecord = {
   threshold: number;
   priority?: StockPriority;
   leadDays?: number;
+  /** Optional physical bin capacity in the same units as the count. */
+  capacity?: number | null;
   location: string;
   refillOn: string;
   expiresOn: string;

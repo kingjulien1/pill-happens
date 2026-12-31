@@ -4,12 +4,12 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
-  Boxes,
   CirclePlus,
   PackageOpen,
   Search,
   Siren,
   Warehouse,
+  ArrowRight,
 } from "lucide-react";
 import { PageEmptyState, PageHeading } from "@/components/layout/page-heading";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
@@ -17,11 +17,11 @@ import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
 import {
@@ -33,12 +33,20 @@ import {
 } from "@/components/ui/select";
 import { Toggle } from "@/components/ui/toggle";
 import { useJournal } from "@/providers/journal-provider";
-import { dayKey, formatDose, type Medication } from "@/lib/domain";
+import { formatDose, type Medication } from "@/lib/domain";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
-import { InlineMedicationMark } from "@/features/medications/cards/medication-card-icon";
-import { isStockWarning, stockList, type StockReading } from "./stock";
+import {
+  getMedicationCategories,
+  getMedicationCategory,
+} from "@/features/medications/lib/medication-categories";
+import {
+  isStockWarning,
+  stockWarningTitle,
+  stockList,
+  type StockReading,
+} from "./stock";
 import { StockPanel } from "./stock-panel";
-import { StockBackroom } from "./stock-backroom";
+import { productionLines, stockAmount } from "./stockroom-readings";
 import { StockCrate } from "./stock-crate";
 import s from "./stock-page.module.css";
 
@@ -83,13 +91,18 @@ export function StockPage() {
     [data?.medications],
   );
   if (!data || !now) return null;
-  const tracked = new Set(rows.map((r) => r.med.id));
+
   const visible = (med: Medication) => includeBenched || !med.archived;
   const needle = query.trim().toLocaleLowerCase();
   const matches = (med: Medication, location = "") =>
-    [med.name, med.activeIngredient, location].some((v) =>
-      v?.toLocaleLowerCase().includes(needle),
-    );
+    [
+      med.name,
+      med.activeIngredient,
+      location,
+      ...getMedicationCategories(med).map(
+        (c) => getMedicationCategory(c).label,
+      ),
+    ].some((v) => v?.toLocaleLowerCase().includes(needle));
   const isFlagged = (r: StockReading) => !r.med.archived && isStockWarning(r);
   const warnings = rows
     .filter(isFlagged)
@@ -97,22 +110,17 @@ export function StockPage() {
   const shelf = rows.filter(
     (r) => visible(r.med) && matches(r.med, r.record.location),
   );
-  const regular = shelf.filter((r) => !isFlagged(r));
-  const untracked = medications.filter(
-    (m) => visible(m) && !tracked.has(m.id) && matches(m),
-  );
+  const lines = productionLines(shelf);
   const current = medications.find((m) => m.id === selected);
-  const awaiting = medications.filter(
-    (m) => visible(m) && !tracked.has(m.id),
-  ).length;
-  function open(id = "", count = false) {
+  const isNewCount = (id: string) => !!id && !rows.some((r) => r.med.id === id);
+  function open(id = "") {
     opener.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
     setSelected(id);
-    setEditing(count);
-    setStartWithCount(count);
+    setEditing(false);
+    setStartWithCount(false);
     setDialog(true);
   }
   const options = medications.map((m) => ({
@@ -130,8 +138,10 @@ export function StockPage() {
         titleClassName={s.heroTitle}
         subtitle={
           <ItemDescription className={s.heroStats}>
-            {rows.filter((r) => visible(r.med)).length} tracked · {awaiting}{" "}
-            awaiting a count
+            {rows.filter((r) => visible(r.med)).length} tracked ·{" "}
+            {warnings.length
+              ? `${warnings.length} to check`
+              : "No stock warnings"}
           </ItemDescription>
         }
       >
@@ -145,6 +155,15 @@ export function StockPage() {
             Update stock
           </Button>
         )}
+        <Button
+          navigation
+          render={<Link href="/stock/back-room" />}
+          variant="ghost"
+          className={s.backLink}
+        >
+          Back Room
+          <ArrowRight aria-hidden />
+        </Button>
       </PageHeading>
       {warnings.length > 0 && (
         <ItemContent
@@ -159,15 +178,28 @@ export function StockPage() {
             </ItemTitle>
             <ItemDescription>{warnings.length} to check</ItemDescription>
           </ItemContent>
-          <ItemGroup className={s.bins} aria-label="Stock warnings">
+          <ItemContent className={s.alertList}>
             {warnings.map((row) => (
-              <StockCrate
+              <Button
+                variant="ghost"
+                className={s.alert}
                 key={row.med.id}
-                row={row}
-                onManage={() => open(row.med.id)}
-              />
+                onClick={() => open(row.med.id)}
+                aria-label={`Review stock warning for ${row.med.name}`}
+              >
+                <ItemMedia className={s.alertName}>{row.med.name}</ItemMedia>
+                <ItemMedia className={s.alertReason}>
+                  {row.level === "empty"
+                    ? "Empty crate"
+                    : stockWarningTitle(row)}
+                  {row.level === "low"
+                    ? ` · ${stockAmount(Math.max(0, row.remaining), row.med)}`
+                    : ""}
+                </ItemMedia>
+                <ArrowUpRight aria-hidden />
+              </Button>
             ))}
-          </ItemGroup>
+          </ItemContent>
         </ItemContent>
       )}
       <ItemContent
@@ -193,9 +225,10 @@ export function StockPage() {
         {keyOpen && (
           <ItemContent id="stock-key" className={s.keyText}>
             <ItemDescription>
-              Cartons show the share left from your last count and deliveries. A
-              beacon marks more than seven units on hand. Tap a crate, or hold
-              and release, to read its inventory slip.
+              Cartons show the share of crate capacity remaining, or the share
+              of counted stock and deliveries when capacity is unset. A beacon
+              marks more than seven units on hand. Tap a crate, or hold and
+              release, to read its inventory slip.
             </ItemDescription>
             <Toggle
               className={s.bench}
@@ -232,17 +265,30 @@ export function StockPage() {
             )}
           </ItemActions>
         )}
-        {regular.length > 0 && (
-          <ItemGroup className={s.bins} aria-label="Stocked medications">
-            {regular.map((row) => (
-              <StockCrate
-                key={row.med.id}
-                row={row}
-                onManage={() => open(row.med.id)}
-              />
-            ))}
-          </ItemGroup>
-        )}
+        {lines.map(([label, group]) => (
+          <ItemContent className={s.line} key={label}>
+            <ItemContent className={s.lineHeading}>
+              <ItemTitle role="heading" aria-level={3}>
+                {label}
+              </ItemTitle>
+              <ItemDescription>
+                {group.length} {group.length === 1 ? "crate" : "crates"}
+              </ItemDescription>
+            </ItemContent>
+            <ItemGroup
+              className={s.bins}
+              aria-label={`${label} production line`}
+            >
+              {group.map((row) => (
+                <StockCrate
+                  key={row.med.id}
+                  row={row}
+                  onManage={() => open(row.med.id)}
+                />
+              ))}
+            </ItemGroup>
+          </ItemContent>
+        ))}
         {!medications.length ? (
           <PageEmptyState
             className={s.empty}
@@ -260,64 +306,28 @@ export function StockPage() {
               Open medications <ArrowUpRight aria-hidden />
             </Button>
           </PageEmptyState>
-        ) : !regular.length && !untracked.length ? (
-          <ItemDescription className={s.emptyLine}>
-            {shelf.length
-              ? "Matching crates are in Stock warnings above."
-              : needle
-                ? "No medications or locations match this search."
-                : "No medications in rotation."}
+        ) : !shelf.length ? (
+          <ItemContent className={s.emptyLine}>
+            <ItemTitle>
+              {needle ? "No matching crates" : "No counted crates on this line"}
+            </ItemTitle>
+            <ItemDescription>
+              {needle
+                ? "Try a medication, category, or storage location."
+                : "Choose a medication in Update stock to make its first count."}
+            </ItemDescription>
             {needle && (
               <Button
-                className={s.smallAction}
                 variant="ghost"
+                className={s.keyButton}
                 onClick={() => setQuery("")}
               >
                 Clear search
               </Button>
             )}
-          </ItemDescription>
-        ) : null}
-        {untracked.length > 0 && (
-          <ItemContent className={s.receiving}>
-            <ItemContent className={s.sectionHead}>
-              <ItemTitle role="heading" aria-level={3}>
-                <Boxes aria-hidden />
-                Awaiting a count
-              </ItemTitle>
-              <ItemDescription>{untracked.length}</ItemDescription>
-            </ItemContent>
-            <ItemDescription className={s.receivingHint}>
-              Set a starting balance to open a crate.
-            </ItemDescription>
-            <ItemGroup>
-              {untracked.map((m) => (
-                <Item key={m.id} className={s.receivingRow}>
-                  <InlineMedicationMark
-                    color={m.color}
-                    icon={m.icon}
-                    iconRotation={m.iconRotation}
-                  />
-                  <ItemContent>
-                    <ItemTitle>{m.name}</ItemTitle>
-                    <ItemDescription>{prep(m)}</ItemDescription>
-                  </ItemContent>
-                  <Button
-                    variant="outline"
-                    className={s.countButton}
-                    aria-label={`Count ${m.name}`}
-                    onClick={() => open(m.id, true)}
-                  >
-                    <CirclePlus aria-hidden />
-                    Count
-                  </Button>
-                </Item>
-              ))}
-            </ItemGroup>
           </ItemContent>
-        )}
+        ) : null}
       </ItemContent>
-      <StockBackroom data={data} today={dayKey(now, data.settings.timezone)} />
       <ResponsiveModal
         open={dialog}
         onOpenChange={setDialog}
@@ -353,7 +363,8 @@ export function StockPage() {
               disabled={editing || busy}
               onValueChange={(v) => {
                 setSelected(v ?? "");
-                setStartWithCount(false);
+                setStartWithCount(isNewCount(v ?? ""));
+                setEditing(isNewCount(v ?? ""));
               }}
             >
               <SelectTrigger className={s.select} aria-label="Medication">

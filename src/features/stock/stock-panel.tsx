@@ -299,6 +299,7 @@ function StockForm({
       kind: mode,
       ...(mode === "count" && { quantity }),
       warnings,
+      capacity: f.get("capacity") ? Number(f.get("capacity")) : null,
       priority: f.get("priority"),
       leadDays: Number(f.get("leadDays") ?? record?.leadDays ?? 0),
       threshold: Number(f.get("threshold") ?? record?.threshold ?? 0),
@@ -333,6 +334,20 @@ function StockForm({
         )}
         {mode !== "receive" && (
           <>
+            <Label>
+              Crate capacity ({units}) · Optional
+              <Input
+                type="number"
+                step="any"
+                min="0.00000001"
+                max="100000000"
+                name="capacity"
+                defaultValue={
+                  record?.form === med.form ? (record.capacity ?? "") : ""
+                }
+                placeholder="Full crate quantity"
+              />
+            </Label>
             <div className={s.optionField}>
               <Label htmlFor={fieldId + "-priority"}>Stock importance</Label>
               <Select

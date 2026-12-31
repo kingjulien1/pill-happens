@@ -14,6 +14,7 @@ const day = z
 const fields = z.object({
   warnings: z.boolean(),
   threshold: units,
+  capacity: units.positive().nullable().optional(),
   priority: z.enum(stockPriorities).optional(),
   leadDays: z.number().int().min(0).max(365).optional(),
   location: z.string().trim().max(120),
@@ -73,6 +74,12 @@ export function applyStockCommand(
     action.kind === "receive"
       ? {}
       : {
+          capacity:
+            action.capacity === undefined
+              ? current?.form === form
+                ? current.capacity
+                : undefined
+              : action.capacity,
           priority: action.priority ?? current?.priority ?? "standard",
           leadDays: action.leadDays ?? current?.leadDays ?? 0,
         };

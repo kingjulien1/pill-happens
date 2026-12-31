@@ -71,93 +71,57 @@ function carton(group, x, y, z, index) {
     );
   block(group, x, y + 0.398, z, 0.012, 0.007, 0.395, "#b3a68e");
 }
+// Keep the rectangular tag socket and its projection in model-space units.
+// This lets real, selectable interface text follow the orthographic render.
+const tag = { width: 2.88, height: 1.18, top: 1.43, z: 0.89 };
 function crate(fill) {
   const c = new T.Group();
-  block(c, 0, 0.12, 0, 2.12, 0.22, 1.52, inset, 0.09);
-  block(c, 0, 0.54, -0.74, 2.18, 1, 0.11, blue, 0.055);
-  for (const sign of [-1, 1]) {
-    block(c, sign * 1.03, 0.54, 0, 0.15, 1, 1.52, blue, 0.06);
-    block(c, sign * 1.03, 1.02, 0, 0.2, 0.11, 1.64, lip, 0.035);
-    for (let i = 0; i < 3; i++)
+  block(c, 0, 0.13, 0, 3.54, 0.21, 1.66, inset, 0.08);
+  block(c, 0, 0.24, 0, 3.4, 0.15, 1.55, black, 0.03);
+  for (const end of [-1, 1]) {
+    block(c, end * 1.72, 0.87, 0, 0.16, 1.45, 1.67, blue, 0.055);
+    block(c, end * 1.73, 1.6, 0, 0.21, 0.11, 1.8, lip, 0.03);
+    for (let i = 0; i < 4; i++)
       block(
         c,
-        sign * 1.113,
-        0.49,
-        -0.5 + i * 0.47,
-        0.055,
-        0.73,
-        0.082,
+        end * 1.81,
+        0.68,
+        -0.65 + i * 0.42,
+        0.068,
+        0.88,
+        0.065,
         lip,
-        0.016,
+        0.014,
       );
-  }
-  block(c, 0, 1.025, -0.75, 2.22, 0.11, 0.15, lip, 0.04);
-  // Lowered front, high ears and two moulded lifting channels are readable at 72px.
-  block(c, 0, 0.38, 0.745, 2.13, 0.63, 0.115, blue, 0.057);
-  block(c, 0, 0.687, 0.75, 2.16, 0.11, 0.14, lip, 0.043);
-  for (const sign of [-1, 1]) {
-    block(c, sign * 0.91, 0.815, 0.745, 0.35, 0.36, 0.13, blue, 0.045);
-    block(c, sign * 0.91, 0.984, 0.75, 0.39, 0.082, 0.15, lip, 0.03);
-    block(c, sign * 0.88, 0.37, 0.817, 0.083, 0.46, 0.057, lip, 0.017);
-    block(c, sign * 0.86, 0.115, 0.8, 0.25, 0.13, 0.12, inset, 0.026);
-  }
-  block(c, 0, 0.45, 0.816, 0.93, 0.28, 0.036, black, 0.03);
-  block(c, 0, 0.454, 0.84, 0.8, 0.181, 0.019, "#dad0b6", 0.018);
-  for (let i = 0; i < 14; i++)
+    block(c, end * 1.805, 1.34, 0, 0.03, 0.19, 0.61, inset, 0.03);
+    block(c, 0, 0.83, end * 0.79, 3.54, 1.42, 0.15, blue, 0.07);
+    block(c, 0, 1.54, end * 0.8, 3.6, 0.105, 0.17, lip, 0.035);
+    for (const x of [-1.57, 1.57]) {
+      block(c, x, 0.85, end * 0.875, 0.075, 1.26, 0.06, lip, 0.012);
+      block(c, x, 0.15, end * 0.84, 0.23, 0.17, 0.16, black, 0.022);
+    }
     block(
       c,
-      -0.29 + i * 0.034,
-      0.45,
-      0.854,
-      i % 3 === 0 ? 0.025 : 0.011,
-      0.096,
-      0.008,
-      "#343c3d",
+      0,
+      tag.top - tag.height / 2,
+      end * 0.871,
+      tag.width + 0.09,
+      tag.height + 0.07,
+      0.04,
+      inset,
+      0.033,
     );
-  block(c, 0.25, 0.45, 0.855, 0.105, 0.07, 0.009, "#ab7948");
-  const slots = [
-    [-0.62, -0.43],
-    [0, -0.43],
-    [0.62, -0.43],
-    [-0.62, 0.12],
-    [0, 0.12],
-    [0.62, 0.12],
-  ];
-  for (let i = 0; i < fill; i++) {
+  }
+  // Fill one lane at a time so the last front carton never hides five full slots behind it.
+  const slots = [-1.28, -0.64, 0, 0.64, 1.28].flatMap((x) => [
+    [x, -0.38],
+    [x, 0.19],
+  ]);
+  for (let i = 0; i < Math.round((fill / 6) * slots.length); i++) {
     const [x, z] = slots[i];
-    carton(c, x, 0.825 + (i % 3) * 0.035, z, i);
+    carton(c, x, 1.51 + (i % 3) * 0.035, z, i);
   }
   return c;
-}
-function rack(scene, x, z, levels) {
-  const g = new T.Group();
-  g.position.set(x, 0, z);
-  scene.add(g);
-  for (const end of [-1, 1])
-    for (const side of [-0.9, 0.9]) {
-      block(g, end * 3.65, 2.4, side, 0.135, 4.9, 0.12, "#586875", 0.014, true);
-      for (let i = 0; i < 13; i++)
-        block(
-          g,
-          end * 3.65,
-          0.23 + i * 0.355,
-          side + 0.066,
-          0.045,
-          0.095,
-          0.008,
-          black,
-        );
-    }
-  for (let lev = 0; lev < levels; lev++) {
-    const y = 0.3 + lev * 1.55;
-    block(g, 0, y, 0, 7.48, 0.13, 2.11, "#67797e", 0.035, true);
-    block(g, 0, y - 0.09, 1.02, 7.5, 0.2, 0.1, "#b17f4b", 0.018, true);
-    for (let i = 0; i < 3; i++) {
-      const c = crate(((lev * 2 + i) % 6) + 1);
-      c.position.set((i - 1) * 2.34, y + 0.09, 0);
-      g.add(c);
-    }
-  }
 }
 export function renderStockroom(canvas, hero = false) {
   const renderer = new T.WebGLRenderer({
@@ -166,8 +130,8 @@ export function renderStockroom(canvas, hero = false) {
     alpha: true,
     preserveDrawingBuffer: true,
   });
-  const w = hero ? 1240 : 226,
-    h = hero ? 520 : 176;
+  const w = hero ? 1400 : 480,
+    h = hero ? 510 : 292;
   renderer.setSize(w, h, false);
   renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = true;
@@ -187,7 +151,7 @@ export function renderStockroom(canvas, hero = false) {
   const rim = new T.DirectionalLight("#aedafe", 2.1);
   rim.position.set(6, 4, -3);
   scene.add(rim);
-  const size = hero ? 6.2 : 1.99,
+  const size = hero ? 1.86 : 2.42,
     ratio = w / h;
   const camera = new T.OrthographicCamera(
     (-size * ratio) / 2,
@@ -200,22 +164,81 @@ export function renderStockroom(canvas, hero = false) {
   const model = new T.Group();
   scene.add(model);
   if (hero) {
-    scene.background = new T.Color("#29363f");
-    scene.fog = new T.FogExp2("#283440", 0.047);
-    block(scene, 0, -0.13, 0, 38, 0.22, 28, "#4e585c", 0, true);
-    block(scene, 0, 4, -5.7, 32, 8, 0.35, "#535d65", 0, true);
-    for (let i = -16; i < 17; i++)
-      block(scene, i * 0.95, 4, -5.47, 0.1, 8, 0.12, "#59646b", 0.02, true);
-    rack(scene, 0.4, 0, 3);
-    rack(scene, -7.2, -2.4, 3);
-    rack(scene, 8, -2, 3);
-    camera.position.set(7.7, 5.6, 13);
-    camera.lookAt(-0.55, 2.65, 0);
+    scene.background = new T.Color("#24343b");
+    const header = crate(6);
+    // Two stamped handling arrows and a strip of ink on the header crate's face.
+    for (const x of [0.78, 1.04]) {
+      block(header, x, 0.94, 0.914, 0.06, 0.33, 0.014, "#a6b0a1");
+      for (const sign of [-1, 1])
+        block(
+          header,
+          x + sign * 0.044,
+          1.06,
+          0.916,
+          0.048,
+          0.155,
+          0.014,
+          "#a6b0a1",
+        ).rotation.z = (sign * Math.PI) / 4;
+    }
+    for (let i = 0; i < 19; i++)
+      block(
+        header,
+        0.62 + i * 0.036,
+        0.56,
+        0.915,
+        i % 3 === 0 ? 0.025 : 0.012,
+        0.14,
+        0.012,
+        "#9ba596",
+      );
+    header.scale.set(1.37, 1.05, 1);
+    scene.add(header);
+    for (const sign of [-1, 1]) {
+      const next = crate(4);
+      next.position.set(sign * 4.97, 0, -0.18);
+      next.scale.set(1.32, 1, 1);
+      scene.add(next);
+    }
+    camera.position.set(1.8, 3.2, 9);
+    camera.lookAt(0.12, 0.99, 0);
   } else {
-    camera.position.set(2.85, 2.36, 5.5);
-    camera.lookAt(0, 0.64, 0);
+    camera.position.set(1.25, 3.0, 9);
+    camera.lookAt(0, 0.98, 0);
+  }
+  camera.updateMatrixWorld();
+  function projection(angle) {
+    const dir = new T.Vector3(0, 0, 1).applyAxisAngle(
+      new T.Vector3(0, 1, 0),
+      angle,
+    );
+    const front = dir.dot(camera.getWorldDirection(new T.Vector3())) < 0;
+    const sign = front ? 1 : -1;
+    const point = (x, y) =>
+      new T.Vector3(x * sign, y, tag.z * sign)
+        .applyAxisAngle(new T.Vector3(0, 1, 0), angle)
+        .project(camera);
+    const a = point(-tag.width / 2, tag.top),
+      b = point(tag.width / 2, tag.top),
+      d = point(-tag.width / 2, tag.top - tag.height);
+    const width = tag.width / (size * ratio),
+      height = tag.height / size;
+    return {
+      front,
+      x: (a.x + 1) * 50,
+      y: (1 - a.y) * 50,
+      width: width * 100,
+      height: height * 100,
+      matrix: [
+        (b.x - a.x) / (2 * width),
+        (a.y - b.y) / (2 * width * ratio),
+        ((d.x - a.x) * ratio) / (2 * height),
+        (a.y - d.y) / (2 * height),
+      ],
+    };
   }
   return {
+    projection,
     draw(fill = 0, angle = 0) {
       if (!hero) {
         if (model.userData.fill !== fill) {
