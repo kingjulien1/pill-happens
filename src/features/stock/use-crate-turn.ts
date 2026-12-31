@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type PointerEvent,
+  type MouseEvent,
 } from "react";
 import { gsap } from "gsap";
 import poses from "./crate-poses.json";
@@ -18,7 +19,6 @@ type Gesture = {
   y: number;
   width: number;
   start: number;
-  anchor: number;
   axis?: "x" | "y";
 };
 
@@ -144,57 +144,76 @@ export function useCrateTurn(atlasUrl: string, storageKey: string) {
     prepareSheet();
     settle(destination.current + direction * halfTurn, direction);
   }
-  function press(e: PointerEvent<HTMLButtonElement>) {
+  function press(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || e.button !== 0) return;
     skipClick.current = false;
-    tween.current?.kill();
     gesture.current = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
-      width: e.currentTarget.offsetWidth,
+      width: image.current?.offsetWidth || e.currentTarget.offsetWidth,
       start: dial.current.frame,
-      anchor: Math.round(dial.current.frame / halfTurn) * halfTurn,
     };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // Capture on the original button for taps. Events still bubble to the
+    // stationary row even when the artwork moves away from the finger.
+    const target =
+      e.target instanceof Element ? e.target.closest("button") : null;
+    (target ?? e.currentTarget).setPointerCapture(e.pointerId);
   }
-  function move(e: PointerEvent<HTMLButtonElement>) {
+  function move(e: PointerEvent<HTMLDivElement>) {
     const g = gesture.current;
     if (!g || g.id !== e.pointerId) return;
     const dx = e.clientX - g.x,
-      dy = e.clientY - g.y;
-    if (!g.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
-      g.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? "x" : "y";
-      skipClick.current = true;
-      if (g.axis === "x") prepareSheet();
+      dy = Math.abs(e.clientY - g.y);
+    if (!g.axis) {
+      if (Math.abs(dx) >= 5 && Math.abs(dx) >= dy * 0.95) {
+        g.axis = "x";
+        tween.current?.kill();
+        g.start = dial.current.frame;
+        prepareSheet();
+      } else if (dy >= 10 && dy > Math.abs(dx) * 1.5) {
+        g.axis = "y";
+      }
+      if (g.axis) skipClick.current = true;
     }
     if (
       g.axis !== "x" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
-    const fraction = Math.max(-1, Math.min(1, dx / (g.width * 0.66)));
+    const fraction = Math.max(-1, Math.min(1, dx / (g.width * 0.42)));
     dial.current.frame = g.start + fraction * halfTurn;
     paint();
   }
-  function release(e: PointerEvent<HTMLButtonElement>, cancelled = false) {
+  function release(e: PointerEvent<HTMLDivElement>, cancelled = false) {
     const g = gesture.current;
     if (!g || g.id !== e.pointerId) return;
     gesture.current = null;
-    if (cancelled) skipClick.current = true;
-    if (g.axis !== "x") {
-      if (dial.current.frame !== destination.current)
-        settle(destination.current);
-      return;
+    const dx = e.clientX - g.x,
+      dy = Math.abs(e.clientY - g.y);
+    // Some mobile browsers coalesce the entire swipe into the up event.
+    const horizontal =
+      g.axis === "x" || (!g.axis && Math.abs(dx) >= dy && Math.abs(dx) >= 6);
+    if (cancelled || horizontal || dy >= 10) skipClick.current = true;
+    if (!horizontal) return;
+    // A short thumb movement must work just as well when the browser is busy
+    // delivering touch events as it does on a high-refresh-rate screen.
+    const threshold = e.pointerType === "touch" ? 14 : 26;
+    if (!cancelled && Math.abs(dx) >= threshold) {
+      // An interrupted turn begins from the face under the finger.
+      const nearestFace = Math.round(g.start / halfTurn);
+      const direction = Math.sign(dx);
+      prepareSheet();
+      settle((nearestFace + direction) * halfTurn, direction);
+    } else {
+      settle(destination.current);
     }
-    const distance = e.clientX - g.x;
-    const commit =
-      !cancelled && Math.abs(distance) >= Math.max(28, g.width * 0.18);
-    const direction = commit ? Math.sign(distance) : 0;
-    settle(
-      commit ? g.anchor + direction * halfTurn : destination.current,
-      direction,
-    );
   }
-  return { track, image, back, turn, press, move, release, skipClick };
+  function guardClick(e: MouseEvent<HTMLDivElement>) {
+    if (skipClick.current && e.detail !== 0) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+  return { track, image, back, turn, press, move, release, guardClick };
 }

@@ -16,7 +16,13 @@ export function CelestialArt({
       <span className={styles.halo} />
       <span className={styles.atmosphere} />
       <span className={styles.limb} />
-      {kind === "sun" && <span className={styles.corona} />}
+      {kind === "sun" && (
+        <span className={styles.corona} aria-hidden="true">
+          {Array.from({ length: 5 }, (_, i) => (
+            <span className={styles.ray} key={i} />
+          ))}
+        </span>
+      )}
       <div className={styles.disc}>{children}</div>
     </>
   );

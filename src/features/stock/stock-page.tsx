@@ -146,15 +146,15 @@ export function StockPage() {
           the estimate is pending. Tap to update stock or swipe to see usage.
         </ItemDescription>
         {lines.map(([label, group]) => (
-          <ItemContent className={s.line} key={label}>
-            <ItemContent className={s.lineHeading}>
-              <ItemTitle role="heading" aria-level={3}>
+          <fieldset className={s.line} key={label}>
+            <legend className={s.lineHeading}>
+              <ItemMedia role="heading" aria-level={3}>
                 {label}
-              </ItemTitle>
-              <ItemDescription>
+              </ItemMedia>
+              <ItemMedia>
                 {group.length} {group.length === 1 ? "crate" : "crates"}
-              </ItemDescription>
-            </ItemContent>
+              </ItemMedia>
+            </legend>
             <ItemGroup
               className={s.bins}
               aria-label={`${label} production line`}
@@ -163,12 +163,13 @@ export function StockPage() {
                 <StockCrate
                   key={notificationScope + "/" + row.med.id}
                   scope={notificationScope}
+                  timeZone={data.settings.timezone}
                   row={row}
                   onManage={() => open(row.med.id)}
                 />
               ))}
             </ItemGroup>
-          </ItemContent>
+          </fieldset>
         ))}
         {!medications.length ? (
           <PageEmptyState

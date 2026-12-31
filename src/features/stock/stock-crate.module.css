@@ -7,6 +7,8 @@
   min-width: 0;
   padding: 0 0 0.45rem;
   isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
   color: var(--canvas-foreground);
   font-variant-numeric: tabular-nums;
 }
@@ -83,7 +85,7 @@
 }
 .prep {
   font-size: clamp(0.65rem, 3.8cqw, 0.86rem);
-  font-weight: 620;
+  font-weight: 775;
 }
 .name {
   font-size: clamp(0.84rem, 6.1cqw, 1.48rem);
@@ -93,41 +95,6 @@
 .manifest {
   font-size: clamp(0.66rem, 4.2cqw, 1.03rem);
   font-weight: 650;
-}
-.monthBar {
-  display: block;
-  background:
-    linear-gradient(90deg, transparent 90%, var(--cut) 90%) 0 0 / calc(100% / 6)
-      100%,
-    linear-gradient(
-      90deg,
-      var(--lit) var(--coverage),
-      var(--off) var(--coverage)
-    );
-}
-.monthBar {
-  --cut: #dad2bf;
-  --lit: #386b61;
-  --off: #abae9f;
-  height: clamp(3px, 1.25cqw, 6px);
-}
-.monthBar[data-unknown] {
-  background: repeating-linear-gradient(
-    130deg,
-    #9b9f94 0 1px,
-    transparent 1px 5px
-  );
-}
-.monthScale {
-  display: flex;
-  align-items: center;
-  gap: 0.3em;
-  font-size: clamp(0.55rem, 3cqw, 0.74rem);
-  font-weight: 620;
-  line-height: 1;
-}
-.monthBar {
-  flex: 1;
 }
 .prepRow {
   flex: none;
@@ -175,10 +142,6 @@
   transform: translateX(calc(var(--travel) * 66.23377%));
   z-index: 1;
   padding-bottom: 0.95rem;
-}
-.crate .actor {
-  touch-action: pan-y pinch-zoom;
-  min-height: 0;
 }
 .actor[data-spinning] .art {
   background: var(--art) var(--angle) / 800% 400% no-repeat;
@@ -275,7 +238,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.06em 0.23em;
-  font-size: min(clamp(1.125rem, 4vw, 1.71rem), max(.94rem, 16cqi));
+  font-size: min(clamp(1.125rem, 4vw, 1.71rem), max(0.94rem, 16cqi));
   font-weight: 660;
   letter-spacing: -0.03em;
   line-height: 1.14;
@@ -346,10 +309,9 @@
   line-height: 1.3;
 }
 .actor .check {
-  color: #34d399;
-  width: clamp(0.7rem, 5.08cqw, 1.23rem);
+  color: inherit;
+  width: clamp(0.856rem, 6.21cqw, 1.503rem);
   height: auto;
-  filter: drop-shadow(0 1px 0.6px #1a5847);
 }
 .placard {
   --sign: #ffcd8b;
@@ -440,23 +402,12 @@
     font-size: clamp(0.58rem, 3.8cqw, 0.67rem);
     line-height: 1.08;
   }
-  .faceFront .monthScale {
-    font-size: 0.55rem;
-  }
-}
-@container (max-width: 195px) {
-  .faceFront .monthScale > :last-child {
-    display: none;
-  }
-  .faceFront .monthBar {
-    height: 2px;
-  }
 }
 
 .faceFront > * {
   flex-shrink: 0;
 }
-.supply {
+.stockStamp {
   font-size: clamp(0.6rem, 3.4cqw, 0.87rem);
   line-height: 1.1;
   font-weight: 650;
@@ -472,7 +423,7 @@
     padding-block: 0;
     gap: 0;
   }
-  .faceFront .supply {
+  .faceFront .stockStamp {
     font-size: 0.59rem;
   }
 }

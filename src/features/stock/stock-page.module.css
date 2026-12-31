@@ -57,8 +57,7 @@
 .dialog {
   gap: 0.6rem;
 }
-.sectionHead,
-.lineHeading {
+.sectionHead {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -102,21 +101,32 @@
   --outset: 16px;
   margin: 0.85rem calc(-1 * var(--outset)) 0;
   padding: 0.6rem 0.55rem 0.35rem;
-  gap: 0.15rem;
+  min-inline-size: 0;
   border: 2px solid
     color-mix(in srgb, var(--canvas-foreground) 17%, transparent);
   border-radius: 1.05rem;
   background: color-mix(in srgb, var(--canvas-foreground) 3.5%, transparent);
 }
 .lineHeading {
-  padding: 0.15rem 0.34rem 0.35rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  max-width: calc(100% - 1.5rem);
+  margin-inline-start: 0.7rem;
+  padding-inline: 0.5rem;
+  line-height: 1.25;
 }
-.lineHeading > [data-slot="item-title"] {
+.lineHeading > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 0.92rem;
   font-weight: 740;
 }
-.lineHeading p {
+.lineHeading > :last-child {
+  white-space: nowrap;
+  color: var(--canvas-muted-foreground);
   font-size: 0.73rem;
+  font-weight: 590;
 }
 .bins {
   gap: 0.5rem;
@@ -148,12 +158,18 @@
   margin-top: clamp(2.5rem, 9vw, 4.5rem);
   white-space: normal;
   height: auto;
-  padding: 1.1rem 0.7rem;
+  padding: 1.1rem clamp(0.8rem, 3vw, 1.3rem);
   text-align: start;
   color: var(--canvas-foreground);
-  border-radius: 0;
-  border-block: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  background: linear-gradient(100deg, transparent, #a9998211, transparent);
+  border-radius: 1.15rem;
+  border: 1px solid color-mix(in srgb, currentColor 17%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-mauve-950, #211c21) 6%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(var(--surface-blur-limit, 96px));
+  backdrop-filter: blur(var(--surface-blur-limit, 96px));
 }
 .previewCopy {
   display: grid;

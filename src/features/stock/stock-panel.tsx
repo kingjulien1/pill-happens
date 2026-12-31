@@ -117,12 +117,12 @@ export function StockPanel({
                       ? stockWarningTitle(reading) + "."
                       : "Count updated from saved intakes."}{" "}
               {record.warnings && med.archived
-                ? "Warnings paused while benched."
+                ? "Low-stock badges are paused while benched."
                 : record.warnings
                   ? record.leadDays
                     ? `Refill lead: ${record.leadDays} days. Advance watch starts at ${2 * record.leadDays} days of supply.`
-                    : "Count warnings enabled."
-                  : "Warnings off."}
+                    : "Low-stock badges enabled."
+                  : "Low-stock badges off."}
             </p>
             <details>
               <summary>Count details</summary>
@@ -374,13 +374,13 @@ function StockForm({
                 onCheckedChange={setWarnings}
               />
               <Label htmlFor={fieldId + "-warnings"}>
-                Warn me when stock is low
+                Show low-stock badges in Inventory
               </Label>
             </div>
             {warnings && (
               <div className={s.dates}>
                 <Label>
-                  Warn at or below ({units})
+                  Show a badge at or below ({units})
                   <Input
                     name="threshold"
                     type="number"
@@ -403,7 +403,7 @@ function StockForm({
                   />
                 </Label>
                 <small className={s.fullLine}>
-                  Set lead time to 0 for quantity-only warnings.
+                  Set lead time to 0 to base the badge on quantity alone.
                 </small>
               </div>
             )}
@@ -464,7 +464,7 @@ function StockForm({
         {mode === "settings" &&
           (confirm ? (
             <p>
-              Remove this count and turn off warnings?{" "}
+              Remove this count and its stock badges?{" "}
               <Button
                 variant="outline"
                 type="button"

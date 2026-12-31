@@ -103,41 +103,37 @@
 }
 .corona {
   position: absolute;
-  inset: -78%;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from 13deg,
-    transparent 0deg 8deg,
-    #ffe5ad66 11deg,
-    transparent 16deg 29deg
-  );
-  mask-image: radial-gradient(
-    circle,
-    transparent 20%,
-    #000 29%,
-    #0005 46%,
-    transparent 69%
-  );
+  inset: 0;
+  pointer-events: none;
 }
-.corona::after {
+@media (max-width: 480px) {
+  .corona {
+    --peak-reach: 1.65;
+  }
+}
+.ray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--reach);
+  height: 13%;
+  translate: 0 -50%;
+  rotate: var(--bearing);
+  transform-origin: left center;
+  background: radial-gradient(ellipse at 29% 50%, #fff1b8 0%, #ffc06ebd 36%, transparent 72%);
+}
+.ray::after {
   content: "";
   position: absolute;
-  inset: 26%;
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      ellipse 16% 12% at 76% 18%,
-      transparent 56%,
-      #ffc17aab 65%,
-      transparent 82%
-    ),
-    radial-gradient(
-      ellipse 12% 21% at 13% 64%,
-      transparent 55%,
-      #f2a079a8 62%,
-      transparent 76%
-    );
+  inset: 33% 0;
+  clip-path: polygon(0 10%, 100% 50%, 0 90%);
+  background: linear-gradient(90deg, #ffffdf 28%, #ffe1a0d9 61%, #ffd19100);
 }
+.ray:nth-child(1) { --bearing: -88deg; --reach: 129%; }
+.ray:nth-child(2) { --bearing: -19deg; --reach: 155%; }
+.ray:nth-child(3) { --bearing: 49deg; --reach: 119%; }
+.ray:nth-child(4) { --bearing: 147deg; --reach: 177%; }
+.ray:nth-child(5) { --bearing: 209deg; --reach: 142%; }
 .stars {
   position: absolute;
   inset: 8% 0 0;
@@ -151,8 +147,14 @@
     radial-gradient(circle at 93% 25%, #eeebff 0 0.7px, transparent 1.4px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .band[data-active] .actor[data-rendered] .corona {
-    animation: flare 54s linear infinite;
+  .band[data-active] .corona {
+    animation: flare 68s linear infinite;
+  }
+  .band[data-active] .ray:nth-child(2) {
+    animation: rayReach 17s ease-in-out -4s infinite;
+  }
+  .band[data-active] .ray:nth-child(4) {
+    animation: rayReach 23s ease-in-out -12s infinite;
   }
   .band[data-active] .stars {
     animation: glint 8s ease-in-out infinite alternate;
@@ -162,6 +164,10 @@
   to {
     transform: rotate(360deg);
   }
+}
+@keyframes rayReach {
+  0%, 62%, 93%, 100% { transform: scaleX(1); }
+  77% { transform: scaleX(var(--peak-reach, 2.35)); }
 }
 @keyframes glint {
   to {

@@ -11,7 +11,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { formatDay, formatDose } from "@/lib/domain";
+import { formatDay, formatDose, toLocalInput } from "@/lib/domain";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import {
   dailyUsageText,
@@ -70,10 +70,12 @@ function CrateSignal({ row }: { row: StockReading }) {
 export function StockCrate({
   row,
   scope,
+  timeZone,
   onManage,
 }: {
   row: StockReading;
   scope: string;
+  timeZone: string;
   onManage: () => void;
 }) {
   const { med, record, forecast } = row;
@@ -88,7 +90,7 @@ export function StockCrate({
           ? 6
           : Math.max(1, Math.floor(coverage * 6));
   const atlas = `/stockroom/crate-${stage}.webp`;
-  const { track, image, back, turn, press, move, release, skipClick } =
+  const { track, image, back, turn, press, move, release, guardClick } =
     useCrateTurn(
       atlas,
       "ph.crate-turn.v1." +
@@ -115,11 +117,26 @@ export function StockCrate({
   const initial = poses[0];
   const runway =
     days === null ? supply : days === 0 ? "No stock left" : `${supply} left`;
+  const lastDelivery = record.lastDelivery;
+  const stockStamp = record.refillOn
+    ? "Refill · " + shelfDate(record.refillOn)
+    : lastDelivery &&
+        Date.parse(lastDelivery.at) >= Date.parse(record.countedAt)
+      ? "Received · " +
+        shelfDate(toLocalInput(lastDelivery.at, timeZone).slice(0, 10))
+      : "Counted · " +
+        shelfDate(toLocalInput(record.countedAt, timeZone).slice(0, 10));
   return (
     <Item
       className={s.crate}
       data-level={row.level}
       ref={track}
+      onPointerDown={press}
+      onPointerMove={move}
+      onPointerUp={release}
+      onPointerCancel={(e) => release(e, true)}
+      onLostPointerCapture={(e) => release(e, true)}
+      onClickCapture={guardClick}
       data-back={back}
       style={{ "--pigment": cratePigment(med) + "deg" } as CSSProperties}
       aria-label={`${med.name} stock crate`}
@@ -144,11 +161,6 @@ export function StockCrate({
               "--project": `matrix(${initial.matrix.join(",")},0,0)`,
             } as CSSProperties
           }
-          onPointerDown={press}
-          onPointerMove={move}
-          onPointerUp={(e) => release(e)}
-          onPointerCancel={(e) => release(e, true)}
-          onLostPointerCapture={(e) => release(e, true)}
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
               e.preventDefault();
@@ -156,10 +168,8 @@ export function StockCrate({
             }
           }}
           onClick={(e) => {
-            if (!skipClick.current || e.detail === 0) {
-              e.currentTarget.focus({ preventScroll: true });
-              onManage();
-            }
+            e.currentTarget.focus({ preventScroll: true });
+            onManage();
           }}
         >
           <ItemMedia aria-hidden="true" className={s.art} />
@@ -167,25 +177,17 @@ export function StockCrate({
             <ItemMedia className={s.faceFront}>
               <ItemMedia className={s.prepRow}>
                 <ItemMedia className={s.prep}>
-                  {formatDose(med.strengthMg)} mg
+                  {formatDose(med.strengthMg)}mg
                   {med.archived ? " · Benched" : ""}
                 </ItemMedia>
-                <CloudCheck className={s.check} strokeWidth={2.8} aria-hidden />
+                <CloudCheck
+                  className={s.check}
+                  strokeWidth={3.66}
+                  aria-hidden
+                />
               </ItemMedia>
               <ItemMedia className={s.name}>{med.name}</ItemMedia>
-              <ItemMedia className={s.supply}>{runway}</ItemMedia>
-              <ItemMedia className={s.monthScale}>
-                <ItemMedia
-                  className={s.monthBar}
-                  data-unknown={days === null || undefined}
-                  style={
-                    {
-                      "--coverage": `${Math.min(1, (days ?? 0) / 30) * 100}%`,
-                    } as CSSProperties
-                  }
-                />
-                <ItemMedia>30 days</ItemMedia>
-              </ItemMedia>
+              <ItemMedia className={s.stockStamp}>{stockStamp}</ItemMedia>
             </ItemMedia>
             <ItemMedia className={s.faceBack}>
               <ItemMedia className={s.name}>{med.name}</ItemMedia>
@@ -278,13 +280,14 @@ export function StockCrate({
               {percentage === null ? "—" : percentage + "%"}
             </ItemMedia>
           </ItemMedia>
+          <ItemDescription className={s.meta}>{runway}</ItemDescription>
         </ItemContent>
       </ItemContent>
       <ItemDescription className="sr-only" id={descriptionId}>
         {med.name} · {formatDose(med.strengthMg)} mg · {unit.label}.{" "}
         {back
           ? `Counted ${record.counted}, received ${record.received}, logged ${row.logged}.`
-          : runway}
+          : stockStamp + ". " + runway}
       </ItemDescription>
     </Item>
   );
