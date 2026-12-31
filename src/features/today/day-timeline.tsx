@@ -244,7 +244,6 @@ export function CheckInTimeline({
       />
     </div>
   );
-  const leadWithIntakes = todayView && current && !hasIntakes;
   const intakeSection = (
     <section
       key="intakes"
@@ -257,13 +256,8 @@ export function CheckInTimeline({
         emptyState={
           !hasIntakes && (
             <EmptyIntakeDay
-              today={leadWithIntakes}
-              now={now}
+              today={todayView && current}
               day={day}
-              timeZone={timeZone}
-              hasMedication={data.medications.some(
-                (medication) => !medication.archived,
-              )}
               onLog={onLog}
             />
           )
@@ -276,7 +270,6 @@ export function CheckInTimeline({
       className={cn("flex min-w-0 flex-col gap-2", className)}
       data-check-in-timeline={current ? "current" : "past"}
     >
-      {leadWithIntakes && intakeSection}
       <DayTimeMarker
         key="day-start-marker"
         position="start"
@@ -295,7 +288,7 @@ export function CheckInTimeline({
         <GoalCheckIn data={data} day={day} hideWhenEmpty={!current} />
       )}
       {morningCard}
-      {!leadWithIntakes && intakeSection}
+      {intakeSection}
       <IntakeReminders reminders={reminders} day={day} />
       {eveningCard}
       {current && <JournalCheckIn data={data} day={day} />}

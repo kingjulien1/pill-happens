@@ -1,22 +1,39 @@
-import Link from "next/link";
-import { ArrowRight, BookOpen, Clock3, Library, Plus } from "lucide-react";
-import { type CSSProperties } from "react";
-import { useIntakeDraftCount } from "@/features/intakes/intake-draft-badge";
-import dailyAction from "@/components/buttons/daily-action-face.module.css";
-import { formatDay, toLocalInput } from "@/lib/domain";
+import { BookOpen, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ItemMedia } from "@/components/ui/item";
+import { formatDay } from "@/lib/domain";
 import styles from "./empty-intake-day.module.css";
 
-type EmptyDayProps = {
+export function EmptyIntakeDay({
+  today,
+  day,
+  onLog,
+}: {
   today: boolean;
   day: string;
-  now: Date;
-  timeZone: string;
-  hasMedication: boolean;
   onLog?: () => void;
-};
-
-export function EmptyIntakeDay({ today, day, ...props }: EmptyDayProps) {
-  if (today) return <TodayOpening {...props} />;
+}) {
+  if (today)
+    return (
+      <Button
+        className={styles.firstPage}
+        variant="ghost"
+        onClick={onLog}
+        aria-haspopup="dialog"
+      >
+        <ItemMedia className={styles.bookScene} aria-hidden>
+          <ItemMedia className={styles.shadow} />
+          <ItemMedia className={styles.book}>
+            <ItemMedia className={styles.ribbon} />
+            <ItemMedia className={styles.cover}>
+              <ItemMedia className={styles.eyes} />
+              <ItemMedia className={styles.smile} />
+            </ItemMedia>
+          </ItemMedia>
+        </ItemMedia>
+        Start today’s log
+      </Button>
+    );
 
   return (
     <div className={styles.archive} data-empty-intake-day>
@@ -32,10 +49,10 @@ export function EmptyIntakeDay({ today, day, ...props }: EmptyDayProps) {
         </time>
         .
       </p>
-      {props.onLog && (
+      {onLog && (
         <button
           type="button"
-          onClick={props.onLog}
+          onClick={onLog}
           aria-label="Log an intake for this day"
           aria-haspopup="dialog"
         >
@@ -43,115 +60,5 @@ export function EmptyIntakeDay({ today, day, ...props }: EmptyDayProps) {
         </button>
       )}
     </div>
-  );
-}
-
-function TodayOpening({
-  now,
-  timeZone,
-  hasMedication,
-  onLog,
-}: Omit<EmptyDayProps, "today" | "day">) {
-  const draftCount = useIntakeDraftCount();
-  const clock = toLocalInput(now, timeZone).slice(11);
-  const [hours, minutes] = clock.split(":").map(Number);
-  // This is a local clock dial. Repeated DST hours occupy the same clock position.
-  const dayFraction = (((hours + 18) % 24) + minutes / 60) / 24;
-  const showLog = hasMedication && onLog;
-  const action = (
-    <>
-      <Library size={17} aria-hidden />
-      <strong>Open medication library</strong>
-      <ArrowRight size={17} aria-hidden />
-    </>
-  );
-
-  return (
-    <>
-      <section
-        className={styles.opening}
-        aria-label="Intake timeline"
-        data-empty-intake-day
-      >
-        <div className={styles.sky}>
-          <div className={styles.legend}>
-            <span>
-              <BookOpen size={13} aria-hidden /> Intake timeline
-            </span>
-            <time dateTime={now.toISOString()} title={timeZone}>
-              <Clock3 size={12} aria-hidden /> Now {clock}
-            </time>
-          </div>
-          <div className={styles.cover}>
-            <h2>
-              No intakes <em>yet.</em>
-            </h2>
-            <div className={styles.art} aria-hidden="true">
-              <div className={styles.halo} />
-              <div className={styles.orbit} />
-              <div className={styles.disc} />
-              <div className={styles.nearOrbit} />
-            </div>
-          </div>
-          <div
-            className={styles.scale}
-            style={
-              { "--day-position": dayFraction * 100 + "%" } as CSSProperties
-            }
-            aria-hidden="true"
-          >
-            <div className={styles.ruler}>
-              <i />
-            </div>
-            <div className={styles.labels}>
-              <span>06:00</span>
-              <span>12:00</span>
-              <span>18:00</span>
-              <span>00:00</span>
-              <span>06:00</span>
-            </div>
-          </div>
-          <span className="sr-only">
-            The tracking day runs from 06:00 to 06:00 the following day.
-          </span>
-        </div>
-        <div className={styles.footer}>
-          <p>
-            {!hasMedication ? (
-              "Add a medication to your rotation to start logging."
-            ) : draftCount ? (
-              <>
-                <b>
-                  {draftCount} saved {draftCount === 1 ? "draft" : "drafts"}
-                </b>{" "}
-                · Available in Log Intake.
-              </>
-            ) : (
-              "Record the time and amount you took."
-            )}
-          </p>
-          {!showLog && (
-            <Link className={styles.action} href="/medications">
-              {action}
-            </Link>
-          )}
-        </div>
-      </section>
-      {showLog && (
-        <button
-          type="button"
-          className={`${dailyAction.face} ${styles.firstIntake}`}
-          data-intake-launch
-          data-daily-action-face
-          aria-haspopup="dialog"
-          onClick={onLog}
-        >
-          <strong>
-            <Plus size={17} aria-hidden /> Log first intake
-          </strong>
-          <ArrowRight size={17} aria-hidden />
-        </button>
-      )}
-    </>
   );
 }

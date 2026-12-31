@@ -15,7 +15,10 @@ import { CheckInTimeline } from "./day-timeline";
 import { freshIntakeDialog } from "@/features/intakes/lib/intake-form-draft";
 import { LogIntakeDialog } from "@/features/intakes/form/intake-entry-dialogs";
 
-const TodayHorizons = dynamic(() => import("@/components/layout/today-horizons"), { ssr: false });
+const TodayHorizons = dynamic(
+  () => import("@/components/layout/today-horizons"),
+  { ssr: false },
+);
 
 export function TodayPage() {
   const { data, now } = useJournal();
@@ -27,12 +30,8 @@ export function TodayPage() {
   const pillCounts = countPills(todayEntries, data.medications);
   const openLog = () => openDialog(freshIntakeDialog());
   return (
-    <div
-      className="flex flex-1 flex-col"
-      data-today-layout
-      data-empty-day={!todayEntries.length || undefined}
-    >
-      <TodayHorizons empty={!todayEntries.length} />
+    <div className="flex flex-1 flex-col" data-today-layout>
+      <TodayHorizons />
       <h1 className="sr-only">Daily Log</h1>
       <CheckInTimeline
         todayView
@@ -42,16 +41,14 @@ export function TodayPage() {
         onLog={openLog}
         className="flex-1"
       />
-      {todayEntries.length > 0 && (
-        <IntakeAction
-          onClick={openLog}
-          face={intakeLaunchFace(data.medications)}
-          todayCount={todayEntries.length}
-          pillCounts={pillCounts}
-          opioidCount={countOpioidPills(todayEntries, data.medications)}
-          stimulantCount={countStimulantPills(todayEntries, data.medications)}
-        />
-      )}
+      <IntakeAction
+        onClick={openLog}
+        face={intakeLaunchFace(data.medications)}
+        todayCount={todayEntries.length}
+        pillCounts={pillCounts}
+        opioidCount={countOpioidPills(todayEntries, data.medications)}
+        stimulantCount={countStimulantPills(todayEntries, data.medications)}
+      />
       <LogIntakeDialog
         open={open}
         reminderId={open ? dialog.id : undefined}

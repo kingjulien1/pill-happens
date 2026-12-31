@@ -8,13 +8,28 @@ import {
 } from "@/lib/domain";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import {
+  MEDICATION_CATEGORIES,
   getMedicationCategories,
   getMedicationCategory,
 } from "@/features/medications/lib/medication-categories";
 import type { StockReading } from "./stock";
 
-/** Use a known capacity, otherwise the available counted supply. Cartons are
- * levels of fill, never an assumed package size or a count of physical boxes. */
+/** Physical cartons represent a rolling 30-day supply, independent of bin size. */
+export function monthCoverage(row: StockReading) {
+  const days = row.forecast.daysLeft;
+  return days === null || row.level === "recount"
+    ? null
+    : Math.max(0, Math.min(1, days / 30));
+}
+
+/** Stable category pigments on the conveyor and on the corresponding shelf. */
+export function cratePigment(med: Medication) {
+  const category = getMedicationCategories(med)[0];
+  const i = MEDICATION_CATEGORIES.findIndex((c) => c.value === category);
+  return i < 0 ? 0 : (52 + i * 137.5) % 360;
+}
+
+/** The separate capacity gauge measures units against the recorded physical bin. */
 export function crateFill(row: StockReading) {
   if (row.level === "recount") return null;
   const available =

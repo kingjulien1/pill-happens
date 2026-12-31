@@ -49,8 +49,8 @@ function block(parent, x, y, z, w, h, d, color, r = 0, metal = false) {
   parent.add(mesh);
   return mesh;
 }
-const blue = "#537881",
-  lip = "#73969b",
+const blue = "#537d88",
+  lip = "#73a3ac",
   inset = "#273f49",
   black = "#253641";
 function carton(group, x, y, z, index) {
@@ -100,17 +100,44 @@ function crate(fill) {
       block(c, x, 0.85, end * 0.875, 0.075, 1.26, 0.06, lip, 0.012);
       block(c, x, 0.15, end * 0.84, 0.23, 0.17, 0.16, black, 0.022);
     }
-    block(
-      c,
-      0,
-      tag.top - tag.height / 2,
-      end * 0.871,
-      tag.width + 0.09,
-      tag.height + 0.07,
-      0.04,
-      inset,
-      0.033,
-    );
+    if (end === 1) {
+      block(
+        c,
+        0,
+        tag.top - tag.height / 2,
+        0.871,
+        tag.width + 0.09,
+        tag.height + 0.07,
+        0.04,
+        inset,
+        0.033,
+      );
+    } else {
+      // The reverse is a moulded casting. Only the raised central rail carries ink.
+      for (const x of [-1.33, -1.08, 1.08, 1.33]) {
+        block(c, x, 0.86, -0.887, 0.078, 1.19, 0.095, lip, 0.025);
+      }
+      block(c, 0, 0.94, -0.891, 1.96, 0.55, 0.053, blue, 0.055);
+      block(c, 0, 1.38, -0.879, 1.04, 0.1, 0.035, inset, 0.034);
+      for (let i = 0; i < 6; i++)
+        block(
+          c,
+          -0.55 + i * 0.22,
+          0.43,
+          -0.876,
+          0.11,
+          0.15,
+          0.034,
+          inset,
+          0.025,
+        );
+    }
+  }
+  // An unestimated crate has a closed lid; it must not look out of stock.
+  if (fill < 0) {
+    block(c, 0, 1.65, 0, 3.56, 0.12, 1.79, blue, 0.055);
+    for (const x of [-1.25, -0.65, 0, 0.65, 1.25])
+      block(c, x, 1.73, 0, 0.055, 0.045, 1.51, lip, 0.015);
   }
   // Fill one lane at a time so the last front carton never hides five full slots behind it.
   const slots = [-1.28, -0.64, 0, 0.64, 1.28].flatMap((x) => [

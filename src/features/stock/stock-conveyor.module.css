@@ -1,0 +1,197 @@
+.yard {
+  --slope: 23deg;
+  --play: paused;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #10232bd9, #27393760 53%, #17292cdb),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 55px,
+      #a4af9c24 56px,
+      #203238 58px 60px
+    ),
+    radial-gradient(ellipse at 68% 48%, #68766e, #273a40 74%);
+}
+.yard[data-moving="true"] {
+  --play: running;
+}
+.catwalk {
+  position: absolute;
+  inset: 0;
+  opacity: 0.46;
+  background: repeating-linear-gradient(
+    131deg,
+    transparent 0 83px,
+    #10252d 84px 87px,
+    #afbaad52 88px,
+    transparent 90px 164px
+  );
+  mask-image: linear-gradient(90deg, #000, transparent 84%);
+}
+.line {
+  position: absolute;
+  left: -9%;
+  right: -9%;
+  top: 49%;
+  height: 38px;
+  transform: skewY(var(--slope));
+  border-block: 4px solid #96a39d;
+  box-shadow:
+    0 3px #34444a,
+    0 8px #586967,
+    0 11px #1a2b30,
+    0 18px 14px #0e1c2599;
+  background: #384b52;
+}
+.line::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -7px;
+  height: 3px;
+  background: repeating-linear-gradient(
+    117deg,
+    #b99f70 0 7px,
+    #434542 8px 15px
+  );
+}
+.rollers {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #26353a 0 2px,
+    #88938d 4px,
+    #667674 7px,
+    #3e5257 13px,
+    #22363a 16px
+  );
+}
+.train,
+.half,
+.slot {
+  display: flex;
+  flex: none;
+}
+.train {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: max-content;
+  animation: transport var(--journey) linear infinite;
+}
+.half {
+  width: max-content;
+}
+.slot {
+  width: max(clamp(97px, 16vw, 147px), 10vw);
+  justify-content: center;
+  transform: skewY(calc(-1 * var(--slope)));
+}
+.bin {
+  position: relative;
+  width: clamp(85px, 14vw, 127px);
+  aspect-ratio: 480/292;
+  transform-origin: 30% 89%;
+  animation: jostle 5s var(--delay) linear infinite;
+}
+.bin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/stockroom/belt-crate.webp") center / contain no-repeat;
+  filter: hue-rotate(var(--pigment)) drop-shadow(0 3px 1px #172a3070);
+}
+.label {
+  position: absolute;
+  left: 14%;
+  right: 15%;
+  top: 48%;
+  overflow: hidden;
+  padding: 2% 2%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  transform: rotate(1.7deg);
+  border-radius: 1px;
+  background: #e9dfc5;
+  color: #27383c;
+  font-size: clamp(8px, 1.7vw, 10px);
+  line-height: 1.15;
+  font-weight: 760;
+}
+.train,
+.bin {
+  animation-play-state: var(--play);
+}
+@keyframes transport {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes jostle {
+  0%,
+  32%,
+  38%,
+  73%,
+  79%,
+  100% {
+    transform: none;
+  }
+  34% {
+    transform: translateY(-1.6px) rotate(-1.3deg);
+  }
+  36%,
+  76% {
+    transform: rotate(0.8deg);
+  }
+  75% {
+    transform: translateY(-0.8px);
+  }
+}
+@media (min-width: 650px) {
+  .yard {
+    --slope: 14deg;
+  }
+}
+@media (min-width: 1000px) {
+  .yard {
+    --slope: 9deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .train,
+  .bin {
+    animation: none;
+  }
+}
+
+/* A glancing work light picks up the individual roller crowns as they turn. */
+.rollers::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 3px,
+    #e6e1bf50 5px,
+    transparent 9px 16px
+  );
+  animation: roll 1.9s linear infinite;
+  animation-play-state: var(--play);
+}
+@keyframes roll {
+  to {
+    background-position: 16px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rollers::after {
+    animation: none;
+  }
+}

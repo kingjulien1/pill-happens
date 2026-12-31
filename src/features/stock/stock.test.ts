@@ -293,6 +293,25 @@ test("crate fill reflects fractional stock against count plus deliveries; a reco
   assert.equal(crateFill({ ...row, level: "recount" }), null);
 });
 
+test("a full crate is a month of estimated supply, independently of bin capacity", async () => {
+  const { monthCoverage } = await import("./stockroom-readings");
+  const [row] = stockList(
+    { ...emptyData(), medications: [med], stock: [count] },
+    now,
+  );
+  const withDays = (daysLeft: number | null) => ({
+    ...row,
+    forecast: { ...row.forecast, daysLeft },
+  });
+  assert.equal(monthCoverage(withDays(0)), 0);
+  assert.equal(monthCoverage(withDays(15)), 0.5);
+  assert.equal(monthCoverage(withDays(29.99)), 29.99 / 30);
+  assert.equal(monthCoverage(withDays(30)), 1);
+  assert.equal(monthCoverage(withDays(50)), 1);
+  assert.equal(monthCoverage(withDays(null)), null);
+  assert.equal(monthCoverage({ ...withDays(30), level: "recount" }), null);
+});
+
 test("warehouse usage ranks entries independently of units and respects the Vienna 06:00 DST boundary", async () => {
   const { usageReport } = await import("./stockroom-readings");
   const other = { ...med, id: "other", name: "Other", form: "drops" as const };

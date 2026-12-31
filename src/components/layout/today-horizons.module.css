@@ -162,3 +162,172 @@
     opacity: 0.36;
   }
 }
+
+/* Local details share the existing visibility, dialog and motion gate. */
+.atmosphere,
+.limb,
+.atmosphere::before,
+.atmosphere::after,
+.limb::before,
+.limb::after {
+  position: absolute;
+  pointer-events: none;
+}
+.atmosphere,
+.limb {
+  inset: 0;
+}
+.atmosphere::before,
+.atmosphere::after,
+.limb::before,
+.limb::after {
+  content: "";
+}
+[data-sky="sun"] .atmosphere::before,
+[data-sky="sun"] .atmosphere::after {
+  inset: -7% 9% 58% 47%;
+  border: 1.4px solid #ffbf8099;
+  border-bottom: 0;
+  border-radius: 60% 100% 0 0;
+  transform: rotate(24deg);
+  transform-origin: 40% 90%;
+}
+[data-sky="sun"] .atmosphere::after {
+  inset: 44% 80% 18% -8%;
+  transform: rotate(-35deg);
+}
+[data-sky="sun"] .limb::before {
+  inset: -2%;
+  border-radius: 50%;
+  border-top: 2px solid #fff4bdab;
+  transform: rotate(-34deg);
+}
+[data-sky="sun"] .limb::after {
+  left: -18%;
+  top: 19%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffde9a;
+  box-shadow: -6px 7px 0 -1px #ffd6b0;
+}
+[data-sky="moon"] .atmosphere::before {
+  width: 39%;
+  height: 1px;
+  right: -61%;
+  top: 6%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #e6e5ff);
+  transform: rotate(-26deg);
+}
+[data-sky="moon"] .atmosphere::after {
+  width: 3px;
+  height: 3px;
+  left: -32%;
+  top: 33%;
+  border-radius: 50%;
+  background: #dfdcff;
+  box-shadow: 0 0 4px #d6ceff;
+}
+[data-sky="moon"] .limb::before {
+  inset: -2%;
+  border-radius: 50%;
+  border-left: 1.5px solid #f6f1eab5;
+  transform: rotate(30deg);
+}
+[data-sky="moon"] .limb::after {
+  left: 63%;
+  top: 13%;
+  width: 5%;
+  height: 4%;
+  border: 1px solid #eae8ed99;
+  border-radius: 50%;
+  z-index: 1;
+}
+.limb {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .band[data-active] .halo {
+    animation: breathe 9s ease-in-out infinite alternate;
+  }
+  [data-active][data-sky="sun"] .atmosphere::before,
+  [data-active][data-sky="sun"] .atmosphere::after {
+    animation: prominence 8s ease-in-out infinite alternate;
+  }
+  [data-active][data-sky="sun"] .atmosphere::after {
+    animation-delay: -5s;
+  }
+  [data-active][data-sky="sun"] .limb::after {
+    animation: embers 10s ease-out infinite;
+  }
+  .band[data-active] .limb::before {
+    animation: edgeLight 16s ease-in-out infinite alternate;
+  }
+  [data-active][data-sky="moon"] .atmosphere::before {
+    animation: meteor 19s ease-out infinite;
+  }
+  [data-active][data-sky="moon"] .atmosphere::after {
+    animation: starshine 6.7s ease-in-out infinite alternate;
+  }
+  [data-active][data-sky="moon"] .limb::after {
+    animation: starshine 13s ease-in-out -7s infinite alternate;
+  }
+}
+@keyframes breathe {
+  to {
+    opacity: 0.7;
+    scale: 1.055;
+  }
+}
+@keyframes prominence {
+  to {
+    scale: 0.86 1.16;
+    opacity: 0.38;
+  }
+}
+@keyframes embers {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  22% {
+    opacity: 0.8;
+  }
+  54%,
+  99% {
+    opacity: 0;
+    transform: translate(-9px, -7px);
+  }
+}
+@keyframes edgeLight {
+  to {
+    rotate: 12deg;
+    opacity: 0.35;
+  }
+}
+@keyframes meteor {
+  0%,
+  72%,
+  80%,
+  100% {
+    opacity: 0;
+  }
+  72% {
+    transform: translate(20px, -9px) rotate(-26deg) scaleX(0.24);
+  }
+  75% {
+    opacity: 0.85;
+  }
+  80% {
+    transform: translate(-22px, 10px) rotate(-26deg) scaleX(1);
+  }
+}
+@keyframes starshine {
+  to {
+    opacity: 0.22;
+    scale: 0.76;
+  }
+}

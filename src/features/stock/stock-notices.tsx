@@ -60,7 +60,7 @@ export function StockNotices({
           },
         ],
       };
-      // The visible warning bay already presents the alert. Keep its journal history
+      // The affected crate already displays its own stock alert. Keep its journal history
       // receipt without stacking a second, transient presentation over the same crate.
       if (pathname === "/stock") {
         const createdAt = Date.now();

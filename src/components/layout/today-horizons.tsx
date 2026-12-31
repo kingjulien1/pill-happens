@@ -34,7 +34,7 @@ class StaticSkyFallback extends Component<
   }
 }
 
-function HorizonBand({ kind, empty }: { kind: BodyKind; empty: boolean }) {
+function HorizonBand({ kind }: { kind: BodyKind }) {
   const band = useRef<HTMLDivElement>(null);
   const actor = useRef<HTMLDivElement>(null);
   const bounds = useRef<OrbitBounds>({ width: 0, x: 0, diameter: 0 });
@@ -133,10 +133,7 @@ function HorizonBand({ kind, empty }: { kind: BodyKind; empty: boolean }) {
         : sun
           ? 130
           : root.scrollHeight - 80;
-      // The first-log action precedes the journal on an empty day. Use the
-      // bedtime / wake-up markers when the normal pair no longer bounds a gap.
-      const paired =
-        a !== undefined && b !== undefined && b > a && !(sun && empty);
+      const paired = a !== undefined && b !== undefined && b > a;
       const y = paired ? (a + b) / 2 : fallback;
       const preferredSize = Math.min(85, Math.max(58, w * 0.1393));
       const diameter = paired
@@ -180,7 +177,7 @@ function HorizonBand({ kind, empty }: { kind: BodyKind; empty: boolean }) {
       window.removeEventListener("resize", schedule);
       window.removeEventListener(INTAKE_DOCK_RESIZE_EVENT, schedule);
     };
-  }, [empty, kind, reduced]);
+  }, [kind, reduced]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -266,6 +263,8 @@ function HorizonBand({ kind, empty }: { kind: BodyKind; empty: boolean }) {
       {kind === "moon" && <span className={styles.stars} />}
       <div ref={actor} className={styles.actor}>
         <span className={styles.halo} />
+        <span className={styles.atmosphere} />
+        <span className={styles.limb} />
         {kind === "sun" && <span className={styles.corona} />}
         <div className={styles.disc}>
           {kind === "sun" ? <SolarSurface /> : <LunarSurface />}
@@ -286,7 +285,7 @@ function HorizonBand({ kind, empty }: { kind: BodyKind; empty: boolean }) {
   );
 }
 
-export default function TodayHorizons({ empty }: { empty: boolean }) {
+export default function TodayHorizons() {
   return createPortal(
     <div
       className={styles.edges}
@@ -294,8 +293,8 @@ export default function TodayHorizons({ empty }: { empty: boolean }) {
       data-today-horizons=""
       data-drawn=""
     >
-      <HorizonBand kind="sun" empty={empty} />
-      <HorizonBand kind="moon" empty={empty} />
+      <HorizonBand kind="sun" />
+      <HorizonBand kind="moon" />
     </div>,
     document.body,
   );

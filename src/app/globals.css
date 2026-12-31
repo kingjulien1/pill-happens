@@ -3140,10 +3140,6 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
     padding-bottom: calc(var(--intake-dock-height, 204px) + 6px);
   }
 
-  .with-intake-dock:has([data-today-layout][data-empty-day]) {
-    padding-bottom: max(28px, env(safe-area-inset-bottom));
-  }
-
   .intake-dock {
     --intake-dock-fade-pigment: color-mix(
       in srgb,

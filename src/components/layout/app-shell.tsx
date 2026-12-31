@@ -34,7 +34,7 @@ export function AppShell({
       className={
         guidePage
           ? guideStyles.shell
-          : `${layoutStyles.shell} ${historyPage ? layoutStyles.noticeHistory : ""} ${intakePage ? layoutStyles.timeline : ""} ${dockedPage ? "with-intake-dock" : ""}`
+          : `${layoutStyles.shell} ${path === "/stock" ? layoutStyles.inventory : ""} ${historyPage ? layoutStyles.noticeHistory : ""} ${intakePage ? layoutStyles.timeline : ""} ${dockedPage ? "with-intake-dock" : ""}`
       }
       data-guide-shell={guidePage || undefined}
       data-page-layout={
