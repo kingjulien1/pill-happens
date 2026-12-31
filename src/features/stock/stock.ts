@@ -185,21 +185,49 @@ function stockReading(
   };
 }
 
+/** Use completed days of supply for the lead-day comparison. A fractional
+ * shortfall is urgent immediately, while exactly twice the lead is still a watch. */
+export function stockWarningBand(row: StockReading) {
+  if (row.level === "recount" || row.level === "empty") return row.level;
+  const lead = row.record.leadDays ?? 0;
+  const days = row.forecast.daysLeft;
+  if (row.remaining <= row.record.threshold || (days !== null && days < lead))
+    return "level-1";
+  if (lead > 0 && days !== null && days <= 2 * lead)
+    return Math.floor(days) === lead ? "level-2" : "level-3";
+  return null;
+}
+
 export function isStockWarning(row: StockReading) {
-  return row.record.warnings && row.level !== "ready";
+  return (
+    row.record.warnings && !row.med.archived && stockWarningBand(row) !== null
+  );
 }
 
 export function stockWarningTitle(row: StockReading) {
-  if (row.level === "recount") return "Recount needed";
-  if (row.level === "empty") return "Out of stock";
-  if (row.belowLead && row.remaining > row.record.threshold)
-    return (
-      runwayText(row.forecast.daysLeft) +
-      " left · " +
-      row.record.leadDays +
-      "-day refill lead"
-    );
-  return "Low stock";
+  const band = stockWarningBand(row);
+  if (band === "recount") return "Recount needed";
+  if (band === "empty") return "Out of stock";
+  if (!band) return "Stock on hand";
+  const label = {
+    "level-1": "Level 1 · Low stock",
+    "level-2": "Level 2 · Refill due",
+    "level-3": "Level 3 · Refill watch",
+  }[band];
+  if (
+    row.forecast.daysLeft === null ||
+    !row.record.leadDays ||
+    row.forecast.daysLeft > 2 * row.record.leadDays
+  )
+    return label;
+  return (
+    label +
+    " · " +
+    runwayText(row.forecast.daysLeft) +
+    " left · " +
+    row.record.leadDays +
+    "-day refill lead"
+  );
 }
 
 const stockCache = new WeakMap<

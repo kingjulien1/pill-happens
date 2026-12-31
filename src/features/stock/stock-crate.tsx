@@ -1,14 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import {
-  Flag,
-  CircleHelp,
-  PackageOpen,
-  Rotate3d,
-  Timer,
-  TriangleAlert,
-} from "lucide-react";
+import { CircleHelp, CloudCheck, PackageX, Rotate3d } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -23,62 +16,64 @@ import { getMedicationType } from "@/features/medications/lib/medication-types";
 import {
   dailyUsageText,
   isStockWarning,
+  stockWarningBand,
   runwayText,
   type StockReading,
 } from "./stock";
 import { useCrateTurn } from "./use-crate-turn";
-import {
-  crateFill,
-  cratePigment,
-  monthCoverage,
-  stockAmount,
-} from "./stockroom-readings";
+import { crateFill, cratePigment, monthCoverage } from "./stockroom-readings";
 import poses from "./crate-poses.json";
 import s from "./stock-crate.module.css";
 
 function shelfDate(day: string) {
   return formatDay(day, { weekday: undefined, month: "short", day: "numeric" });
 }
-function CrateSignal({
-  row,
-  warning,
-}: {
-  row: StockReading;
-  warning: boolean;
-}) {
-  if (row.level === "empty")
-    return (
-      <Badge className={s.placard} data-signal="empty">
-        <PackageOpen aria-hidden />
-        Empty crate
-      </Badge>
-    );
-  if (row.level === "recount")
-    return (
-      <Badge className={s.placard} data-signal="check">
-        <CircleHelp aria-hidden />
-        Recount
-      </Badge>
-    );
-  if (warning)
-    return (
-      <Badge className={s.placard} data-signal="low">
-        <TriangleAlert aria-hidden />
-        {row.belowLead && row.remaining > row.record.threshold
-          ? "Refill due"
-          : "Low stock"}
-      </Badge>
-    );
-  return null;
+const placards = {
+  "level-1": ["Level 1", "Low stock"],
+  "level-2": ["Level 2", "Refill due"],
+  "level-3": ["Level 3", "Refill watch"],
+  empty: ["Empty", "No stock"],
+  recount: ["Recount", "Check count"],
+} as const;
+
+function CrateSignal({ row }: { row: StockReading }) {
+  const band = stockWarningBand(row);
+  const alert = isStockWarning(row);
+  if (!band || (!alert && band !== "empty" && band !== "recount")) return null;
+  const [level, label] = placards[band];
+  const Icon = band === "recount" ? CircleHelp : PackageX;
+  return (
+    <Badge
+      className={s.placard}
+      data-signal={band}
+      data-alert={alert || undefined}
+    >
+      <Icon aria-hidden strokeWidth={2.75} />
+      {band === "empty" ? (
+        "Empty crate"
+      ) : band === "recount" ? (
+        "Recount needed"
+      ) : (
+        <>
+          <ItemMedia className={s.warningLabel}>{label}</ItemMedia>
+          <ItemMedia className={s.warningLevel} aria-label={level}>
+            {level.replace("Level ", "L")}
+          </ItemMedia>
+        </>
+      )}
+    </Badge>
+  );
 }
 
 /** Each angle is a real view of the same model. Scrubbing one shared atlas keeps
  * dozens of bins interactive without creating a WebGL context for each of them. */
 export function StockCrate({
   row,
+  scope,
   onManage,
 }: {
   row: StockReading;
+  scope: string;
   onManage: () => void;
 }) {
   const { med, record, forecast } = row;
@@ -94,9 +89,14 @@ export function StockCrate({
           : Math.max(1, Math.floor(coverage * 6));
   const atlas = `/stockroom/crate-${stage}.webp`;
   const { track, image, back, turn, press, move, release, skipClick } =
-    useCrateTurn(atlas);
+    useCrateTurn(
+      atlas,
+      "ph.crate-turn.v1." +
+        encodeURIComponent(scope) +
+        "/" +
+        encodeURIComponent(med.id),
+    );
   const descriptionId = useId();
-  const warning = !med.archived && isStockWarning(row);
   const unit = getMedicationType(med.form),
     remaining = Math.max(0, row.remaining);
   const supply =
@@ -105,15 +105,12 @@ export function StockCrate({
       : forecast.average === 0 && remaining > 0
         ? "No recent usage"
         : runwayText(forecast.daysLeft);
-  const reason =
-    warning && row.level === "low"
-      ? row.belowLead && row.remaining > record.threshold
-        ? `${record.leadDays}-day refill lead`
-        : `Warning at ${stockAmount(record.threshold, med)}`
-      : null;
   const available = record.capacity ?? record.counted + record.received;
-  const over =
-    record.capacity != null && fill !== null && remaining > record.capacity;
+  const percentage =
+    fill !== null && available > 0
+      ? Math.round((remaining / available) * 100)
+      : null;
+  const unitLabel = remaining === 1 ? unit.unit : unit.units;
   const days = forecast.daysLeft;
   const initial = poses[0];
   const runway =
@@ -170,20 +167,13 @@ export function StockCrate({
             <ItemMedia className={s.faceFront}>
               <ItemMedia className={s.prepRow}>
                 <ItemMedia className={s.prep}>
-                  {formatDose(med.strengthMg)} mg · {unit.label}
+                  {formatDose(med.strengthMg)} mg
+                  {med.archived ? " · Benched" : ""}
                 </ItemMedia>
-                {med.archived && (
-                  <ItemMedia className={s.flag}>
-                    <Flag aria-hidden />
-                    Benched
-                  </ItemMedia>
-                )}
+                <CloudCheck className={s.check} strokeWidth={2.8} aria-hidden />
               </ItemMedia>
               <ItemMedia className={s.name}>{med.name}</ItemMedia>
-              <ItemMedia className={s.runway}>
-                <Timer aria-hidden />
-                {runway}
-              </ItemMedia>
+              <ItemMedia className={s.supply}>{runway}</ItemMedia>
               <ItemMedia className={s.monthScale}>
                 <ItemMedia
                   className={s.monthBar}
@@ -221,31 +211,36 @@ export function StockCrate({
         aria-hidden={!back}
         inert={!back}
       >
-        <ItemTitle className={s.rate}>
-          {dailyUsageText(forecast.average, unit.units)}
-        </ItemTitle>
-        {record.location && (
-          <ItemDescription className={s.location}>
-            {record.location}
-          </ItemDescription>
-        )}
-        <ItemContent className={s.observed}>
-          <ItemDescription>
-            {forecast.loggedDays} logged{" "}
-            {forecast.loggedDays === 1 ? "day" : "days"}
-          </ItemDescription>
-          <ItemDescription>
-            {forecast.observed} observed{" "}
-            {forecast.observed === 1 ? "day" : "days"}
-          </ItemDescription>
+        <CrateSignal row={row} />
+        <ItemContent className={s.plate}>
+          <ItemTitle className={s.caption}>Usage</ItemTitle>
+          <ItemTitle className={s.rate}>
+            {dailyUsageText(forecast.average, unit.units)}
+          </ItemTitle>
+          <ItemContent className={s.observed}>
+            <ItemDescription>
+              {forecast.loggedDays} logged{" "}
+              {forecast.loggedDays === 1 ? "day" : "days"}
+            </ItemDescription>
+            <ItemDescription>
+              {forecast.observed} observed{" "}
+              {forecast.observed === 1 ? "day" : "days"}
+            </ItemDescription>
+          </ItemContent>
         </ItemContent>
-        <ItemDescription className={s.meta}>
-          {stockAmount(row.logged, med)} since count
-        </ItemDescription>
-        {record.refillOn && (
-          <ItemDescription className={s.meta}>
-            Refill {shelfDate(record.refillOn)}
-          </ItemDescription>
+        {(record.location || record.refillOn) && (
+          <ItemContent className={s.plate}>
+            {record.location && (
+              <ItemDescription className={s.meta}>
+                {record.location}
+              </ItemDescription>
+            )}
+            {record.refillOn && (
+              <ItemDescription className={s.meta}>
+                Refill {shelfDate(record.refillOn)}
+              </ItemDescription>
+            )}
+          </ItemContent>
         )}
       </ItemContent>
       <ItemContent
@@ -253,34 +248,37 @@ export function StockCrate({
         aria-hidden={back}
         inert={back}
       >
-        <ItemTitle className={s.amount}>
-          {fill === null ? "—" : formatDose(remaining)}
-        </ItemTitle>
-        <ItemDescription className={s.units}>
-          {remaining === 1 ? unit.unit : unit.units}
-        </ItemDescription>
-        {fill !== null && (
-          <>
+        <CrateSignal row={row} />
+        <ItemContent className={s.plate}>
+          <ItemTitle className={s.caption}>
+            {record.capacity != null ? "Capacity" : "Capacity · count basis"}
+          </ItemTitle>
+          <ItemTitle className={s.amount}>
+            <ItemMedia>{fill === null ? "—" : formatDose(remaining)}</ItemMedia>
+            <ItemMedia className={s.denominator}>
+              / {formatDose(available)}
+            </ItemMedia>
+            <ItemMedia className={s.units}>{unitLabel}</ItemMedia>
+          </ItemTitle>
+          <ItemMedia className={s.meter}>
             <ItemMedia
-              aria-hidden="true"
+              aria-hidden
               className={s.gauge}
-              style={{ "--fill": `${fill * 100}%` } as CSSProperties}
-            />
-            <ItemDescription className={s.meta}>
-              {record.capacity != null
-                ? `${Math.round(100 * (available > 0 ? remaining / available : 0))}% of ${formatDose(available)} capacity`
-                : `of ${formatDose(available)} recorded`}
-              {over ? " · Above capacity" : ""}
-            </ItemDescription>
-          </>
-        )}
-        <ItemMedia className={s.signal}>
-          <CrateSignal row={row} warning={warning} />
-          {warning && <ItemMedia aria-hidden className={s.beacon} />}
-        </ItemMedia>
-        {reason && (
-          <ItemDescription className={s.meta}>{reason}</ItemDescription>
-        )}
+              style={{ "--segments": (fill ?? 0) * 12 } as CSSProperties}
+            >
+              {Array.from({ length: 12 }, (_, i) => (
+                <ItemMedia key={i} style={{ "--i": i } as CSSProperties} />
+              ))}
+            </ItemMedia>
+            <ItemMedia
+              aria-label={
+                percentage === null ? "Percentage unavailable" : undefined
+              }
+            >
+              {percentage === null ? "—" : percentage + "%"}
+            </ItemMedia>
+          </ItemMedia>
+        </ItemContent>
       </ItemContent>
       <ItemDescription className="sr-only" id={descriptionId}>
         {med.name} · {formatDose(med.strengthMg)} mg · {unit.label}.{" "}

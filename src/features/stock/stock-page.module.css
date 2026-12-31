@@ -9,56 +9,49 @@
   outline: 3px solid #a6e7ff;
   outline-offset: 3px;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  justify-content: flex-end;
-  overflow: hidden;
-  margin-top: calc(-50px - var(--journal-topbar-offset));
-  padding: calc(50px + var(--journal-topbar-offset)) 0 1rem;
-  min-height: clamp(17.25rem, 58vw, 23rem);
-}
-.desk,
-.shelf {
-  width: min(
-    calc(
-      100% - 2 *
-        max(24px, env(safe-area-inset-left), env(safe-area-inset-right))
-    ),
-    712px
-  );
-  margin-inline: auto;
-}
 .desk {
-  z-index: 1;
-  position: relative;
+  --desk-height: 67px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--desk-height);
   gap: 0.65rem;
+  align-items: stretch;
 }
 .page .heroAction {
-  min-height: 48px;
-  padding: 0 1.15rem;
-  background: #ead0a3;
-  color: #2a2a27;
-  border: 1px solid #f3dfb7;
-  border-radius: 9px;
-  box-shadow:
-    inset 0 -3px #ac926c,
-    0 3px 9px #0b182654;
-  font-size: 0.93rem;
-  font-weight: 760;
+  --daily-action-top: 5px;
+  --daily-action-bottom: 5px;
+  --action-frame-stroke: 3px;
+  --frame-ink: #342d28;
+  --frame-edge: #ead0a3;
+  --frame-glow: rgb(234 208 163 / 18%);
+  --frame-halo: transparent;
+  --card-foreground: var(--frame-ink);
+  height: var(--desk-height);
+  color: var(--frame-ink);
+  background: linear-gradient(104deg, #f1dcb6, #ead0a3 42%, #d2ac8c);
+}
+.page .heroAction > :global(.intake-card-content) {
+  height: 100%;
 }
 .page .backLink {
-  min-height: 44px;
-  padding: 0 0.8rem;
-  border: 1px solid #81948baa;
-  color: #f1eee1;
-  background: #20343aea;
-  font-size: 0.81rem;
-  font-weight: 660;
+  position: relative;
+  width: var(--desk-height);
+  height: var(--desk-height);
+  border-radius: 20px;
+  color: var(--color-violet-200);
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  background: var(--color-mauve-950, #211c21);
 }
-.desk svg {
-  width: 1rem;
-  height: 1rem;
+.backLink::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  opacity: 0.8;
+}
+.page .backLink svg {
+  width: 1.4rem;
+  height: 1.4rem;
 }
 .shelf,
 .dialog {
@@ -106,18 +99,17 @@
   line-height: 1.55;
 }
 .line {
-  gap: 0.08rem;
-  margin-top: 0.85rem;
+  --outset: 16px;
+  margin: 0.85rem calc(-1 * var(--outset)) 0;
+  padding: 0.6rem 0.55rem 0.35rem;
+  gap: 0.15rem;
+  border: 2px solid
+    color-mix(in srgb, var(--canvas-foreground) 17%, transparent);
+  border-radius: 1.05rem;
+  background: color-mix(in srgb, var(--canvas-foreground) 3.5%, transparent);
 }
 .lineHeading {
-  justify-content: start;
-  gap: 0.55rem;
-}
-.lineHeading::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: color-mix(in srgb, currentColor 34%, transparent);
+  padding: 0.15rem 0.34rem 0.35rem;
 }
 .lineHeading > [data-slot="item-title"] {
   font-size: 0.92rem;
@@ -144,10 +136,76 @@
   .sectionHead > [data-slot="item-title"] {
     font-size: 1.04rem;
   }
-  .shelf {
-    width: calc(100% - 32px);
-  }
+
   .fullCount {
     font-size: 0.86rem;
+  }
+}
+.page .preview {
+  display: flex;
+  justify-content: flex-start;
+  gap: clamp(0.65rem, 3vw, 1.4rem);
+  margin-top: clamp(2.5rem, 9vw, 4.5rem);
+  white-space: normal;
+  height: auto;
+  padding: 1.1rem 0.7rem;
+  text-align: start;
+  color: var(--canvas-foreground);
+  border-radius: 0;
+  border-block: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: linear-gradient(100deg, transparent, #a9998211, transparent);
+}
+.previewCopy {
+  display: grid;
+  min-width: 0;
+  gap: 0.17rem;
+}
+.previewCopy > span {
+  font-size: 0.73rem;
+  font-weight: 560;
+  color: var(--canvas-muted-foreground);
+}
+.previewCopy strong {
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+.preview > svg {
+  margin-inline-start: auto;
+}
+.histogram {
+  display: flex;
+  gap: 2px;
+  align-items: end;
+  width: clamp(3.6rem, 18%, 6rem);
+  height: 3.2rem;
+  border-bottom: 3px solid #cdbfa9;
+  flex: none;
+}
+.histogram > span {
+  flex: 1;
+  border-radius: 1px;
+  border: 1px solid #bb946d;
+  background: repeating-linear-gradient(
+    to top,
+    #967455 0 2px,
+    #d9b791 2px 6px,
+    #ab8564 6px 8px
+  );
+}
+
+@container (max-width: 255px) {
+  .page .heroAction > :global(.intake-card-content) {
+    padding-inline: 12px;
+    column-gap: 6px;
+  }
+  .heroAction :global(.intake-card-focus) {
+    width: 36px;
+    --entry-artwork-scale: 0.68;
+  }
+  .heroAction strong {
+    white-space: nowrap;
+  }
+  .heroAction strong + span {
+    display: none;
   }
 }

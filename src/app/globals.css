@@ -248,6 +248,9 @@ body:has([data-dialog-scroll] [data-check-in-form]) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* The complete atmospheric canvas sits behind both celestial scenes. */
+body:has([data-today-layout]) [data-page-top-fade] { z-index: -2; }
+body:has([data-today-layout]) > .ambient { z-index: -3; }
 .ambient-iridescence {
   position: absolute;
   inset: 0;

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
 import { gsap } from "gsap";
 import poses from "./crate-poses.json";
 
@@ -17,16 +24,27 @@ type Gesture = {
 
 /** A full-circle atlas lets either swipe direction cross the back seam. The row
  * stays in normal flow; only the actor's transform and the readouts' ink change. */
-export function useCrateTurn(atlasUrl: string) {
+export function useCrateTurn(atlasUrl: string, storageKey: string) {
+  // A signed half-turn is the back, a signed full turn the front. Retain the
+  // last swipe direction so the one-tap affordance continues the same motion.
+  const [rest] = useState(() => {
+    try {
+      const pose = Number(localStorage.getItem(storageKey));
+      return [16, -16, 32, -32].includes(pose) ? pose : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const lastDirection = useRef(Math.sign(rest) || 1);
   const track = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLButtonElement>(null);
-  const dial = useRef({ frame: 0 });
-  const destination = useRef(0);
+  const dial = useRef({ frame: rest });
+  const destination = useRef(rest);
   const sheet = useRef({ url: "", ready: false });
   const tween = useRef<gsap.core.Tween | null>(null);
   const gesture = useRef<Gesture | null>(null);
   const skipClick = useRef(false);
-  const [back, setBack] = useState(false);
+  const [back, setBack] = useState(Math.abs(rest) === halfTurn);
 
   useEffect(
     () => () => {
@@ -34,7 +52,7 @@ export function useCrateTurn(atlasUrl: string) {
     },
     [],
   );
-  function paint() {
+  const paint = useCallback(() => {
     const actor = image.current,
       row = track.current;
     if (!actor || !row) return;
@@ -61,7 +79,16 @@ export function useCrateTurn(atlasUrl: string) {
     actor.style.setProperty("--tag-y", p.y + "%");
     actor.style.setProperty("--project", `matrix(${p.matrix.join(",")},0,0)`);
     actor.dataset.face = p.front ? "front" : "back";
-  }
+    // Project the instrument plates onto the visible face's baseline. Limit
+    // foreshortening near edge-on, where the readout is already fading away.
+    const slope = Math.atan2(p.matrix[1], p.matrix[0]);
+    row.style.setProperty(
+      "--plate-skew",
+      Math.max(-0.15, Math.min(0.15, slope)) + "rad",
+    );
+    row.style.setProperty("--plate-scale", String(Math.max(0.91, p.matrix[0])));
+  }, [atlasUrl]);
+  useLayoutEffect(paint, [paint]);
   function prepareSheet() {
     if (
       sheet.current.url === atlasUrl ||
@@ -85,7 +112,19 @@ export function useCrateTurn(atlasUrl: string) {
           sheet.current = { url: "", ready: false };
       });
   }
-  function settle(target: number) {
+  function settle(target: number, direction = 0) {
+    if (direction) {
+      lastDirection.current = direction;
+      const isBack = Math.abs(target / halfTurn) % 2 === 1;
+      try {
+        localStorage.setItem(
+          storageKey,
+          String(direction * (isBack ? halfTurn : 2 * halfTurn)),
+        );
+      } catch {
+        /* The crate remains interactive without local storage. */
+      }
+    }
     destination.current = target;
     setBack(Math.abs(target / halfTurn) % 2 === 1);
     tween.current?.kill();
@@ -101,9 +140,9 @@ export function useCrateTurn(atlasUrl: string) {
       });
     }
   }
-  function turn(direction = 1) {
+  function turn(direction = lastDirection.current) {
     prepareSheet();
-    settle(destination.current + direction * halfTurn);
+    settle(destination.current + direction * halfTurn, direction);
   }
   function press(e: PointerEvent<HTMLButtonElement>) {
     if (!e.isPrimary || e.button !== 0) return;
@@ -151,7 +190,11 @@ export function useCrateTurn(atlasUrl: string) {
     const distance = e.clientX - g.x;
     const commit =
       !cancelled && Math.abs(distance) >= Math.max(28, g.width * 0.18);
-    settle(g.anchor + (commit ? Math.sign(distance) * halfTurn : 0));
+    const direction = commit ? Math.sign(distance) : 0;
+    settle(
+      commit ? g.anchor + direction * halfTurn : destination.current,
+      direction,
+    );
   }
   return { track, image, back, turn, press, move, release, skipClick };
 }

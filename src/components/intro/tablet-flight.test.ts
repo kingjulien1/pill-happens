@@ -42,6 +42,7 @@ test("both projected bodies join Today at the same centre and apparent diameter,
     for (const kind of ["sun", "moon"] as const) {
       const end = companionAt(kind, STORY_SECONDS, w, h),
         anchor = introAnchor(kind, w, h);
+      assert.equal(end.opacity, 1);
       for (const y of [125, 800, 4000]) {
         const x = kind === "moon" ? 100 : w - 84;
         const bounds = {

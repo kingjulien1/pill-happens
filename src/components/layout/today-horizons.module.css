@@ -7,7 +7,6 @@
   z-index: -1;
 }
 .band {
-  opacity: 0.75;
   position: absolute;
   width: 100%;
   height: calc(var(--diameter, 62px) * 2.85);

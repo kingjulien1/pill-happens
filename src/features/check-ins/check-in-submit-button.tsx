@@ -8,6 +8,7 @@ export function CheckInSubmitButton({
   label,
   detail,
   saving,
+  className,
   ...props
 }: ComponentProps<"button"> & {
   label: string;
@@ -18,7 +19,7 @@ export function CheckInSubmitButton({
     <button
       type="button"
       {...props}
-      className={styles.timelineCard}
+      className={[styles.timelineCard, className].filter(Boolean).join(" ")}
       data-check-in-save
       data-check-in-launch
       data-dialog-primary-button

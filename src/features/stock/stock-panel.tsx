@@ -113,22 +113,15 @@ export function StockPanel({
                     " more logged than counted. Check your deliveries or recount."
                   : reading.level === "empty"
                     ? "Out of stock."
-                    : reading.level === "low" && record.warnings
+                    : isStockWarning(reading)
                       ? stockWarningTitle(reading) + "."
                       : "Count updated from saved intakes."}{" "}
               {record.warnings && med.archived
                 ? "Warnings paused while benched."
                 : record.warnings
-                  ? "Warnings at " +
-                    formatDose(record.threshold) +
-                    " " +
-                    unit.units +
-                    " or fewer" +
-                    (record.leadDays
-                      ? " or within " +
-                        record.leadDays +
-                        " days of running out."
-                      : ".")
+                  ? record.leadDays
+                    ? `Refill lead: ${record.leadDays} days. Advance watch starts at ${2 * record.leadDays} days of supply.`
+                    : "Count warnings enabled."
                   : "Warnings off."}
             </p>
             <details>

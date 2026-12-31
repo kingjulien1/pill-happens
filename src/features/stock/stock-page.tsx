@@ -2,13 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  CirclePlus,
-  PackageOpen,
-  Forklift,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowUpRight, Warehouse, PackageOpen, Forklift } from "lucide-react";
 import { PageEmptyState } from "@/components/layout/page-heading";
 import { DialogSubsection } from "@/components/dialogs/dialog-subsection";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
@@ -18,6 +12,7 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
 import {
@@ -28,12 +23,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useJournal } from "@/providers/journal-provider";
-import { formatDose, type Medication } from "@/lib/domain";
+import { dayKey, formatDose, type Medication } from "@/lib/domain";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import { stockList, type StockReading } from "./stock";
-import { StockConveyor } from "./stock-conveyor";
+import { CheckInSubmitButton } from "@/features/check-ins/check-in-submit-button";
 import { StockPanel } from "./stock-panel";
-import { productionLines, monthCoverage } from "./stockroom-readings";
+import {
+  productionLines,
+  monthCoverage,
+  usageReport,
+} from "./stockroom-readings";
 import { StockCrate } from "./stock-crate";
 import s from "./stock-page.module.css";
 
@@ -51,7 +50,7 @@ function prep(med: Medication) {
 }
 
 export function StockPage() {
-  const { data, now, busy } = useJournal();
+  const { data, now, busy, notificationScope } = useJournal();
   const [dialog, setDialog] = useState(false),
     [selected, setSelected] = useState(""),
     [editing, setEditing] = useState(false),
@@ -72,7 +71,23 @@ export function StockPage() {
         ),
     [data?.medications],
   );
-  if (!data || !now) return null;
+  const today = data && now ? dayKey(now, data.settings.timezone) : null;
+  const preview = useMemo(
+    () =>
+      data && today
+        ? usageReport(
+            data.medications,
+            data.intakes,
+            today,
+            data.settings.timezone,
+            7,
+          )
+        : null,
+    [data, today],
+  );
+  if (!data || !now || !preview) return null;
+  const totalLogs = preview.activity.reduce((n, d) => n + d.entries, 0);
+  const peakLogs = Math.max(1, ...preview.activity.map((d) => d.entries));
 
   const lines = productionLines(rows);
   const fullyStocked = rows.filter((row) => monthCoverage(row) === 1).length;
@@ -94,24 +109,25 @@ export function StockPage() {
   }));
   return (
     <ItemContent className={s.page}>
-      <ItemContent className={s.hero}>
-        <StockConveyor rows={rows} />
-        <ItemActions className={s.desk}>
-          {medications.length > 0 && (
-            <Button className={s.heroAction} onClick={() => open()}>
-              <CirclePlus aria-hidden /> Update stock
-            </Button>
-          )}
-          <Button
-            navigation
-            render={<Link href="/stock/back-room" />}
-            variant="ghost"
-            className={s.backLink}
-          >
-            Back Room <ArrowRight aria-hidden />
-          </Button>
-        </ItemActions>
-      </ItemContent>
+      <ItemActions className={s.desk}>
+        <CheckInSubmitButton
+          label="Update stock"
+          detail="Count or receive a delivery"
+          className={s.heroAction}
+          disabled={!medications.length || busy}
+          onClick={() => open()}
+        />
+        <Button
+          navigation
+          render={<Link href="/stock/back-room" />}
+          variant="ghost"
+          className={s.backLink}
+          aria-label="Open Back Room"
+          title="Open Back Room"
+        >
+          <Warehouse aria-hidden />
+        </Button>
+      </ItemActions>
       <ItemContent
         className={s.shelf}
         role="region"
@@ -145,7 +161,8 @@ export function StockPage() {
             >
               {group.map((row) => (
                 <StockCrate
-                  key={row.med.id}
+                  key={notificationScope + "/" + row.med.id}
+                  scope={notificationScope}
                   row={row}
                   onManage={() => open(row.med.id)}
                 />
@@ -179,6 +196,35 @@ export function StockPage() {
           </ItemContent>
         ) : null}
       </ItemContent>
+      <Button
+        navigation
+        render={<Link href="/stock/back-room" />}
+        variant="ghost"
+        className={s.preview}
+      >
+        <ItemMedia className={s.histogram} aria-hidden="true">
+          {preview.activity.map((d) => (
+            <ItemMedia
+              key={d.day}
+              style={{
+                height: d.entries
+                  ? 15 + (85 * d.entries) / peakLogs + "%"
+                  : "2px",
+              }}
+            />
+          ))}
+        </ItemMedia>
+        <ItemMedia className={s.previewCopy}>
+          <ItemMedia>Last 7 completed days</ItemMedia>
+          <strong>Back Room</strong>
+          <ItemMedia>
+            {totalLogs} logged {totalLogs === 1 ? "intake" : "intakes"} ·{" "}
+            {preview.ranked.length}{" "}
+            {preview.ranked.length === 1 ? "preparation" : "preparations"}
+          </ItemMedia>
+        </ItemMedia>
+        <ArrowUpRight aria-hidden />
+      </Button>
       <ResponsiveModal
         open={dialog}
         onOpenChange={setDialog}

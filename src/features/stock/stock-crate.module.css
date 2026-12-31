@@ -10,21 +10,6 @@
   color: var(--canvas-foreground);
   font-variant-numeric: tabular-nums;
 }
-.crate::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 7px;
-  pointer-events: none;
-  background: linear-gradient(
-    #b1a991 0 14%,
-    #6a716c 14% 41%,
-    #354347 41% 65%,
-    #87928c 65% 82%,
-    #45504e 82%
-  );
-  box-shadow: 0 3px 4px #17202036;
-}
 .crate .actor {
   position: relative;
   display: block;
@@ -87,7 +72,6 @@
   display: flex;
 }
 .prep,
-.runway,
 .manifest,
 .name {
   display: block;
@@ -110,19 +94,7 @@
   font-size: clamp(0.66rem, 4.2cqw, 1.03rem);
   font-weight: 650;
 }
-.runway {
-  display: flex;
-  align-items: center;
-  gap: 0.22rem;
-  font-size: clamp(0.63rem, 3.8cqw, 0.92rem);
-  font-weight: 690;
-}
-.actor .runway svg {
-  width: 0.9em;
-  height: 0.9em;
-}
-.monthBar,
-.gauge {
+.monthBar {
   display: block;
   background:
     linear-gradient(90deg, transparent 90%, var(--cut) 90%) 0 0 / calc(100% / 6)
@@ -146,103 +118,6 @@
     transparent 1px 5px
   );
 }
-.instrument {
-  align-items: flex-start;
-  gap: 0.12rem;
-  padding: 0.45rem 0 0.25rem 0.4rem;
-  overflow-wrap: anywhere;
-}
-.meta,
-.units {
-  font-size: 0.72rem;
-  line-height: 1.32;
-}
-.amount {
-  font-size: clamp(1.35rem, 4.8vw, 2.05rem);
-  font-weight: 770;
-  letter-spacing: -0.045em;
-  line-height: 1.06;
-}
-.units {
-  font-weight: 640;
-}
-.meta {
-  color: var(--canvas-muted-foreground);
-}
-.rate {
-  font-size: 1rem;
-  font-weight: 740;
-  line-height: 1.15;
-}
-.placard {
-  max-width: 100%;
-  white-space: normal;
-  height: auto;
-  padding: 0.1rem 0.28rem;
-  border-radius: 3px;
-  background: #eed095;
-  border: 1px solid #746347;
-  color: #3b3026;
-  gap: 0.2rem;
-  font-size: 0.67rem;
-  line-height: 1.14;
-  font-weight: 740;
-  margin-top: 0.18rem;
-}
-.placard svg {
-  width: 0.72rem;
-  height: 0.72rem;
-}
-.placard[data-signal="empty"] {
-  background: #eebd9c;
-  color: #482f26;
-}
-.placard[data-signal="check"] {
-  background: #e2cdef;
-}
-.beacon {
-  display: inline-block;
-  width: 12px;
-  min-width: 12px;
-  height: 10px;
-  padding: 0;
-  overflow: hidden;
-  position: relative;
-  border: 1px solid #a6cfc8;
-  border-bottom: 2px solid #687c78;
-  border-radius: 6px 6px 2px 2px;
-  background: #36666a;
-  color: #c0fff0;
-}
-.beacon[data-warning] {
-  background: #8c652c;
-  color: #fff4af;
-}
-.beacon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, currentColor, transparent);
-  animation: sweep 3.2s ease-in-out infinite;
-}
-@keyframes sweep {
-  0% {
-    transform: translateX(-90%);
-    opacity: 0.3;
-  }
-  65% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(75%);
-    opacity: 0.7;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .beacon::after {
-    animation: none;
-  }
-}
 .monthScale {
   display: flex;
   align-items: center;
@@ -255,9 +130,10 @@
   flex: 1;
 }
 .prepRow {
+  flex: none;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.3rem;
 }
 .name {
@@ -277,9 +153,6 @@
     padding-block: 1%;
     gap: 1px;
   }
-  .runway {
-    font-size: 0.64rem;
-  }
 }
 
 /* The taller readout determines the shelf height on both faces. All three
@@ -295,11 +168,11 @@
   min-width: 0;
 }
 .carriage {
-  align-self: end;
+  align-self: center;
   position: relative;
-  width: 68.75%;
+  width: 60.15625%;
   justify-self: start;
-  transform: translateX(calc(var(--travel) * 45.45455%));
+  transform: translateX(calc(var(--travel) * 66.23377%));
   z-index: 1;
   padding-bottom: 0.95rem;
 }
@@ -363,61 +236,86 @@
   height: 0.88rem;
 }
 .instrument {
-  width: 31.25%;
-  padding: 0.4rem 0 0.45rem 0.45rem;
+  width: 39.84375%;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.5rem 0.1rem;
   pointer-events: none;
+  overflow-wrap: anywhere;
+  transform-origin: var(--hinge) center;
+  transform: skewY(var(--plate-skew, 0.03rad)) scaleX(var(--plate-scale, 0.99));
 }
 .forward {
+  --hinge: left;
   justify-self: end;
   opacity: clamp(0, calc(1 - 4 * var(--travel)), 1);
 }
 .reverse {
+  --hinge: right;
   justify-self: start;
   opacity: clamp(0, calc(4 * var(--travel) - 3), 1);
-  padding-inline: 0 0.45rem;
 }
-.location,
-.observed {
-  font-size: 0.73rem;
-  line-height: 1.35;
+.plate {
+  container-type: inline-size;
+  gap: 0.32rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  background: color-mix(in srgb, var(--canvas-foreground) 6%, transparent);
+  padding: 0.36rem clamp(0.35rem, 1.4vw, 0.65rem);
 }
-.location {
-  margin-top: 0.45rem;
+.caption {
+  color: var(--canvas-muted-foreground);
+  font-size: 0.68rem;
+  line-height: 1.18;
+  font-weight: 720;
 }
-.observed {
-  font-weight: 770;
-  margin: 0.52rem 0 0.15rem;
-  gap: 0.1rem;
-  color: var(--canvas-foreground);
+.amount {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.06em 0.23em;
+  font-size: min(clamp(1.125rem, 4vw, 1.71rem), max(.94rem, 16cqi));
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
 }
-.flag {
-  display: inline-flex;
+.denominator {
+  font-size: 0.75em;
+  font-weight: 550;
+}
+.units {
+  font-size: 0.675em;
+  font-weight: 600;
+}
+.units::first-letter {
+  text-transform: uppercase;
+}
+.meter {
+  display: flex;
   align-items: center;
-  gap: 0.18em;
-  font-size: clamp(0.54rem, 3.15cqw, 0.75rem);
-  font-weight: 760;
-  color: #47424c;
-}
-.actor .flag svg {
-  width: 0.85em;
-  height: 0.85em;
+  gap: 0.36rem;
+  font-size: 0.73rem;
+  font-weight: 640;
+  color: var(--color-fuchsia-400);
 }
 .gauge {
-  width: 100%;
-  height: 9.55px;
-  position: relative;
-  background: rgb(196 181 253/0.4);
-  border-radius: 1px;
-  mask: repeating-linear-gradient(
-    90deg,
-    #000 0 calc(6.6667% - 1.5px),
-    transparent calc(6.6667% - 1.5px) 6.6667%
-  );
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 1.5px;
+  height: 12.73px;
 }
-.gauge::after {
+.gauge > span {
+  flex: 1;
+  background: rgb(196 181 253 / 40%);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.gauge > span::before {
   content: "";
-  position: absolute;
-  inset: 0;
+  display: block;
+  height: 100%;
   background: linear-gradient(
     90deg,
     #e879f9,
@@ -426,20 +324,155 @@
     #60a5fa,
     #38bdf8
   );
-  clip-path: inset(0 calc(100% - var(--fill)) 0 0);
+  background-size: 1200% 100%;
+  background-position: calc(var(--i) * 100% / 11) center;
+  clip-path: inset(
+    0 calc(100% - clamp(0%, (var(--segments) - var(--i)) * 100%, 100%)) 0 0
+  );
 }
-.signal {
+.rate {
+  font-size: clamp(0.85rem, 3.2vw, 1.03rem);
+  font-weight: 750;
+  line-height: 1.12;
+}
+.observed {
+  margin-top: 0.13rem;
+  gap: 0.1rem;
+  font-weight: 740;
+}
+.observed,
+.meta {
+  font-size: 0.73rem;
+  line-height: 1.3;
+}
+.actor .check {
+  color: #34d399;
+  width: clamp(0.7rem, 5.08cqw, 1.23rem);
+  height: auto;
+  filter: drop-shadow(0 1px 0.6px #1a5847);
+}
+.placard {
+  --sign: #ffcd8b;
+  --sign-bg: #513521;
+  --edge: #d48d4b;
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  align-self: flex-start;
   max-width: 100%;
-  flex-wrap: wrap;
+  height: auto;
+  min-height: 1.55rem;
+  white-space: normal;
+  gap: 0.26em;
+  padding: 0.22rem 0.34rem;
+  border: 2px solid transparent;
+  border-radius: 0.54rem;
+  color: var(--sign);
+  background:
+    linear-gradient(var(--sign-bg), var(--sign-bg)) padding-box,
+    linear-gradient(
+        118deg,
+        var(--sign),
+        var(--edge) 34%,
+        #973932 67%,
+        var(--edge)
+      )
+      border-box;
+  font-size: 0.785rem;
+  font-weight: 860;
+  line-height: 1.12;
 }
-.signal:empty {
-  display: none;
+.placard svg {
+  width: 0.89em;
+  height: 0.89em;
+  flex: none;
 }
-.beacon {
-  background: #935930;
-  color: #ffeba5;
-  border-color: #cc9957;
+.warningLevel {
+  padding-inline-start: 0.33em;
+  border-inline-start: 1px solid currentColor;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+.placard[data-signal="level-2"] {
+  --sign: #ffd2ad;
+  --edge: #fa8b4e;
+  --sign-bg: #553023;
+}
+.placard[data-signal="level-1"] {
+  --sign: #ffd0c7;
+  --edge: #ff754f;
+  --sign-bg: #572522;
+}
+.placard[data-signal="empty"] {
+  --sign: #ffe1d7;
+  --edge: #ff6b85;
+  --sign-bg: #531d32;
+}
+.placard[data-signal="recount"],
+.placard:not([data-alert]) {
+  --sign: #e4dbec;
+  --edge: #a999ae;
+  --sign-bg: #3d3544;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .placard[data-alert] {
+    animation: signalGlow 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes signalGlow {
+    from {
+      box-shadow: 0 0 3px color-mix(in srgb, var(--edge) 20%, transparent);
+    }
+    to {
+      box-shadow: 0 0 9px color-mix(in srgb, var(--edge) 55%, transparent);
+    }
+  }
+}
+
+/* A shallow physical label gives the preparation name its full two baselines. */
+@container (max-width: 250px) {
+  .faceFront {
+    gap: 1px;
+    padding: 1.5% 3%;
+  }
+  .faceFront .name {
+    font-size: clamp(0.72rem, 5.55cqw, 0.87rem);
+  }
+  .faceFront .prep {
+    font-size: clamp(0.58rem, 3.8cqw, 0.67rem);
+    line-height: 1.08;
+  }
+  .faceFront .monthScale {
+    font-size: 0.55rem;
+  }
+}
+@container (max-width: 195px) {
+  .faceFront .monthScale > :last-child {
+    display: none;
+  }
+  .faceFront .monthBar {
+    height: 2px;
+  }
+}
+
+.faceFront > * {
+  flex-shrink: 0;
+}
+.supply {
+  font-size: clamp(0.6rem, 3.4cqw, 0.87rem);
+  line-height: 1.1;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.warningLabel {
+  overflow-wrap: normal;
+}
+@container (max-width: 195px) {
+  .faceFront {
+    padding-block: 0;
+    gap: 0;
+  }
+  .faceFront .supply {
+    font-size: 0.59rem;
+  }
 }

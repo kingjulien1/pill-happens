@@ -5,7 +5,12 @@ import { useEffect, useRef } from "react";
 import { formatDose, type AppData } from "@/lib/domain";
 import { toast } from "@/features/notifications/journal-toast";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
-import { isStockWarning, stockList, stockWarningTitle } from "./stock";
+import {
+  isStockWarning,
+  stockList,
+  stockWarningBand,
+  stockWarningTitle,
+} from "./stock";
 
 /** One in-app warning per shortage level. Recovering stock rearms the notice. */
 export function StockNotices({
@@ -18,12 +23,12 @@ export function StockNotices({
   now: Date | null;
 }) {
   const pathname = usePathname();
-  const memory = useRef<Record<string, string>>({});
+  const memory = useRef(new Map<string, Record<string, string>>());
   const storageAvailable = useRef(true);
   useEffect(() => {
     if (!data || !now) return;
     const key = "ph.stock-notices.v1." + scope;
-    let previous = memory.current;
+    let previous = memory.current.get(key) ?? {};
     try {
       if (storageAvailable.current)
         previous = JSON.parse(localStorage.getItem(key) || "{}") ?? {};
@@ -36,7 +41,7 @@ export function StockNotices({
       : []) {
       if (!isStockWarning(row)) continue;
       const { med, record, remaining, level } = row;
-      const signature = record.countedAt + ":" + level;
+      const signature = record.countedAt + ":" + stockWarningBand(row);
       next[med.id] = signature;
       if (previous[med.id] === signature) continue;
       const unit = getMedicationType(med.form);
@@ -79,7 +84,7 @@ export function StockNotices({
         toast.warning(message, { journalScope: scope, heading, details });
       }
     }
-    memory.current = next;
+    memory.current.set(key, next);
     if (JSON.stringify(previous) !== JSON.stringify(next)) {
       try {
         if (storageAvailable.current)

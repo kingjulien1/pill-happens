@@ -367,3 +367,48 @@ test("category lines place each multi-category crate once and honor historical l
     ],
   );
 });
+
+test("refill tiers include the lead day and twice the lead, with count and opt-in safeguards", async () => {
+  const { stockWarningBand, isStockWarning } = await import("./stock");
+  const [base] = stockList(
+    {
+      ...emptyData(),
+      medications: [med],
+      stock: [{ ...count, leadDays: 4, threshold: 1 }],
+    },
+    now,
+  );
+  const reading = (daysLeft: number | null) => ({
+    ...base,
+    forecast: { ...base.forecast, daysLeft },
+  });
+  for (const [days, band] of [
+    [3.99, "level-1"],
+    [4, "level-2"],
+    [4.99, "level-2"],
+    [5, "level-3"],
+    [8, "level-3"],
+    [8.01, null],
+    [null, null],
+  ] as const) {
+    assert.equal(stockWarningBand(reading(days)), band);
+    assert.equal(isStockWarning(reading(days)), band !== null);
+  }
+  assert.equal(stockWarningBand({ ...reading(null), remaining: 1 }), "level-1");
+  assert.equal(stockWarningBand({ ...reading(0), level: "empty" }), "empty");
+  assert.equal(
+    stockWarningBand({ ...reading(null), level: "recount" }),
+    "recount",
+  );
+  assert.equal(
+    isStockWarning({ ...reading(1), med: { ...med, archived: true } }),
+    false,
+  );
+  assert.equal(
+    isStockWarning({
+      ...reading(8),
+      record: { ...base.record, warnings: false },
+    }),
+    false,
+  );
+});

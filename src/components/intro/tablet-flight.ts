@@ -59,6 +59,6 @@ export function companionAt(kind: BodyKind, t: number, w: number, h: number) {
     y: orbitY + (anchor.y - orbitY) * settle,
     scale: scale + (anchor.scale - scale) * settle,
     front: Math.sin(angle) > 0,
-    opacity: 0.75 * between(t, 0, 0.48),
+    opacity: between(t, 0, 0.48),
   };
 }

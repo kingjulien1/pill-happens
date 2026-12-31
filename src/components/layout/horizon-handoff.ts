@@ -30,7 +30,7 @@ export function offerHandoff(actors: readonly HTMLElement[]) {
       height: BODY_SIZE + "px",
       translate: "-50% -50%",
       transform: "scale(" + rect.width / BODY_SIZE + ")",
-      opacity: ".75",
+      opacity: "1",
       pointerEvents: "none",
       zIndex: "-1",
     });
