@@ -154,12 +154,6 @@
   white-space: nowrap;
 }
 
-.card [data-check-in-period="evening"] [data-check-in-title] {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-}
-
 @container evening-card (max-width: 360px) {
   .card :global(.intake-card-details):has(.summaryIcons > :nth-child(3)) {
     --entry-time-width: 4.6ch;
@@ -635,16 +629,24 @@
 
 .timelineCard .morningTitle { font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 650; color: var(--frame-ink); }
 
-.eveningReadings { display: grid; align-content: center; flex: 1; min-width: 0; gap: 5px; }
-.eveningHeadline, .eveningReflection { display: flex; align-items: center; gap: 4px 9px; }
+.eveningReadings { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; flex: 1; min-width: 0; gap: 5px; }
+.eveningHeadline, .eveningReflection {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
 .eveningHeadline { justify-content: space-between; }
-.eveningState { font-size: 10px; white-space: nowrap; font-weight: 650; color: var(--frame-ink); opacity: .8; }
-.eveningReflection { flex-wrap: nowrap; font-size: 11px; font-weight: 550; line-height: 1.3; }
+.eveningState { flex: none; font-size: 10px; font-weight: 650; color: var(--frame-ink); opacity: .8; }
+.eveningReflection { font-size: 11px; font-weight: 550; line-height: 1.3; }
 .eveningReflection > span { display: inline-flex; gap: 3px; align-items: center; }
 .eveningReflection svg { width: 13px; height: 13px; flex: none; }
 .eveningReflection b { font-variant-numeric: tabular-nums; }
 .mood { flex: 1 1 0; min-width: 0; }
-.mood > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.eveningHeadline .morningTitle,
+.mood > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 @container (max-width: 310px) {
   .eveningReflection { column-gap: 6px; }
