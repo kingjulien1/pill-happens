@@ -2,6 +2,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Orbit, ChevronDown } from "lucide-react";
 import { useJournalState } from "@/providers/journal-provider";
+import { toast } from "@/features/notifications/journal-toast";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { formatDay, toLocalInput } from "@/lib/domain";
 import {
@@ -11,7 +12,7 @@ import {
   type JournalEvent,
 } from "./event";
 import { eventOption, eventKindFor } from "./event-catalog";
-import { eventTone } from "./event-mark";
+import { EventMark, eventTone } from "./event-mark";
 import { eventTrackingDay } from "@/features/journal/lib/notebook";
 import { EventPicker } from "./event-picker";
 import s from "./events.module.css";
@@ -82,7 +83,7 @@ export function EventEditor({
   selection: Selection;
   timezone: string;
   close: () => void;
-  saved: (message: string) => void;
+  saved: () => void;
 }) {
   const { data, mutate, busy } = useJournalState();
   const ratingsId = useId();
@@ -114,7 +115,7 @@ export function EventEditor({
     e.preventDefault();
     setError("");
     try {
-      await mutate(
+      const result = await mutate(
         "events",
         {
           action: selection.original ? "update" : "create",
@@ -125,7 +126,40 @@ export function EventEditor({
         "POST",
         false,
       );
-      saved("Event saved to your timeline.");
+      const event = result.data.events?.find((e) => e.id === selection.id);
+      if (!event)
+        throw new Error(
+          "The event could not be confirmed. Your form is still open.",
+        );
+      const option = eventOption(event);
+      toast.success(event.title || option.name, {
+        icon: <EventMark option={option} />,
+        journalScope: result.notificationScope,
+        heading: selection.original
+          ? "Journal event updated"
+          : "Journal event logged",
+        details: {
+          facts: [
+            { label: "Event", value: option.name },
+            {
+              label: "Recorded for",
+              value: [formatDay(event.day), event.time]
+                .filter(Boolean)
+                .join(" · "),
+            },
+            ...eventRatings
+              .filter((r) => event[r.key] != null)
+              .map((r) => ({ label: r.label, value: event[r.key] + " / 10" })),
+          ],
+          links: [
+            {
+              label: "Open recorded event",
+              href: "/journal?event=" + encodeURIComponent(event.id),
+            },
+          ],
+        },
+      });
+      saved();
     } catch (reason) {
       setError(
         reason instanceof Error ? reason.message : "Could not save this event.",
@@ -133,8 +167,10 @@ export function EventEditor({
     }
   }
   async function remove() {
+    const original = selection.original;
+    if (!original) return;
     try {
-      await mutate(
+      const result = await mutate(
         "events",
         {
           action: "delete",
@@ -144,7 +180,16 @@ export function EventEditor({
         "POST",
         false,
       );
-      saved("Event deleted.");
+      toast.success(original.title || eventOption(original).name, {
+        icon: <EventMark option={eventOption(original)} />,
+        journalScope: result.notificationScope,
+        heading: "Journal event removed",
+        details: {
+          facts: [{ label: "Recorded for", value: formatDay(original.day) }],
+          links: [{ label: "Open journal", href: "/journal" }],
+        },
+      });
+      saved();
     } catch (reason) {
       setError(
         reason instanceof Error

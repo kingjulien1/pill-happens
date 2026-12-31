@@ -2,6 +2,8 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import {
+  Sunrise,
+  Moon,
   CalendarDays,
   CalendarRange,
   Clock3,
@@ -30,6 +32,7 @@ import {
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import { INTAKE_ROUTES } from "@/features/intakes/lib/intake-routes";
 import { reflectionStats } from "./lib/reflection-writing";
+import { checkInFields, periodTitle } from "./lib/check-in-fields";
 import styles from "./journal-reference.module.css";
 
 type ReferenceProps = {
@@ -77,6 +80,25 @@ function ReferenceLink({
           event.defaultPrevented
         )
           return;
+        if (reference.kind === "checkInField") {
+          const surface = event.currentTarget.closest<HTMLElement>(
+            "[data-journal-day-surface]",
+          );
+          if (surface?.dataset.journalDaySurface === reference.day) {
+            const panel = surface.querySelector(
+              `[data-bookend="${reference.period}"]`,
+            );
+            if (panel) {
+              event.preventDefault();
+              panel.dispatchEvent(
+                new CustomEvent("journal:check-in-field", {
+                  detail: reference.field,
+                }),
+              );
+              return;
+            }
+          }
+        }
         rememberJournalDestination(href.split(/[?#]/u)[0]);
       }}
     >
@@ -492,19 +514,81 @@ export function ReflectionJournalReference(
 
 export function JournalReference(props: ReferenceProps) {
   switch (props.reference.kind) {
+    case "checkInField": {
+      const { day, period, field: key } = props.reference;
+      const fields = checkInFields(
+        props.catalog.checkIns.get(day + ":" + period),
+      );
+      const field = fields.find((f) => f.key === key),
+        whole = key === "section" && fields.length > 0;
+      const text = whole
+        ? periodTitle[period]
+        : field
+          ? field.label === "Feeling"
+            ? field.value
+            : field.label + " · " + field.value
+          : "Unavailable check-in detail";
+      const Icon = period === "morning" ? Sunrise : Moon;
+      return (
+        <ReferenceLink
+          {...props}
+          title={periodTitle[period] + " · " + shortDate(day)}
+          label={text + " · " + periodTitle[period]}
+          unavailable={!whole && !field}
+          pigment={
+            period === "morning"
+              ? "var(--color-amber-300)"
+              : "var(--color-indigo-300)"
+          }
+        >
+          <Symbol>
+            <Icon size={15} />
+          </Symbol>
+          <span className={styles.fieldLabel}>{text}</span>
+        </ReferenceLink>
+      );
+    }
     case "event": {
       const event = props.catalog.events.get(props.reference.id);
       const option = event ? eventOption(event) : customEvent;
       const name = event?.title || (event ? option.name : "Unavailable event");
-      const date = event ? [shortDate(event.day),event.time].filter(Boolean).join(" · ") : "No longer in this journal";
-      return <ReferenceLink {...props} title={name+" · "+date} label={name+" · "+date} pigment="var(--color-violet-300)" unavailable={!event}>
-        <Symbol><EventMark option={option} size={16}/></Symbol>
-        <span className={styles.copy}><span className={styles.name} data-reference-name>{name}</span><span className={styles.detail} data-reference-detail>{date}</span></span>
-      </ReferenceLink>;
+      const date = event
+        ? [shortDate(event.day), event.time].filter(Boolean).join(" · ")
+        : "No longer in this journal";
+      return (
+        <ReferenceLink
+          {...props}
+          title={name + " · " + date}
+          label={name + " · " + date}
+          pigment="var(--color-violet-300)"
+          unavailable={!event}
+        >
+          <Symbol>
+            <EventMark option={option} size={16} />
+          </Symbol>
+          <span className={styles.copy}>
+            <span className={styles.name} data-reference-name>
+              {name}
+            </span>
+            <span className={styles.detail} data-reference-detail>
+              {date}
+            </span>
+          </span>
+        </ReferenceLink>
+      );
     }
     case "type": {
       const label = getMedicationType(props.reference.form).label;
-      return <ReferenceLink {...props} title={label} label={`Medication type: ${label}`} pigment="var(--color-violet-300)">{label}</ReferenceLink>;
+      return (
+        <ReferenceLink
+          {...props}
+          title={label}
+          label={`Medication type: ${label}`}
+          pigment="var(--color-violet-300)"
+        >
+          {label}
+        </ReferenceLink>
+      );
     }
     case "medication":
       return (

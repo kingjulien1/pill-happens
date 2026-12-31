@@ -1,5 +1,6 @@
 "use client";
 
+import { JournalBookend } from "./journal-bookend";
 import { JournalDayBrief } from "./journal-day-brief";
 import { JournalReviewPanel } from "./journal-review-panel";
 import { useId, useMemo, useRef, useState, type RefObject } from "react";
@@ -167,7 +168,8 @@ export function JournalCheckIn({
           day: "numeric",
         })}
       >
-        <div className={styles.body} data-journal-sections>
+        <div className={styles.body} data-journal-sections data-journal-day-surface={day}>
+          {open && <JournalBookend day={day} period="morning" />}
           <CheckInSection
             caption={pageLabel}
             detail={`${stats.words} ${stats.words === 1 ? "word" : "words"} · ${stats.paragraphs} ${stats.paragraphs === 1 ? "paragraph" : "paragraphs"}`}
@@ -214,6 +216,7 @@ export function JournalCheckIn({
               />
             </div>
           </CheckInSection>
+          {open && <JournalBookend day={day} period="evening" />}
           <CheckInSection caption="Day in brief">
             <JournalDayBrief key={day} day={day} note={writing.note} />
           </CheckInSection>

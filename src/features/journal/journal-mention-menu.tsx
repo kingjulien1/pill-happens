@@ -14,7 +14,7 @@ import {
   type MouseEvent,
 } from "react";
 import {
-  AtSign,
+  AtSign, Hash, Sunrise, Moon,
   DollarSign,
   CalendarDays,
   CalendarRange,
@@ -221,7 +221,7 @@ export function useJournalMentionMenu({
         ),
       });
       setActive({ key, index: 0 });
-    }, JOURNAL_MENTION_DELAY);
+    }, token.trigger === "#" ? 70 : JOURNAL_MENTION_DELAY);
     return () => clearTimeout(timer);
   }, [visible, key, token, data, today, now, referenceDay]);
 
@@ -553,7 +553,7 @@ export function useJournalMentionMenu({
     },
     help: (
       <span id={helpId} className="sr-only">
-        Type $ for logged events, @ for medications, types, ingredients and categories, or / for days, weeks and journal pages. Pause for suggestions. Up and Down browse; Right opens
+        Type # for this day’s check-in fields, $ for logged events, @ for medications, types, ingredients and categories, or / for days, weeks and journal pages. Pause for suggestions. Up and Down browse; Right opens
         linked intakes or journals, Left closes them. Enter or Tab inserts the
         highlighted link. A space after the trigger or Escape dismisses
         suggestions.
@@ -573,7 +573,7 @@ export function useJournalMentionMenu({
       >
         <div className={styles.header}>
           <span className={styles.mark} aria-hidden="true">
-            {token?.trigger === "$" ? <DollarSign aria-hidden size={17} /> : token?.trigger === "/" ? (
+            {token?.trigger === "#" ? <Hash size={17} /> : token?.trigger === "$" ? <DollarSign aria-hidden size={17} /> : token?.trigger === "/" ? (
               <Slash size={17} strokeWidth={2.3} />
             ) : (
               <AtSign size={17} strokeWidth={2.3} />
@@ -581,7 +581,7 @@ export function useJournalMentionMenu({
           </span>
           <div>
             <strong>
-              {token?.trigger === "$" ? "Link a recorded event" : token?.trigger === "/"
+              {token?.trigger === "#" ? "Reference a check-in" : token?.trigger === "$" ? "Link a recorded event" : token?.trigger === "/"
                 ? "Link a journal moment"
                 : "Link a little context"}
             </strong>
@@ -632,7 +632,7 @@ export function useJournalMentionMenu({
                 <i />
                 <i />
                 <i />
-                {token?.trigger === "$" ? <DollarSign aria-hidden size={17} /> : token?.trigger === "/" ? (
+                {token?.trigger === "#" ? <Hash size={17} /> : token?.trigger === "$" ? <DollarSign aria-hidden size={17} /> : token?.trigger === "/" ? (
                   <Slash size={21} strokeWidth={2.1} />
                 ) : (
                   <AtSign size={21} strokeWidth={2.1} />
@@ -680,7 +680,7 @@ export function useJournalMentionMenu({
                   day: "Day",
                   week: "Week",
                   reflection: "Journal",
-                  event:"Event",
+                  event:"Event", checkInField:"Check-in",
                 }[item.kind];
                 return (
                   <div
@@ -722,7 +722,7 @@ export function useJournalMentionMenu({
                         }
                         aria-hidden="true"
                       >
-                        {reference?.kind === "category" ? (
+                        {item.kind === "checkInField" ? (item.period === "morning" ? <Sunrise size={16}/> : <Moon size={16}/>) : reference?.kind === "category" ? (
                           <MedicationIndicatorMark
                             kind={reference.category}
                             size={28}

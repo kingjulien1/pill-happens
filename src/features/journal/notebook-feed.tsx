@@ -1,7 +1,15 @@
 "use client";
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import dynamic from "next/dynamic";
+import { toast } from "@/features/notifications/journal-toast";
+import { useJournalState } from "@/providers/journal-provider";
 import { useSearchParams } from "next/navigation";
 import {
   AudioLines,
@@ -89,7 +97,8 @@ export function NotebookFeed({
   const [sessionGrouping, setSessionGrouping] = useState<Grouping | null>(null);
   const by = sessionGrouping ?? stored;
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [message, setMessage] = useState("");
+  const { notificationScope } = useJournalState();
+  const missingNotice = useRef("");
   const [eventFilter, setEventFilter] = useState<ReturnType<
     typeof eventOption
   > | null>(null);
@@ -124,6 +133,24 @@ export function NotebookFeed({
     () => groupMoments(matching.slice(0, limit), by),
     [matching, limit, by],
   );
+  useEffect(() => {
+    if (!linked || target !== -1) {
+      missingNotice.current = "";
+      return;
+    }
+    if (missingNotice.current === linked) return;
+    missingNotice.current = linked;
+    toast.info("The linked event could not be found in this journal.", {
+      journalScope: notificationScope,
+      heading: "Event unavailable",
+      details: {
+        paragraphs: [
+          "This link may refer to a removed event or a different journal.",
+        ],
+        links: [{ label: "Open journal", href: "/journal" }],
+      },
+    });
+  }, [linked, target, notificationScope]);
   const linkedMoment = target >= 0 ? moments[target] : undefined;
   const pinned = linkedMoment && !matching.slice(0,limit).includes(linkedMoment) ? linkedMoment : undefined;
   function showType(event: JournalEvent) {
@@ -136,7 +163,6 @@ export function NotebookFeed({
     setSelection({ id: event.id, fields: event, original: event });
   }
   function start(source: EventFields["source"]) {
-    setMessage("");
     setSelection({
       id: crypto.randomUUID(),
       fields: newEvent(toLocalInput(new Date(), zone), source),
@@ -156,42 +182,36 @@ export function NotebookFeed({
           role="group"
           aria-label="Create an entry"
         >
-          <button type="button" className={s.launch} onClick={(e) => onDay(today, e.currentTarget, false)}>
-            <span className={s.launchMark}><PenLine aria-hidden /></span>
-            <span><strong>Write a journal entry</strong><small>Open today’s page</small></span>
+          <button
+            type="button"
+            className={s.launch}
+            onClick={(e) => onDay(today, e.currentTarget, false)}
+          >
+            <span className={s.launchMark}>
+              <PenLine aria-hidden />
+            </span>
+            <span>
+              <strong>Write a journal entry</strong>
+              <small>Open today’s page</small>
+            </span>
             <ChevronRight className={s.launchArrow} aria-hidden />
           </button>
-          <button type="button" className={s.launch} onClick={() => start("direct")}>
-            <span className={s.launchMark}><AudioLines aria-hidden /></span>
-            <span><strong>Log an event</strong><small>Record a moment or bring in a note</small></span>
+          <button
+            type="button"
+            className={s.launch}
+            onClick={() => start("direct")}
+          >
+            <span className={s.launchMark}>
+              <AudioLines aria-hidden />
+            </span>
+            <span>
+              <strong>Log an event</strong>
+              <small>Record a moment or bring in a note</small>
+            </span>
             <ChevronRight className={s.launchArrow} aria-hidden />
           </button>
         </div>
-        <ToggleGroup<Grouping>
-          className={s.groupSwitch}
-          aria-label="Group journal by"
-          value={[by]}
-          onValueChange={([next]) => {
-            if (!next) return;
-            try {
-              localStorage.setItem(preference, next);
-              setSessionGrouping(null);
-              window.dispatchEvent(new Event("journal-grouping-change"));
-            } catch {
-              setSessionGrouping(next);
-            }
-          }}
-        >
-          <ToggleGroupItem value="week">Week</ToggleGroupItem>
-          <ToggleGroupItem value="month">Month</ToggleGroupItem>
-        </ToggleGroup>
       </header>
-      <p role="status" className={s.message}>
-        {message ||
-          (linked && target === -1
-            ? "This event is unavailable in this journal."
-            : "")}
-      </p>
       {eventFilter && (
         <div className={s.filtered}>
           <span>
@@ -229,6 +249,28 @@ export function NotebookFeed({
           </div>
         </section>
       )}
+      {groups.length > 0 && (
+        <div className={s.groupPlacement}>
+          <ToggleGroup<Grouping>
+            className={s.groupSwitch}
+            aria-label="Group journal by"
+            value={[by]}
+            onValueChange={([next]) => {
+              if (!next) return;
+              try {
+                localStorage.setItem(preference, next);
+                setSessionGrouping(null);
+                window.dispatchEvent(new Event("journal-grouping-change"));
+              } catch {
+                setSessionGrouping(next);
+              }
+            }}
+          >
+            <ToggleGroupItem value="week">Week</ToggleGroupItem>
+            <ToggleGroupItem value="month">Month</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+      )}
       {groups.map(([key, items]) => {
         const label = periodLabel(key, by);
         const partial =
@@ -239,7 +281,10 @@ export function NotebookFeed({
           <section className={s.period} key={key} aria-label={label}>
             <header className={s.periodHead}>
               <h3 className="intake-card-time">{label}</h3>
-              <span className="sr-only">{count(items.length, "entry", "entries")}{partial && " shown"}</span>
+              <span className="sr-only">
+                {count(items.length, "entry", "entries")}
+                {partial && " shown"}
+              </span>
             </header>
             {items.map((item) =>
               item.kind === "event" ? (
@@ -251,7 +296,17 @@ export function NotebookFeed({
                   showSimilar={() => showType(item.event)}
                 />
               ) : (
-                <WritingRow key={item.key} page={item.page} headline={headlines[item.day]?.revision === item.page.checkIn.updatedAt ? headlines[item.day].title : undefined} onDay={onDay} />
+                <WritingRow
+                  key={item.key}
+                  page={item.page}
+                  headline={
+                    headlines[item.day]?.revision ===
+                    item.page.checkIn.updatedAt
+                      ? headlines[item.day].title
+                      : undefined
+                  }
+                  onDay={onDay}
+                />
               ),
             )}
           </section>
@@ -279,10 +334,7 @@ export function NotebookFeed({
           selection={selection}
           timezone={zone}
           close={() => setSelection(null)}
-          saved={(msg) => {
-            setMessage(msg);
-            setSelection(null);
-          }}
+          saved={() => setSelection(null)}
         />
       )}
     </div>

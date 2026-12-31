@@ -57,6 +57,7 @@ import type { ReflectionSaveControls } from "./use-reflection-save";
 import { Textarea } from "@/components/ui/textarea";
 import { useJournalMentionMenu } from "./journal-mention-menu";
 import { ReflectionWritingHelp } from "./reflection-writing-help";
+import { JournalBookend } from "./journal-bookend";
 import { ReflectionMarkdown } from "./reflection-markdown";
 import type { DailyCheckInPeriod } from "@/features/check-ins/lib/daily-check-in";
 import {
@@ -751,6 +752,7 @@ export function ReflectionDialog({
           role="region"
           aria-label="Writing space content"
           tabIndex={0}
+          data-journal-day-surface={day}
           data-writing-scroll
         >
           <header className={styles.header} data-writing-header>
@@ -1049,6 +1051,7 @@ export function ReflectionDialog({
             onOpenChange={setHelp}
             returnFocus={helpButton}
           />
+          {open && <JournalBookend day={day} period="morning" />}
           <div
             className={styles.workspace}
             data-view={view}
@@ -1105,7 +1108,7 @@ export function ReflectionDialog({
                 }}
                 className={styles.writingArea}
                 maxLength={DAILY_JOURNAL_MAX_LENGTH}
-                placeholder="Write your reflection… @ links medications and categories; / links days, weeks and journals."
+                placeholder="Write your reflection… Type # to link a morning reading or an evening feeling."
                 spellCheck
                 autoCapitalize="sentences"
                 disabled={disabled}
@@ -1141,6 +1144,7 @@ export function ReflectionDialog({
               </div>
             </section>
           </div>
+          {open && <JournalBookend day={day} period="evening" />}
           <DialogFooterNavigation disabled={finishing} />
           <span className="sr-only" role="status">
             {finishing ? "Returning to your check-in…" : ""}

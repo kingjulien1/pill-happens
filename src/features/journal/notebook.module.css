@@ -115,10 +115,6 @@
   background: #5a526d;
   box-shadow: inset 0 0 0 1px #d8c8ed61;
 }
-.message:empty {
-  display: none;
-}
-.message,
 .filtered {
   margin-top: 0.7rem;
   font-size: 0.75rem;
@@ -536,31 +532,25 @@
   --accent: #9ce8da;
   display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
   min-height: 64px; gap: .85rem; padding: .5rem .7rem; text-align: start;
-  border: 5px solid transparent; border-radius: 17px;
-  color: #f3f5ff; background: var(--journal-panel-content) padding-box, var(--draft-shelf-surface) border-box;
+  border-radius: 17px;
+  color: #f3f5ff;
 }
 .createActions .launch:nth-child(2) { --accent: #efb9e8; }
 .launch strong, .launch small { display: block; white-space: normal; }
 .launch strong { font: 700 .94rem/1.3 var(--font-sans); }
 .launch small { color: #cfcee3; font: 500 .75rem/1.45 var(--font-sans); }
 .launchMark, .launch .launchArrow { color: var(--accent); background: #abbcff13; border: 1px solid #cbd9ff30; border-radius: 10px; }
-.launchMark { display: grid; place-items: center; width: 40px; height: 40px; }
-.launchMark svg { width: 20px; height: 20px; }
 .launch .launchArrow { width: 32px; height: 32px; padding: 6px; }
 .launch:hover, .launch:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
 .periodHead { display: grid; grid-template-columns: minmax(8px,1fr) auto minmax(8px,1fr); align-items: center; gap: .8rem; }
 .periodHead::before,.periodHead::after { content: ''; height: 1px; opacity: .55; background: linear-gradient(90deg, transparent, currentColor); }
 .periodHead::after { transform: rotate(180deg); }
 .periodHead h3 { margin: 0; font-size: .95rem; line-height: 1.4; font-weight: 700; text-align: center; }
-.record { color: #f4f2ff; --quiet: #cccee2; --ink: #f4f2ff; border: 3px solid transparent; border-radius: 15px; background: var(--journal-panel-content) padding-box, var(--draft-shelf-surface) border-box; }
-.record .tile { background: color-mix(in srgb,var(--tone) 13%,#30304f); border: 1px solid color-mix(in srgb,var(--tone) 33%,transparent); border-radius: 9px; }
+.record { color: #f4f2ff; --quiet: #cccee2; --ink: #f4f2ff; border-radius: 15px; }
 .record .metadata { color: #c9cbe0; }
-.eventBody { background: var(--draft-shelf-expanded); border-radius: 0 0 11px 11px; }
+.eventBody { background: #192a3c4d; border-radius: 0 0 11px 11px; }
 
 .canvas {padding-top:clamp(.55rem,2vw,1.05rem)}
-.record {box-shadow:0 0 0 3.75px color-mix(in srgb,var(--tone) 30%,#342b52)}
-.record .tile {flex-basis:36px;height:36px;background:radial-gradient(ellipse at 75% 15%,color-mix(in srgb,var(--tone) 27%,transparent),transparent 74%),#2b2944;box-shadow:inset 0 -2px 0 #11112350}
-.record .tile svg {width:19.2px;height:19.2px;stroke-width:2.4}
 .read {padding-inline-end:.65rem}
 .eventRatings {display:flex;flex-wrap:wrap;gap:.45rem 1.15rem;margin:0}
 .eventRatings dt {font-size:.72rem;color:var(--quiet)}
@@ -568,3 +558,11 @@
 .activity > .activitySummary {display:flex;align-items:center;width:100%;gap:.7rem;text-align:start}
 .activity > .activitySummary > span:nth-child(2) {display:grid}
 .activity > .activitySummary .spark {margin-inline-start:auto}
+.groupPlacement {display:flex;justify-content:center;margin:clamp(1.45rem,5vw,2.4rem) 0 clamp(2.1rem,6vw,3rem);}
+.groupPlacement .groupSwitch {margin:0;}
+.groupPlacement + .period {margin-top:0;}
+.canvas .record,.createActions button.launch {border:1.5px solid #c9c4ed49;box-shadow:none;background:radial-gradient(ellipse at 86% 96%,#6f63823d,transparent 58%),linear-gradient(112deg,#41344e,#4b405e 62%,#414560);}
+.canvas [data-record-kind=event],.createActions button.launch:nth-child(2) {border-color:#a6cce145;background:radial-gradient(ellipse at 82% 0%,#39778b46,transparent 59%),linear-gradient(114deg,#2c3c54,#334e63 67%,#374963);}
+.record .tile,.createActions .launchMark {display:grid;place-items:center;flex-basis:41px;width:41px;height:41px;color:#eff4ff;
+ border:1px solid #d5daff50;border-radius:11px;background:linear-gradient(129deg,#7054a0,#51569b 37%,#3c64a4 67%,#4284a2);box-shadow:none;}
+.record .tile svg,.launchMark svg {width:22px;height:22px;stroke-width:2.4;}

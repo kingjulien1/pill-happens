@@ -311,3 +311,5 @@ a.reference:focus-visible {
     color: var(--muted-foreground);
   }
 }
+
+.fieldLabel {min-width:0;max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

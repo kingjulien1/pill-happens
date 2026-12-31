@@ -321,7 +321,7 @@ export function JournalProvider({
           );
         }
         if (!res.ok)
-          throw new Error(result.error || "Your change couldn't be saved.");
+          throw Object.assign(new Error(result.error || "Your change couldn't be saved."), {status: res.status});
         const {
           _undo: receipt,
           _unchanged,

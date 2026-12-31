@@ -1,6 +1,6 @@
 "use client";
 
-import { EveningJournalSection } from "./evening-journal-section";
+import { JournalBookend } from "./journal-bookend";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -43,10 +43,10 @@ export function JournalEntryPage({ day }: { day: string }) {
   return (
     <div
       className={styles.page}
+      data-journal-day-surface={day}
       data-journal-entry-page
       data-journal-entry-day={day}
     >
-      <ReferenceBackLink href="/journal">Your journal</ReferenceBackLink>
       <PageHeading
         title="Daily Journal"
         context={formatDay(day, { month: "short", year: "numeric" })}
@@ -54,7 +54,9 @@ export function JournalEntryPage({ day }: { day: string }) {
       >
         Read this day’s saved page, or open Journal Check-In to pick up your draft.
       </PageHeading>
+      <ReferenceBackLink href="/journal">Your journal</ReferenceBackLink>
       <JournalCheckIn key={day} data={data} day={day} />
+      <JournalBookend day={day} period="morning" />
       {note.trim() ? (
         <>
           <div className={styles.readingMeta}>
@@ -103,7 +105,7 @@ export function JournalEntryPage({ day }: { day: string }) {
             : "There is no saved journal entry for this check-in yet. Open it whenever you want to leave a few words."}
         </ReferenceEmpty>
       )}
-      <EveningJournalSection day={day} records={data.dailyCheckIns} />
+      <JournalBookend day={day} period="evening" />
       <CompactDayGoals data={data} day={day} title="Goals on this day" />
       <nav className={styles.readingFooter} aria-label="Related journal pages">
         <Button

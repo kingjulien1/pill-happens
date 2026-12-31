@@ -1,8 +1,10 @@
+import { checkInFields, fieldHref, periodTitle } from "./check-in-fields";
 import { eventOption } from "@/features/events/event-catalog";
 import { savedJournalWriting } from "./journal-library";
 import { MEDICATION_TYPES, MEDICATION_TYPE_VALUES, type MedicationType } from "@/features/medications/lib/medication-types";
 import { DAILY_JOURNAL_MAX_LENGTH, dailyJournalPages } from "./daily-journal";
 import {
+  checkInForDay,
   type DailyCheckIn,
   type DailyCheckInPeriod,
 } from "@/features/check-ins/lib/daily-check-in";
@@ -28,7 +30,7 @@ import {
 
 export type JournalMentionToken = {
   start: number;
-  trigger: "@" | "/" | "$";
+  trigger: "@" | "/" | "$" | "#";
   /** The caret, in the textarea's UTF-16 coordinates. */
   end: number;
   query: string;
@@ -52,6 +54,12 @@ export type JournalMention = {
 };
 
 export type JournalMentionReference =
+  | {
+      kind: "checkInField";
+      day: string;
+      period: DailyCheckInPeriod;
+      field: string;
+    }
   | { kind: "event"; id: string }
   | { kind: "medication"; id: string }
   | { kind: "type"; form: MedicationType }
@@ -197,7 +205,10 @@ export function getJournalMentionToken(
   let at = start - 1;
   while (at >= 0) {
     if (
-      (value[at] === "@" || value[at] === "/" || value[at] === "$") &&
+      (value[at] === "@" ||
+        value[at] === "/" ||
+        value[at] === "$" ||
+        value[at] === "#") &&
       (!value[at - 1] || /[\s([{"'“‘>*_~\p{Ps}\p{Pi}]/u.test(value[at - 1]))
     )
       break;
@@ -211,7 +222,10 @@ export function getJournalMentionToken(
   if (slashes % 2 || mentionIsShielded(value, at)) return null;
   const query = value.slice(at + 1, start);
   if (value[at] === "$" && /^\d/.test(query) && !/^\d{4}-[\d-]*$/.test(query)) return null;
-  if (/[\s@$`<>\[\]{}!?:;=|\\]/u.test(query)) return null;
+  if (value[at] === "#") {
+    // A space immediately after # belongs to a Markdown heading.
+    if (/^\s|[#@$`<>\[\]{}!?:;=|\\\r\n]/u.test(query)) return null;
+  } else if (/[\s#@$`<>\[\]{}!?:;=|\\]/u.test(query)) return null;
   let replacementEnd = start;
   if (
     start > at + 1 &&
@@ -258,6 +272,17 @@ export function parseJournalMentionHref(
   href: string,
 ): JournalMentionReference | null {
   if (/[\s\\#\p{Cc}\p{Cf}]/u.test(href)) return null;
+  const field =
+    /^\/journal\/(\d{4}-\d{2}-\d{2})\?checkIn=(morning|evening)&field=([a-zA-Z0-9_-]{1,120})$/.exec(
+      href,
+    );
+  if (field && isValidDayKey(field[1]))
+    return {
+      kind: "checkInField",
+      day: field[1],
+      period: field[2] as DailyCheckInPeriod,
+      field: field[3],
+    };
   const eventId = /^\/journal\?event=([^&/?#]+)$/.exec(href)?.[1];
   if (eventId) {
     const id = decodeJournalReferenceId(eventId);
@@ -561,12 +586,51 @@ export function searchJournalMentions(
   data: AppData,
   query: string,
   today: string,
-  trigger: "@" | "/" | "$" = "@",
+  trigger: "@" | "/" | "$" | "#" = "@",
   now: Date | string = new Date(),
   referenceDay?: string,
 ): JournalMention[] {
   const search = normalizeJournalMentionText(query);
   if (search.length > QUERY_LIMIT || /^\s/u.test(query)) return [];
+  if (trigger === "#") {
+    const day = referenceDay ?? today;
+    if (!isValidDayKey(day)) return [];
+    return (["morning", "evening"] as const).flatMap((period) => {
+      const fields = checkInFields(
+        checkInForDay(data.dailyCheckIns, day, period),
+      );
+      if (!fields.length) return [];
+      return [
+        { key: "section", label: periodTitle[period], value: "Whole section" },
+        ...fields,
+      ]
+        .filter(
+          (f) =>
+            normalizeJournalMentionText(
+              [period, f.label, f.value].join(" "),
+            ).includes(search) ||
+            search
+              .split(/\s+/)
+              .every((word) =>
+                normalizeJournalMentionText(
+                  [period, f.label, f.value].join(" "),
+                ).includes(word),
+              ),
+        )
+        .map((f) => ({
+          kind: "checkInField" as const,
+          key: period + ":" + f.key,
+          day,
+          period,
+          label: f.label === "Feeling" ? f.value : f.label,
+          detail:
+            f.key === "section"
+              ? "Whole section"
+              : (f.label === "Feeling" ? "Feeling" : f.value) + " · " + period,
+          href: fieldHref(day, period, f.key),
+        }));
+    });
+  }
   const candidates: ScoredMention[] = [];
   const medications = sortMedicationsByUsage(data.medications, data.intakes);
   const add = (mention: JournalMention, score: number, order: number) => {
@@ -682,9 +746,17 @@ export function searchJournalMentions(
       );
     }
     for (const [order, form] of MEDICATION_TYPES.entries()) {
-      add({ key: `type:${form.value}`, kind: "type", label: form.label,
-        detail: "Medication type", href: `/medications?type=${form.value}` },
-        matchScore(search, form.value, form.label, form.units), order);
+      add(
+        {
+          key: `type:${form.value}`,
+          kind: "type",
+          label: form.label,
+          detail: "Medication type",
+          href: `/medications?type=${form.value}`,
+        },
+        matchScore(search, form.value, form.label, form.units),
+        order,
+      );
     }
     for (const [order, category] of MEDICATION_CATEGORIES.entries()) {
       const count = medications.filter((medication) =>
@@ -712,20 +784,48 @@ export function searchJournalMentions(
   } else {
     if (!isValidDayKey(today)) return [];
     const catalog = createJournalReferenceCatalog(data, today);
-    for (const [order, event] of [...catalog.events.values()].sort((a,b)=>b.day.localeCompare(a.day) || b.time.localeCompare(a.time)).entries()) {
+    for (const [order, event] of [...catalog.events.values()]
+      .sort(
+        (a, b) => b.day.localeCompare(a.day) || b.time.localeCompare(a.time),
+      )
+      .entries()) {
       const option = eventOption(event);
       const label = event.title || option.name;
-      const preview = (event.note || event.context || event.impact || "").replace(/\s+/g," ").slice(0,84);
-      add({kind:"event",key:"event:"+event.id,label,day:event.day,
-        detail:[event.day,event.time,preview || option.category].filter(Boolean).join(" · "),
-        href:"/journal?event="+encodeURIComponent(event.id)},
-        matchScore(search,label,option.name,event.day,option.category,"event",preview),order);
+      const preview = (event.note || event.context || event.impact || "")
+        .replace(/\s+/g, " ")
+        .slice(0, 84);
+      add(
+        {
+          kind: "event",
+          key: "event:" + event.id,
+          label,
+          day: event.day,
+          detail: [event.day, event.time, preview || option.category]
+            .filter(Boolean)
+            .join(" · "),
+          href: "/journal?event=" + encodeURIComponent(event.id),
+        },
+        matchScore(
+          search,
+          label,
+          option.name,
+          event.day,
+          option.category,
+          "event",
+          preview,
+        ),
+        order,
+      );
     }
     if (trigger === "$") {
-      return candidates.sort((a, b) => a.score - b.score || a.order - b.order)
-        .slice(0, RESULT_LIMIT).map(({ mention }) => mention);
+      return candidates
+        .sort((a, b) => a.score - b.score || a.order - b.order)
+        .slice(0, RESULT_LIMIT)
+        .map(({ mention }) => mention);
     }
-    const writings = new Map(savedJournalWriting(data.dailyCheckIns).map(page=>[page.day,page]));
+    const writings = new Map(
+      savedJournalWriting(data.dailyCheckIns).map((page) => [page.day, page]),
+    );
     const days = new Map([...catalog.days].filter(([key]) => key <= today));
     days.set(today, days.get(today) ?? { intakes: 0, checkIns: 0 });
     const exact = parseJournalCalendarReference(query, today, referenceDay);
@@ -764,8 +864,21 @@ export function searchJournalMentions(
           .filter(Boolean)
           .join(" · ") || "No entries";
       const page = writings.get(day);
-      const children = reflectionChildren(catalog.reflections.get(day), day).map(child=>page ? {...child,
-        detail:[page.day, page.words+" words",page.excerpt.slice(0,72)].join(" · ")} : child);
+      const children = reflectionChildren(
+        catalog.reflections.get(day),
+        day,
+      ).map((child) =>
+        page
+          ? {
+              ...child,
+              detail: [
+                page.day,
+                page.words + " words",
+                page.excerpt.slice(0, 72),
+              ].join(" · "),
+            }
+          : child,
+      );
       add(
         {
           key: `day:${day}`,
@@ -783,12 +896,14 @@ export function searchJournalMentions(
       );
       // Journal results are direct only when explicitly requested, otherwise children stay collapsed.
       for (const child of children) {
-        if (
-          exact?.kind === "reflection" &&
-          day === exact.day
-        )
+        if (exact?.kind === "reflection" && day === exact.day)
           add(child, -3, order);
-        else if (search && page) add({...child,label:page.title},matchScore(search,page.title,page.excerpt,"journal page"),order);
+        else if (search && page)
+          add(
+            { ...child, label: page.title },
+            matchScore(search, page.title, page.excerpt, "journal page"),
+            order,
+          );
       }
     }
     const weekKeys = new Set(
@@ -875,6 +990,7 @@ export function applyJournalMention(
     !reference ||
     reference.kind !== mention.kind ||
     (token.trigger === "$" && reference.kind !== "event") ||
+    (token.trigger === "#") !== (reference.kind === "checkInField") ||
     (token.trigger === "@") !==
       ["medication", "ingredient", "category", "type", "intake"].includes(
         reference.kind,
@@ -970,7 +1086,13 @@ export function createJournalReferenceCatalog(
     categories,
     intakes,
     reflections,
-    events: new Map((data?.events ?? []).map(event=>[event.id,event])),
+    checkIns: new Map(
+      (data?.dailyCheckIns ?? []).map((r) => [
+        r.day + ":" + (r.period ?? "evening"),
+        r,
+      ]),
+    ),
+    events: new Map((data?.events ?? []).map((event) => [event.id, event])),
     days,
     weeks,
     timezone,

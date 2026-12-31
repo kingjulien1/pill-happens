@@ -17,7 +17,6 @@
   margin-top: calc(-50px - var(--journal-topbar-offset));
   padding: calc(50px + var(--journal-topbar-offset)) 0 1rem;
   min-height: clamp(17.25rem, 58vw, 23rem);
-  border-bottom: 3px solid #6f837c;
 }
 .desk,
 .shelf {

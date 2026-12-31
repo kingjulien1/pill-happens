@@ -1,3 +1,4 @@
+import { checkInFields, periodTitle } from "./check-in-fields";
 import { eventOption } from "@/features/events/event-catalog";
 import { getMedicationType } from "@/features/medications/lib/medication-types";
 import { DAILY_JOURNAL_MAX_LENGTH } from "./daily-journal";
@@ -61,12 +62,16 @@ const safeLabel = (value: string, fallback: string) => {
 /** Alternate local URLs for one entity produce one chip at its first occurrence. */
 function referenceKey(reference: JournalMentionReference) {
   switch (reference.kind) {
-    case "event": return "event:"+reference.id;
+    case "checkInField":
+      return [reference.day, reference.period, reference.field].join(":");
+    case "event":
+      return "event:" + reference.id;
     case "medication":
       return `medication:${reference.id}`;
     case "ingredient":
       return `ingredient:${normalizeJournalMentionText(reference.ingredient)}`;
-    case "type": return `type:${reference.form}`;
+    case "type":
+      return `type:${reference.form}`;
     case "category":
       return `category:${reference.category}`;
     case "intake":
@@ -85,9 +90,24 @@ function referenceLabel(
   catalog: JournalReferenceCatalog,
 ) {
   switch (reference.kind) {
+    case "checkInField": {
+      const fields = checkInFields(
+        catalog.checkIns.get(reference.day + ":" + reference.period),
+      );
+      const field = fields.find((f) => f.key === reference.field);
+      return reference.field === "section" && fields.length
+        ? periodTitle[reference.period]
+        : field
+          ? field.label === "Feeling"
+            ? field.value
+            : field.label
+          : "Unavailable check-in detail";
+    }
     case "event": {
-      const event=catalog.events.get(reference.id);
-      return event ? safeLabel(event.title || eventOption(event).name,"Journal event") : "Unavailable event";
+      const event = catalog.events.get(reference.id);
+      return event
+        ? safeLabel(event.title || eventOption(event).name, "Journal event")
+        : "Unavailable event";
     }
     case "medication":
       return safeLabel(
@@ -100,7 +120,8 @@ function referenceLabel(
       )?.[0];
       return safeLabel(medication?.activeIngredient ?? "", "Active Ingredient");
     }
-    case "type": return getMedicationType(reference.form).label;
+    case "type":
+      return getMedicationType(reference.form).label;
     case "category":
       return getMedicationCategory(reference.category).label;
     case "day":

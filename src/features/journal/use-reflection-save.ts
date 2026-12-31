@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  createElement,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { BookOpenCheck } from "lucide-react";
+import { toast } from "@/features/notifications/journal-toast";
+import { reflectionStats } from "./lib/reflection-writing";
+import { formatDay } from "@/lib/domain";
 import { useJournalState } from "@/providers/journal-provider";
 import type { DailyCheckIn, DailyCheckInPeriod } from "@/features/check-ins/lib/daily-check-in";
 import {
@@ -41,7 +50,8 @@ export function useReflectionSave({
   acknowledge: (updatedAt: string | null, note: string) => void;
   disabled: boolean;
 }) {
-  const { saveReflection, refresh, busy } = useJournalState();
+  const { saveReflection, refresh, busy, notificationScope } =
+    useJournalState();
   const online = useSyncExternalStore(
     subscribeOnline,
     () => navigator.onLine,
@@ -114,7 +124,22 @@ export function useReflectionSave({
   const controls: ReflectionSaveControls = {
     ...reflectionSaveDisplay(state, note, checkIn?.note ?? "", online),
     onSave: () => {
-      void controller.save();
+      void controller.save().then(() => {
+        if (controller.getSnapshot().status !== "saved") return;
+        const { words, readingMinutes } = reflectionStats(note);
+        toast.success(formatDay(day), {
+          icon: createElement(BookOpenCheck),
+          journalScope: notificationScope,
+          heading: "Journal entry saved",
+          details: {
+            facts: [
+              { label: "Words", value: String(words) },
+              { label: "Reading time", value: readingMinutes + " min" },
+            ],
+            links: [{ label: "Read journal entry", href: "/journal/" + day }],
+          },
+        });
+      });
     },
   };
   return {

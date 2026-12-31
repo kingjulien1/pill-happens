@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Component,
   lazy,
   Suspense,
   useCallback,
@@ -9,9 +8,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { StaticSkyFallback } from "./static-sky-fallback";
 import { useReducedMotion } from "@/hooks/use-media-query";
 import { INTAKE_DOCK_RESIZE_EVENT } from "@/features/intakes/use-intake-dock";
 import { LunarSurface, SolarSurface } from "./tracking-horizon";
@@ -20,19 +19,6 @@ import type { OrbitClock } from "./horizon-choreography";
 import styles from "./today-horizons.module.css";
 
 const CelestialBody = lazy(() => import("./horizon-body"));
-
-class StaticSkyFallback extends Component<
-  { children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 function HorizonBand({ kind }: { kind: BodyKind }) {
   const band = useRef<HTMLDivElement>(null);

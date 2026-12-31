@@ -22,7 +22,6 @@ export function StockConveyor({ rows }: { rows: StockReading[] }) {
   const train = Array.from({ length: copies }, () => rows).flat();
   return (
     <ItemContent ref={stage} className={s.yard} aria-hidden="true">
-      <ItemMedia className={s.catwalk} />
       <ItemMedia className={s.line}>
         <ItemMedia className={s.rollers} />
         {train.length > 0 && (
@@ -44,7 +43,14 @@ export function StockConveyor({ rows }: { rows: StockReading[] }) {
                     }
                   >
                     <ItemMedia className={s.bin}>
-                      <ItemMedia className={s.label}>{row.med.name}</ItemMedia>
+                      <ItemMedia className={s.floor} />
+                      <ItemMedia className={s.load} />
+                      <ItemMedia className={s.end} />
+                      <ItemMedia className={s.wall}>
+                        <ItemMedia className={s.label}>
+                          {row.med.name}
+                        </ItemMedia>
+                      </ItemMedia>
                     </ItemMedia>
                   </ItemMedia>
                 ))}

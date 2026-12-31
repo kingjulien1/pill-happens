@@ -13,6 +13,7 @@ const examples = [
   ["Checklist", "- [ ] A little task\n- [x] All done"],
   ["Quote", "> A thought to keep"],
   ["Link", "[A good read](https://example.com)"],
+  ["Check-in details", "#morning · #restfulness · #feeling"],
   ["Kit links", "@name · @ingredient · @category"],
   ["Days & weeks", "/Today · /Yesterday · /ThisWeek"],
   ["Journal pages", "/Today.Morning · /Yesterday.Evening"],
