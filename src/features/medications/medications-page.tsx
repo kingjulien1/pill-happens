@@ -14,9 +14,8 @@ import {
 import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import dashboardStyles from "@/features/goals/goals-page.module.css";
 import mentionStyles from "./medication-mention-filter.module.css";
-import { CollectionHeading } from "@/components/layout/library-summary";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -26,7 +25,10 @@ import { medicationNotificationSnapshot } from "@/features/notifications/lib/not
 import { useJournal, useDailyDerived } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
-import { MedicationLibraryCard } from "./cards/medication-library-card";
+import { MedicationIndex } from "./index/medication-index";
+import { ActivityReader } from "./index/activity-reader";
+import { medicationWeek } from "./index/index-readings";
+import { intakeHistoryIndex } from "@/features/intakes/lib/intake-history-index";
 import { MedicationDialogActions } from "./form/medication-dialog-actions";
 import {
   MedicationListHeading,
@@ -37,28 +39,21 @@ import type {
   MedicationFormControls,
 } from "./form/medication-form";
 import { Button } from "@/components/ui/button";
-import { dayKey, type Intake, type Medication } from "@/lib/domain";
+import { dayKey, type Medication } from "@/lib/domain";
 import { EmptyState } from "@/components/layout/collection-empty-state";
 
 const MedicationForm = dynamic(() =>
   import("./form/medication-form").then((module) => module.MedicationForm),
 );
 
-// A new intake collection invalidates the count immediately after a save or undo.
-const usageCache = new WeakMap<Intake[], { logged: number; distinct: number; expires: number }>();
-function intakeSummary(intakes: Intake[]) {
-  const cached = usageCache.get(intakes);
-  if (cached && Date.now() < cached.expires) return cached;
-  const summary = { logged: intakes.length, distinct: new Set(intakes.map(entry => entry.medicationId)).size, expires: Date.now() + 3_600_000 };
-  usageCache.set(intakes, summary);
-  return summary;
-}
-
 export function MedicationsPage() {
   const { data, mutate, busy, notificationScope, now } = useJournal();
   const derived = useDailyDerived();
   const search = useSearchParams();
   const [rotationFilter, setRotationFilter] = useState<RotationFilter>("rotation");
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
+  const readerHeading = useRef<HTMLHeadingElement>(null);
+  const inspectOpener = useRef<HTMLButtonElement>(null);
   const referenceQuery = new URLSearchParams();
   const clearQuery = new URLSearchParams(search.toString());
   for (const key of ["medication", "ingredient", "type"]) {
@@ -162,8 +157,9 @@ export function MedicationsPage() {
       document.removeEventListener("visibilitychange", check);
     };
   }, [data, noticeDay, notificationScope]);
+  const week = useMemo(() => data && noticeDay ? medicationWeek(data, noticeDay) : [], [data, noticeDay]);
   if (!data) return null;
-  const usage = intakeSummary(data.intakes);
+  const counts = intakeHistoryIndex(data.intakes).counts;
   const activeCount = data.medications.filter(item => !item.archived).length;
   const medications = sortMedicationsByUsage(
     data.medications.filter((item) =>
@@ -279,10 +275,17 @@ export function MedicationsPage() {
       className={dashboardStyles.theme}
       style={journalDashboardPaint(data.medications)}
     >
-      <MedicationListHeading logged={usage.logged} activeCount={activeCount}
+      {!hasReference && week.length > 0 && <ActivityReader week={week} headingRef={readerHeading}
+        medication={data.medications.find(item => item.id === inspectedId)}
+        onReturn={() => {
+          setInspectedId(null);
+          const target = inspectOpener.current?.isConnected ? inspectOpener.current : readerHeading.current;
+          target?.focus({ preventScroll: true });
+          target?.scrollIntoView({ block: "center" });
+        }} />}
+      <MedicationListHeading logged={data.intakes.length} activeCount={activeCount}
         archivedCount={data.medications.length - activeCount} filter={rotationFilter}
-        onFilter={hasReference ? undefined : setRotationFilter} />
-      {now && !hasReference && <StockLibrary data={data} now={now} />}
+        onFilter={hasReference ? undefined : next => {setRotationFilter(next);setInspectedId(null);}} />
       {hasReference ? (
         <section
           className={mentionStyles.filter}
@@ -325,11 +328,7 @@ export function MedicationsPage() {
             Show kit
           </Button>
         </section>
-      ) : (
-        <CollectionHeading title={rotationFilter === "bench" ? "On the bench" : "In rotation"}
-          detail={`${visibleMedications.length} shown`} />
-
-      )}
+      ) : null}
       <div id="medication-library-list">
         {!medications.length ? (
           hasReference ? (
@@ -349,23 +348,23 @@ export function MedicationsPage() {
               : "Your medications are on the bench. Choose one to return it to rotation."}
           </p>
         ) : (
-          <div className="space-y-3">
-            {visibleMedications.map((medication) => (
-                <MedicationLibraryCard key={medication.id}
-                  medication={medication}
-                  disabled={busy}
-                  onEdit={() => {
-                    medicationOpener.current =
-                      document.querySelector<HTMLElement>(
-                        `[data-medication-library-card="${CSS.escape(medication.id)}"]`,
-                      );
-                    openDialog({ kind: "medication-edit", id: medication.id });
-                  }}
-                />
-            ))}
-          </div>
+          <MedicationIndex key={hasReference ? referenceKey : rotationFilter}
+            controls={!hasReference} medications={visibleMedications} counts={counts} week={week} busy={busy}
+            onInspect={hasReference || !week.length ? undefined : (medication, opener) => {
+              inspectOpener.current = opener;
+              setInspectedId(medication.id);
+              requestAnimationFrame(() => {
+                readerHeading.current?.focus({ preventScroll: true });
+                readerHeading.current?.closest("section")?.scrollIntoView({ block: "start" });
+              });
+            }}
+            onEdit={(medication, opener) => {
+              medicationOpener.current = opener;
+              openDialog({ kind: "medication-edit", id: medication.id });
+            }} />
         )}
       </div>
+      {now && !hasReference && <StockLibrary data={data} now={now} />}
       <LibraryCreateAction label="Add Medication" note="Your medications, your defaults, your way."
         onClick={(event) => {
           medicationOpener.current = event.currentTarget;
