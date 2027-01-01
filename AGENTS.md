@@ -22,6 +22,13 @@ Use TASTE.md for preferences the user explicitly approves as lasting guidance.
 The user makes the final visual decision. This workflow adds no mandatory checks,
 builds, watchers or background jobs. Existing project requirements still apply.
 
+## Choosing checks
+
+For small color, spacing, or animation changes, a quick visual check of the affected
+screen is usually enough. For an isolated behavior change, run the relevant tests.
+Use the full suite when journal data, calculations, tracking-day boundaries, or a
+broad release are involved. Start with the test summary and inspect failures as needed.
+
 ## Production releases
 
 Publish completed application changes to the main production deployment and verify the live alias after each change request, unless the user requests a local-only or preview change.
