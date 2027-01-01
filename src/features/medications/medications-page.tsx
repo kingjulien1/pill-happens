@@ -15,7 +15,7 @@ import { journalDashboardPaint } from "@/lib/design/today-control-paint";
 import dashboardStyles from "@/features/goals/goals-page.module.css";
 import mentionStyles from "./medication-mention-filter.module.css";
 import { LibraryCreateAction } from "@/components/buttons/library-create-action";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -26,14 +26,8 @@ import { useJournal, useDailyDerived } from "@/providers/journal-provider";
 import { useJournalWorkspace } from "@/providers/journal-drafts";
 import { ResponsiveModal } from "@/components/dialogs/responsive-modal";
 import { MedicationIndex } from "./index/medication-index";
-import { ActivityReader } from "./index/activity-reader";
-import { medicationWeek } from "./index/index-readings";
 import { intakeHistoryIndex } from "@/features/intakes/lib/intake-history-index";
 import { MedicationDialogActions } from "./form/medication-dialog-actions";
-import {
-  MedicationListHeading,
-  type RotationFilter,
-} from "./medications-heading";
 import type {
   MedicationDraftAvailability,
   MedicationFormControls,
@@ -50,10 +44,6 @@ export function MedicationsPage() {
   const { data, mutate, busy, notificationScope, now } = useJournal();
   const derived = useDailyDerived();
   const search = useSearchParams();
-  const [rotationFilter, setRotationFilter] = useState<RotationFilter>("rotation");
-  const [inspectedId, setInspectedId] = useState<string | null>(null);
-  const readerHeading = useRef<HTMLHeadingElement>(null);
-  const inspectOpener = useRef<HTMLButtonElement>(null);
   const referenceQuery = new URLSearchParams();
   const clearQuery = new URLSearchParams(search.toString());
   for (const key of ["medication", "ingredient", "type"]) {
@@ -157,10 +147,8 @@ export function MedicationsPage() {
       document.removeEventListener("visibilitychange", check);
     };
   }, [data, noticeDay, notificationScope]);
-  const week = useMemo(() => data && noticeDay ? medicationWeek(data, noticeDay) : [], [data, noticeDay]);
   if (!data) return null;
-  const counts = intakeHistoryIndex(data.intakes).counts;
-  const activeCount = data.medications.filter(item => !item.archived).length;
+  const { counts, latestByMedication } = intakeHistoryIndex(data.intakes);
   const medications = sortMedicationsByUsage(
     data.medications.filter((item) =>
       hasReference
@@ -175,9 +163,6 @@ export function MedicationsPage() {
     ),
     data.intakes,
     derived?.medicationUsage,
-  );
-  const visibleMedications = hasReference ? medications : medications.filter(
-    (item) => item.archived === (rotationFilter === "bench"),
   );
   const referenceAvailable = medications.length > 0;
   const ReferenceIcon = reference?.kind === "ingredient" ? FlaskConical : Pill;
@@ -256,12 +241,6 @@ export function MedicationsPage() {
         medicationDialog.id === medication.id
       ) {
         closeDialog(medicationDialog);
-      } else if (!hasReference) {
-        document
-          .querySelector<HTMLButtonElement>(
-            `[data-rotation-filter="${rotationFilter}"]`,
-          )
-          ?.focus();
       }
       return true;
     } catch {
@@ -275,17 +254,6 @@ export function MedicationsPage() {
       className={dashboardStyles.theme}
       style={journalDashboardPaint(data.medications)}
     >
-      {!hasReference && week.length > 0 && <ActivityReader week={week} headingRef={readerHeading}
-        medication={data.medications.find(item => item.id === inspectedId)}
-        onReturn={() => {
-          setInspectedId(null);
-          const target = inspectOpener.current?.isConnected ? inspectOpener.current : readerHeading.current;
-          target?.focus({ preventScroll: true });
-          target?.scrollIntoView({ block: "center" });
-        }} />}
-      <MedicationListHeading logged={data.intakes.length} activeCount={activeCount}
-        archivedCount={data.medications.length - activeCount} filter={rotationFilter}
-        onFilter={hasReference ? undefined : next => {setRotationFilter(next);setInspectedId(null);}} />
       {hasReference ? (
         <section
           className={mentionStyles.filter}
@@ -341,23 +309,10 @@ export function MedicationsPage() {
               starts here.
             </EmptyState>
           )
-        ) : !visibleMedications.length ? (
-          <p className={mentionStyles.empty} role="status">
-            {rotationFilter === "bench"
-              ? "The bench is empty. All your medications are in rotation."
-              : "Your medications are on the bench. Choose one to return it to rotation."}
-          </p>
         ) : (
-          <MedicationIndex key={hasReference ? referenceKey : rotationFilter}
-            controls={!hasReference} medications={visibleMedications} counts={counts} week={week} busy={busy}
-            onInspect={hasReference || !week.length ? undefined : (medication, opener) => {
-              inspectOpener.current = opener;
-              setInspectedId(medication.id);
-              requestAnimationFrame(() => {
-                readerHeading.current?.focus({ preventScroll: true });
-                readerHeading.current?.closest("section")?.scrollIntoView({ block: "start" });
-              });
-            }}
+          <MedicationIndex key={hasReference ? referenceKey : "library"}
+            controls={!hasReference} medications={medications} counts={counts}
+            lastUse={latestByMedication} timezone={data.settings.timezone} busy={busy}
             onEdit={(medication, opener) => {
               medicationOpener.current = opener;
               openDialog({ kind: "medication-edit", id: medication.id });
@@ -410,7 +365,7 @@ export function MedicationsPage() {
             : "Set the name, strength and usual amount. An ingredient is optional; preview your symbol and color below."
         }
       >
-        {open && editing && <MedicationStockSection key={editing.id} med={editing} />}
+        {open && editing && <MedicationStockSection key={`stock-${editing.id}`} med={editing} />}
         {open && (
           <MedicationForm
             key={editing?.id ?? "new"}

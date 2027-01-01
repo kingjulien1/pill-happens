@@ -16,18 +16,8 @@ import {
   Pill,
 } from "lucide-react";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import {
-  ChoiceMenuHeader,
-  ChoiceOptionContent,
-} from "@/components/ui/choice-menu";
+import { PickerSelect } from "./picker-select";
 import { Toggle } from "@/components/ui/toggle";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { SelectionDialog } from "@/components/dialogs/selection-dialog";
 import { InlineMedicationMark } from "../cards/medication-card-icon";
 import {
@@ -74,66 +64,6 @@ type PickerProps = {
 const filters = ["Everything", "Locked", "Drafts"] as const;
 const filterIcons = [LayoutGrid, LockKeyhole, Layers];
 
-function PickerSelect<T extends string>({
-  label,
-  Icon,
-  choices,
-  value,
-  onChange,
-}: {
-  label: string;
-  Icon: typeof ListFilter;
-  choices: readonly { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <Select
-      items={choices}
-      value={value}
-      onValueChange={(next) => {
-        if (next !== null) onChange(next);
-      }}
-    >
-      <SelectTrigger
-        aria-label={label}
-        size="sm"
-        className={styles.selectField}
-      >
-        <Icon aria-hidden />
-        <span className={styles.fieldLabel}>
-          <small>{label}</small>
-          <SelectValue />
-        </span>
-      </SelectTrigger>
-      <SelectContent
-        alignItemWithTrigger={false}
-        align="start"
-        data-choice-menu="library-filter"
-        sideOffset={6}
-        className={styles.menu}
-      >
-        <ChoiceMenuHeader title={label} count={choices.length} />
-        {choices.map((item) => (
-          <SelectItem
-            key={item.value}
-            value={item.value}
-            label={item.label}
-            data-choice-option
-            data-current={item.value === value || undefined}
-          >
-            <ChoiceOptionContent
-              icon={<Icon size={15} aria-hidden />}
-              label={item.label}
-              current={item.value === value}
-            />
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
-
 export default function MedicationPicker(props: PickerProps) {
   const { data } = useJournalState();
   return data && <LibraryPicker {...props} data={data} />;
@@ -170,7 +100,7 @@ function LibraryPicker({
     () => sortMedicationsByUsage(medications, data.intakes),
     [medications, data.intakes],
   );
-  const usage = intakeHistoryIndex(data.intakes).counts;
+  const { counts: usage, latestByMedication: lastUse } = intakeHistoryIndex(data.intakes);
   const locks = new Map(
     ranked.map((m) => [
       m.id,
@@ -182,17 +112,6 @@ function LibraryPicker({
     ranked.filter((m) => locks.get(m.id)).length,
     ranked.filter((m) => draftCounts.has(m.id)).length,
   ];
-  const lastUse = useMemo(() => {
-    const dates = new Map<string, number>();
-    for (const intake of data.intakes) {
-      const time = Date.parse(intake.takenAt);
-      dates.set(
-        intake.medicationId,
-        Math.max(time, dates.get(intake.medicationId) ?? 0),
-      );
-    }
-    return dates;
-  }, [data.intakes]);
   const visible = ranked.filter(
     (m) =>
       filter === "Everything" ||
@@ -217,16 +136,12 @@ function LibraryPicker({
     setFilter("Everything");
     setCategory("all");
   }
-  const latest = useMemo(
-    () =>
-      medications.reduce<Medication | undefined>((last, medication) => {
-        const date = lastUse.get(medication.id);
-        return date !== undefined && (!last || date > lastUse.get(last.id)!)
-          ? medication
-          : last;
-      }, undefined),
-    [medications, lastUse],
-  );
+  const latest = medications.reduce<Medication | undefined>((last, medication) => {
+    const date = lastUse.get(medication.id);
+    return date !== undefined && (!last || date > lastUse.get(last.id)!)
+      ? medication
+      : last;
+  }, undefined);
 
   function renderCard(m: Medication) {
     const lock = locks.get(m.id);

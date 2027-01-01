@@ -15,11 +15,9 @@ import { PageHeading, PageSurface } from "@/components/layout/page-heading";
 import { MedicationChoiceIcon } from "./medication-choice-icon";
 import { MedicationIndicatorMark } from "./medication-indicator-mark";
 import {
-  MedicationHeroArtwork,
   ReferenceBackLink,
   ReferenceGoals,
   ReferenceEmpty,
-  ReferenceHero,
   ReferenceMedicationCard,
   ReferenceMetrics,
   ReferenceSectionHeading,
@@ -38,6 +36,7 @@ import {
 } from "./lib/medication-categories";
 import { getMedicationType } from "./lib/medication-types";
 import styles from "@/features/journal/journal-reference-details.module.css";
+import { PreparationView } from "./model/preparation-view";
 import { Button } from "@/components/ui/button";
 
 const ingredientSource =
@@ -86,7 +85,6 @@ export function MedicationDetailPage({ id }: { id: string }) {
   const mostUsed = related[0];
   const others = related.filter((item) => item.id !== medication.id);
   const categories = getMedicationCategories(medication);
-  const form = getMedicationType(medication.form);
   const localTime = (value: string) =>
     new Intl.DateTimeFormat("en-GB", {
       timeZone: data.settings.timezone,
@@ -128,38 +126,18 @@ export function MedicationDetailPage({ id }: { id: string }) {
         Review your saved strength, compare tracking days and reopen a logged
         intake.
       </PageHeading>
-      <div className={styles.overview}>
-        <ReferenceHero
-          artwork={<MedicationHeroArtwork medication={medication} />}
-          eyebrow={medication.archived ? "On the bench" : "In rotation"}
-          title={
-            <>
-              {formatDose(medication.strengthMg)} mg{" "}
-              <span className={styles.unitLabel}>/ {form.unit}</span>
-            </>
-          }
-        >
-          {ingredient ? `${medication.name} · ${ingredient}` : medication.name}.{" "}
-          {form.label}; default quantity{" "}
-          {formatDose(medication.defaultQuantity ?? 1)}{" "}
-          {medication.defaultQuantity === 1 ||
-          medication.defaultQuantity === undefined
-            ? form.unit
-            : form.units}
-          .
-        </ReferenceHero>
-        <ReferenceMetrics
-          items={[
-            { value: record.count, label: "recorded intakes" },
-            { value: record.days.length, label: "tracking days" },
-            {
-              value: formatDose(record.totalMg),
-              label: "mg logged · this medication",
-            },
-          ]}
-        />
-      </div>
-      <StockPanel detailAnchor key={id} med={medication} />
+      <PreparationView key={`model-${id}`} med={medication} />
+      <ReferenceMetrics
+        items={[
+          { value: record.count, label: "recorded intakes" },
+          { value: record.days.length, label: "tracking days" },
+          {
+            value: formatDose(record.totalMg),
+            label: "mg logged · this medication",
+          },
+        ]}
+      />
+      <StockPanel detailAnchor key={`stock-${id}`} med={medication} />
       <MedicationSectionLinks />
       {now && (
         <ReferenceGoals
@@ -175,7 +153,7 @@ export function MedicationDetailPage({ id }: { id: string }) {
       {now && (
         <MedicationActivity
           medications={data.medications}
-          key={id}
+          key={`activity-${id}`}
           entries={record.intakes}
           medicationId={id}
           timezone={data.settings.timezone}

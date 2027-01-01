@@ -29,108 +29,134 @@
   color: inherit;
 }
 
-.mark[data-medication-indicator-mark="benzodiazepine"] {
-  background: #fda4af;
-  color: var(--color-pink-700, #c6005c);
+.mark[data-medication-indicator-mark="benzodiazepine"],
+.pigment[data-file-category="benzodiazepine"] {
+  --file-paper: #fda4af;
+  --file-ink: var(--color-pink-700, #c6005c);
 }
 
-.mark[data-medication-indicator-mark="opioid"] {
-  background: var(--color-rose-400, #ff637e);
-  color: var(--color-rose-700, #c70036);
+.mark[data-medication-indicator-mark="opioid"],
+.pigment[data-file-category="opioid"] {
+  --file-paper: var(--color-rose-400, #ff637e);
+  --file-ink: var(--color-rose-700, #c70036);
 }
 
-.mark[data-medication-indicator-mark="antidepressant"] {
-  background: var(--color-orange-300, #ffb86a);
-  color: var(--color-yellow-600, #d08700);
+.mark[data-medication-indicator-mark="antidepressant"],
+.pigment[data-file-category="antidepressant"] {
+  --file-paper: var(--color-orange-300, #ffb86a);
+  --file-ink: var(--color-yellow-600, #d08700);
 }
 
-.mark[data-medication-indicator-mark="antipsychotic"] {
-  background: var(--color-violet-300, #c4b5fd);
-  color: var(--color-purple-700, #8200db);
+.mark[data-medication-indicator-mark="antipsychotic"],
+.pigment[data-file-category="antipsychotic"] {
+  --file-paper: var(--color-violet-300, #c4b5fd);
+  --file-ink: var(--color-purple-700, #8200db);
 }
 
-.mark[data-medication-indicator-mark="sleep-aid"] {
-  background: var(--color-indigo-300, #a3b3ff);
-  color: var(--color-indigo-700, #432dd7);
+.mark[data-medication-indicator-mark="sleep-aid"],
+.pigment[data-file-category="sleep-aid"] {
+  --file-paper: var(--color-indigo-300, #a3b3ff);
+  --file-ink: var(--color-indigo-700, #432dd7);
 }
 
-.mark[data-medication-indicator-mark="stimulant"] {
-  background: var(--color-cyan-300, #53eafd);
-  color: var(--color-cyan-700, #007595);
+.mark[data-medication-indicator-mark="stimulant"],
+.pigment[data-file-category="stimulant"] {
+  --file-paper: var(--color-cyan-300, #53eafd);
+  --file-ink: var(--color-cyan-700, #007595);
 }
 
-.mark[data-medication-indicator-mark="mood-stabilizer"] {
-  background: var(--color-lime-300, #bbf451);
-  color: var(--color-lime-700, #497d00);
+.mark[data-medication-indicator-mark="mood-stabilizer"],
+.pigment[data-file-category="mood-stabilizer"] {
+  --file-paper: var(--color-lime-300, #bbf451);
+  --file-ink: var(--color-lime-700, #497d00);
 }
 
-.mark[data-medication-indicator-mark="pain-relief"] {
-  background: var(--color-pink-300, #fda5d5);
-  color: var(--color-pink-600, #e60076);
+.mark[data-medication-indicator-mark="pain-relief"],
+.pigment[data-file-category="pain-relief"] {
+  --file-paper: var(--color-pink-300, #fda5d5);
+  --file-ink: var(--color-pink-600, #e60076);
 }
 
-.mark[data-medication-indicator-mark="hormone"] {
-  background: var(--color-green-300, #7bf1a8);
-  color: var(--color-emerald-600, #009966);
+.mark[data-medication-indicator-mark="hormone"],
+.pigment[data-file-category="hormone"] {
+  --file-paper: var(--color-green-300, #7bf1a8);
+  --file-ink: var(--color-emerald-600, #009966);
 }
 
-.mark[data-medication-indicator-mark="digestive"] {
-  background: var(--color-emerald-300, #5ee9b5);
-  color: var(--color-teal-700, #00786f);
+.mark[data-medication-indicator-mark="digestive"],
+.pigment[data-file-category="digestive"] {
+  --file-paper: var(--color-emerald-300, #5ee9b5);
+  --file-ink: var(--color-teal-700, #00786f);
 }
 
 /* The remaining manual labels retain the selector's established color pairs. */
-.mark[data-medication-indicator-mark="anti-inflammatory"] {
-  background: #a5f3fc;
-  color: #155e75;
+.mark[data-medication-indicator-mark="anti-inflammatory"],
+.pigment[data-file-category="anti-inflammatory"] {
+  --file-paper: #a5f3fc;
+  --file-ink: #155e75;
 }
 
-.mark[data-medication-indicator-mark="allergy"] {
-  background: #fbcfe8;
-  color: #9d174d;
+.mark[data-medication-indicator-mark="allergy"],
+.pigment[data-file-category="allergy"] {
+  --file-paper: #fbcfe8;
+  --file-ink: #9d174d;
 }
 
-.mark[data-medication-indicator-mark="thyroid"] {
-  background: #e9d5ff;
-  color: #6b21a8;
+.mark[data-medication-indicator-mark="thyroid"],
+.pigment[data-file-category="thyroid"] {
+  --file-paper: #e9d5ff;
+  --file-ink: #6b21a8;
 }
 
-.mark[data-medication-indicator-mark="cardiovascular"] {
-  background: #fecdd3;
-  color: #9f1239;
+.mark[data-medication-indicator-mark="cardiovascular"],
+.pigment[data-file-category="cardiovascular"] {
+  --file-paper: #fecdd3;
+  --file-ink: #9f1239;
 }
 
-.mark[data-medication-indicator-mark="antibiotic"] {
-  background: #a7f3d0;
-  color: #065f46;
+.mark[data-medication-indicator-mark="antibiotic"],
+.pigment[data-file-category="antibiotic"] {
+  --file-paper: #a7f3d0;
+  --file-ink: #065f46;
 }
 
-.mark[data-medication-indicator-mark="anticonvulsant"] {
-  background: #bae6fd;
-  color: #075985;
+.mark[data-medication-indicator-mark="anticonvulsant"],
+.pigment[data-file-category="anticonvulsant"] {
+  --file-paper: #bae6fd;
+  --file-ink: #075985;
 }
 
-.mark[data-medication-indicator-mark="diabetes"] {
-  background: #bfdbfe;
-  color: #1e40af;
+.mark[data-medication-indicator-mark="diabetes"],
+.pigment[data-file-category="diabetes"] {
+  --file-paper: #bfdbfe;
+  --file-ink: #1e40af;
 }
 
-.mark[data-medication-indicator-mark="supplement"] {
-  background: #bbf7d0;
-  color: #166534;
+.mark[data-medication-indicator-mark="supplement"],
+.pigment[data-file-category="supplement"] {
+  --file-paper: #bbf7d0;
+  --file-ink: #166534;
 }
 
-.mark[data-medication-indicator-mark="other"] {
-  background: #e7e5e4;
-  color: #44403c;
+.mark[data-medication-indicator-mark="other"],
+.pigment[data-file-category="other"] {
+  --file-paper: #e7e5e4;
+  --file-ink: #44403c;
 }
 
-.mark[data-medication-indicator-mark="pills"] {
-  background: var(--color-indigo-300, #a3b3ff);
-  color: var(--color-violet-900, #4d179a);
+.mark[data-medication-indicator-mark="pills"],
+.pigment[data-file-category="pills"] {
+  --file-paper: var(--color-indigo-300, #a3b3ff);
+  --file-ink: var(--color-violet-900, #4d179a);
 }
 
-.mark[data-medication-indicator-mark="check-in"] {
-  background: #d6b397;
-  color: var(--palette-plum);
+.mark[data-medication-indicator-mark="check-in"],
+.pigment[data-file-category="check-in"] {
+  --file-paper: #d6b397;
+  --file-ink: var(--palette-plum);
+}
+
+.mark[data-medication-indicator-mark] {
+  background: var(--file-paper);
+  color: var(--file-ink);
 }
