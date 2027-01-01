@@ -1,5 +1,6 @@
 "use client";
 
+import { NoticeActionRail, NoticeFooterButton } from "@/components/ui/notice-action-rail";
 import {
   isValidElement,
   useCallback,
@@ -907,9 +908,10 @@ export function JournalNotification({
       Icon = X;
       onClick = dismissFromFooter;
     } else return null;
+    const Control = footer ? NoticeFooterButton : Button;
     const controlsDetails = !undo && !primaryAction && hasDetails;
     return (
-      <Button
+      <Control
         type="button" variant="ghost" size="icon" className={className}
         title={label} aria-label={footer && controlsDetails ? "Collapse notification details" : label}
         aria-controls={controlsDetails ? detailsId : undefined}
@@ -918,7 +920,7 @@ export function JournalNotification({
       >
         <Icon aria-hidden="true" />
         {footer && (controlsDetails ? "Collapse" : label)}
-      </Button>
+      </Control>
     );
   }
   return (
@@ -1070,7 +1072,7 @@ export function JournalNotification({
                     <ArrowUpRight aria-hidden="true" />
                   </Link>
                 )}
-                <div className="notice-links">
+                <NoticeActionRail>
                   {primaryControl(true)}
                   {details?.links?.map((link) => {
                     const { Icon } = linkPresentation(link.href, link.label);
@@ -1097,7 +1099,7 @@ export function JournalNotification({
                     <Minimize2 />
                     Collapse
                   </Button>}
-                </div>
+                </NoticeActionRail>
                 {details?.footer && <p className="notice-foot-copy">{details.footer}</p>}
                 <p className="notice-footnote">{Number.isFinite(duration) ? "Countdown paused while you read." : "Notification details"}</p>
               </div>

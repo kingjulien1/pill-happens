@@ -131,6 +131,7 @@ export function ReflectionDialog({
   savedAt,
   stats: draftStats,
   launcherRef,
+  returnTo,
   launcherClassName,
   launcher,
   onClosed,
@@ -148,6 +149,7 @@ export function ReflectionDialog({
   savedAt?: string;
   stats: ReturnType<typeof reflectionStats>;
   launcherRef: RefObject<HTMLButtonElement | null>;
+  returnTo?: RefObject<HTMLButtonElement | null>;
   launcherClassName?: string;
   /** A complete button with its own content and the supplied launcherRef. */
   launcher?: ReactElement<{ children?: ReactNode }> | null;
@@ -739,7 +741,7 @@ export function ReflectionDialog({
         closeDisabled={finishing}
         data-interaction-locked={finishing ? "" : undefined}
         closeLabel="Close writing space"
-        finalFocus={launcherRef}
+        finalFocus={returnTo ?? launcherRef}
         initialFocus={title}
         data-reflection-dialog
         data-reflection-period={period}

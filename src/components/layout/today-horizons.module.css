@@ -193,10 +193,12 @@
   background: #ffde9a;
   box-shadow: -6px 7px 0 -1px #ffd6b0;
 }
-[data-sky="moon"] .atmosphere::after {
+.stars::before {
+  content:"";
+  position:absolute;
   width: 3px;
   height: 3px;
-  left: -32%;
+  left: 18%;
   top: 33%;
   border-radius: 50%;
   background: #dfdcff;
@@ -237,7 +239,7 @@
   .band[data-active] .limb::before {
     animation: edgeLight 16s ease-in-out infinite alternate;
   }
-  [data-active][data-sky="moon"] .atmosphere::after {
+  [data-active][data-sky="moon"] .stars::before {
     animation: starshine 6.7s ease-in-out infinite alternate;
   }
   [data-active][data-sky="moon"] .limb::after {
@@ -346,7 +348,14 @@
   background: radial-gradient(ellipse at 32% 65%, #fff2cc69, transparent 27%);
   opacity: .24;
 }
-.stars { overflow: clip; }
+.stars {
+  /* Position both the stars and their trails in the same phone-sized sky. */
+  width: min(100%, 430px, 100dvw);
+  margin-inline: auto;
+  overflow: clip;
+  container-type: inline-size;
+  --streak: clamp(20px, 8cqi, 35px);
+}
 .star {
   position: absolute;
   width: 2px;
@@ -357,13 +366,14 @@
   opacity: .38;
 }
 .meteor {
+  inset-inline: calc(var(--streak) * .4) calc(var(--streak) * 2.4);
   transform: translate(var(--origin-x), var(--origin-y));
   visibility: hidden;
 }
 .meteor::after {
   content: "";
   display: block;
-  width: clamp(24px, 8vw, 64px);
+  width: var(--streak);
   height: 2px;
   border-radius: 100%;
   transform-origin: right center;

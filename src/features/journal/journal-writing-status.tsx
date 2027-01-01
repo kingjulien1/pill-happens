@@ -25,6 +25,7 @@ export function JournalWritingStatus({ id, controls, synced, timezone }: {
   const timestamp = saved && Number.isFinite(saved.getTime())
     ? saved.toLocaleString("en-GB", { timeZone: timezone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
     : null;
+  if (empty && !timestamp) return <span id={id} className="sr-only">Ready to write</span>;
   return (
     <div id={id} role="status" aria-atomic="true" className={styles.writingStatus}>
       <strong>{empty ? "Ready to write" : labels[status]}</strong>

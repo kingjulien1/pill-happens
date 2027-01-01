@@ -1,167 +1,176 @@
 "use client";
-
-import { useId, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  ChartNoAxesColumn,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import type { DailyCheckIn } from "@/features/check-ins/lib/daily-check-in";
 import { formatDay, shiftDayKey } from "@/lib/domain";
 import { reflectionStats } from "./lib/reflection-writing";
 import { CheckInSection } from "@/components/dialogs/dialog-subsection";
-import styles from "./journal-check-in.module.css";
-
-const DAYS = 28;
-const shortDate = (day: string) =>
+import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import s from "./journal-desk.module.css";
+const short = (day: string) =>
   formatDay(day, { weekday: undefined, month: "short" });
-const quantity = (n: number, unit: string) =>
-  `${n.toLocaleString("en")} ${unit}${n === 1 ? "" : "s"}`;
-
 export function JournalWritingActivity({
+  headingId,
   day,
   pages,
   pageStats,
   isToday,
 }: {
+  headingId: string;
   day: string;
   pages: ReadonlyMap<string, DailyCheckIn>;
   pageStats: ReturnType<typeof reflectionStats>;
   isToday: boolean;
 }) {
-  const id = useId();
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const history = useMemo(
+  const [window, setWindow] = useState("28"),
+    [picked, setPicked] = useState(day);
+  const saved = useMemo(
     () =>
-      Array.from({ length: DAYS - 1 }, (_, index) => {
-        const key = shiftDayKey(day, index - (DAYS - 1));
-        const page = pages.get(key);
+      Array.from({ length: 27 }, (_, i) => {
+        const key = shiftDayKey(day, i - 27);
+        const entry = pages.get(key);
         return {
           day: key,
-          stats: page ? reflectionStats(page.note) : undefined,
+          stats: entry ? reflectionStats(entry.note) : undefined,
         };
       }),
     [day, pages],
   );
-  const days = [...history, { day, stats: pageStats }];
-  const counts = days.map((item) => item.stats?.words ?? 0);
-  const peak = Math.max(...counts);
-  const selectedIndex = days.findIndex((item) => item.day === selectedDay);
-  const selected = days[selectedIndex];
-
+  const days = [...saved, { day, stats: pageStats }].slice(-Number(window));
+  const counts = days.map((d) => d.stats?.words ?? 0),
+    peak = Math.max(...counts),
+    total = counts.reduce((sum, n) => sum + n, 0),
+    active = counts.filter(Boolean).length;
+  const index = days.findIndex((d) => d.day === picked),
+    selected = days[index < 0 ? days.length - 1 : index],
+    selectedIndex = days.indexOf(selected);
   return (
     <CheckInSection
+      headingId={headingId}
       caption="Writing in motion"
-      context="Last 28 days"
-      description="Each bar counts the words on one day’s page, including this page’s draft. Select a day to see what you wrote."
+      detail={
+        <span className={s.headerValue}>
+          {short(days[0].day)} – {short(day)}
+        </span>
+      }
     >
-      <div className={styles.panel}>
-        <div className={styles.metrics}>
-          <div>
-            <strong>
-              {(
-                pages.size + (!pages.has(day) && pageStats.words > 0 ? 1 : 0)
-              ).toLocaleString("en")}
-            </strong>
-            <span>pages all time</span>
-          </div>
-          <div>
-            <strong>{counts.filter((words) => words > 0).length}/28</strong>
-            <span>days written</span>
-          </div>
-          <div>
-            <strong>{pageStats.words.toLocaleString("en")}</strong>
-            <span>{isToday ? "words today" : "words on this day"}</span>
-          </div>
+      <div className={s.desk}>
+        <div className={s.chartHead}>
+          <span className={s.eyeline}>
+            <ChartNoAxesColumn />
+            Words per day
+          </span>
+          <ToggleGroup
+            aria-label="Activity window"
+            value={[window]}
+            onValueChange={(v) => {
+              if (v[0]) setWindow(v[0]);
+            }}
+            className={s.range}
+          >
+            {["7", "14", "28"].map((n) => (
+              <ToggleGroupItem key={n} value={n} aria-label={n + " days"}>
+                {n}d
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
-        <fieldset className={styles.chart}>
-          <legend className="sr-only">
-            Daily journal word counts for the last 28 days
-          </legend>
-          <div className={styles.chartHeading}>
-            <strong>Words per day</strong>
-            <span>
-              {counts
-                .reduce((sum, words) => sum + words, 0)
-                .toLocaleString("en")}{" "}
-              in 28 days
-            </span>
-          </div>
-          <div className={styles.chartScale} aria-hidden="true">
-            <span>{peak > 0 && peak.toLocaleString("en")}</span>
-            <span>0</span>
-          </div>
-          <div className={styles.plot}>
-            {days.map((item, index) => {
-              const words = counts[index];
-              const label = `${formatDay(item.day)} · ${quantity(words, "word")}`;
-              return (
-                <label key={item.day} className={styles.barSlot} title={label}>
-                  <input
-                    type="radio"
-                    name={id}
-                    value={item.day}
-                    aria-label={label}
-                    aria-controls={`${id}-detail`}
-                    checked={selectedDay === item.day}
-                    onChange={() => setSelectedDay(item.day)}
-                  />
-                  <span
-                    className={styles.bar}
-                    aria-hidden="true"
-                    data-empty={!words || undefined}
-                    style={{ height: peak ? `${(words / peak) * 100}%` : 0 }}
-                  />
-                </label>
-              );
-            })}
-          </div>
-          <div className={styles.chartDates} aria-hidden="true">
-            <span>{shortDate(days[0].day)}</span>
-            <span>{shortDate(days[13].day)}</span>
-            <span>{isToday ? "Today" : shortDate(day)}</span>
-          </div>
-        </fieldset>
-        <div id={`${id}-detail`}>
-          {selected && (
-            <div className={styles.dayDetail}>
-              <div
-                className={styles.dayCopy}
-                aria-live="polite"
-                aria-atomic="true"
-              >
-                <strong>
-                  {formatDay(selected.day, {
-                    weekday: "short",
-                    month: "short",
-                  })}
-                </strong>
-                <span>
-                  {quantity(selected.stats?.words ?? 0, "word")}
-                  {!!selected.stats?.words &&
-                    ` · ${quantity(selected.stats.paragraphs, "paragraph")}`}
-                </span>
-              </div>
-              <div className={styles.dayNav}>
-                <button
-                  type="button"
-                  aria-label="Previous day"
-                  disabled={selectedIndex === 0}
-                  onClick={() => setSelectedDay(days[selectedIndex - 1].day)}
-                >
-                  <ChevronLeft aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next day"
-                  disabled={selectedIndex === DAYS - 1}
-                  onClick={() => setSelectedDay(days[selectedIndex + 1].day)}
-                >
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              </div>
-              <p key={selected.day} className={styles.dayExcerpt}>
-                {selected.stats?.excerpt || "No words recorded for this day."}
-              </p>
+        <div className={s.metrics}>
+          {[
+            [total, "words"],
+            [active, "days written"],
+            [active ? Math.round(total / active) : 0, "per writing day"],
+          ].map(([n, label]) => (
+            <div key={label}>
+              <strong>{n.toLocaleString()}</strong>
+              <span>{label}</span>
             </div>
-          )}
+          ))}
         </div>
+        <ToggleGroup
+          aria-label="Choose a day to preview"
+          className={s.plot}
+          value={[selected.day]}
+          onValueChange={(v) => {
+            if (v[0]) setPicked(v[0]);
+          }}
+        >
+          {days.map((d, i) => (
+            <ToggleGroupItem
+              key={d.day}
+              value={d.day}
+              aria-label={short(d.day) + ", " + counts[i] + " words"}
+              title={short(d.day) + " · " + counts[i] + " words"}
+            >
+              <span
+                aria-hidden
+                style={{ height: peak ? (counts[i] / peak) * 100 + "%" : "0%" }}
+              />
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <div className={s.axis}>
+          <span>{short(days[0].day)}</span>
+          <span>{isToday ? "Today" : short(day)}</span>
+        </div>
+        <div className={s.dayDetail}>
+          <div className={s.chartHead}>
+            <strong>{formatDay(selected.day)}</strong>
+            <div className={s.controls}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Previous day"
+                disabled={!selectedIndex}
+                onClick={() => setPicked(days[selectedIndex - 1].day)}
+              >
+                <ChevronLeft />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Next day"
+                disabled={selectedIndex === days.length - 1}
+                onClick={() => setPicked(days[selectedIndex + 1].day)}
+              >
+                <ChevronRight />
+              </Button>
+            </div>
+          </div>
+          <p aria-live="polite">
+            {selected.stats?.excerpt || "No writing recorded for this day."}
+          </p>
+          <div className={s.chartHead}>
+            <small>
+              {counts[selectedIndex]}{" "}
+              {counts[selectedIndex] === 1 ? "word" : "words"} ·{" "}
+              {selected.stats?.paragraphs ?? 0}{" "}
+              {selected.stats?.paragraphs === 1 ? "paragraph" : "paragraphs"}
+            </small>
+            {selected.day !== day && pages.has(selected.day) && (
+              <Button
+                navigation
+                nativeButton={false}
+                render={<Link href={"/journal/" + selected.day} />}
+                variant="ghost"
+                size="sm"
+              >
+                Open {short(selected.day)} <ArrowUpRight />
+              </Button>
+            )}
+          </div>
+        </div>
+        <p className={s.footnote}>
+          Bars include this page’s current draft. The average counts only days
+          with writing.
+        </p>
       </div>
     </CheckInSection>
   );

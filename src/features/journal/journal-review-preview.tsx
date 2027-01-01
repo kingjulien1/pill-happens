@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import { useMemo, useState } from "react";
 import { BookOpen, Check, ChevronDown, Heading, Pilcrow } from "lucide-react";
 import {
@@ -18,10 +20,12 @@ export type ReviewSuggestion = {
 export default function JournalReviewPreview({
   day,
   suggestion,
+  initialSelection,
   disabled,
   onApply,
   onKeep,
 }: {
+  initialSelection: "all" | "heading" | "writing" | "none";
   day: string;
   suggestion: ReviewSuggestion;
   disabled: boolean;
@@ -32,8 +36,21 @@ export default function JournalReviewPreview({
     () => journalReviewChanges(day, suggestion.source, suggestion.markdown),
     [day, suggestion],
   );
+  const [comparison, setComparison] = useState<number | null>(null);
+  const [showPage, setShowPage] = useState(false);
   const all = () => new Set(changes.map((_, index) => index));
-  const [selected, setSelected] = useState(all);
+  const [selected, setSelected] = useState(
+    () =>
+      new Set(
+        changes.flatMap((change, i) =>
+          initialSelection === "all" ||
+          (initialSelection === "heading" && change.label === "Page heading") ||
+          (initialSelection === "writing" && change.label !== "Page heading")
+            ? [i]
+            : [],
+        ),
+      ),
+  );
   const proposed = useMemo(
     () => composeJournalReview(suggestion.source, changes, selected),
     [suggestion.source, changes, selected],
@@ -54,7 +71,9 @@ export default function JournalReviewPreview({
             <span aria-live="polite">
               <strong>{selected.size}</strong> of {changes.length} selected
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               disabled={disabled}
               onClick={() =>
@@ -66,7 +85,7 @@ export default function JournalReviewPreview({
               {selected.size === changes.length
                 ? "Clear selection"
                 : "Select all"}
-            </button>
+            </Button>
           </div>
           <div className={styles.changes}>
             {changes.map((change, index) => {
@@ -77,17 +96,25 @@ export default function JournalReviewPreview({
                   className={styles.change}
                   data-selected={selected.has(index)}
                 >
-                  <label className={styles.pick}>
-                    <input
-                      type="checkbox"
-                      checked={selected.has(index)}
-                      disabled={disabled}
-                      aria-label={"Include " + change.label}
-                      onChange={() => toggle(index)}
-                    />
-                  </label>
-                  <details className={styles.comparison}>
-                    <summary>
+                  <Toggle
+                    className={styles.pick}
+                    pressed={selected.has(index)}
+                    disabled={disabled}
+                    aria-label={"Include " + change.label}
+                    onPressedChange={() => toggle(index)}
+                  >
+                    <Check aria-hidden />
+                  </Toggle>
+                  <div className={styles.comparison}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-expanded={comparison === index}
+                      onClick={() =>
+                        setComparison(comparison === index ? null : index)
+                      }
+                    >
                       <span>
                         <Icon aria-hidden />
                         {change.label}
@@ -98,18 +125,20 @@ export default function JournalReviewPreview({
                           .trim()
                           .replace(/^#+\s+/u, "")}
                       </small>
-                    </summary>
-                    <div className={styles.versions}>
-                      <div>
-                        <small>Original</small>
-                        <p>{change.before.trim() || "No previous wording"}</p>
+                    </Button>
+                    {comparison === index && (
+                      <div className={styles.versions}>
+                        <div>
+                          <small>Original</small>
+                          <p>{change.before.trim() || "No previous wording"}</p>
+                        </div>
+                        <div>
+                          <small>Suggested</small>
+                          <p>{change.after.trim() || "Remove this text"}</p>
+                        </div>
                       </div>
-                      <div>
-                        <small>Suggested</small>
-                        <p>{change.after.trim() || "Remove this text"}</p>
-                      </div>
-                    </div>
-                  </details>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -119,20 +148,27 @@ export default function JournalReviewPreview({
               This selection exceeds the page length limit. Choose fewer edits.
             </p>
           ) : (
-            <details className={styles.pagePreview}>
-              <summary>
+            <div className={styles.pagePreview}>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={showPage}
+                onClick={() => setShowPage(!showPage)}
+              >
                 <BookOpen aria-hidden /> Preview selected edits{" "}
                 <ChevronDown aria-hidden />
-              </summary>
-              <div
-                className={styles.paper}
-                role="region"
-                aria-label="Page preview"
-                tabIndex={0}
-              >
-                <p>{proposed}</p>
-              </div>
-            </details>
+              </Button>
+              {showPage && (
+                <div
+                  className={styles.paper}
+                  role="region"
+                  aria-label="Page preview"
+                  tabIndex={0}
+                >
+                  <p>{proposed}</p>
+                </div>
+              )}
+            </div>
           )}
         </>
       ) : (
@@ -140,7 +176,9 @@ export default function JournalReviewPreview({
       )}
       <div className={styles.actions}>
         {changes.length > 0 && (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             className={styles.primary}
             type="button"
             disabled={disabled || !selected.size || proposed === undefined}
@@ -150,11 +188,17 @@ export default function JournalReviewPreview({
           >
             <Check aria-hidden />
             Apply {selected.size} {selected.size === 1 ? "edit" : "edits"}
-          </button>
+          </Button>
         )}
-        <button type="button" disabled={disabled} onClick={onKeep}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          disabled={disabled}
+          onClick={onKeep}
+        >
           Keep original
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -35,76 +35,12 @@
   opacity: 0.5;
   cursor: default;
 }
-.header,
-.switch,
 .actions,
 .selection,
-.settings summary,
-.mode,
-.pagePreview summary,
-.comparison summary > span {
+.comparison button > span {
   display: flex;
   align-items: center;
-  gap: 9px;
-}
-.header {
-  gap: 11px;
-}
-.nib {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  color: var(--violet);
-  border: 1px solid #ac9ce273;
-  border-radius: 11px;
-  background: #9990df18;
-}
-.switch {
-  justify-content: space-between;
-  min-height: 35px;
-  cursor: pointer;
-  font-size: 13px;
-  gap: 12px;
-}
-.header .switch {
-  flex: 1;
-  font-weight: 650;
-}
-.switch input {
-  appearance: none;
-  flex: none;
-  width: 36px;
-  height: 22px;
-  border: 1px solid #9990a8;
-  border-radius: 20px;
-  background: #262333;
-  cursor: pointer;
-}
-.switch input::before {
-  content: "";
-  display: block;
-  width: 14px;
-  height: 14px;
-  margin: 3px;
-  border-radius: 50%;
-  background: #d4cedc;
-}
-.switch input:checked {
-  border-color: #b7a8e7;
-  background: #585077;
-}
-.switch input:checked::before {
-  background: #f2ecff;
-  transform: translateX(14px);
-}
-.intro h4 {
-  margin: 0 0 4px;
-  font-size: clamp(18px, 4vw, 23px);
-  color: var(--ink);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.23;
+  gap: 8px;
 }
 .actions {
   flex-wrap: wrap;
@@ -166,45 +102,51 @@
   border-color: #8db4b36e;
   background: linear-gradient(112deg, #3442517d, #232338);
 }
-.pick {
-  display: grid;
-  place-items: center;
-  width: 37px;
-  min-height: 51px;
-  cursor: pointer;
+.pick[data-slot] {
+  width: 36px;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  align-self: start;
 }
-.pick input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--mint);
+.pick svg {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--quiet);
+  border-radius: 4px;
+  padding: 1px;
+  stroke: transparent;
 }
-.panel summary {
-  list-style: none;
-  cursor: pointer;
-}
-.panel summary::-webkit-details-marker {
-  display: none;
+.pick[aria-pressed="true"] svg {
+  stroke: #1d3331;
+  background: var(--mint);
+  border-color: var(--mint);
 }
 .comparison {
   min-width: 0;
 }
-.comparison summary {
+.comparison > button {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  text-align: start;
+  white-space: normal;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 2px 6px;
   padding: 8px 10px 8px 0;
 }
-.comparison summary > span {
+.comparison > button > span {
   gap: 6px;
   font-size: 13px;
   font-weight: 650;
 }
-.comparison summary > span svg {
+.comparison > button > span svg {
   width: 13px;
   color: var(--violet);
 }
-.comparison summary small {
+.comparison > button small {
   grid-column: 1 / -1;
   display: block;
   overflow: hidden;
@@ -213,13 +155,13 @@
   font-size: 12px;
   color: var(--quiet);
 }
-.comparison summary > svg,
-.pagePreview summary > svg:last-child {
+.comparison > button > svg,
+.pagePreview > button > svg:last-child {
   color: var(--quiet);
   width: 14px;
 }
-.comparison[open] summary > svg,
-.pagePreview[open] summary > svg:last-child {
+.comparison > button[aria-expanded="true"] > svg,
+.pagePreview > button[aria-expanded="true"] > svg:last-child {
   transform: rotate(180deg);
 }
 .versions,
@@ -254,13 +196,13 @@
   border-block: 1px solid var(--rule);
   margin-block: 2px 5px;
 }
-.pagePreview summary {
+.pagePreview > button {
   min-height: 42px;
   color: var(--violet);
   font-size: 12px;
   font-weight: 630;
 }
-.pagePreview summary > svg:last-child {
+.pagePreview > button > svg:last-child {
   margin-inline-start: auto;
 }
 .paper {
@@ -269,45 +211,6 @@
   border-radius: 9px;
   margin-bottom: 10px;
 }
-.settings {
-  border-top: 1px solid var(--rule);
-}
-.settings summary {
-  padding-top: 9px;
-  min-height: 36px;
-  color: var(--quiet);
-  font-size: 12px;
-}
-.settings small {
-  margin-inline-start: auto;
-  color: var(--violet);
-}
-.settings summary::after {
-  content: "⌄";
-}
-.settings[open] summary::after {
-  transform: rotate(180deg);
-}
-.settings > div {
-  display: grid;
-  margin-top: 9px;
-  gap: 5px;
-}
-.settings p,
 .panel p[role="status"] {
   font-size: 12px;
-}
-.mode {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  font-size: 12px;
-}
-.mode select {
-  min-width: 0;
-  max-width: 100%;
-  padding: 6px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: #322e44;
-  color: var(--ink);
 }
