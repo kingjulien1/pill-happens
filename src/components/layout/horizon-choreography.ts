@@ -2,9 +2,11 @@ import { gsap } from "gsap";
 import type { RefObject } from "react";
 import {
   BODY_SIZE,
+  CORONA_LAG_SECONDS,
   ENTRY_SECONDS,
   SUN_AFTERGLOW_SECONDS,
   orbitPose,
+  paintCoronaWake,
   type BodyKind,
   type OrbitBounds,
 } from "./horizon-motion";
@@ -55,9 +57,13 @@ export function playOrbit(
     if (sequence.time() < ENTRY_SECONDS)
       sequence.time(Math.min(ENTRY_SECONDS, clock.elapsed));
     clock.turn = values.turn;
-    if (clock.elapsed < arcSeconds) {
-      const { x, y, scale } = orbitPose(kind, values.travel, bounds.current);
-      actor.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
+    if (clock.elapsed < arcSeconds || (kind === "sun" && !arrived)) {
+      const pose = orbitPose(kind, values.travel, bounds.current);
+      actor.style.transform = `translate3d(${pose.x.toFixed(2)}px,${pose.y.toFixed(2)}px,0) scale(${pose.scale.toFixed(4)})`;
+      if (kind === "sun") {
+        const trailingTime = Math.max(0, Math.min(1, (clock.elapsed - CORONA_LAG_SECONDS) / arcSeconds));
+        paintCoronaWake(actor, pose, orbitPose(kind, trailingTime, bounds.current));
+      }
     } else
       actor.style.transform =
         "scale(" + bounds.current.diameter / BODY_SIZE + ")";

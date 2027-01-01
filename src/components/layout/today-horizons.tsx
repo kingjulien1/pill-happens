@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 import { StaticSkyFallback } from "./static-sky-fallback";
 import { useReducedMotion } from "@/hooks/use-media-query";
 import { INTAKE_DOCK_RESIZE_EVENT } from "@/features/intakes/use-intake-dock";
-import { CelestialArt } from "./celestial-art";
+import { CelestialArt, NightSky } from "./celestial-art";
 import { HANDOFF_EVENT, takeHandoff } from "./horizon-handoff";
 import {
   BODY_SIZE,
@@ -151,6 +151,8 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
       if (reduced) {
         actor.current?.style.removeProperty("transform");
         actor.current?.style.removeProperty("--sunrise-tint");
+        actor.current?.style.removeProperty("--wake-x");
+        actor.current?.style.removeProperty("--wake-y");
       } else if (!clock.current.elapsed && actor.current) {
         const pose = orbitPose(kind, 0, bounds.current);
         actor.current.style.transform = `translate3d(${pose.x}px,${pose.y}px,0) scale(${pose.scale})`;
@@ -287,7 +289,7 @@ function HorizonBand({ kind }: { kind: BodyKind }) {
       data-sky={kind}
       data-active={active || undefined}
     >
-      {kind === "moon" && <span className={styles.stars} />}
+      {kind === "moon" && <NightSky />}
       <div ref={actor} className={styles.actor} data-horizon-actor={kind}>
         <CelestialArt kind={kind}>
           {started && !reduced && (

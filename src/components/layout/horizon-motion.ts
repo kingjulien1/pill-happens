@@ -12,6 +12,17 @@ export const SUN_AFTERGLOW_SECONDS = 0.25;
 // All three stages scale the same 72px artwork, including its corona and halo.
 export const BODY_SIZE = 72;
 
+/** Sample the same orbit a fraction of a second earlier. Working in the
+ * globe's local pixels keeps the trailing corona attached even at intro scale. */
+export const CORONA_LAG_SECONDS = 0.09;
+export function paintCoronaWake(actor: HTMLElement, pose: OrbitPose, previous: OrbitPose) {
+  const dx = (previous.x - pose.x) / Math.max(0.1, pose.scale);
+  const dy = (previous.y - pose.y) / Math.max(0.1, pose.scale);
+  const factor = Math.min(0.45, 8 / (Math.hypot(dx, dy) || 1));
+  actor.style.setProperty("--wake-x", (dx * factor).toFixed(2) + "px");
+  actor.style.setProperty("--wake-y", (dy * factor).toFixed(2) + "px");
+}
+
 export function introAnchor(
   kind: BodyKind,
   width: number,

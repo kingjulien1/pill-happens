@@ -8,6 +8,7 @@ import {
 } from "@/components/icons/branding-outlined";
 import { JournalBackground } from "@/components/layout/journal-background";
 import { CelestialArt } from "@/components/layout/celestial-art";
+import { CORONA_LAG_SECONDS, paintCoronaWake } from "@/components/layout/horizon-motion";
 import {
   clearHandoff,
   offerHandoff,
@@ -86,6 +87,9 @@ export function RefreshIntro() {
           height,
         );
         orb.style.transform = `translate3d(${p.x}px,${p.y}px,0) scale(${p.scale})`;
+        if (orb.dataset.sky === "sun") {
+          paintCoronaWake(orb, p, companionAt("sun", Math.max(0, t - CORONA_LAG_SECONDS), width, height));
+        }
         orb.style.opacity = String(p.opacity);
         orb.style.zIndex = p.front ? "4" : "2";
       }
