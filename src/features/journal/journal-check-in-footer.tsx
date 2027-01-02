@@ -3,9 +3,9 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { ArrowUpToLine, Moon, Sunrise, X } from "lucide-react";
 import {
-  NoticeActionRail,
-  NoticeFooterButton,
-} from "@/components/ui/notice-action-rail";
+  IconActionGroup,
+  IconActionButton,
+} from "@/components/ui/icon-action-group";
 import { ThemedDialog } from "@/components/dialogs/themed-dialog";
 import {
   canCheckIn,
@@ -36,7 +36,7 @@ export function JournalCheckInFooter({
   const opener = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <NoticeActionRail
+      <IconActionGroup
         id={id}
         role="group"
         aria-label="Journal check-in actions"
@@ -49,7 +49,7 @@ export function JournalCheckInFooter({
           const available =
             !!now && canCheckIn(day, now, data.settings.timezone, slot);
           return (
-            <NoticeFooterButton
+            <IconActionButton
               key={slot}
               aria-label={name + " check-in"}
               disabled={busy || !available}
@@ -71,10 +71,10 @@ export function JournalCheckInFooter({
               {!available && (
                 <small>{morning ? "From 06:00" : "From 17:00"}</small>
               )}
-            </NoticeFooterButton>
+            </IconActionButton>
           );
         })}
-        <NoticeFooterButton
+        <IconActionButton
           onClick={(e) => {
             const scroller = e.currentTarget.closest("[data-dialog-scroll]");
             scroller
@@ -90,12 +90,12 @@ export function JournalCheckInFooter({
         >
           <ArrowUpToLine />
           To top
-        </NoticeFooterButton>
-        <NoticeFooterButton onClick={onClose}>
+        </IconActionButton>
+        <IconActionButton onClick={onClose}>
           <X />
           Close
-        </NoticeFooterButton>
-      </NoticeActionRail>
+        </IconActionButton>
+      </IconActionGroup>
       {period && (
         <ThemedDialog
           open

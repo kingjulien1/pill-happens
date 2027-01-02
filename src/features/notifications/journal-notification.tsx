@@ -1,6 +1,6 @@
 "use client";
 
-import { NoticeActionRail, NoticeFooterButton } from "@/components/ui/notice-action-rail";
+import { IconActionGroup, IconActionButton } from "@/components/ui/icon-action-group";
 import {
   isValidElement,
   useCallback,
@@ -881,7 +881,7 @@ export function JournalNotification({
     details?.facts?.length || details?.footer || cancel || action);
   const success = kind === "success" && variant !== "unchanged";
   function primaryControl(footer = false) {
-    const className = footer ? "notice-footer-button" : "notice-tile notice-icon";
+    const className = footer ? undefined : "notice-tile notice-icon";
     let label: string;
     let Icon;
     let onClick: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -908,7 +908,7 @@ export function JournalNotification({
       Icon = X;
       onClick = dismissFromFooter;
     } else return null;
-    const Control = footer ? NoticeFooterButton : Button;
+    const Control = footer ? IconActionButton : Button;
     const controlsDetails = !undo && !primaryAction && hasDetails;
     return (
       <Control
@@ -1072,7 +1072,7 @@ export function JournalNotification({
                     <ArrowUpRight aria-hidden="true" />
                   </Link>
                 )}
-                <NoticeActionRail>
+                <IconActionGroup>
                   {primaryControl(true)}
                   {details?.links?.map((link) => {
                     const { Icon } = linkPresentation(link.href, link.label);
@@ -1089,17 +1089,14 @@ export function JournalNotification({
                   })}
                   {renderAction(cancel, true)}
                   {(undo || !primaryAction) && renderAction(action)}
-                  {(undo || primaryAction || !hasDetails) && <Button
-                    variant="ghost"
-                    size="icon"
-                    className="notice-footer-button"
+                  {(undo || primaryAction || !hasDetails) && <IconActionButton
                     aria-label="Collapse notification details"
                     onClick={collapseDetails}
                   >
                     <Minimize2 />
                     Collapse
-                  </Button>}
-                </NoticeActionRail>
+                  </IconActionButton>}
+                </IconActionGroup>
                 {details?.footer && <p className="notice-foot-copy">{details.footer}</p>}
                 <p className="notice-footnote">{Number.isFinite(duration) ? "Countdown paused while you read." : "Notification details"}</p>
               </div>

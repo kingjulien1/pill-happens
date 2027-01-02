@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+import { newIntakeFormDraft } from "@/features/intakes/lib/intake-form-draft";
 import {
   useCallback,
   useEffect,
@@ -45,8 +47,9 @@ import {
   dayKey,
   shiftDayKey,
   type AppData,
+  type Intake,
 } from "@/lib/domain";
-import type { IntakeReview } from "@/features/intakes/timeline/intake-card-menu";
+import type { IntakeCardAction, IntakeReview } from "@/features/intakes/timeline/intake-card-menu";
 import { EntryEditor } from "@/features/intakes/form/intake-entry-dialogs";
 
 function IntakeTimeline({
@@ -58,7 +61,8 @@ function IntakeTimeline({
   day: string;
   emptyState: ReactNode;
 }) {
-  const { dialog, openDialog, closeDialog } = useJournalWorkspace();
+  const { store, dialog, openDialog, closeDialog } = useJournalWorkspace();
+  const historical = usePathname() !== "/";
   const [review, setReview] = useState<IntakeReview>();
   const intakeTarget = useRef<HTMLDivElement>(null);
   const editing =
@@ -88,6 +92,28 @@ function IntakeTimeline({
   }, [day]);
   const entries = dayIntakes(data, day);
   const groups = groupIntakes(entries);
+  function chooseAction(entry: Intake, action?: IntakeCardAction) {
+    if (action === "duplicate") {
+      // Copy the recorded controls into a fresh slot. Its time and identity belong to the new intake.
+      const copy = newIntakeFormDraft({
+        medications: data.medications,
+        initialDay: historical ? day : undefined,
+        timezone: data.settings.timezone,
+      });
+      const draftSlot = copy.submissionId!;
+      store.setDraft(`intake:new:${historical ? day : "today"}:${draftSlot}`, {
+        ...copy,
+        medicationId: entry.medicationId,
+        quantity: String(entry.quantity),
+        route: entry.route ?? "unspecified",
+        clockMode: "automatic",
+      });
+      openDialog({ kind: "intake-new", draftSlot, ...(historical && { day }) });
+      return;
+    }
+    setReview(action);
+    openDialog({ kind: "intake-edit", id: entry.id });
+  }
   return (
     <>
       <div
@@ -112,10 +138,7 @@ function IntakeTimeline({
                     medications={data.medications}
                     day={day}
                     timeZone={data.settings.timezone}
-                    onEdit={(entry, action) => {
-                      setReview(action);
-                      openDialog({ kind: "intake-edit", id: entry.id });
-                    }}
+                    onEdit={chooseAction}
                   />
                 ))}
               </div>

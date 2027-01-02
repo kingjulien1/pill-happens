@@ -3384,6 +3384,9 @@ input[type="time"] {
 
 /* The fixed dock stays still; only its already measured contents arrive. */
 .intake-action-entry-button {
+  --launch-edge-growth: 1px;
+  --launch-inner-stroke: calc(var(--intake-rim-stroke) * 1.75);
+  display: grid;
   overflow: visible;
 }
 

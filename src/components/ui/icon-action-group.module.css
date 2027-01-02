@@ -1,0 +1,86 @@
+.group {
+  --group-scale: 1;
+  --group-gap: calc(6px * var(--group-scale));
+  --group-stroke: #aebfe040;
+  --group-glass: linear-gradient(250deg, #a48aff19, #81d6ed16);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(60px, 100%), 1fr));
+  align-items: stretch;
+  gap: var(--group-gap);
+  padding: var(--group-gap);
+  border: 1px solid var(--group-stroke);
+  border-radius: calc(13px * var(--group-scale));
+  background: var(--group-glass);
+}
+.group[data-density="compact"] {
+  --group-scale: 0.8;
+  --caption-scale: 0.8;
+  --glyph-scale: calc(1 - 1 / 7.75);
+  --weight-scale: calc(0.8 * (1 + 1 / 4.5));
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.group[data-surface="floating"] {
+  color-scheme: dark;
+  /* Portals sit outside the notification. Composite its glass, inset wash,
+     expanded detail tint and footer in their original back-to-front order. */
+  background:
+    var(--group-glass), linear-gradient(var(--journal-panel-overlay) 0 0),
+    var(--journal-panel-content), var(--draft-shelf-surface);
+}
+.group > :is(a, button, [role="menuitem"]) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: calc(4px * var(--group-scale));
+  width: auto;
+  height: auto;
+  min-height: calc(42px * var(--group-scale));
+  min-width: 0;
+  padding: var(--group-gap);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: calc(9px * var(--group-scale));
+  background: color-mix(in srgb, var(--toast-soft, #bac3ff) 14%, transparent);
+  color: var(--notice-icon-ink, #bae6fd);
+  font-size: calc(0.625rem * var(--group-scale) * var(--caption-scale, 1));
+  font-weight: calc(570 * var(--weight-scale, 1));
+  line-height: 1.15;
+  text-align: center;
+}
+.group
+  > :is(a, button, [role="menuitem"]):is(
+    :hover,
+    :focus-visible,
+    [data-highlighted]
+  ) {
+  background: var(--toast-quiet-fill, #a4bcff14);
+}
+.group
+  > :is(a, button, [role="menuitem"]):is(:focus-visible, [data-highlighted]) {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+.group > :is(a, button, [role="menuitem"]) svg {
+  width: calc(16px * var(--group-scale) * var(--glyph-scale, 1));
+  height: calc(16px * var(--group-scale) * var(--glyph-scale, 1));
+}
+.group[data-density="compact"] > [role="menuitem"] svg {
+  stroke-width: calc(2 * var(--weight-scale));
+}
+.group > [data-disabled] {
+  opacity: 0.52;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .group {
+    border-color: ButtonText;
+  }
+  .group > [data-disabled] {
+    color: GrayText;
+    opacity: 1;
+  }
+}

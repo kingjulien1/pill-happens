@@ -7,7 +7,7 @@
 }
 .hold[data-hold="holding"] > [data-intake-card] {
   scale: 1.036;
-  transition: scale 850ms cubic-bezier(0.27, 0.58, 0.35, 1);
+  transition: scale 765ms cubic-bezier(0.27, 0.58, 0.35, 1);
 }
 .hold[data-hold="open"] > [data-intake-card] {
   scale: 1.012;
@@ -24,8 +24,8 @@
   backdrop-filter: blur(15px);
   background-color: rgb(221 214 254 / 33%);
   transition:
-    backdrop-filter 378ms ease-in 472ms,
-    background-color 162ms ease-in 688ms;
+    backdrop-filter 340ms ease-in 425ms,
+    background-color 146ms ease-in 619ms;
 }
 .hold[data-hold="open"] .frost {
   backdrop-filter: blur(2px);
@@ -37,66 +37,65 @@
 .positioner {
   z-index: 60;
 }
+/* Screen-reader activation and keyboard browsing have an explicit alternative to holding. */
+.accessTrigger {
+  position: absolute;
+  z-index: 9;
+}
+.accessTrigger:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.accessTrigger:focus-visible {
+  transform: translateY(-100%);
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  padding: .25rem .65rem;
+  background: var(--background);
+  color: var(--foreground);
+}
 .menu {
-  width: min(17rem, var(--available-width));
-  padding: 8px 12px 5px;
-  color: #f5f3ff;
-  background: linear-gradient(155deg, #292139, #171525 72%);
-  border: 1px solid #625477;
-  border-radius: 17px;
+  position: relative;
+  width: min(21rem, var(--available-width), calc(100vw - 16px));
   box-shadow:
-    inset 0 1px #ddd6fe1a,
-    0 8px 26px #0e081d55;
+    inset 0 1px #ffffff12,
+    0 6px 16px #100a244a;
   transform-origin: var(--transform-origin);
   transition:
-    opacity 140ms,
-    transform 220ms cubic-bezier(0.19, 1.38, 0.35, 1);
+    opacity 120ms,
+    transform 140ms ease-out;
 }
 .menu:is([data-starting-style], [data-ending-style]) {
   opacity: 0;
-  transform: translateY(3px) scale(0.96);
+  transform: scale(0.97);
 }
-.meta,
-.meta span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.meta {
-  justify-content: space-between;
-  gap: 12px;
-  color: #c8c0d8;
-  font-size: 11px;
-}
-.meta strong {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.meta span {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-.meta svg {
+.arrow {
+  position: absolute;
   width: 12px;
-  height: 12px;
+  height: 7px;
+  pointer-events: none;
 }
-.actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 7px;
+.arrow[data-side="top"] {
+  bottom: -7px;
 }
-.actions [role="menuitem"] {
-  color: #e9ddff;
-  padding: 2px;
+.arrow[data-side="bottom"] {
+  top: -7px;
+  transform: rotate(180deg);
 }
-.actions [data-highlighted] {
-  background: #d8b4fe19;
-  outline: 1px solid #bca3d8;
+.arrow::before,
+.arrow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--group-stroke);
 }
-.actions [data-disabled] {
-  opacity: 0.43;
-  cursor: default;
+.arrow::after {
+  inset: -1px 1px 1px;
+  background: #423465;
 }
 @media (prefers-reduced-motion: reduce) {
   .hold[data-hold] > [data-intake-card],

@@ -3,7 +3,7 @@
   --badge-scale: calc(1 - 1 / 8.25);
   --content-scale: calc(var(--badge-scale) * 7 / 8);
   position: absolute;
-  inset-block-start: calc(var(--intake-rim-inset) + var(--intake-rim-stroke) / 2);
+  inset-block-start: calc(var(--launch-edge-growth) + var(--intake-rim-inset) + var(--launch-inner-stroke) / 2);
   inset-inline-end: 1.45rem;
   transform: translateY(-50%);
   display: inline-flex;

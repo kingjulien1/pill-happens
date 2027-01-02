@@ -357,7 +357,7 @@
   color: #c6e7db;
   font-size: 12px;
 }
-.footer:global(.notice-links) {
+.footer[data-slot="icon-action-group"] {
   --toast-soft: #c7b7f5;
   --notice-icon-ink: #ede2ff;
   --toast-quiet-fill: #c0aafa30;

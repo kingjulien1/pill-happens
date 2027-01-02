@@ -17,11 +17,10 @@ import { JOURNAL_REFERENCE_REVEAL_EVENT } from "@/features/journal/lib/journal-r
 import { useIntakeGroupSurface } from "./use-intake-group-surface";
 import {
   IntakeCardMenu,
-  useCardHold,
-  type IntakeReview,
+  type IntakeCardAction,
 } from "./intake-card-menu";
 import menuStyles from "./intake-card-menu.module.css";
-import { doseMg, formatDose } from "@/lib/domain";
+import { useCardHold } from "./use-card-hold";
 import { IntakeCard } from "./intake-card";
 import { settleIntakeGroupEntrance } from "./intake-timeline-entrance";
 import { useIntakeStackGroupControl } from "./intake-stack-controller";
@@ -97,7 +96,7 @@ function StackSlot({
   count: number;
   controls: string;
   onActivate: () => void;
-  onAction?: (review?: IntakeReview) => void;
+  onAction?: (review?: IntakeCardAction) => void;
   onNaturalHeight: (id: string, height: number) => void;
 }) {
   const measure = useStackMeasurement(entry.id, ".intake-card-content", onNaturalHeight);
@@ -136,14 +135,16 @@ function StackSlot({
           expanded={collapsed ? false : undefined}
         />
       </div>
-      {onAction && <IntakeCardMenu
+      {onAction && exposed && !face.hidden && <IntakeCardMenu
         anchor={measure}
-        entryId={entry.id}
         name={entry.medicationName}
-        summary={`${time} · ${formatDose(doseMg(entry))} mg`}
-        open={hold.phase === "open"}
-        close={hold.close}
-        choose={onAction}
+        hold={hold}
+        target={{
+          kind: "entry",
+          id: entry.id,
+          canDuplicate: !!medication && !medication.archived,
+          choose: onAction,
+        }}
       />}
     </IntakeStackSlot>
   );
@@ -171,7 +172,7 @@ type GroupProps = {
   receiptHead?: ReactNode;
   expandedHeadGap?: number;
   uniformWidth?: boolean;
-  onEdit?: (entry: Intake, review?: IntakeReview) => void;
+  onEdit?: (entry: Intake, review?: IntakeCardAction) => void;
 };
 
 /** Read-only receipts can also mount in the global toaster, outside the journal workspace. */

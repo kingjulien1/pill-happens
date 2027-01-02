@@ -1,3 +1,6 @@
+.list:empty {
+  display: none;
+}
 .resume {
   position: absolute;
   z-index: 4;
